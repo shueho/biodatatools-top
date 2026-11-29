@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "BioDataTools: a suite of browser-based utilities for sequence files, codon usage, annotation tables, population-genetic formats, and charting"
+version: "1.0"
+doi: "10.5281/zenodo.24653709"
+date-released: "2026-11-29"
+authors:
+  - family-names: Xue
+    given-names: Hao
+    email: studid@163.com
+    affiliation: "Yantai University; Henan University of Science and Technology"
+license: MIT
+repository-code: "https://github.com/shueho/biodatatools-top"
+url: "https://www.biodatatools.top"
