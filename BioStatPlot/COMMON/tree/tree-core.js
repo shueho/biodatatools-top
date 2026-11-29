@@ -216,6 +216,7 @@ global.TreeCore = {
   getRoot: () => ctx.root, setRoot: r => { ctx.root = r; },
   getViewBox: () => ctx.viewBox, setViewBox: v => { ctx.viewBox = v; },
   getRadialLabelR: () => ctx.radialLabelR, setRadialLabelR: r => { ctx.radialLabelR = r; },
+  getRadialOuterR: () => ctx.radialOuterR || 0, setRadialOuterR: r => { ctx.radialOuterR = r; },
   getSelectedId: () => ctx.selectedId, setSelectedId: i => { ctx.selectedId = i; },
   getSelectedBranchId: () => ctx.selectedBranchId, setSelectedBranchId: i => { ctx.selectedBranchId = i; },
   get treeMaxX() { return ctx.treeMaxX; },

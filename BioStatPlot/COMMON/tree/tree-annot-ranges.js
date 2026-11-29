@@ -257,7 +257,21 @@ function drawRectangularRanges() {
     C.el("rect", attrs, bg);
   });
 }
-
+function circularSpan(angles, halfStep) {
+  const a = angles.map(x => ((Number(x) % 360) + 360) % 360).sort((x, y) => x - y);
+  if (!a.length) return null;
+  if (a.length === 1) return { a0: a[0] - halfStep, a1: a[0] + halfStep };
+  let gap = -1, gi = -1;
+  for (let i = 0; i < a.length; i++) {
+    const next = (i + 1 < a.length) ? a[i + 1] : a[0] + 360;
+    const d = next - a[i];
+    if (d > gap) { gap = d; gi = i; }
+  }
+  if (gap > 359.999) return { a0: a[0] - halfStep, a1: a[0] + halfStep };
+  const start = a[(gi + 1) % a.length];
+  const end = (gi === a.length - 1) ? a[gi] : a[gi] + 360;
+  return { a0: start - halfStep, a1: end + halfStep };
+}
 function drawColoredRanges(radial) {
   if (C.state.mode === 'unrooted') return;
   if (rangeCover === "off" || rangeCover === "none") return;
@@ -290,8 +304,9 @@ function drawColoredRanges(radial) {
       if (!lv.length) return;
       const angs = lv.map(l => l.angle).filter(a => a !== undefined && a !== null);
       if (!angs.length) return;
-      const pad = gStep / 2;
-      const a0 = Math.min(...angs) - pad, a1 = Math.max(...angs) + pad;
+const pad = gStep / 2;
+const sp = circularSpan(angs, pad);
+const a0 = sp.a0, a1 = sp.a1;
       const cx = 470, cy = 380;
       const ar = C.getAxisRange(maxD);
       const tMaxUsed = Math.max(maxD, ar.vHi);
@@ -387,23 +402,49 @@ function drawRadialRangeLabelTrack(rBase, leaves) {
   const gl = leaves.map(l => l.angle).filter(a => a != null).sort((a, b) => a - b);
   const gStep = gl.length > 1 ? (gl[gl.length - 1] - gl[0]) / (gl.length - 1) : 6;
   const cx = 470, cy = 380;
-  const groups = [];
-  colorRanges.forEach(rg => {
-    const angles = [];
-    T.allWalk(C.getRoot(), n => {
-      if (n.rangeId === rg.id) {
-        T.leavesUnder(n).forEach(l => { if (l.angle != null) angles.push(l.angle); });
-      }
+  // Merge neighbouring leaves that belong to the same group into one block,
+  // exactly like the rectangular track: every merged block carries its own
+  // centred label instead of one arc spanning the gaps between blocks.
+  const ids = new Set(colorRanges.map(r => r.id));
+  const byId = new Map(colorRanges.map(r => [r.id, r]));
+  const ordered = leaves.filter(l => l.angle != null)
+    .map(l => ({ leaf: l, a: Number(l.angle) }))
+    .sort((p, q) => p.a - q.a);
+  if (ordered.length > 1) {
+    let seam = 0, maxGap = -1;
+    for (let i = 0; i < ordered.length; i++) {
+      const nextA = (i + 1 < ordered.length) ? ordered[i + 1].a : ordered[0].a + 360;
+      const d = nextA - ordered[i].a;
+      if (d > maxGap) { maxGap = d; seam = (i + 1) % ordered.length; }
+    }
+    if (seam) ordered.push(...ordered.splice(0, seam));
+    let prevA = null;
+    ordered.forEach(o => {
+      if (prevA != null) { while (o.a < prevA - 1e-6) o.a += 360; }
+      prevA = o.a;
     });
-    if (!angles.length) return;
-    groups.push({ range: rg, a0: Math.min(...angles) - gStep / 2, a1: Math.max(...angles) + gStep / 2 });
+  }
+  const half = gStep / 2;
+  const blocks = [];
+  let cur = null;
+  ordered.forEach(o => {
+    let owner = o.leaf;
+    while (owner && !ids.has(owner.rangeId)) owner = owner.parent;
+    const rg = owner ? byId.get(owner.rangeId) : null;
+    if (!rg) { cur = null; return; }
+    if (!cur || cur.range !== rg) {
+      cur = { range: rg, a0: o.a - half, a1: o.a + half };
+      blocks.push(cur);
+    } else {
+      cur.a1 = o.a + half;
+    }
   });
-  if (!groups.length) return rBase;
+  if (!blocks.length) return rBase;
   let trackW = Number(rangeLabelTrackWidth) || 60;
   if (rangeLabelTrackAutoWidth) {
     let maxTextW = 40;
-    groups.forEach(g => {
-      const text = g.range.label || ('Range ' + g.range.id);
+    blocks.forEach(b => {
+      const text = b.range.label || ('Range ' + b.range.id);
       const tw = global.PlotCommon.measureText(text, rangeLabelSize);
       if (tw > maxTextW) maxTextW = tw;
     });
@@ -418,28 +459,49 @@ function drawRadialRangeLabelTrack(rBase, leaves) {
   const textColor = ts.color || rangeLabelColor || '#333333';
   const vertical = rangeLabelTrackTextOrientation === 'vertical';
   const textStyle = TT.fromParts({ font: ff, size: ts.fontSize || rangeLabelSize, bold: ts.bold != null ? ts.bold : rangeLabelBold, italic: ts.italic != null ? ts.italic : rangeLabelItalic, color: textColor });
-  groups.forEach(({ range, a0, a1 }) => {
+  blocks.forEach(b => {
+    const a0 = b.a0, a1 = b.a1;
     const p0i = L.polar(cx, cy, rIn, a0), p0o = L.polar(cx, cy, rOut, a0);
     const p1o = L.polar(cx, cy, rOut, a1), p1i = L.polar(cx, cy, rIn, a1);
     const large = (a1 - a0) > 180 ? 1 : 0;
     const d = `M ${p0i.x} ${p0i.y} L ${p0o.x} ${p0o.y} A ${rOut} ${rOut} 0 ${large} 1 ${p1o.x} ${p1o.y} L ${p1i.x} ${p1i.y} A ${rIn} ${rIn} 0 ${large} 0 ${p0i.x} ${p0i.y} Z`;
-    C.el("path", { d, fill: range.color, opacity: rangeLabelTrackOpacity, "data-range": range.id, class: "range-label-track" });
-    if (rangeShowLabels && range.label) {
-      const mid = (a0 + a1) / 2;
-      const midR = (rIn + rOut) / 2 + (Number(rangeLabelTrackTextOffsetX) || 0);
+    C.el("path", { d, fill: b.range.color, opacity: rangeLabelTrackOpacity, "data-range": b.range.id, class: "range-label-track" });
+  });
+  if (rangeShowLabels) {
+    const labelFs = ts.fontSize || rangeLabelSize;
+    const midR = (rIn + rOut) / 2 + (Number(rangeLabelTrackTextOffsetX) || 0);
+    const tangentShift = Number(rangeLabelTrackTextOffsetY) || 0;
+    const measure = t => (global.PlotCommon && global.PlotCommon.measureText)
+      ? global.PlotCommon.measureText(t, labelFs) : 0;
+    // Every band is painted first: a band drawn later would cover text that
+    // spills over its shared boundary with the previous block.
+    blocks.forEach(b => {
+      const text = b.range.label;
+      if (!text) return;
+      const mid = (b.a0 + b.a1) / 2;
+      const tw = measure(text);
+      const arc = (b.a1 - b.a0) * Math.PI / 180 * midR;
+      // Radial text is limited by the ring width, tangential text by the arc.
+      const avail = vertical ? Math.max(6, trackW - 6) : Math.max(6, arc - 2);
+      let stl = textStyle;
+      if (tw > 0 && tw > avail) {
+        const fs = Math.max(6, labelFs * avail / tw);
+        if (fs < labelFs - 0.05) {
+          stl = TT.fromParts({ font: ff, size: fs, bold: ts.bold != null ? ts.bold : rangeLabelBold, italic: ts.italic != null ? ts.italic : rangeLabelItalic, color: textColor });
+        }
+      }
       const lp = L.polar(cx, cy, midR, mid);
-      const tangentShift = Number(rangeLabelTrackTextOffsetY) || 0;
       const tp = L.polar(0, 0, tangentShift, mid + 90);
       const tx = lp.x + tp.x, ty = lp.y + tp.y;
       let rot;
       if (vertical) { rot = mid; if (rot > 90 && rot < 270) rot -= 180; }
-      else { rot = mid - 90; if (rot > 90) rot -= 180; if (rot < -90) rot += 180; }
-      TT.draw(null, tx, ty, range.label, textStyle, {
+      else { rot = mid - 90; while (rot > 90) rot -= 180; while (rot < -90) rot += 180; }
+      TT.draw(null, tx, ty, text, stl, {
         "text-anchor": "middle", "dominant-baseline": "middle", "pointer-events": "none",
         class: "range-label-track-text", transform: `rotate(${rot} ${tx} ${ty})`
       });
-    }
-  });
+    });
+  }
   if (rangeLabelTrackTitleShow && rangeLabelTrackTitle) {
     const tc2 = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
     const nameFs = Math.max(6, Number(tc2.trackNameFontSize) || 11);

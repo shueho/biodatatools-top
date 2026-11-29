@@ -64,7 +64,15 @@ function drawScaleBox(root) {
   const vb = C.getViewBox();
   const ox = Number(st.scaleBoxOffsetX) || 0;
   const oy = Number(st.scaleBoxOffsetY) || 0;
-  const x0 = vb.x + 20 + ox, y0 = vb.y + 26 + oy;
+  let x0 = vb.x + 20 + ox, y0 = vb.y + 26 + oy;
+  if (st.mode === "circular" && C.getRadialOuterR) {
+    const ringR = Number(C.getRadialOuterR()) || 0;
+    if (ringR > 0) {
+      const d = ringR / Math.SQRT2;
+      x0 = 470 - d - barLen - 6 + ox;
+      y0 = 380 - d - 6 + oy;
+    }
+  }
   const title = st.scaleBoxTitle || "Scale";
   const g = C.el("g", { class: "scale-box", "data-scale-box": "1", style: "cursor:move", transform: `translate(${x0} ${y0})` });
 

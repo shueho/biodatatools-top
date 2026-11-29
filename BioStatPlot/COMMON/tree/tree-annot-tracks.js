@@ -2720,7 +2720,9 @@ function renderCustomTracks(radial) {
     applyBubbleTrackBg(true, placed, leaves, 0, null, halfStep);
 
     const _rootR = L.getRadialInnerBase() + (285 * (st.scaleH || 1)) * tMaxUsed / maxD2;
-    const legendX = isInv ? (cx + _rootR + 40) : (cx + rBase + 40);
+    const _ringEdge = Math.max(0, rBase - Math.max(0, Number(tc.trackGap) || 0));
+    if (C.setRadialOuterR) C.setRadialOuterR(_ringEdge);
+    const legendX = isInv ? (cx + _rootR + 16) : (cx + _ringEdge + 20);
     let legendY = isInv ? (cy - _rootR) : (cy - 150);
     placed.forEach(item => {
       if (!item.track.showLegend || item.track.type === 'text') return;
