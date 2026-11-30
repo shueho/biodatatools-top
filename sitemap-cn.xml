@@ -15,6 +15,13 @@
     <priority>1.0</priority>
   </url>
 
+  <url>
+    <loc>https://www.biodatatools.cn/index-ch.html</loc>
+    <lastmod>2026-11-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+
   <!-- ========== 独立页面 ========== -->
   <url>
     <loc>https://www.biodatatools.cn/blog/home.html</loc>

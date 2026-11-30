@@ -291,6 +291,7 @@ function loadTree(text) {
     if (global.TreeTracks && Array.isArray(global.TreeTracks.tracks)) global.TreeTracks.tracks.length = 0;
     C.state.legendOffsetX = 0;
     C.state.legendOffsetY = 0;
+    if (global.TreeTracks && global.TreeTracks.resetLegendPins) global.TreeTracks.resetLegendPins();
     if (!C.state.extendLineStyle) C.state.extendLineStyle = SS.lineStyle({});
     if (!C.state.textStyles) C.state.textStyles = {};
     ["rangeLabel","geoText","pieMarker","scaleBoxTitle","scaleBoxText","legendTitle","legendText","trackText"].forEach(k => {

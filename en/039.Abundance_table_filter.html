@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abundance Table Filtering & Preprocessing - BioDataTools</title>
+    <meta name="description" content="Filter and preprocess ASV/OTU/species/gene abundance tables by prevalence threshold and relative abundance threshold.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/039.Abundance_table_filter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/039.Abundance_table_filter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/039.Abundance_table_filter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/039.Abundance_table_filter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Abundance Table Filtering &amp; Preprocessing - BioDataTools">
+    <meta property="og:description" content="Filter and preprocess ASV/OTU/species/gene abundance tables by prevalence threshold and relative abundance threshold.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/039.Abundance_table_filter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -124,7 +135,6 @@
 
     <script>
         window.headerConfig = {
-            //author: 'Author: Di Shang Fei Zhu',
             bilibiliUrl: 'https://www.bilibili.com/video/BV1g9hb6mE5v',
             bilibiliText: 'Tutorial video for this tool',
         };
@@ -579,7 +589,7 @@
                     return;
                 }
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + resultText).then(() => {
+                    navigator.clipboard.writeText(resultText).then(() => {
                         showMsg(resultMsg, '✅ Copied results (TSV format)', 'success');
                         toast('Copied');
                     }).catch(() => fallbackCopy(resultText));
@@ -590,7 +600,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 ta.style.position = 'fixed';
                 ta.style.left = '-9999px';
                 document.body.appendChild(ta);
@@ -610,7 +620,7 @@
                     showMsg(resultMsg, '❌ No results to export', 'error');
                     return;
                 }
-                const csv = resultText.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csv = bdtTsvToCsv(resultText);
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

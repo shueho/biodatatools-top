@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nucleotide to Protein Translation - BioDataTools</title>
+    <meta name="description" content="Translate protein-coding gene sequences into amino acid sequences (supports degenerate/ambiguous codon translation).">
+    <link rel="canonical" href="https://www.biodatatools.top/en/005.CDS_translate.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/005.CDS_translate.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/005.CDS_translate.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/005.CDS_translate.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Nucleotide to Protein Translation - BioDataTools">
+    <meta property="og:description" content="Translate protein-coding gene sequences into amino acid sequences (supports degenerate/ambiguous codon translation).">
+    <meta property="og:url" content="https://www.biodatatools.top/en/005.CDS_translate.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -91,9 +102,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: 'Author: 地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
 
     <script src="../COMMON/utils.js"></script>
@@ -455,10 +464,11 @@
 
         function exportToCSV() {
             if (translateResult.length === 0) return;
-            let csv = "\ufeffGene name,RNA length (bp),Stop codon handling,Protein sequence\n";
+            const rows = [["Gene name","RNA length (bp)","Stop codon handling","Protein sequence"]];
             translateResult.forEach(item => {
-                csv += `${item.geneName},${item.rnaLength},${item.stopMode},${item.protein}\n`;
+                rows.push([item.geneName, item.rnaLength, item.stopMode, item.protein]);
             });
+            const csv = "\ufeff" + bdtToCSV(rows);
             const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");

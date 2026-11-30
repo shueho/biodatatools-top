@@ -187,10 +187,10 @@
             if (p.barShowValue) {
                 barsG.append('text')
                     .attr('x', barX + barW / 2)
-                    .attr('y', yVal - 4)
+                    .attr('y', yVal - 5)
                     .attr('text-anchor', 'middle')
-                    .attr('font-size', p.barValueFontSize)
-                    .attr('fill', '#333')
+                    .attr('font-size', p.barValueFontSize).attr('paint-order', 'stroke').attr('stroke', '#ffffff').attr('stroke-width', 3)
+                    .attr('fill', '#000000')
                     .text(PC.fmtNum(cell.value, 2));
             }
 
@@ -440,8 +440,8 @@
                     .attr('y', barY + barH / 2)
                     .attr('text-anchor', anchor)
                     .attr('dominant-baseline', 'middle')
-                    .attr('font-size', p.barValueFontSize)
-                    .attr('fill', '#333')
+                    .attr('font-size', p.barValueFontSize).attr('paint-order', 'stroke').attr('stroke', '#ffffff').attr('stroke-width', 3)
+                    .attr('fill', '#000000')
                     .text(PC.fmtNum(cell.value, 2));
             }
 

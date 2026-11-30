@@ -215,6 +215,19 @@
 <script src="../COMMON/donate-widget-left.js"></script>
 <script>
 (function () {
+    function mountDonateNav() {
+        var sidebar = document.getElementById('treeSidebar');
+        var wrap = document.querySelector('.bdt-donate-l');
+        if (!sidebar || !wrap || wrap.parentNode === sidebar) return;
+        sidebar.appendChild(wrap);
+    }
+    mountDonateNav();
+    document.addEventListener('DOMContentLoaded', mountDonateNav);
+    window.addEventListener('load', mountDonateNav);
+})();
+</script>
+<script>
+(function () {
     var need = ['TreeCore','TreeParser','TreeTraverse','TreeLayout','TreeText','TreeDrawBranch','TreeDrawNode','TreeDrawTicks','TreeRenderer','TreeLegend','TreeRanges','TreeTracks','TreeDrag','TreeUI','TreeUIBasic','TreeUIAdvanced','TreeUITracks','TreeAppData','TreeAppNodes','TreeExport','TreeApp','TreeSerialize','TreeStyle','TreeCommonWidgets'];
     var missing = need.filter(function(k){return !window[k];});
     if (missing.length) {

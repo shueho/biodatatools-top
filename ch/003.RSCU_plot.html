@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSCU柱形图绘制 - BioDataTools</title>
+    <meta name="description" content="支持单序列/多基因/多物种RSCU柱形图绘制。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/003.RSCU_plot.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/003.RSCU_plot.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/003.RSCU_plot.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/003.RSCU_plot.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="RSCU柱形图绘制 - BioDataTools">
+    <meta property="og:description" content="支持单序列/多基因/多物种RSCU柱形图绘制。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/003.RSCU_plot.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -185,7 +196,6 @@
 
     <script>
         window.headerConfig = {
-            author: '作者：地上飞猪',
             bilibiliUrl: 'https://www.bilibili.com/video/BV1kYJL6eEnF',
             bilibiliText: '当前工具使用教程视频',
             githubText: 'GitHub项目',
@@ -301,7 +311,7 @@
         function renderTable(tableEl, headers, data) {
             tableEl.innerHTML = "";
             if (!headers || headers.length === 0 || !data || data.length === 0) {
-                tableEl.innerHTML = "</table><td colspan='100%'>暂无数据</td></tr>";
+                tableEl.innerHTML = "<tbody><tr><td colspan='100%' style='text-align:center;color:#999;'>暂无数据</td></tr></tbody>";
                 return;
             }
             const thead = document.createElement("thead");
@@ -471,7 +481,7 @@
                 exportSvgBtn.disabled = true;
                 return;
             }
-            msgTip3.innerHTML = '<span class="success">✅ 图表绘制完成，下方展示的图片可能与设置的参数不一致，请导出SVG后查看</span>';
+            msgTip3.innerHTML = '<span class="success">✅ 图表绘制完成，预览与导出的 SVG 完全一致</span>';
             toolbarTip.innerHTML = "";
             chartBox.innerHTML = "";
 
@@ -626,9 +636,10 @@
                         .attr("fill", boxColor)
                         .attr("stroke", boxStrokeCol)
                         .attr("rx", 3);
+                    const boxTextBaseline = boxY + boxH / 2 + boxFS * 0.35;
                     svg.append("text")
                         .attr("x", xCenter)
-                        .attr("y", boxY + boxH / 2 + 4)
+                        .attr("y", boxTextBaseline)
                         .attr("text-anchor", "middle")
                         .attr("font-family", fontFam)
                         .attr("font-size", boxFS)

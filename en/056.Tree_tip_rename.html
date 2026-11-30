@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phylogenetic Tree Tip Label Renaming - BioDataTools</title>
+    <meta name="description" content="Import a Newick/NEXUS tree file, batch-rename leaf labels (tips), and export in the selected format.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/056.Tree_tip_rename.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/056.Tree_tip_rename.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/056.Tree_tip_rename.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/056.Tree_tip_rename.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Phylogenetic Tree Tip Label Renaming - BioDataTools">
+    <meta property="og:description" content="Import a Newick/NEXUS tree file, batch-rename leaf labels (tips), and export in the selected format.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/056.Tree_tip_rename.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -67,7 +78,7 @@
                     <select id="outFormat">
                         <option value="newick">Newick (.nwk)</option>
                         <option value="nexus">NEXUS (.nex)</option>
-                        <option value="tsv">Label Mapping Table (.tsv)</option>
+                        <option value="tsv">Label Mapping Table (.csv)</option>
                     </select>
                 </label>
             </div>
@@ -499,8 +510,9 @@
                 }
                 const fmt = outFormat.value;
                 const filename = fmt === 'nexus' ? 'renamed_tree.nex'
-                    : (fmt === 'tsv' ? 'label_mapping.tsv' : 'renamed_tree.nwk');
-                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                    : (fmt === 'tsv' ? 'label_mapping.csv' : 'renamed_tree.nwk');
+                const isTable = (fmt === 'tsv');
+                const blob = new Blob([isTable ? '\uFEFF' + bdtTsvToCsv(text) : text], { type: isTable ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;

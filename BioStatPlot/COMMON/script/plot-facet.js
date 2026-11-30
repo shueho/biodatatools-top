@@ -1,6 +1,3 @@
-/* ============================================================
-   BioDataTools 分面绘图公共模块
-   ============================================================ */
 (function (global) {
     'use strict';
 
@@ -655,7 +652,7 @@
                         .attr('font-size', axisCfg.y.titleFontSize)
                         .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                         .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(axisCfg.y.titleContent);
                 }
             } else {
@@ -706,7 +703,7 @@
                         .attr('font-size', axisCfg.y.titleFontSize)
                         .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                         .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(axisCfg.y.titleContent);
                 }
             }
@@ -736,7 +733,7 @@
                     .attr('font-size', axisCfg.x.titleFontSize)
                     .attr('font-weight', axisCfg.x.titleBold ? 'bold' : 'normal')
                     .attr('font-style', axisCfg.x.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(axisCfg.x.titleContent);
             }
         }

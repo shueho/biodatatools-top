@@ -26,6 +26,17 @@ function branchStroke(n) {
   return st.branchColor;
 }
 
+// 环形布局的线宽权重：弧线/放射线在同样像素宽下看起来比直线细，
+// 因此按半径补偿——越靠外圈越粗（反向布局即越靠近根部越粗）；只动权重，不改结构。
+function radialBranchWeight(n) {
+  const st = C.state;
+  if (st.mode !== 'circular') return 1;
+  const inner = Number(global.TreeCommon && global.TreeCommon._radialInnerR) || 0;
+  const maxR = Math.max(1, 285 * (Number(st.scaleH) || 1));
+  const t = Math.max(0, Math.min(1, (Math.abs(Number(n && n.r) || 0) - inner) / maxR));
+  return (C.isTrue(st.invert) ? 1.5 : 1.25) * (0.8 + 0.7 * t);
+}
+
 function commonLineAttrs(n, opts) {
   opts = opts || {};
   const st = C.state;
@@ -34,7 +45,7 @@ function commonLineAttrs(n, opts) {
   const selected = n.id === C.getSelectedBranchId();
   const attrs = {
     stroke: selected ? "#ff4b4b" : branchStroke(n),
-    "stroke-width": st.branchWidth * (n.branchWidthFactor || 1) * (selected ? 1.8 : 1),
+    "stroke-width": st.branchWidth * (n.branchWidthFactor || 1) * (selected ? 1.8 : 1) * radialBranchWeight(n),
     "stroke-linecap": "round",
     "stroke-dasharray": dash,
     fill: "none", opacity: .94, "data-id": n.id

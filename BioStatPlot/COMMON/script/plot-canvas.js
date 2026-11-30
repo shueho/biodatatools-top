@@ -1,6 +1,4 @@
-﻿﻿/* ============================================================
-   BioDataTools 画布组件
-============================================================ */
+﻿﻿
 (function (global) {
     'use strict';
 
@@ -69,7 +67,6 @@
 
         const svgNode = svg.node();
 
-        /* 外层 frame 只承载手柄，视觉虚线框复用 SVG 内的 .canvas-border */
         const frame = document.createElement('div');
         frame.className = 'plot-resize-frame';
         ['e', 's', 'se'].forEach(pos => {

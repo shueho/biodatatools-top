@@ -255,30 +255,8 @@
     }
 
     function refreshAxisPanel(app) {
-        const direction = app.state.barDirection || 'vertical';
-        PlotAxis.render(app.$('axisPanelContainer'), {
-            state: app.state.axis,
-            direction: direction,
-            onGlobalFontChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onDirectionChange: function (newDir) {
-                app.state.barDirection = newDir;
-                syncAxisTitles(app);
-                refreshAxisPanel(app);
-                if (app.state.currentSvg) app.drawChart();
-            }
-        });
-        ['x', 'y'].forEach(k => {
-            const input = app.$('axisPanelContainer').querySelector('.ax-' + k + '-title');
-            if (input) {
-                input.addEventListener('input', function () {
-                    app.state.axis[k].titleEdited = true;
-                });
-            }
+        PlotAxis.renderFor(app, {
+            syncTitles: syncAxisTitles
         });
     }
 
@@ -483,7 +461,7 @@
                         .attr('x', midX).attr('y', cy - p.dotSize - 6)
                         .attr('text-anchor', 'middle')
                         .attr('font-size', p.diffFontSize)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(PC.fmtNum(Math.abs(d.diff), 2));
                 }
             } else {
@@ -522,7 +500,7 @@
                         .attr('text-anchor', 'start')
                         .attr('dominant-baseline', 'middle')
                         .attr('font-size', p.diffFontSize)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(PC.fmtNum(Math.abs(d.diff), 2));
                 }
             }
@@ -565,7 +543,7 @@
                     .attr('font-size', catAxisCfg.titleFontSize)
                     .attr('font-weight', catAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(catAxisCfg.titleContent);
             } else {
                 svg.append('text')
@@ -575,7 +553,7 @@
                     .attr('font-size', catAxisCfg.titleFontSize)
                     .attr('font-weight', catAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(catAxisCfg.titleContent);
             }
         }
@@ -588,7 +566,7 @@
                     .attr('font-size', valAxisCfg.titleFontSize)
                     .attr('font-weight', valAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(valAxisCfg.titleContent);
             } else {
                 svg.append('text')
@@ -597,7 +575,7 @@
                     .attr('font-size', valAxisCfg.titleFontSize)
                     .attr('font-weight', valAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(valAxisCfg.titleContent);
             }
         }

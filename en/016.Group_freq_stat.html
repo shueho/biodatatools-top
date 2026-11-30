@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Group Statistics for Base/Amino Acid Usage - BioDataTools</title>
+    <meta name="description" content="Import FASTA sequences, set groups, then calculate the frequency or count of bases or amino acids by group.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/016.Group_freq_stat.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/016.Group_freq_stat.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/016.Group_freq_stat.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/016.Group_freq_stat.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Group Statistics for Base/Amino Acid Usage - BioDataTools">
+    <meta property="og:description" content="Import FASTA sequences, set groups, then calculate the frequency or count of bases or amino acids by group.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/016.Group_freq_stat.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -418,7 +429,7 @@ resultRows.push(totalRow);
                     showMsg(toolbarTip, 'No results to export.', 'error');
                     return;
                 }
-                const csvContent = resultCsvContent.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csvContent = bdtTsvToCsv(resultCsvContent);
                 const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

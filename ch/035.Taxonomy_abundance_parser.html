@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>物种丰度表分类解析 - BioDataTools</title>
+    <meta name="description" content="将丰度表格中的分类信息（如 d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/035.Taxonomy_abundance_parser.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/035.Taxonomy_abundance_parser.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/035.Taxonomy_abundance_parser.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/035.Taxonomy_abundance_parser.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="物种丰度表分类解析 - BioDataTools">
+    <meta property="og:description" content="将丰度表格中的分类信息（如 d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/035.Taxonomy_abundance_parser.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -114,9 +125,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>
@@ -597,7 +606,7 @@ d__Bacteria;k__Bacteria;p__Actinobacteriota;c__Actinobacteria;o__Actinomycetales
                     return;
                 }
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + currentResultText).then(() => {
+                    navigator.clipboard.writeText(currentResultText).then(() => {
                         showMsg(resultMsg, '已复制结果（TSV格式）', 'success');
                         toast('已复制');
                     }).catch(() => fallbackCopy(currentResultText));
@@ -608,7 +617,7 @@ d__Bacteria;k__Bacteria;p__Actinobacteriota;c__Actinobacteria;o__Actinomycetales
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 ta.style.position = 'fixed';
                 ta.style.left = '-9999px';
                 document.body.appendChild(ta);
@@ -628,7 +637,7 @@ d__Bacteria;k__Bacteria;p__Actinobacteriota;c__Actinobacteria;o__Actinomycetales
                     showMsg(resultMsg, '无内容可导出', 'error');
                     return;
                 }
-                const csv = currentResultText.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csv = bdtTsvToCsv(currentResultText);
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

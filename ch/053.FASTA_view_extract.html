@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FASTA序列查看与提取工具（大文件） - BioDataTools</title>
+    <meta name="description" content="用于基因组级别FASTA文件的查看与序列提取。可从CDS、转录本等FASTA数据中按ID提取基因或转录本序列；不支持按染色体拆分导出，但支持预览。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/053.FASTA_view_extract.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/053.FASTA_view_extract.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/053.FASTA_view_extract.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/053.FASTA_view_extract.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="FASTA序列查看与提取工具（大文件） - BioDataTools">
+    <meta property="og:description" content="用于基因组级别FASTA文件的查看与序列提取。可从CDS、转录本等FASTA数据中按ID提取基因或转录本序列；不支持按染色体拆分导出，但支持预览。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/053.FASTA_view_extract.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -1132,16 +1143,16 @@
                     showMsg(statsMsg, '❌ 没有统计可导出', 'error');
                     return;
                 }
-                const blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+                const blob = new Blob(['\uFEFF' + bdtTsvToCsv(text) + '\n'], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'id_match_counts.txt';
+                a.download = 'id_match_counts.csv';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                showMsg(statsMsg, '✅ 已导出 id_match_counts.txt', 'success');
+                showMsg(statsMsg, '✅ 已导出 id_match_counts.csv', 'success');
                 toast('已导出统计');
             }
 

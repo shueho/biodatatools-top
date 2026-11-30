@@ -42,7 +42,7 @@
                         <select id="yColSel" disabled><option value="">— 请先导入数据 —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#999;margin-top:8px;">
+                <div style="font-size:12px;color:#000;margin-top:8px;">
                     分类列为必选项，定义X轴刻度；分组列为可选项，留空则每个分类一个小提琴，选中后每个分类下按分组并列绘制多个小提琴。仅进行配对检验时，需设置重复标记列，且各组重复编号必须严格一致。
                 </div>
             </div>
@@ -53,13 +53,13 @@
                     <label>分类顺序
                         <input type="text" id="catOrder" value="" placeholder="如 B,A,C" style="width:320px;">
                     </label>
-                    <span style="font-size:12px;color:#999;">留空按数据中出现顺序；未列出的分类附后</span>
+                    <span style="font-size:12px;color:#000;">留空按数据中出现顺序；未列出的分类附后</span>
                 </div>
                 <div class="param-inline">
                     <label>分组顺序
                         <input type="text" id="groupOrder" value="" placeholder="如 Trt2,Ctrl,Trt1" style="width:320px;">
                     </label>
-                    <span style="font-size:12px;color:#999;">仅在有分组列时生效；留空按数据中出现顺序</span>
+                    <span style="font-size:12px;color:#000;">仅在有分组列时生效；留空按数据中出现顺序</span>
                 </div>
             </div>
         </div>
@@ -112,24 +112,6 @@
 
     <div id="common-footer"></div>
 
-    <script src="../COMMON/script/plot-bootstrap.js"></script>
-    <script src="../COMMON/script/plot-header.js"></script>
-    <script src="../COMMON/script/plot-footer.js"></script>
-<script src="../COMMON/donate-widget-left.js"></script>
-
-    <script src="../COMMON/script/plot-common.js"></script>
-    <script src="../COMMON/script/plot-axis.js"></script>
-    <script src="../COMMON/script/stat-common.js"></script>
-    <script src="../COMMON/script/stat-test.js"></script>
-    <script src="../COMMON/script/plot-canvas.js"></script>
-    <script src="../COMMON/script/plot-i18n.js"></script>
-    <script src="../COMMON/script/plot-app.js"></script>
-    <script src="../COMMON/script/plot-mini-preview.js"></script>
-    <script src="../COMMON/script/bar-common.js"></script>
-    <script src="../COMMON/script/plot-test.js"></script>
-    <script src="../COMMON/script/plot-shapes.js"></script>
-
-    <script src="../COMMON/script/box-common.js"></script>
-    <script src="../COMMON/script/013.js"></script>
+    <script src="../COMMON/script/plot-page.js" data-page="013"></script>
 </body>
 </html>

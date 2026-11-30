@@ -1,6 +1,4 @@
-﻿/* ============================================================
-   BioDataTools 图例组件
-============================================================ */
+﻿
 (function (global) {
     'use strict';
 
@@ -102,7 +100,7 @@
                 .attr('font-size', titleFontSize)
                 .attr('font-weight', titleWeight)
                 .attr('font-style', titleStyle)
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(opts.title);
         }
 
@@ -115,12 +113,11 @@
                 .attr('font-size', fontSize)
                 .attr('font-weight', weight)
                 .attr('font-style', style)
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(label);
         }
 
         const labels = items.map(it => String(it.label));
-
 
         const itemsPerRow = Math.min(maxPerLine, items.length);
         const rowCount = Math.ceil(items.length / itemsPerRow);

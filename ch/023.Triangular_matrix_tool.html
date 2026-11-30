@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>三角矩阵合并与拆分工具 - BioDataTools</title>
+    <meta name="description" content="将完整方阵拆分为左下三角和右上三角矩阵，或将两个三角矩阵合并为完整方阵。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/023.Triangular_matrix_tool.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/023.Triangular_matrix_tool.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/023.Triangular_matrix_tool.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/023.Triangular_matrix_tool.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="三角矩阵合并与拆分工具 - BioDataTools">
+    <meta property="og:description" content="将完整方阵拆分为左下三角和右上三角矩阵，或将两个三角矩阵合并为完整方阵。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/023.Triangular_matrix_tool.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -282,9 +293,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>
@@ -878,9 +887,8 @@
 
             splitExportBtn.addEventListener('click', function() {
                 if (!splitResultLeft || !splitResultRight) { showMsg(splitResultTip, '无结果', 'error'); return; }
-                const leftText = matrixToText(splitResultLeft.headers, splitResultLeft.rowNames, splitResultLeft.data, ',');
-                const rightText = matrixToText(splitResultRight.headers, splitResultRight.rowNames, splitResultRight.data,
-                    ',');
+                const leftText = bdtTsvToCsv(matrixToText(splitResultLeft.headers, splitResultLeft.rowNames, splitResultLeft.data, '\t'));
+                const rightText = bdtTsvToCsv(matrixToText(splitResultRight.headers, splitResultRight.rowNames, splitResultRight.data, '\t'));
                 const full = '三角矩阵A(左下)\n' + leftText + '\n\n三角矩阵B(右上)\n' + rightText;
                 downloadFile(full, 'split_tri_matrices.csv');
                 showMsg(splitResultTip, '已导出', 'success');
@@ -896,7 +904,7 @@
 
             mergeExportBtn.addEventListener('click', function() {
                 if (!mergeResultData) { showMsg(mergeResultTip, '无结果', 'error'); return; }
-                const text = matrixToText(mergeResultData.headers, mergeResultData.rowNames, mergeResultData.data, ',');
+                const text = bdtTsvToCsv(matrixToText(mergeResultData.headers, mergeResultData.rowNames, mergeResultData.data, '\t'));
                 downloadFile(text, 'merged_matrix.csv');
                 showMsg(mergeResultTip, '已导出', 'success');
                 toast('已导出');

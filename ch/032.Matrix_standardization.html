@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>矩阵标准化工具 - BioDataTools</title>
+    <meta name="description" content="导入矩阵数据，按行/列进行标准化及相对值的计算。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/032.Matrix_standardization.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/032.Matrix_standardization.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/032.Matrix_standardization.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/032.Matrix_standardization.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="矩阵标准化工具 - BioDataTools">
+    <meta property="og:description" content="导入矩阵数据，按行/列进行标准化及相对值的计算。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/032.Matrix_standardization.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -110,9 +121,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>
@@ -338,7 +347,7 @@
                     return;
                 }
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + currentResultText).then(() => {
+                    navigator.clipboard.writeText(currentResultText).then(() => {
                         showMsg(resultMsg, '已复制结果', 'success');
                         toast('已复制');
                     }).catch(() => fallbackCopy(currentResultText));
@@ -349,7 +358,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 ta.style.position = 'fixed';
                 ta.style.left = '-9999px';
                 document.body.appendChild(ta);
@@ -369,7 +378,7 @@
                     showMsg(resultMsg, '无结果可导出', 'error');
                     return;
                 }
-                const csv = '\uFEFF' + currentResultText.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csv = '\uFEFF' + bdtTsvToCsv(currentResultText);
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

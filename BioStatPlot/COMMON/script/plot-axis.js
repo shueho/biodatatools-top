@@ -1,6 +1,3 @@
-/* ============================================================
-   BioDataTools 通用二维坐标轴设置模块
-============================================================ */
 (function (global) {
     'use strict';
 
@@ -231,12 +228,12 @@
             tickValueAuto: true,
             tickValueCustom: '',
             tickLabelPos: 'outside',
-            tickFontSize: 14,
+            tickFontSize: 16,
             tickBold: true,
             tickItalic: false,
             tickRotate: 0,
             gridShow: false,
-            gridColor: '#e8edf2',
+            gridColor: '#e5e7eb',
             gridDash: '3 3',
             lineShow: true,
             lineWidth: 1,
@@ -307,7 +304,7 @@
 .axis-subsection:first-child { margin-top: 0; }
 .axis-tip {
     font-size: 12px;
-    color: #999;
+    color: #000;
     line-height: 1.5;
 }
 .axis-direction-radio {
@@ -354,7 +351,6 @@
         const tb = st.x.titleBold;
         const ti = st.x.titleItalic;
 
-        /* 用 class 而不是 id：同一个页面可以渲染多个坐标轴面板（如 UpSet 图上下两个柱形图） */
         return `
         <div class="axis-block">
             <div class="axis-block-title">
@@ -395,14 +391,48 @@
         `;
     }
 
+    const PAGE_PRESETS = {
+
+        '015': { cross: false },
+
+        '016': { log: false, break: false, cross: false },
+
+        '017': { log: false, break: false, cross: false, dir: false },
+
+        '018': { log: false, break: false, cross: false },
+
+        '019': { log: false, break: false, cross: false },
+
+        '023': { log: false, break: false, cross: false },
+
+        '024': { log: false, cross: false, dir: false },
+
+        '028': { log: false, cross: false, dir: false },
+
+        '029': { log: false, break: false, cross: false }
+    };
+
+    const FEATURE_BASE = { refLines: true, log: true, break: true, cross: true, grid: true };
+
+    function pageId() {
+
+        const m = /(?:^|\/)(\d{3})\.html$/.exec(window.location.pathname || '');
+        return m ? m[1] : '';
+    }
+
+    function preset() {
+        return PAGE_PRESETS[pageId()] || null;
+    }
+
     function normalizeFeatures(feat) {
-        return Object.assign({
-            refLines: true,
-            log: true,
-            break: true,
-            cross: true,
-            grid: true
-        }, feat || {});
+        const base = Object.assign({}, FEATURE_BASE);
+        const p = preset();
+        if (p) {
+            Object.keys(p).forEach(function (k) {
+                if (k !== 'dir') base[k] = p[k];
+            });
+        }
+        return Object.assign(base, feat || {});
     }
 
     function axisPanelHTML(key, cfg, t, axisType, features) {
@@ -647,7 +677,7 @@
             setIf(cfg, 'tickValueAuto', chk(g, 'tickvalue-auto'));
             setIf(cfg, 'tickValueCustom', val(g, 'tickvalue-custom'));
             setIf(cfg, 'tickLabelPos', val(g, 'ticklabel-pos'));
-            const tfs = num(g, 'tick-fs', 14);
+            const tfs = num(g, 'tick-fs', 16);
             if (tfs !== undefined) cfg.tickFontSize = Math.max(6, tfs);
             setIf(cfg, 'tickBold', chk(g, 'tick-b'));
             setIf(cfg, 'tickItalic', chk(g, 'tick-i'));
@@ -701,7 +731,10 @@
         if (!st.frame) st.frame = frameDefault();
 
         let currentDirection = opts.direction || 'vertical';
-        const showDirection = opts.showDirection !== false;
+        const presetCfg = preset() || {};
+        const showDirection = (opts.showDirection !== undefined)
+            ? opts.showDirection !== false
+            : presetCfg.dir !== false;
         const useGlobalFont = opts.showGlobalFont !== false;
         const panelTitle = opts.title || t.panelTitle;
         const features = normalizeFeatures(opts.features);
@@ -750,7 +783,6 @@
         function bindGlobalFont() {
             const g = sel => container.querySelector(sel);
 
-            /* 把全局字体同步回 X/Y 轴面板的输入框，否则容器上的 readFromDOM 会用旧值覆盖 */
             function syncFontInputs() {
                 ['x', 'y'].forEach(k => {
                     const cfg = st[k];
@@ -802,7 +834,6 @@
 
         build();
 
-        /* 同一容器可能被重复渲染（例如载入样式后），监听器只绑定一次，读取最新的 state/opts */
         if (!container._plotAxisBinding) {
             const binding = container._plotAxisBinding = { state: st, opts: opts };
             let raf = null;
@@ -820,6 +851,86 @@
             container._plotAxisBinding.state = st;
             container._plotAxisBinding.opts = opts;
         }
+    }
+
+    function renderFor(app, opts) {
+        opts = opts || {};
+        if (!app || !app.state) return null;
+
+        const container = opts.container
+            ? (typeof opts.container === 'string' ? app.$(opts.container) : opts.container)
+            : app.$('axisPanelContainer');
+        if (!container) return null;
+
+        const state = opts.state || app.state.axis;
+        if (!state) return null;
+
+        const redraw = opts.redraw || function () {
+            if (app.state.currentSvg) app.drawChart();
+        };
+
+        function syncFontInputs() {
+            ['x', 'y'].forEach(function (k) {
+                const cfg = state[k];
+                if (!cfg) return;
+                const q = function (sel) { return container.querySelector('.ax-' + k + '-' + sel); };
+                const setVal = function (el, v) {
+                    if (!el) return;
+                    if (el.type === 'checkbox') el.checked = !!v;
+                    else el.value = v;
+                };
+                setVal(q('tick-fs'), cfg.tickFontSize);
+                setVal(q('tick-b'), cfg.tickBold);
+                setVal(q('tick-i'), cfg.tickItalic);
+                setVal(q('title-fs'), cfg.titleFontSize);
+                setVal(q('title-b'), cfg.titleBold);
+                setVal(q('title-i'), cfg.titleItalic);
+            });
+        }
+
+        const direction = opts.direction
+            || app.state.barDirection
+            || 'vertical';
+
+        const axisTypes = (typeof opts.axisTypes === 'function')
+            ? opts.axisTypes(direction)
+            : opts.axisTypes;
+
+        render(container, {
+            state: state,
+            direction: direction,
+            title: opts.title,
+            showDirection: opts.showDirection,
+            showGlobalFont: opts.showGlobalFont,
+            axisTypes: axisTypes,
+            features: opts.features,
+            onGlobalFontChange: function () {
+                syncFontInputs();
+                if (opts.onGlobalFontChange) opts.onGlobalFontChange(app);
+                else redraw();
+            },
+            onChange: function () {
+                if (opts.onChange) opts.onChange(app);
+                else redraw();
+            },
+            onDirectionChange: function (newDir) {
+                app.state.barDirection = newDir;
+                if (opts.syncTitles) opts.syncTitles(app);
+
+                redraw();
+            }
+        });
+
+        ['x', 'y'].forEach(function (k) {
+            const input = container.querySelector('.ax-' + k + '-title');
+            if (input) {
+                input.addEventListener('input', function () {
+                    if (state[k]) state[k].titleEdited = true;
+                });
+            }
+        });
+
+        return container;
     }
 
     function applyAxis(axisG, cfg, orientation, breakPos) {
@@ -895,10 +1006,9 @@
         const labelPos = cfg.tickLabelPos || 'outside';
         const tickLen = cfg.tickShow ? cfg.tickLength : 0;
 
-        /* 刻度文字放在轴线外侧/内侧，左右上下四个方向都按 outwardSign 定位 */
         if (horiz) {
             const outY = outwardSign > 0 ? (tickLen + 6) : -(tickLen + 6);
-            const inY = outwardSign > 0 ? -(tickLen + 4) : (tickLen + 4);
+            const inY = outwardSign > 0 ? -(tickLen + 6) : (tickLen + 6);
             const outDy = outwardSign > 0 ? '0.71em' : '0em';
             axisG.selectAll('.tick text')
                 .attr('y', labelPos === 'inside' ? inY : outY)
@@ -906,7 +1016,7 @@
                 .attr('text-anchor', 'middle');
         } else {
             const outX = outwardSign * (tickLen + 6);
-            const inX = -outwardSign * (tickLen + 4);
+            const inX = -outwardSign * (tickLen + 6);
             axisG.selectAll('.tick text')
                 .attr('x', labelPos === 'inside' ? inX : outX)
                 .attr('dy', '0.35em')
@@ -1034,12 +1144,12 @@
                 .attr('x1', d => scale(d) + (scale.bandwidth ? scale.bandwidth() / 2 : 0))
                 .attr('x2', d => scale(d) + (scale.bandwidth ? scale.bandwidth() / 2 : 0))
                 .attr('y1', y).attr('y2', y + h)
-                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash).attr('stroke-width', 1);
+                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash).attr('stroke-width', 0.6);
         } else {
             grid.selectAll('line').data(ticks).enter().append('line')
                 .attr('x1', x).attr('x2', x + w)
                 .attr('y1', d => scale(d)).attr('y2', d => scale(d))
-                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash).attr('stroke-width', 1);
+                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash).attr('stroke-width', 0.6);
         }
     }
 
@@ -1107,6 +1217,9 @@
         frameDefault,
         getAxisTypesForDirection,
         render,
+        renderFor,
+        pageId,
+        preset,
         applyAxis,
         applyBreak,
         getBreakPosition,

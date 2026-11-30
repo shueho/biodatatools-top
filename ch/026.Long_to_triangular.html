@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>长列表转下三角矩阵 - BioDataTools</title>
+    <meta name="description" content="将三列数据（项目1-项目2-值）转换为下三角矩阵，支持顺序调整与子集选取。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/026.Long_to_triangular.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/026.Long_to_triangular.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/026.Long_to_triangular.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/026.Long_to_triangular.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="长列表转下三角矩阵 - BioDataTools">
+    <meta property="og:description" content="将三列数据（项目1-项目2-值）转换为下三角矩阵，支持顺序调整与子集选取。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/026.Long_to_triangular.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -421,8 +432,8 @@
 
             function exportAll() {
                 if (!matrixData || !longData) { showMsg(resultMsg, '没有数据可导出', 'error'); return; }
-                const matrixText = matrixToText(matrixData, ',');
-                const longText = longToText(longData, ',');
+                const matrixText = bdtTsvToCsv(matrixToText(matrixData, '\t'));
+                const longText = bdtTsvToCsv(longToText(longData, '\t'));
                 const content = `=== 矩阵 ===\n${matrixText}\n\n=== 长格式 ===\n${longText}`;
                 downloadFile(content, 'matrix_and_long.csv');
                 showMsg(resultMsg, '导出成功', 'success');

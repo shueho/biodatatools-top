@@ -266,8 +266,8 @@
                 barsG.append('text')
                     .attr('x', barX + barW / 2).attr('y', top - 4)
                     .attr('text-anchor', 'middle')
-                    .attr('font-size', p.barValueFontSize)
-                    .attr('fill', '#333')
+                    .attr('font-size', p.barValueFontSize).attr('paint-order', 'stroke').attr('stroke', '#ffffff').attr('stroke-width', 3)
+                    .attr('fill', '#000000')
                     .text(PC.fmtNum(m, 2));
             }
 
@@ -530,9 +530,9 @@
 
             if (p.barShowValue) {
                 barsG.append('text')
-                    .attr('x', xVal + 4).attr('y', barY + barH / 2)
+                    .attr('x', xVal + 5).attr('y', barY + barH / 2)
                     .attr('text-anchor', 'start').attr('dominant-baseline', 'middle')
-                    .attr('font-size', p.barValueFontSize).attr('fill', '#333')
+                    .attr('font-size', p.barValueFontSize).attr('paint-order', 'stroke').attr('stroke', '#ffffff').attr('stroke-width', 3).attr('fill', '#000000')
                     .text(PC.fmtNum(m, 2));
             }
 

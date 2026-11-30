@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gene Density Calculator - BioDataTools</title>
+    <meta name="description" content="Compute gene density from a GFF annotation file using a sliding-window approach. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/044.GFF_gene_density.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/044.GFF_gene_density.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/044.GFF_gene_density.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/044.GFF_gene_density.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Gene Density Calculator - BioDataTools">
+    <meta property="og:description" content="Compute gene density from a GFF annotation file using a sliding-window approach. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/044.GFF_gene_density.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -1062,7 +1073,7 @@
                 if (currentFileName) {
                     prefix = currentFileName.replace(/\.(gff3?|gtf|txt)$/i, '') + '_';
                 }
-                const blob = new Blob([text], { type: 'text/tab-separated-values;charset=utf-8' });
+                const blob = new Blob(['\uFEFF' + bdtTsvToCsv(text)], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1168,13 +1179,13 @@
                 copyText(currentChromText, chromMsg);
             });
             exportChromBtn.addEventListener('click', function () {
-                downloadText(currentChromText, 'chrom_lengths.tsv');
+                downloadText(currentChromText, 'chrom_lengths.csv');
             });
             copyDensityBtn.addEventListener('click', function () {
                 copyText(currentDensityText, densityMsg);
             });
             exportDensityBtn.addEventListener('click', function () {
-                downloadText(currentDensityText, 'window_gene_counts.tsv');
+                downloadText(currentDensityText, 'window_gene_counts.csv');
             });
 
             switchInput();

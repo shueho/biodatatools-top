@@ -1,22 +1,16 @@
 'use strict';
 
-/* ---------- 常量 ---------- */
-const ICON_ROTATE_MIN      = 3000;   // 随机间隔下限 (ms)
-const ICON_ROTATE_MAX      = 15000;  // 随机间隔上限 (ms)
+const ICON_ROTATE_MIN      = 3000;
+const ICON_ROTATE_MAX      = 15000;
 const ICON_PROBE_MAX       = 30;
 const ICON_SLIDE_DURATION  = 600;
 
-/* ---------- CDN & 本地路径 ---------- */
 const CDN_BASE   = 'https://cdn.jsdelivr.net/gh/shueho/biodatatools-top@main/BioStatPlot/images/';
 const LOCAL_BASE = 'images/';
 
-/* ---------- 当前语言 & 工具页目录 ---------- */
 const LANG     = window.location.pathname.includes('home-ch.html') ? 'zh' : 'en';
 const TOOL_DIR = LANG === 'zh' ? 'ch' : 'en';
 
-/* ============================================================
-   图标滑动动画样式
-============================================================ */
 function injectRotatorStyles() {
     if (document.getElementById('icon-rotator-style')) return;
     const style = document.createElement('style');
@@ -53,10 +47,6 @@ function injectRotatorStyles() {
     document.head.appendChild(style);
 }
 
-
-/* ============================================================
-   图标探测
-============================================================ */
 const iconFileCache       = new Map();
 const iconLoadingPromises = new Map();
 
@@ -109,11 +99,10 @@ async function resolveIconFiles(id, forcedExt) {
     return files;
 }
 
-
 async function preloadAllIcons() {
     if (typeof toolCategories === 'undefined') return;
 
-    const toolMap = new Map();         
+    const toolMap = new Map();
 
     const collect = (tools) => {
         (tools || []).forEach(t => {
@@ -125,12 +114,12 @@ async function preloadAllIcons() {
 
             let ext;
             if (raw === undefined || raw === null) {
-                ext = '';                                  
+                ext = '';
             } else {
                 const s = String(raw).trim();
                 ext = (s === '' || s.toUpperCase() === 'NULL')
-                    ? 'NULL'                                
-                    : s.toLowerCase().replace(/^\./, '');  
+                    ? 'NULL'
+                    : s.toLowerCase().replace(/^\./, '');
             }
 
             if (!toolMap.has(t.id)) {
@@ -153,16 +142,13 @@ async function preloadAllIcons() {
         iconFileCache.set(id, files);
     }));
 }
-/* ============================================================
-   图标渲染
-============================================================ */
+
 function iconImgTag(filename, cls = '', style = '') {
     const cdn   = CDN_BASE + filename;
     const local = LOCAL_BASE + filename;
     return `<img src="${cdn}" class="${cls}" style="${style}"
                  onerror="this.onerror=null;this.src='${local}';">`;
 }
-
 
 function buildSlidesHtml(files) {
     return files.map((f, i) => {
@@ -218,10 +204,6 @@ function fillIconSlots() {
     });
 }
 
-/* ============================================================
-   随机翻页轮换（每个图标独立随机）
-============================================================ */
-
 function pickNextIndex(total, current) {
     if (total < 2) return current;
     const offset = 1 + Math.floor(Math.random() * (total - 1));
@@ -257,15 +239,15 @@ function slideNext(el) {
     el.dataset.current = next;
 }
 
-const rotatorTimers = new Map();   
+const rotatorTimers = new Map();
 
 function scheduleNextRotation(el) {
     const delay = ICON_ROTATE_MIN + Math.random() * (ICON_ROTATE_MAX - ICON_ROTATE_MIN);
     const timer = setTimeout(() => {
         rotatorTimers.delete(el);
-        if (!el.isConnected) return;  
+        if (!el.isConnected) return;
         slideNext(el);
-        scheduleNextRotation(el);     
+        scheduleNextRotation(el);
     }, delay);
     rotatorTimers.set(el, timer);
 }
@@ -278,11 +260,10 @@ function stopIconRotators() {
 function startIconRotators() {
     stopIconRotators();
     document.querySelectorAll('.icon-rotator').forEach(el => {
-        // 首次也随机错开，避免所有图标同时开始切换
+
         scheduleNextRotation(el);
     });
 }
-
 
 const langConfig = {
     en: {
@@ -338,9 +319,6 @@ function getToolUrl(tool) {
     return `${TOOL_DIR}/${name}.html`;
 }
 
-/* ============================================================
-   侧边导航
-============================================================ */
 function renderSideNav() {
     const navList = document.getElementById('navList');
     if (!navList) return;
@@ -417,7 +395,6 @@ window.scrollToTool = function(toolId) {
     window.scrollTo({ top: offsetTop, behavior: 'smooth' });
 };
 
-/* 滚动到类别区块 */
 window.scrollToCategory = function(catIdx) {
     const target = document.getElementById(`cat-sec-${catIdx}`);
     if (!target) return;
@@ -426,7 +403,6 @@ window.scrollToCategory = function(catIdx) {
     window.scrollTo({ top: offsetTop, behavior: 'smooth' });
 };
 
-/* 滚动到子类别区块 */
 window.scrollToSubCategory = function(catIdx, subIdx) {
     const target = document.getElementById(`sub-sec-${catIdx}-${subIdx}`);
     if (!target) return;
@@ -435,9 +411,6 @@ window.scrollToSubCategory = function(catIdx, subIdx) {
     window.scrollTo({ top: offsetTop, behavior: 'smooth' });
 };
 
-/* ============================================================
-   工具卡片
-============================================================ */
 function makeToolCard(tool) {
     const wrapper = document.createElement('div');
     wrapper.className = 'tool-item-wrapper';
@@ -510,9 +483,6 @@ function renderToolCards() {
     });
 }
 
-/* ============================================================
-   搜索过滤
-============================================================ */
 function filterTools(keyword) {
     const kw = keyword.trim().toLowerCase();
     const wrappers      = document.querySelectorAll('.tool-item-wrapper');
@@ -539,9 +509,6 @@ function filterTools(keyword) {
     });
 }
 
-/* ============================================================
-   初始化
-============================================================ */
 document.addEventListener('DOMContentLoaded', function() {
 
     injectRotatorStyles();

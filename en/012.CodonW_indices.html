@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodonW Indices Online Calculator - BioDataTools</title>
+    <meta name="description" content="Calculate T3s, C3s, A3s, G3s, Nc, GC3s and GC based on CodonW source code. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/012.CodonW_indices.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/012.CodonW_indices.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/012.CodonW_indices.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/012.CodonW_indices.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="CodonW Indices Online Calculator - BioDataTools">
+    <meta property="og:description" content="Calculate T3s, C3s, A3s, G3s, Nc, GC3s and GC based on CodonW source code. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/012.CodonW_indices.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -588,7 +599,7 @@
                 const rows = getDataRows();
                 const content = rows.map(row => row.join('\t')).join('\n');
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + content).then(() => {
+                    navigator.clipboard.writeText(content).then(() => {
                         showMsg(toolbarTip, '✅ Copied.', 'success');
                         toast('✅ Copied.');
                     }).catch(() => fallbackCopy(content));
@@ -599,7 +610,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 document.body.appendChild(ta);
                 ta.select();
                 try {
@@ -618,7 +629,7 @@
                     return;
                 }
                 const rows = getDataRows();
-                const content = rows.map(row => row.join(',')).join('\n');
+                const content = bdtToCSV(rows);
                 const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

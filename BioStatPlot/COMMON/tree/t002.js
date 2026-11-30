@@ -39,7 +39,9 @@ const I18N = {
     fileMode: '上传文件',
     textMode: '粘贴文本',
     loadBtn: '导入数据',
-    exampleBtn: '加载示例'
+    exampleBtn: '加载示例',
+    clearGroupsBtn: '清空分组',
+    groupsCleared: '分组已清空，已恢复原样'
   },
   en: {
     readFileFailed: 'Failed to read file',
@@ -74,7 +76,9 @@ const I18N = {
     fileMode: 'Upload file',
     textMode: 'Paste text',
     loadBtn: 'Load data',
-    exampleBtn: 'Load example'
+    exampleBtn: 'Load example',
+    clearGroupsBtn: 'Clear groups',
+    groupsCleared: 'Groups cleared, restored to original state'
   }
 };
 function T(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key; }
@@ -1842,6 +1846,29 @@ function buildUI() {
     },
     () => generateGroupExample()
   );
+
+  const groupsBtnGroup = groupsHost.querySelector('.btn-group');
+  if (groupsBtnGroup) {
+    const clearBtn = document.createElement('button');
+    clearBtn.className = 'btn';
+    clearBtn.type = 'button';
+    clearBtn.id = 'groupsClearBtn';
+    clearBtn.textContent = T('clearGroupsBtn');
+    clearBtn.addEventListener('click', () => {
+      state.groups = new Map();
+      state.groupColorOverride = {};
+      recolorGroups();
+      renderGroupStyle();
+      renderLegend();
+      drawAll();
+      const gf = document.getElementById('groupsFileInput');
+      if (gf) gf.value = '';
+      const gt = document.getElementById('groupsTextInput');
+      if (gt) gt.value = '';
+      showMsg('groupsMsg', '✅ ' + T('groupsCleared'), 'success');
+    });
+    groupsBtnGroup.appendChild(clearBtn);
+  }
 
   renderGroupStyle();
 

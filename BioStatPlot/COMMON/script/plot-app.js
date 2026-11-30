@@ -1,6 +1,4 @@
-﻿/* ============================================================
-   BioDataTools 图表应用外壳
-============================================================ */
+﻿
 (function (global) {
     'use strict';
 
@@ -345,7 +343,7 @@
             exportPngBtn.addEventListener('click', () => {
                 const svg = getSvgWithoutBorder();
                 if (!svg) return;
-                PlotCommon.downloadPNG(svg, (cfg.exportName || 'chart') + '.png', 2, '#ffffff')
+                PlotCommon.downloadPNG(svg, (cfg.exportName || 'chart') + '.png', PlotCommon.dpiToScale(PlotCommon.MIN_EXPORT_DPI), '#ffffff')
                 .then(() => { if (toolbarTip) toolbarTip.innerHTML = '<span class="success">' + PlotI18N.t('pngOk') + '</span>'; })
                 .catch(() => { if (toolbarTip) toolbarTip.innerHTML = '<span class="error">' + PlotI18N.t('pngFail') + '</span>'; });
             });

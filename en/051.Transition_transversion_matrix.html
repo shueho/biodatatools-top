@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transition/Transversion Calculation (Multiple Sequence Alignment FASTA) - BioDataTools</title>
+    <meta name="description" content="Calculate pairwise transitions, transversions, total differences, and the R ratio from aligned sequences, with support for count/frequency output.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/051.Transition_transversion_matrix.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/051.Transition_transversion_matrix.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/051.Transition_transversion_matrix.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/051.Transition_transversion_matrix.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Transition/Transversion Calculation (Multiple Sequence Alignment FASTA) - BioDataTools">
+    <meta property="og:description" content="Calculate pairwise transitions, transversions, total differences, and the R ratio from aligned sequences, with support for count/frequency output.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/051.Transition_transversion_matrix.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -518,9 +529,7 @@ return true;
             exportBtn.addEventListener('click', function () {
                 const text = getMatrixText();
                 if (!text) { showMsg(resultTip, 'No results to export', 'error'); return; }
-                const csv = text.split('\n').map(function (line) {
-                    return line.split('\t').join(',');
-                }).join('\n');
+                const csv = bdtTsvToCsv(text);
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

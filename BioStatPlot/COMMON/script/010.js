@@ -49,7 +49,6 @@
 
     const mainKey = s => s.stackMode === 'percent' ? 'pct' : 'abs';
 
-    /* ============ 每个分类（A、B、C...）的指标 ============ */
     function metrics(app) {
         const s = app.state, cat = s.roles.cat, vals = s.roles.values || [];
         if (!s.data.length || !cat || !vals.length) return [];
@@ -84,7 +83,6 @@
         }));
     }
 
-    /* ============ 分类合并判断 ============ */
     function plan(app) {
         const s = app.state, key = mainKey(s);
         const m = metrics(app);
@@ -107,7 +105,6 @@
         return { keep, other, metrics: m };
     }
 
-    /* ============ 堆叠顺序：分类在柱子上自下而上的顺序 ============ */
     function getOrderedGroupValues(app) {
         const s = app.state;
         const p = plan(app);
@@ -140,7 +137,6 @@
         });
     }
 
-    /* ============ X 轴：值列（S1、S2...）的排序 ============ */
     function getOrderedCatValues(app) {
         const s = app.state;
         const vals = (s.roles.values || []).slice();
@@ -151,7 +147,6 @@
 
         const keyMap = {};
 
-        /* 按总和 / 按平均值 */
         if (sortBy === '__total__' || sortBy === '__avg__') {
             vals.forEach(v => {
                 let sum = 0, cnt = 0;
@@ -162,7 +157,7 @@
                 keyMap[v] = sortBy === '__avg__' ? (cnt ? sum / cnt : 0) : sum;
             });
         }
-        /* 最上层 / 最下层 */
+
         else if (VALID_SORT_KEYS.has(sortBy)) {
             const stackOrder = getOrderedGroupValues(app);
             if (!stackOrder.length) return vals;
@@ -206,7 +201,6 @@
         });
     }
 
-    /* ============ 构造绘制数据 ============ */
     function buildCells(app, xVals, groupVals) {
         const s = app.state, p = plan(app), keep = new Set(p.keep);
         const map = {};
@@ -229,7 +223,6 @@
         return cells;
     }
 
-    /* ============ UI ============ */
     function renderCats(app) {
         const s = app.state, sel = app.$('catColumnSel');
         if (!s.headers.length) {
@@ -273,7 +266,6 @@
         });
     }
 
-    /* 颜色按堆叠段（分类 A、B、C...）分配 */
     function refreshColors(app) {
         const c = app.$('colorAssignContainer');
         const list = getOrderedGroupValues(app);
@@ -297,7 +289,6 @@
         });
     }
 
-    /* 排序依据下拉：仅 输入顺序 / 按总和 / 按平均值 / optgroup（最上最下） */
     function rebuildSortByOptions(app) {
         const sel = app.$('sortBy');
         if (!sel) return;
@@ -369,7 +360,6 @@
         $('thresholdItem').style.display = mode === 'threshold' ? '' : 'none';
     }
 
-    /* ============ 绘制 ============ */
     function draw(app) {
         const s = app.state;
         app.toolbarTip.textContent = '';
@@ -381,8 +371,8 @@
         s.axis.x.fontFamily = p.fontFamily;
         s.axis.y.fontFamily = p.fontFamily;
 
-        const xVals = getOrderedCatValues(app);       // X 轴：值列
-        const groupVals = getOrderedGroupValues(app); // 堆叠段：分类
+        const xVals = getOrderedCatValues(app);
+        const groupVals = getOrderedGroupValues(app);
         if (!xVals.length || !groupVals.length) { app.showTip('msgTip3', T.noValid, 'error'); return; }
 
         const cells = buildCells(app, xVals, groupVals);
@@ -400,7 +390,6 @@
         app.showTip('msgTip3', PlotI18N.t('drawDone'), 'success');
     }
 
-    /* ============ 注册 ============ */
     PlotApp.create({
         exportName: 'stacked_wide_bar_chart',
         importInfo: T.importInfo,
@@ -511,7 +500,6 @@
             rebuildSortByOptions(app);
             syncMergeUI(app);
 
-            // 兜底：延迟重建一次，确保数据就绪后下拉正确
             setTimeout(function () { rebuildSortByOptions(app); }, 0);
         },
 
@@ -532,7 +520,6 @@
             if (modeSel) modeSel.value = s.groupOrderMode || 'input';
             syncGroupOrderUI(app);
 
-            // 兜底再跑一次
             setTimeout(function () { rebuildSortByOptions(app); }, 0);
         },
 

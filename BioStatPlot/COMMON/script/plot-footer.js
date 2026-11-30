@@ -1,6 +1,3 @@
-/* ============================================================
-   BioDataTools 通用页脚注入
- ============================================================ */
 (function () {
     'use strict';
 
@@ -285,7 +282,6 @@
         if (ph) ph.outerHTML = html;
         else document.body.insertAdjacentHTML('beforeend', html);
 
-        // 微信公众号二维码：点击图标弹出，点击遮罩或按 Esc 关闭
         const weixinTrigger = document.querySelector('.pd-weixin-trigger');
         const weixinModal = document.getElementById('pd-weixin-modal');
         if (weixinTrigger && weixinModal) {

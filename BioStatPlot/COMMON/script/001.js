@@ -140,7 +140,7 @@
                         .attr('font-size', p.labelFontSize)
                         .attr('font-weight', labelWeight)
                         .attr('font-style', labelStyle)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(inText);
                 }
 
@@ -158,7 +158,7 @@
                         .attr('font-size', p.labelFontSize)
                         .attr('font-weight', labelWeight)
                         .attr('font-style', labelStyle)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(outText);
                 }
             });

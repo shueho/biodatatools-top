@@ -59,7 +59,7 @@
         const lineGap = (opts.lineGap != null ? opts.lineGap : 6) * scale;
         const pad = (opts.padding != null ? opts.padding : 10) * scale;
 
-        const color = opts.color || '#333';
+        const color = opts.color || '#000000';
         const defaultItalic = !!opts.italic;
         const defaultBold = !!opts.bold;
         const fontFamily = opts.fontFamily || p.fontFamily || 'sans-serif';

@@ -848,7 +848,7 @@
                     .attr('font-size', catAxisCfg.titleFontSize)
                     .attr('font-weight', catAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(catAxisCfg.titleContent);
             } else {
                 svg.append('text')
@@ -858,7 +858,7 @@
                     .attr('font-size', catAxisCfg.titleFontSize)
                     .attr('font-weight', catAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(catAxisCfg.titleContent);
             }
         }
@@ -871,7 +871,7 @@
                     .attr('font-size', valAxisCfg.titleFontSize)
                     .attr('font-weight', valAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(valAxisCfg.titleContent);
             } else {
                 svg.append('text')
@@ -880,7 +880,7 @@
                     .attr('font-size', valAxisCfg.titleFontSize)
                     .attr('font-weight', valAxisCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valAxisCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(valAxisCfg.titleContent);
             }
         }

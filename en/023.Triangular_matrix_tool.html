@@ -4,9 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Triangular Matrix Merge & Split Tool - BioDataTools</title>
+    <meta name="description" content="Split a full square matrix into lower‑left and upper‑right triangular matrices, or merge two triangular matrices into a full square matrix.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/023.Triangular_matrix_tool.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/023.Triangular_matrix_tool.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/023.Triangular_matrix_tool.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/023.Triangular_matrix_tool.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Triangular Matrix Merge &amp; Split Tool - BioDataTools">
+    <meta property="og:description" content="Split a full square matrix into lower‑left and upper‑right triangular matrices, or merge two triangular matrices into a full square matrix.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/023.Triangular_matrix_tool.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
+.matrix-table-wrap {
+    overflow-x: auto !important;
+    overflow-y: auto;
+}
+.matrix-table-wrap table {
+    white-space: nowrap !important;
+    width: auto !important;
+    min-width: 100% !important;
+}
+.matrix-table-wrap th,
+.matrix-table-wrap td {
+    white-space: nowrap !important;
+}
         .matrix-table-wrap .row-header-col {
             background: #f7f9fc;
             font-weight: 500;
@@ -268,9 +292,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            // author: 'Author: Di Shang Fei Zhu',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>
@@ -862,9 +884,8 @@
 
             splitExportBtn.addEventListener('click', function() {
                 if (!splitResultLeft || !splitResultRight) { showMsg(splitResultTip, 'No result.', 'error'); return; }
-                const leftText = matrixToText(splitResultLeft.headers, splitResultLeft.rowNames, splitResultLeft.data, ',');
-                const rightText = matrixToText(splitResultRight.headers, splitResultRight.rowNames, splitResultRight.data,
-                    ',');
+                const leftText = bdtTsvToCsv(matrixToText(splitResultLeft.headers, splitResultLeft.rowNames, splitResultLeft.data, '\t'));
+                const rightText = bdtTsvToCsv(matrixToText(splitResultRight.headers, splitResultRight.rowNames, splitResultRight.data, '\t'));
                 const full = 'Matrix A (Lower‑Left)\n' + leftText + '\n\nMatrix B (Upper‑Right)\n' + rightText;
                 downloadFile(full, 'split_tri_matrices.csv');
                 showMsg(splitResultTip, 'Exported', 'success');
@@ -880,7 +901,7 @@
 
             mergeExportBtn.addEventListener('click', function() {
                 if (!mergeResultData) { showMsg(mergeResultTip, 'No result.', 'error'); return; }
-                const text = matrixToText(mergeResultData.headers, mergeResultData.rowNames, mergeResultData.data, ',');
+                const text = bdtTsvToCsv(matrixToText(mergeResultData.headers, mergeResultData.rowNames, mergeResultData.data, '\t'));
                 downloadFile(text, 'merged_matrix.csv');
                 showMsg(mergeResultTip, 'Exported', 'success');
                 toast('Exported');

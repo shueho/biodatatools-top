@@ -42,7 +42,7 @@
                         <select id="yColSel" disabled><option value="">— Please import data first —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#999;margin-top:8px;">
+                <div style="font-size:12px;color:#000;margin-top:8px;">
                     Category is required and defines the X-axis ticks. Group is optional: leave it empty for one violin per category, or select a column to draw multiple side-by-side violins within each category. The replicate label column is only needed for paired tests; replicate labels must be strictly identical across all groups.
                 </div>
             </div>
@@ -53,13 +53,13 @@
                     <label>Category order
                         <input type="text" id="catOrder" value="" placeholder="e.g. B,A,C" style="width:320px;">
                     </label>
-                    <span style="font-size:12px;color:#999;">Leave empty to use data order; unlisted categories are appended</span>
+                    <span style="font-size:12px;color:#000;">Leave empty to use data order; unlisted categories are appended</span>
                 </div>
                 <div class="param-inline">
                     <label>Group order
                         <input type="text" id="groupOrder" value="" placeholder="e.g. Trt2,Ctrl,Trt1" style="width:320px;">
                     </label>
-                    <span style="font-size:12px;color:#999;">Only effective when a group column is selected; leave empty to use data order</span>
+                    <span style="font-size:12px;color:#000;">Only effective when a group column is selected; leave empty to use data order</span>
                 </div>
             </div>
         </div>
@@ -112,24 +112,6 @@
 
     <div id="common-footer"></div>
 
-    <script src="../COMMON/script/plot-bootstrap.js"></script>
-    <script src="../COMMON/script/plot-header.js"></script>
-    <script src="../COMMON/script/plot-footer-en.js"></script>
-<script src="../COMMON/donate-widget-left.js"></script>
-
-    <script src="../COMMON/script/plot-common.js"></script>
-    <script src="../COMMON/script/plot-axis.js"></script>
-    <script src="../COMMON/script/stat-common.js"></script>
-    <script src="../COMMON/script/stat-test.js"></script>
-    <script src="../COMMON/script/plot-canvas.js"></script>
-    <script src="../COMMON/script/plot-i18n.js"></script>
-    <script src="../COMMON/script/plot-app.js"></script>
-    <script src="../COMMON/script/plot-mini-preview.js"></script>
-    <script src="../COMMON/script/bar-common.js"></script>
-    <script src="../COMMON/script/plot-test.js"></script>
-    <script src="../COMMON/script/plot-shapes.js"></script>
-
-    <script src="../COMMON/script/box-common.js"></script>
-    <script src="../COMMON/script/013.js"></script>
+    <script src="../COMMON/script/plot-page.js" data-page="013"></script>
 </body>
 </html>

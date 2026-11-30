@@ -70,7 +70,6 @@
         return ticks;
     }
 
-    /* 刻度值：优先用坐标轴面板里的“自定义刻度值”，否则自动生成整数刻度 */
     function pickTicks(cfg, domain) {
         const lo = Math.min(domain[0], domain[1]);
         const hi = Math.max(domain[0], domain[1]);
@@ -82,7 +81,7 @@
             }
         }
         const ticks = niceTicks(lo, hi, 0);
-        // 交集大小、集合大小都是整数，避免出现 0.2、0.4 这样的刻度
+
         if (ticks.length > 1) {
             const step = ticks[1] - ticks[0];
             if (step > 0 && step < 1) return niceTicks(lo, hi, 1);
@@ -98,7 +97,6 @@
         return w;
     }
 
-    /* 集合名太长时截断，避免盖住点矩阵 */
     function fitText(str, fontSize, maxW) {
         const s = String(str);
         if (!(maxW > 0) || PC.estTextWidth(s, fontSize) <= maxW) return s;
@@ -218,15 +216,12 @@
         return PC.num(app, id, fb);
     }
 
-    /* ============================================================
-       坐标轴状态（上下两个柱形图各用一套，互不影响）
-       ============================================================ */
     function createTopAxisState() {
         const st = PlotAxis.defaultState();
-        // X 轴：交集分类轴，默认只画轴线，不显示刻度与文字
+
         st.x.tickShow = false;
         st.x.tickValueShow = false;
-        st.x.tickLength = 4;
+        st.x.tickLength = 6;
         st.x.tickFontSize = 10;
         st.x.tickBold = false;
         st.x.tickColor = '#333333';
@@ -237,13 +232,12 @@
         st.x.lineWidth = 1;
         st.x.gridColor = '#eeeeee';
 
-        // Y 轴：交集大小数值轴
         st.y.titleShow = true;
         st.y.titleContent = 'Intersection size';
         st.y.titleFontSize = 12;
         st.y.titleBold = false;
         st.y.tickShow = true;
-        st.y.tickLength = 4;
+        st.y.tickLength = 6;
         st.y.tickFontSize = 10;
         st.y.tickBold = false;
         st.y.tickColor = '#333333';
@@ -257,13 +251,13 @@
 
     function createSetAxisState() {
         const st = PlotAxis.defaultState();
-        // X 轴：集合大小数值轴（条形图的数值轴）
+
         st.x.titleShow = true;
         st.x.titleContent = 'Set size';
         st.x.titleFontSize = 11;
         st.x.titleBold = false;
         st.x.tickShow = true;
-        st.x.tickLength = 4;
+        st.x.tickLength = 6;
         st.x.tickFontSize = 10;
         st.x.tickBold = false;
         st.x.tickColor = '#666666';
@@ -273,14 +267,13 @@
         st.x.gridShow = false;
         st.x.gridColor = '#eeeeee';
 
-        // Y 轴：集合名分类轴，文字放在轴线右侧
         st.y.titleShow = true;
         st.y.titleContent = '';
         st.y.tickShow = true;
         st.y.tickValueShow = true;
         st.y.tickLabelPos = 'inside';
         st.y.tickDir = 'in';
-        st.y.tickLength = 4;
+        st.y.tickLength = 6;
         st.y.tickFontSize = 12;
         st.y.tickBold = false;
         st.y.tickItalic = false;
@@ -299,7 +292,6 @@
         if (!s.axisSet || !s.axisSet.x || !s.axisSet.y) s.axisSet = createSetAxisState();
     }
 
-    /* 两个坐标轴面板：使用公共 plot-axis.js，分别控制上下两个柱形图 */
     function renderAxisPanels(app) {
         if (!window.PlotAxis || !PlotAxis.render) return;
         ensureAxisState(app);
@@ -309,7 +301,7 @@
         PlotAxis.render(app.$('upsetTopAxisPanel'), {
             state: s.axisTop,
             title: T.topAxisPanelTitle,
-            showDirection: false,      // UpSet 布局固定，不支持翻转图表方向
+            showDirection: false,
             axisTypes: { x: 'category', y: 'numeric' },
             features: { log: false, break: false, cross: false },
             onChange: redraw
@@ -502,7 +494,7 @@
             .attr('font-size', opts.fontSize)
             .attr('font-weight', opts.bold ? 'bold' : 'normal')
             .attr('font-style', opts.italic ? 'italic' : 'normal')
-            .attr('fill', opts.color || '#333')
+            .attr('fill', opts.color || '#000000')
             .text(opts.text);
     }
 
@@ -553,7 +545,6 @@
         const innerW = W - 2 * margin;
         const innerH = H - 2 * margin;
 
-        /* ---------- 两个数值轴的范围与刻度 ---------- */
         const countDataMax = list.reduce((m, d) => Math.max(m, d.count), 1);
         const topYDomain = PlotAxis.resolveDomain(cfgTopY, [0, countDataMax]);
         const topYTicks = pickTicks(cfgTopY, topYDomain);
@@ -562,10 +553,8 @@
         const setXDomain = PlotAxis.resolveDomain(cfgSetX, [0, setDataMax]);
         const setXTicks = pickTicks(cfgSetX, setXDomain);
 
-        // 上面 X 轴的交集标签（可在坐标轴面板里打开）
         const topXTickLabels = list.map(d => d.setIdx.map(i => res.sets[i].name).join('∩'));
 
-        /* ---------- 左侧列宽：集合条形 → 集合名轴 → 集合名 → 点矩阵 ---------- */
         const nameShown = p.setAxisShowY && cfgSetY.tickValueShow;
         let maxNameW = 0;
         if (nameShown) {
@@ -587,7 +576,6 @@
         const barAxisX = margin + barMaxW;
         const nameAxisX = barAxisX + (namesInside ? 0 : nameArea);
 
-        /* ---------- 上部分数值轴放在右侧时，右侧要留出空间 ---------- */
         const topYTickLabelW = cfgTopY.tickValueShow
             ? maxLabelWidth(topYTicks, cfgTopY.tickFontSize)
             : 0;
@@ -602,7 +590,6 @@
         let matrixLeft = nameAxisX + (namesInside ? nameArea : 0) + matrixGap;
         let matrixRight = margin + innerW - rightRoom;
 
-        // 左上角也要放得下数值轴（轴标题 → 刻度文字 → 轴线），避免超出画布
         if (p.topYAxisShow && p.topYAxisPos !== 'right') {
             matrixLeft = Math.max(matrixLeft, margin + topYAxisRoom);
         }
@@ -611,20 +598,18 @@
         }
         const matrixW = Math.max(20, matrixRight - matrixLeft);
 
-        /* ---------- 高度分配 ---------- */
         const setTickLen = cfgSetX.tickShow ? cfgSetX.tickLength : 0;
         const setTickLabelH = cfgSetX.tickValueShow ? cfgSetX.tickFontSize + 6 : 0;
         const setTitleH = (cfgSetX.titleShow && cfgSetX.titleContent)
             ? cfgSetX.titleFontSize + 10
             : 0;
-        const axisGap = 10; // 点矩阵底部到大小轴轴线的距离
-        // 没有集合条形时，数值轴没有可对应的数据，直接不画
+        const axisGap = 10;
+
         const showSizeAxis = p.setAxisShowX && p.showSetBars;
         const bottomAxisH = showSizeAxis
             ? (axisGap + setTickLen + setTickLabelH + setTitleH)
             : 0;
 
-        // 上部分 X 轴的刻度/文字/标题放在“柱-矩阵间距”里
         const topXTickTextW = cfgTopX.tickValueShow
             ? topXTickLabels.reduce((m, s) => Math.max(m, PC.estTextWidth(s, cfgTopX.tickFontSize)), 0)
             : 0;
@@ -652,7 +637,6 @@
         const rowH = matrixH / nSets;
         const rowY = r => matrixTop + rowH * (r + 0.5);
 
-        /* ---------- 比例尺 ---------- */
         const topXScale = d3.scaleBand()
             .domain(list.map((_, i) => i))
             .range([matrixLeft, matrixRight]);
@@ -674,9 +658,6 @@
             return Math.max(lo, Math.min(hi, v));
         };
 
-        /* ============================================================
-           网格线（使用公共 PlotAxis.drawGrid）
-           ============================================================ */
         PlotAxis.drawGrid(svg, yScale, cfgTopY, {
             x: matrixLeft, y: topY, w: matrixW, h: baselineY - topY
         }, 'y', topYTicks);
@@ -703,9 +684,6 @@
             });
         }
 
-        /* ============================================================
-           上部分：交集柱状图
-           ============================================================ */
         const topG = svg.append('g').attr('class', 'upset-bars');
         const countWeight = p.countBold ? 'bold' : 'normal';
         const countStyle = p.countItalic ? 'italic' : 'normal';
@@ -747,7 +725,6 @@
                 .on('click', function () { showIntersectionModal(d, res.sets); });
         });
 
-        /* 上部分 X 轴（交集分类轴）：默认只画轴线 */
         const topXAxisFn = d3.axisBottom(topXScale);
         topXAxisFn.tickValues(list.map((_, i) => i));
         topXAxisFn.tickFormat(i => topXTickLabels[i] || '');
@@ -775,7 +752,6 @@
             });
         }
 
-        /* 上部分 Y 轴（交集大小数值轴） */
         if (p.topYAxisShow) {
             const isRight = p.topYAxisPos === 'right';
             const orientation = isRight ? 'right' : 'left';
@@ -808,9 +784,6 @@
             }
         }
 
-        /* ============================================================
-           下部分：轨道 + 点矩阵
-           ============================================================ */
         if (p.showTrack) {
             const trackG = svg.append('g').attr('class', 'upset-tracks');
             setOrder.forEach((oi, r) => {
@@ -852,16 +825,12 @@
             });
         });
 
-        /* ============================================================
-           下部分：集合大小条形图
-           ============================================================ */
         const setG = svg.append('g').attr('class', 'upset-sets');
         const barH = Math.max(2, rowH * p.setBarWidth);
 
         setOrder.forEach((oi, r) => {
             const y = rowY(r);
 
-            // 关闭“显示集合大小条形”时只保留集合名称：不画条形、数值，大小轴也不画
             if (!p.showSetBars) return;
 
             const v = clampToDomain(res.setSizes[oi], setXDomain);
@@ -879,7 +848,7 @@
             }
 
             if (p.showSetValues) {
-                // 数值贴在柱子左侧末端、垂直居中
+
                 setG.append('text')
                     .attr('x', barLeft - 3)
                     .attr('y', y)
@@ -888,12 +857,11 @@
                     .attr('font-size', p.setValueFontSize)
                     .attr('font-weight', p.setValueBold ? 'bold' : 'normal')
                     .attr('font-style', p.setValueItalic ? 'italic' : 'normal')
-                    .attr('fill', '#666')
+                    .attr('fill', '#000000')
                     .text(String(res.setSizes[oi]));
             }
         });
 
-        /* 下部分 X 轴（集合大小数值轴） */
         if (showSizeAxis) {
             const setXAxisFn = d3.axisBottom(setXScale);
             if (setXTicks.length) setXAxisFn.tickValues(setXTicks);
@@ -908,7 +876,6 @@
             });
             PlotAxis.applyAxis(setXAxisG, cfgSetX, 'bottom');
 
-            // 轴线向右延伸到集合名轴，和集合名轴在左下角连成一个整体
             setXAxisG.select('.domain').attr('d', `M${barStartX},0.5H${nameAxisX}`);
 
             if (cfgSetX.titleShow && cfgSetX.titleContent) {
@@ -923,7 +890,6 @@
             }
         }
 
-        /* 下部分 Y 轴（集合名轴）：轴线在名称左侧，文字在轴线右侧 */
         if (p.setAxisShowY) {
             const nameAxisFn = d3.axisLeft(nameScale);
             nameAxisFn.tickValues(setOrder.map((_, r) => r));
@@ -935,11 +901,9 @@
             nameAxisG.selectAll('.tick').attr('transform', d => `translate(0,${Math.round(rowY(d)) + 0.5})`);
             PlotAxis.applyAxis(nameAxisG, cfgSetY, 'left');
 
-            // 轴线向下延伸到集合大小轴（形成左下角连接），不与上面的交集轴对齐
             const axisEndY = showSizeAxis ? axisY : matrixBottom;
             nameAxisG.select('.domain').attr('d', `M0.5,${matrixTop}V${axisEndY}`);
 
-            // 集合名轴的标题（可选）放在名称列上方
             if (cfgSetY.titleShow && cfgSetY.titleContent) {
                 axisTitle(svg, {
                     x: nameAxisX + (namesInside ? 1 : -1) * nameArea / 2,
@@ -952,9 +916,6 @@
             }
         }
 
-        /* ============================================================
-           绘图区边框与参考线（两套坐标轴各自控制）
-           ============================================================ */
         PlotAxis.drawFrameAndRefLines(svg, {
             plotX: matrixLeft, plotY: topY,
             plotW: matrixW, plotH: baselineY - topY,

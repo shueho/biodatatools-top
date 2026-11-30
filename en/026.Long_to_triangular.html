@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Long List to Lower Triangular Matrix - BioDataTools</title>
+    <meta name="description" content="Convert three-column data (Item1-Item2-Value) into a lower triangular matrix with order adjustment and subset selection.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/026.Long_to_triangular.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/026.Long_to_triangular.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/026.Long_to_triangular.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/026.Long_to_triangular.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Long List to Lower Triangular Matrix - BioDataTools">
+    <meta property="og:description" content="Convert three-column data (Item1-Item2-Value) into a lower triangular matrix with order adjustment and subset selection.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/026.Long_to_triangular.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -421,8 +432,8 @@
 
             function exportAll() {
                 if (!matrixData || !longData) { showMsg(resultMsg, 'No data to export', 'error'); return; }
-                const matrixText = matrixToText(matrixData, ',');
-                const longText = longToText(longData, ',');
+                const matrixText = bdtTsvToCsv(matrixToText(matrixData, '\t'));
+                const longText = bdtTsvToCsv(longToText(longData, '\t'));
                 const content = `=== Matrix ===\n${matrixText}\n\n=== Long Format ===\n${longText}`;
                 downloadFile(content, 'matrix_and_long.csv');
                 showMsg(resultMsg, 'Export successful', 'success');

@@ -1,47 +1,23 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expasy Protparam Batch Calculator (Protein Physicochemical Properties) - BioDataTools</title>
+    <meta name="description" content="Import protein/amino acid sequences and batch-calculate all parameters available from Expasy Protparam.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/007.Protparam.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/007.Protparam.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/007.Protparam.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/007.Protparam.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Expasy Protparam Batch Calculator (Protein Physicochemical Properties) - BioDataTools">
+    <meta property="og:description" content="Import protein/amino acid sequences and batch-calculate all parameters available from Expasy Protparam.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/007.Protparam.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-            min-width: 800px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px 12px;
-            text-align: center;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        th {
-            background: #f7f9fc;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            font-size: 13px;
-            padding: 6px 8px;
-        }
-        th span.en {
-            font-size: 11px;
-            font-weight: normal;
-            color: #555;
-            display: block;
-            margin-top: 2px;
-        }
-        .seq-name-col {
-            text-align: left;
-            white-space: normal;
-            word-break: break-word;
-            min-width: 180px;
-        }
         .flex-btns {
             display: flex;
             flex-wrap: wrap;
@@ -91,7 +67,7 @@
             </div>
 
             <h4>1. Protein Parameter Summary Table</h4>
-            <div class="table-container">
+            <div class="table-container table-compact">
                 <table id="summaryTable">
                     <thead id="summaryHeader"></thead>
                     <tbody id="summaryBody"></tbody>
@@ -99,7 +75,7 @@
             </div>
 
             <h4 style="margin-top:20px;">2. Amino Acid Composition Frequency Matrix (20 Standard Amino Acids)</h4>
-            <div class="table-container">
+            <div class="table-container table-compact">
                 <table id="matrixTable">
                     <thead id="matrixHeader"></thead>
                     <tbody id="matrixBody"></tbody>
@@ -465,7 +441,7 @@
             summaryHeader.innerHTML = '<tr>' + headers.map(h => `<th>${h.cn}<span class="en">${h.en}</span></th>`).join('') + '</tr>';
             summaryBody.innerHTML = '';
             for (let r of allResults) {
-                if (r.error) { summaryBody.innerHTML += '<table><td colspan="19" style="color:red;">Calculation error</td></tr>'; continue; }
+                if (r.error) { summaryBody.innerHTML += '<tr><td colspan="19" style="color:red;">Calculation error</td></tr>'; continue; }
                 let stability = r.instability < 40 ? 'stable' : 'unstable';
                 let instDisplay = r.instability.toFixed(2) + r.instabilityNote;
                 const hasNoAbsorb = (r.counts.W || 0) + (r.counts.Y || 0) + (r.counts.C || 0) === 0;
@@ -557,7 +533,7 @@
                 }
                 let mwAtomDisplay = (r.MW_atom !== null) ? r.MW_atom.toFixed(3) : 'Undetermined';
                 rows.push([
-                    `"${r.name.replace(/"/g,'""')}"`, r.length, r.MW_residue.toFixed(3), `"${r.formula}"`, r.pI.toFixed(2),
+                    r.name, r.length, r.MW_residue.toFixed(3), r.formula, r.pI.toFixed(2),
                     r.pos, r.neg, extCystine, a01Cystine, extReduced, a01Reduced,
                     r.halfLife ? r.halfLife.mammalian : 'N/A', r.halfLife ? r.halfLife.yeast : 'N/A', r.halfLife ? r.halfLife.ecoli : 'N/A',
                     instabilityValue, stability, r.aliphatic.toFixed(2), r.gravy.toFixed(4),
@@ -570,26 +546,26 @@
             let rows = [['Sequence Name', ...STANDARD_AAS]];
             for (let r of allResults) {
                 if (r.error) continue;
-                rows.push([`"${r.name.replace(/"/g,'""')}"`, ...STANDARD_AAS.map(aa => r.counts[aa]||0)]);
+                rows.push([r.name, ...STANDARD_AAS.map(aa => r.counts[aa]||0)]);
             }
             return rows.map(row => row.join('\t')).join('\n');
         }
 
         copySummary.addEventListener('click', () => { navigator.clipboard.writeText(getSummaryCSV()); window.showToast('Summary table copied'); });
         downloadSummary.addEventListener('click', () => {
-            let tsv = '\uFEFF' + getSummaryCSV();
+            let csv = '\uFEFF' + bdtTsvToCsv(getSummaryCSV());
             let a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([tsv], {type: 'text/tab-separated-values;charset=utf-8;'}));
-            a.download = 'protparam_summary.tsv';
+            a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
+            a.download = 'protparam_summary.csv';
             a.click();
             URL.revokeObjectURL(a.href);
         });
         copyMatrix.addEventListener('click', () => { navigator.clipboard.writeText(getMatrixCSV()); window.showToast('Frequency matrix copied'); });
         downloadMatrix.addEventListener('click', () => {
-            let tsv = '\uFEFF' + getMatrixCSV();
+            let csv = '\uFEFF' + bdtTsvToCsv(getMatrixCSV());
             let a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([tsv], {type: 'text/tab-separated-values;charset=utf-8;'}));
-            a.download = 'aa_matrix.tsv';
+            a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
+            a.download = 'aa_matrix.csv';
             a.click();
             URL.revokeObjectURL(a.href);
         });

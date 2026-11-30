@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taxonomy Format Converter - BioDataTools</title>
+    <meta name="description" content="Convert between single-column taxonomy strings (d__Bacteria;p__Proteobacteria;...) and multi-column rank tables (Domain, Kingdom, Phylum...).">
+    <link rel="canonical" href="https://www.biodatatools.top/en/038.Taxonomy_format_converter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/038.Taxonomy_format_converter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/038.Taxonomy_format_converter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/038.Taxonomy_format_converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Taxonomy Format Converter - BioDataTools">
+    <meta property="og:description" content="Convert between single-column taxonomy strings (d__Bacteria;p__Proteobacteria;...) and multi-column rank tables (Domain, Kingdom, Phylum...).">
+    <meta property="og:url" content="https://www.biodatatools.top/en/038.Taxonomy_format_converter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -761,7 +772,7 @@
                 const text = getResultTSV();
                 if (!text) { showMsg(resultMsg, '❌ No result to copy', 'error'); return; }
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + text).then(() => {
+                    navigator.clipboard.writeText(text).then(() => {
                         showMsg(resultMsg, '✅ Result copied', 'success');
                         toast('Copied');
                     }).catch(() => fallbackCopy(text));
@@ -772,7 +783,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 ta.style.position = 'fixed';
                 ta.style.left = '-9999px';
                 document.body.appendChild(ta);
@@ -790,7 +801,7 @@
             function exportResult() {
                 const text = getResultTSV();
                 if (!text) { showMsg(resultMsg, '❌ No result to export', 'error'); return; }
-                const csv = text.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csv = bdtTsvToCsv(text);
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

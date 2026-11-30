@@ -207,6 +207,12 @@ function refreshTrackList(container) {
           <div class="param-item"><label>${I.t('featureLineGap')}</label>
             <input type="number" data-tprop="featureLineGap" data-tid="${t.id}" value="${t.featureLineGap||0}" min="0" max="80" step="1"
                    title="${I.t('featureLineGapHint')}"></div>
+          <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="featureArrow" data-tid="${t.id}" ${t.featureArrow?'checked':''}> ${I.t('featureArrow')}</label></div>
+          ${t.featureArrow ? `
+            <div class="param-item"><label>${I.t('featureArrowSize')}</label>
+              <input type="number" data-tprop="featureArrowSize" data-tid="${t.id}" value="${t.featureArrowSize>0?t.featureArrowSize:''}" min="1" max="200" step="1"
+                     placeholder="auto" title="${I.t('featureArrowSizeHint')}"></div>
+          ` : ''}
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="featureBaselineRect" data-tid="${t.id}" ${t.featureBaselineRect?'checked':''}> ${I.t('featureBaselineRect')}</label></div>
           ${t.featureBaselineRect ? `
             <div class="param-item"><label>${I.t('featureBaselineRectHeight')}</label>
@@ -662,6 +668,8 @@ function refreshTrackList(container) {
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="bubbleBgShow" data-tid="${t.id}" ${t.bubbleBgShow?'checked':''}> ${I.t('bubbleBgShow')}</label></div>
           <div class="param-item"><label>${I.t('bubbleBgColor')}</label><input type="color" data-tprop="bubbleBgColor" data-tid="${t.id}" value="${t.bubbleBgColor||'#f0f4f8'}"></div>
           <div class="param-item"><label>${I.t('bubbleBgOpacity')}</label><input type="number" data-tprop="bubbleBgOpacity" data-tid="${t.id}" value="${t.bubbleBgOpacity!=null?t.bubbleBgOpacity:0.6}" min="0" max="1" step="0.05"></div>
+          <div class="param-item"><label>${I.t('bubbleBgBorderWidth')}</label><input type="number" data-tprop="bubbleBgBorderWidth" data-tid="${t.id}" value="${t.bubbleBgBorderWidth!=null?t.bubbleBgBorderWidth:0}" min="0" max="12" step="0.5" placeholder="0"></div>
+          <div class="param-item"><label>${I.t('bubbleBgBorderColor')}</label><input type="color" data-tprop="bubbleBgBorderColor" data-tid="${t.id}" value="${t.bubbleBgBorderColor||'#b9c6d2'}"></div>
         </div>
         ${subTitle(I.t('multiheatmapColLabelsTitle'))}
         <div class="param-grid cols-4">
@@ -708,7 +716,7 @@ function refreshTrackList(container) {
               <option value="" ${!t.connectColorColumn?'selected':''}>${I.t('connectColorUniform')}</option>
               ${colorColOpts}
             </select></div>
-          <div class="param-item"><label>${I.t('trackTrackLength')}</label><input type="number" data-tprop="width" data-tid="${t.id}" value="${t.width||80}" min="10" max="400"></div>
+          <div class="param-item"><label>${I.t('trackTrackLength')}</label><input type="number" data-tprop="width" data-tid="${t.id}" value="${t.width||200}" min="10" max="400"></div>
           <div class="param-item"><label>${I.t('trackLineWidth')}</label><input type="number" data-tprop="lineWidth" data-tid="${t.id}" value="${t.lineWidth||1}" min="0.1" max="10" step="0.1"></div>
           <div class="param-item"><label>${I.t('trackLineOpacity')}</label><input type="number" data-tprop="lineOpacity" data-tid="${t.id}" value="${t.lineOpacity!=null?t.lineOpacity:0.6}" min="0" max="1" step="0.05"></div>
           <div class="param-item"><label>${I.t('trackLineStyle')}</label>
@@ -835,6 +843,7 @@ function refreshTrackList(container) {
           || prop === 'textOrientation' || prop === 'showText' || prop === 'legendOrientation'
           || prop === 'bubbleSizeMode' || prop === 'bubbleBgShow'
           || prop === 'featureInputMode' || prop === 'featureBaselineRect'
+          || prop === 'featureArrow'
           || prop === 'geneInputMode' || prop === 'geneOutlineMode' || prop === 'geneColumn') {
         setTimeout(() => refreshTrackList(container), 0);
       }
@@ -1510,6 +1519,8 @@ function bindTrackCommonControls(container) {
   const sync = () => {
     container.querySelector('#tcLegendTitleShow').checked = tc.legendTitleShow;
     container.querySelector('#tcLegendMaxPerRow').value = tc.legendMaxPerRow;
+    const colInp = container.querySelector('#tcLegendColumns');
+    if (colInp) colInp.value = tc.legendColumns != null ? tc.legendColumns : 0;
     container.querySelector('#tcLegendScale').value = tc.legendScale;
     container.querySelector('#tcTrackNameShow').checked = tc.trackNameShow;
     container.querySelector('#tcTrackNameFontSize').value = tc.trackNameFontSize;
@@ -1523,19 +1534,30 @@ function bindTrackCommonControls(container) {
   };
   sync();
 
-  const bind = (id, prop, type) => {
+  const bind = (id, prop, type, opts) => {
     container.querySelector('#' + id)?.addEventListener('input', e => {
       let v;
       if (type === 'bool') v = e.target.checked;
       else if (type === 'num') v = Number(e.target.value);
       else v = e.target.value;
       tc[prop] = v;
+      // 图例的列数/每行项数/缩放都会改变图例框尺寸：先解除手动拖动留下的固定位置，
+      // 否则新尺寸会按旧坐标重叠，而且新的列数排布也看不出效果。
+      if (opts && opts.resetLegends && global.TreeTracks && global.TreeTracks.resetLegendPins) {
+        global.TreeTracks.resetLegendPins();
+      }
       global.TreeRenderer.draw();
     });
   };
   bind('tcLegendTitleShow', 'legendTitleShow', 'bool');
-  bind('tcLegendMaxPerRow', 'legendMaxPerRow', 'num');
-  bind('tcLegendScale', 'legendScale', 'num');
+  bind('tcLegendMaxPerRow', 'legendMaxPerRow', 'num', { resetLegends: true });
+  bind('tcLegendColumns', 'legendColumns', 'num', { resetLegends: true });
+  bind('tcLegendScale', 'legendScale', 'num', { resetLegends: true });
+  container.querySelector('#tcLegendResetBtn')?.addEventListener('click', e => {
+    e.preventDefault();
+    if (global.TreeTracks && global.TreeTracks.resetLegendPins) global.TreeTracks.resetLegendPins();
+    global.TreeRenderer.draw();
+  });
   bind('tcTrackNameShow', 'trackNameShow', 'bool');
   bind('tcTrackNameFontSize', 'trackNameFontSize', 'num');
   bind('tcTrackNameBold', 'trackNameBold', 'bool');
@@ -1645,8 +1667,11 @@ function renderDatasetsPanel(container) {
       <div class="param-grid cols-4">
         <div class="param-item"><label class="mini-check"><input type="checkbox" id="tcLegendTitleShow" checked> ${I.t('trackLegendTitleShow')}</label></div>
         <div class="param-item"><label>${I.t('trackLegendMaxPerRow')}</label><input id="tcLegendMaxPerRow" type="number" min="0" max="20" value="0" placeholder="0"></div>
+        <div class="param-item"><label>${I.t('trackLegendColumns')}</label><input id="tcLegendColumns" type="number" min="0" max="10" value="0" placeholder="0"></div>
         <div class="param-item"><label>${I.t('trackLegendScale')}</label><input id="tcLegendScale" type="number" min="0.3" max="50" step="0.1" value="1"></div>
+        <div class="param-item"><label>&nbsp;</label><button class="btn btn-outline" id="tcLegendResetBtn" type="button" style="padding:4px 10px;">${I.t('legendResetBtn')}</button></div>
       </div>
+      <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('legendDragHint')}</div>
       <div class="style-box" style="margin-top:8px;">
         <div class="style-box-title">${I.t('styleBoxLegendTitle')}</div>
         <div data-legend-title-host></div>

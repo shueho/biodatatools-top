@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Domain/Motif Position Info Merger - BioDataTools</title>
+    <meta name="description" content="Merge multiple annotation records of the same ID into one row, generating expressions (e.g. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/042.Domain_annotation_merger.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/042.Domain_annotation_merger.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/042.Domain_annotation_merger.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/042.Domain_annotation_merger.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Domain/Motif Position Info Merger - BioDataTools">
+    <meta property="og:description" content="Merge multiple annotation records of the same ID into one row, generating expressions (e.g. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/042.Domain_annotation_merger.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -565,16 +576,16 @@
             }
             function downloadResult() {
                 if (!currentResultText) { showMsg(resultMsg, '❌ Nothing to download', 'error'); return; }
-                const blob = new Blob(['\uFEFF' + currentResultText], { type: 'text/tab-separated-values;charset=utf-8' });
+                const blob = new Blob(['\uFEFF' + bdtTsvToCsv(currentResultText)], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'domain_annotations.tsv';
+                a.download = 'domain_annotations.csv';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                showMsg(resultMsg, '✅ Downloaded domain_annotations.tsv', 'success');
+                showMsg(resultMsg, '✅ Downloaded domain_annotations.csv', 'success');
                 toast('Downloaded');
             }
 

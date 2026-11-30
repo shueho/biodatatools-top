@@ -80,7 +80,6 @@ groupColorNonSig: EN ? 'Also use group colors for non-significant group points' 
 #transformPanelContainer .vt-row:first-of-type { margin-top: 0; }
 #transformPanelContainer .vt-base-item { min-width: 110px; }
 
-
 `;
         document.head.appendChild(s);
     }
@@ -335,21 +334,9 @@ groupColorNonSig: false,
     }
 
     function refreshAxisPanel(app) {
-        const panel = app.$('axisPanelContainer');
-        if (!panel) return;
-        PlotAxis.render(panel, {
-            state: app.state.axis,
+        PlotAxis.renderFor(app, {
             direction: 'vertical',
-            axisTypes: { x: 'numeric', y: 'numeric' },
-            onGlobalFontChange: () => { if (app.state.currentSvg) app.drawChart(); },
-            onChange: () => { if (app.state.currentSvg) app.drawChart(); },
-            onDirectionChange: () => { if (app.state.currentSvg) app.drawChart(); }
-        });
-        const dir = panel.querySelector('.axis-direction-block');
-        if (dir) dir.style.display = 'none';
-        ['x', 'y'].forEach(k => {
-            const input = panel.querySelector('.ax-' + k + '-title');
-            if (input) input.addEventListener('input', () => { app.state.axis[k].titleEdited = true; });
+            axisTypes: { x: 'numeric', y: 'numeric' }
         });
     }
 
@@ -1099,7 +1086,7 @@ v.groupColorNonSig = qc('.vp-group-color-nonsig', v.groupColorNonSig);
                 .attr('font-size', axisCfg.x.titleFontSize)
                 .attr('font-weight', axisCfg.x.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.x.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axisCfg.x.titleContent);
         }
         if (axisCfg.y.titleShow && axisCfg.y.titleContent) {
@@ -1109,7 +1096,7 @@ v.groupColorNonSig = qc('.vp-group-color-nonsig', v.groupColorNonSig);
                 .attr('font-size', axisCfg.y.titleFontSize)
                 .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axisCfg.y.titleContent);
         }
 

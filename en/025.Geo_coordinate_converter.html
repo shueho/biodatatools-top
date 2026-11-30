@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coordinate Format Converter - BioDataTools</title>
+    <meta name="description" content="Convert between Decimal Degrees and Degrees/Minutes/Seconds (DMS) formats for geographic coordinates.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/025.Geo_coordinate_converter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/025.Geo_coordinate_converter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/025.Geo_coordinate_converter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/025.Geo_coordinate_converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Coordinate Format Converter - BioDataTools">
+    <meta property="og:description" content="Convert between Decimal Degrees and Degrees/Minutes/Seconds (DMS) formats for geographic coordinates.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/025.Geo_coordinate_converter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -107,7 +118,8 @@
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>
-    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/footer-en.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
 
     <script>
         (function() {
@@ -400,11 +412,11 @@
                     showMsg(resultMsg, 'No results to copy', 'error');
                     return;
                 }
-                let lines = ['#\tOriginal Lon\tOriginal Lat\tConverted Lon\tConverted Lat'];
+                const rows = [['#','Original Lon','Original Lat','Converted Lon','Converted Lat']];
                 window._resultData.forEach(r => {
-                    lines.push(`${r.index}\t${r.lon}\t${r.lat}\t${r.lonOut}\t${r.latOut}`);
+                    rows.push([r.index, r.lon, r.lat, r.lonOut, r.latOut]);
                 });
-                const text = lines.join('\n');
+                const text = bdtToTSV(rows);
                 if (navigator.clipboard && window.isSecureContext) {
                     navigator.clipboard.writeText(text).then(() => {
                         showMsg(resultMsg, 'Copied', 'success');
@@ -431,11 +443,11 @@
                     showMsg(resultMsg, 'No results to export', 'error');
                     return;
                 }
-                let lines = ['Index,Original Lon,Original Lat,Converted Lon,Converted Lat'];
+                const rows = [['Index','Original Lon','Original Lat','Converted Lon','Converted Lat']];
                 window._resultData.forEach(r => {
-                    lines.push(`"${r.index}","${r.lon}","${r.lat}","${r.lonOut}","${r.latOut}"`);
+                    rows.push([r.index, r.lon, r.lat, r.lonOut, r.latOut]);
                 });
-                const content = '\uFEFF' + lines.join('\n');
+                const content = '\uFEFF' + bdtToCSV(rows);
                 const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

@@ -19,11 +19,9 @@
 
     <div id="importPanel"></div>
 
-    <!-- Step 2 -->
     <div class="step-card">
         <div class="step-title">Step 2: Select analysis columns and correlation type</div>
 
-        <!-- Matrix mode switch (top, bold, highlighted) -->
         <div class="param-panel" style="background:#fffbe6;border:2px solid #f59e0b;margin-bottom:14px;">
             <label style="font-size:15px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:10px;cursor:pointer;">
                 <input type="checkbox" id="inputIsMatrix" style="width:18px;height:18px;">
@@ -74,7 +72,6 @@
         </div>
     </div>
 
-    <!-- Step 3 -->
     <div class="step-card">
         <div class="step-title">Step 3: Select palette and colors</div>
 
@@ -92,7 +89,7 @@
             <div class="param-panel-title">Preset continuous palette</div>
             <div id="paletteDropdownContainer"></div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#666;">Preview:</span>
+                <span style="font-size:12px;color:#000;">Preview:</span>
                 <div id="colorPreview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
             </div>
         </div>
@@ -104,7 +101,7 @@
                 <label>High color <input type="color" id="custom2High" value="#d73027"></label>
             </div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#666;">Preview:</span>
+                <span style="font-size:12px;color:#000;">Preview:</span>
                 <div id="custom2Preview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
             </div>
         </div>
@@ -117,13 +114,12 @@
                 <label>High color <input type="color" id="custom3High" value="#d73027"></label>
             </div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#666;">Preview:</span>
+                <span style="font-size:12px;color:#000;">Preview:</span>
                 <div id="custom3Preview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
             </div>
         </div>
     </div>
 
-    <!-- Step 4 -->
     <div class="step-card">
         <div class="step-title">Step 4: Plot settings</div>
 
@@ -145,7 +141,6 @@
         <div id="msgTip3" class="tip-text"></div>
     </div>
 
-    <!-- Step 5 -->
     <div class="step-card">
         <div class="step-title">Step 5: Preview &amp; export</div>
         <div class="result-toolbar">
@@ -162,21 +157,6 @@
 
 <div id="common-footer"></div>
 
-<script src="../COMMON/script/plot-bootstrap.js"></script>
-<script src="../COMMON/script/plot-header.js"></script>
-<script src="../COMMON/script/plot-footer-en.js"></script>
-<script src="../COMMON/donate-widget-left.js"></script>
-
-<script src="../COMMON/script/plot-common.js"></script>
-<script src="../COMMON/script/plot-continuous-palette.js"></script>
-<script src="../COMMON/script/plot-color-bar.js"></script>
-<script src="../COMMON/script/plot-axis.js"></script>
-<script src="../COMMON/script/stat-common.js"></script>
-<script src="../COMMON/script/plot-canvas.js"></script>
-<script src="../COMMON/script/plot-i18n.js"></script>
-<script src="../COMMON/script/plot-app.js"></script>
-<script src="../COMMON/script/plot-mini-preview.js"></script>
-<script src="../COMMON/script/heatmap-common.js"></script>
-<script src="../COMMON/script/022.js"></script>
+    <script src="../COMMON/script/plot-page.js" data-page="022"></script>
 </body>
 </html>

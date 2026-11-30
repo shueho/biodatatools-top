@@ -481,7 +481,7 @@ function layoutRadial() {
   const innerBase = getRadialInnerBase();
   const maxR = 285 * (st.scaleH || 1);
   const maxD = Math.max(T.maxDepth(C.getRoot()), .01);
-  const openGap = Math.max(0, 360 - (st.arc || 348));
+  const openGap = Math.max(0, 360 - (st.arc || 335));
   const start = st.rotation + openGap / 2;
   const span = 360 - openGap;
   const units = [];

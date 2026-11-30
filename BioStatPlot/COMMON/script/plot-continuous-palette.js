@@ -1,7 +1,3 @@
-/* ============================================================
-   BioDataTools 连续色板下拉组件
-   全局名：ContinuousPalette（别名 ContPalette）
-   ============================================================ */
 (function (global) {
     'use strict';
 
@@ -212,11 +208,6 @@
         return global.d3.scaleSequential(interp).domain([min, max]).clamp(true);
     }
 
-    /* ============================================================
-       色条绘制
-       tickSide = 'left'  → 纵向：刻度在左；横向：刻度在上
-       tickSide = 'right' → 纵向：刻度在右；横向：刻度在下
-       ============================================================ */
     let _gradCounter = 0;
 
     function drawColorBar(svg, opts) {
@@ -257,7 +248,7 @@
         const offset = cfg.offset;
         const scale = Math.max(0.3, Math.min(3, cfg.scale || 1));
 
-        const tickLen = 4;   /* 统一在函数作用域，标题和刻度都会用到 */
+        const tickLen = 4;
 
         const g = svg.append('g')
             .attr('class', 'continuous-colorbar')
@@ -265,7 +256,6 @@
             .attr('transform',
                 'translate(' + (x + offset.dx) + ',' + (y + offset.dy) + ') scale(' + scale + ')');
 
-        /* 渐变 */
         const gradId = 'ctp-grad-' + (++_gradCounter);
         const defs = svg.append('defs');
         const grad = defs.append('linearGradient').attr('id', gradId);
@@ -280,7 +270,6 @@
                 .attr('stop-color', c);
         });
 
-        /* 色条本体 */
         g.append('rect')
             .attr('x', 0).attr('y', 0)
             .attr('width', barW).attr('height', barH)
@@ -288,7 +277,6 @@
             .attr('stroke', '#ccc')
             .attr('stroke-width', 0.5);
 
-        /* 标题：跟随刻度方向锚定 */
         if (title) {
             if (isH) {
                 const titleY = (tickSide === 'left') ? (barH + tickLen + 22) : (-tickLen - 14);
@@ -300,10 +288,10 @@
                     .attr('font-size', titleFS)
                     .attr('font-weight', titleBold ? 'bold' : 'normal')
                     .attr('font-style', titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(title);
             } else {
-                /* 纵向：无论刻度在左还是在右，标题始终左对齐到色条左上方 */
+
                 g.append('text')
                     .attr('x', -tickLen - 2)
                     .attr('y', -8)
@@ -312,7 +300,7 @@
                     .attr('font-size', titleFS)
                     .attr('font-weight', titleBold ? 'bold' : 'normal')
                     .attr('font-style', titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(title);
             }
 
@@ -327,7 +315,6 @@
             return Number(v).toFixed(decimals);
         }
 
-        /* 刻度 */
         if (showLabels) {
             ticks.forEach(function (t) {
                 if (!isFinite(t)) return;
@@ -354,7 +341,7 @@
                         .attr('font-size', labelFS)
                         .attr('font-weight', labelBold ? 'bold' : 'normal')
                         .attr('font-style', labelItalic ? 'italic' : 'normal')
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(fmtVal(t));
                 } else {
                     const isLeft = (tickSide === 'left');
@@ -376,20 +363,18 @@
                         .attr('font-size', labelFS)
                         .attr('font-weight', labelBold ? 'bold' : 'normal')
                         .attr('font-style', labelItalic ? 'italic' : 'normal')
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(fmtVal(t));
                 }
             });
         }
 
-        /* 透明命中区 */
         g.append('rect')
             .attr('x', -60).attr('y', -30)
             .attr('width', barW + 120).attr('height', barH + 70)
             .attr('fill', 'transparent')
             .attr('pointer-events', 'all');
 
-        /* 拖动 */
         let dragging = false, sx = 0, sy = 0;
         g.style('cursor', 'move');
 
@@ -417,7 +402,6 @@
             });
         g.call(drag);
 
-        /* 滚轮缩放 */
         g.on('wheel', function (ev) {
             ev.preventDefault();
             ev.stopPropagation();

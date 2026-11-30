@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSCU Calculator - BioDataTools</title>
+    <meta name="description" content="Relative Synonymous Codon Usage (RSCU) calculation. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/002.RSCU.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/002.RSCU.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/002.RSCU.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/002.RSCU.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="RSCU Calculator - BioDataTools">
+    <meta property="og:description" content="Relative Synonymous Codon Usage (RSCU) calculation. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/002.RSCU.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -91,7 +102,6 @@
 
     <script>
         window.headerConfig = {
-            //author: 'Author: 地上飞猪',
             bilibiliUrl: 'https://www.bilibili.com/video/BV1kYJL6eEnF',
             bilibiliText: 'Tutorial video for this tool',
         };
@@ -417,10 +427,11 @@
 
         function exportToCSV(){
             if(exportData.length === 0) return;
-            let csv = "\ufeffGene,Codon,Amino acid (1-letter),Amino acid (3-letter),Frequency,RSCU value\n";
-            exportData.forEach(item=>{
-                csv += `${item.gene},${item.codon},${item.aaOne},${item.aaThree},${item.frequency},${item.rscu}\n`;
+            const rows = [["Gene","Codon","Amino acid (1-letter)","Amino acid (3-letter)","Frequency","RSCU value"]];
+            exportData.forEach(item => {
+                rows.push([item.gene, item.codon, item.aaOne, item.aaThree, item.frequency, item.rscu]);
             });
+            const csv = "\ufeff" + bdtToCSV(rows);
             const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -436,11 +447,12 @@ function copyResultToClipboard() {
         window.showToast('❌ No results to copy');
         return;
     }
-    let csv = "\ufeffGene,Codon,Amino acid (1-letter),Amino acid (3-letter),Frequency,RSCU value\n";
+    const rows = [["Gene","Codon","Amino acid (1-letter)","Amino acid (3-letter)","Frequency","RSCU value"]];
     exportData.forEach(item => {
-        csv += `${item.gene},${item.codon},${item.aaOne},${item.aaThree},${item.frequency},${item.rscu}\n`;
+        rows.push([item.gene, item.codon, item.aaOne, item.aaThree, item.frequency, item.rscu]);
     });
-    navigator.clipboard.writeText(csv).then(() => {
+    const tsv = bdtToTSV(rows);
+    navigator.clipboard.writeText(tsv).then(() => {
         window.showToast('✅ Results copied to clipboard');
     }).catch(() => {
         window.showToast('❌ Copy failed, please copy manually');

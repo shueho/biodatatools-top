@@ -1,6 +1,3 @@
-/* ============================================================
-   BioDataTools 热图公共模块
-   ============================================================ */
 (function (global) {
     'use strict';
 
@@ -78,7 +75,6 @@
     };
     function T() { return I18N[getLang()] || I18N.zh; }
 
-    /* ---------- 基础统计 ---------- */
     function mean(arr) {
         let s = 0;
         for (let i = 0; i < arr.length; i++) s += arr[i];
@@ -312,7 +308,7 @@
         if (p < 0.001) return '<0.001';
         return p.toFixed(3);
     }
-    /* 支持小数位数参数，默认 2 */
+
     function formatR(r, decimals) {
         if (!isFinite(r)) return 'NA';
         const dec = (decimals != null && isFinite(decimals)) ? Math.max(0, Math.min(6, decimals)) : 2;
@@ -326,13 +322,13 @@
         return '#f0f0f0';
     }
     function textColorOn(bg) {
-        if (!bg || bg === 'none' || bg === 'transparent') return '#333';
+        if (!bg || bg === 'none' || bg === 'transparent') return '#000000';
         let h = String(bg).replace('#', '');
         if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
         const n = parseInt(h, 16);
-        if (!isFinite(n)) return '#333';
+        if (!isFinite(n)) return '#000000';
         const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-        return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#333' : '#fff';
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#000000' : '#fff';
     }
 
     function renderCorrTable(container, opts) {
@@ -455,7 +451,7 @@
         let el;
         if (state.paletteMode === 'preset') el = app.$('colorPreview');
         else if (state.paletteMode === 'custom2') el = app.$('custom2Preview');
-        else el = app.$('custom3Preview');        
+        else el = app.$('custom3Preview');
         if (el) el.style.background = grad;
     }
 
@@ -473,7 +469,7 @@
                 shapeStrokeW: 0,
                 shapeStrokeColor: '#ffffff',
                 cellStrokeW: 1,
-                cellStrokeColor: '#858585',
+                cellStrokeColor: '#ffffff',
                 markFontSize: 12,
                 markDecimals: 3,
                 markBold: false,
@@ -1101,7 +1097,7 @@
                     .attr('text-anchor', 'end')
                     .attr('dominant-baseline', 'middle')
                     .attr('font-size', fs).attr('font-weight', fw).attr('font-style', fst)
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(labels[i]);
                 if (lb.rotLeft) t.attr('transform', 'rotate(' + lb.rotLeft + ',' + cx + ',' + cy + ')');
             }
@@ -1113,7 +1109,7 @@
                     .attr('text-anchor', 'start')
                     .attr('dominant-baseline', 'middle')
                     .attr('font-size', fs).attr('font-weight', fw).attr('font-style', fst)
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(labels[i]);
                 if (lb.rotRight) t.attr('transform', 'rotate(' + lb.rotRight + ',' + cx + ',' + cy + ')');
             }
@@ -1128,7 +1124,7 @@
                     .attr('text-anchor', 'start')
                     .attr('dominant-baseline', 'middle')
                     .attr('font-size', fs).attr('font-weight', fw).attr('font-style', fst)
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(labels[j]);
                 if (lb.rotTop) t.attr('transform', 'rotate(' + lb.rotTop + ',' + cx + ',' + cy + ')');
             }
@@ -1140,7 +1136,7 @@
                     .attr('text-anchor', 'end')
                     .attr('dominant-baseline', 'middle')
                     .attr('font-size', fs).attr('font-weight', fw).attr('font-style', fst)
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(labels[j]);
                 if (lb.rotBottom) t.attr('transform', 'rotate(' + lb.rotBottom + ',' + cx + ',' + cy + ')');
             }

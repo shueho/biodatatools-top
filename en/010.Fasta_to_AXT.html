@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Batch FASTA to AXT Conversion - BioDataTools</title>
+    <meta name="description" content="Convert aligned FASTA files or text into AXT pairwise alignment format. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/010.Fasta_to_AXT.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/010.Fasta_to_AXT.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/010.Fasta_to_AXT.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/010.Fasta_to_AXT.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Batch FASTA to AXT Conversion - BioDataTools">
+    <meta property="og:description" content="Convert aligned FASTA files or text into AXT pairwise alignment format. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/010.Fasta_to_AXT.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -56,7 +67,7 @@
                 <div class="file-list" id="fileList"></div>
                 <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
                     <span id="fileCount">Total 0 FASTA files</span>
-                    <button class="btn btn-sm" id="clearFilesBtn" style="margin-left:12px; background:#dc3545;">Clear</button>
+                    <button class="btn btn-sm btn-del" id="clearFilesBtn" style="margin-left:12px;">Clear</button>
                 </div>
             </div>
         </div>
@@ -98,9 +109,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>

@@ -214,7 +214,7 @@
                             .attr('font-size', p.scaleFontSize)
                             .attr('font-weight', scaleWeight)
                             .attr('font-style', scaleStyle)
-                            .attr('fill', '#888')
+                            .attr('fill', '#000000')
                             .text(label);
                     }
                 });
@@ -264,7 +264,7 @@
                         .attr('font-size', p.labelFontSize)
                         .attr('font-weight', labelWeight)
                         .attr('font-style', labelStyle)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(inText);
                 }
 
@@ -287,7 +287,7 @@
                         .attr('font-size', p.labelFontSize)
                         .attr('font-weight', labelWeight)
                         .attr('font-style', labelStyle)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(outText);
                 }
             });

@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ARWEN tRNA Secondary Structure Extraction - BioDataTools</title>
+    <meta name="description" content="Extract tRNA secondary structures from ARWEN output to facilitate downstream plotting. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/029.ARWEN_trna_extract.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="ARWEN tRNA Secondary Structure Extraction - BioDataTools">
+    <meta property="og:description" content="Extract tRNA secondary structures from ARWEN output to facilitate downstream plotting. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -104,7 +115,6 @@
 
     <script>
         window.headerConfig = {
-            //author: 'Author: Di Shang Fei Zhu (Hao Xue)',
             bilibiliUrl: 'https://www.bilibili.com/video/BV11bub6EEMf',
             bilibiliText: 'Tutorial video for this tool',
         };
@@ -282,7 +292,7 @@
                 const rows = getTsvRows(parsedData);
                 const tsv = rows.map(row => row.join('\t')).join('\n');
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + tsv).then(() => {
+                    navigator.clipboard.writeText(tsv).then(() => {
                         showMsg(toolbarTip, '✅ Results copied to clipboard', 'success');
                         toast('✅ Copied');
                     }).catch(() => fallbackCopy(tsv));
@@ -293,7 +303,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 document.body.appendChild(ta);
                 ta.select();
                 try {

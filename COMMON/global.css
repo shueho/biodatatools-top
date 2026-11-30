@@ -9,7 +9,18 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+html,
+body {
     font-family: "Segoe UI", "Microsoft Yahei", sans-serif;
+}
+button,
+input,
+select,
+textarea,
+optgroup,
+option {
+    font-family: inherit;
 }
 
 body {
@@ -147,6 +158,12 @@ footer .email {
     font-size: 1.05rem;
 }
 
+/* 窄版式：列表类页面 */
+.main.main-narrow {
+    max-width: 1000px;
+    margin: 2rem auto;
+}
+
 /* 步骤卡片 */
 .step-card {
     background: #fff;
@@ -251,7 +268,8 @@ textarea {
 }
 
 /* 参数样式 */
-.param-group {
+.param-group,
+.filter-box {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -273,21 +291,13 @@ textarea {
 }
 
 
-/* 需要与mode-tabs区别，后续删除 */
+/* 需要与mode-tabs区别 */
 .radio-box {
     margin: 10px 0 15px;
 }
 .radio-box label {
     margin-right: 25px;
     cursor: pointer;
-}
-/* 旧的参数展示样式改成param-group，后续删除 */
-.filter-box {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 15px 0 0 0;
-    align-items: center;
 }
 
 
@@ -310,8 +320,12 @@ textarea {
 .result-toolbar {
     margin: 10px 0;
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: center;
+}
+.result-toolbar.center {
+    justify-content: center;
 }
 .seq-area {
     word-break: break-all;
@@ -354,6 +368,35 @@ th {
     position: sticky;
     top: 0;
     z-index: 10;
+}
+
+/* 紧凑型宽表格 */
+.table-compact table {
+    font-size: 13px;
+    min-width: 800px;
+}
+.table-compact th,
+.table-compact td {
+    padding: 8px 12px;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.table-compact th {
+    background: #f5f7fa;
+    font-weight: 600;
+}
+.table-compact th .en {
+    display: block;
+    font-size: 11px;
+    font-weight: normal;
+    color: #555;
+    margin-top: 2px;
+}
+.table-compact .seq-name-col {
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+    min-width: 180px;
 }
 
 /* 密码子表预览（四列并排） */
@@ -431,13 +474,6 @@ label {
     cursor: pointer;
 }
 
-/* ========== 表格滚动容器 ========== */
-.table-scroll {
-    max-height: 300px;
-    overflow-x: auto;
-    overflow-y: auto;
-}
-
 
 /* 颜色选择器 */
 input[type="color"] {
@@ -471,19 +507,28 @@ input[type="color"] {
 .file-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
     margin-top: 10px;
     max-height: 300px;
     overflow-y: auto;
-}
-.file-item {
     border: 1px solid #e8edf2;
     border-radius: 6px;
-    padding: 10px 12px;
+}
+.file-item,
+.file-list .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #e8edf2;
     transition: 0.2s;
 }
-.file-item:hover {
-    border-color: #1f4068;
+.file-item:last-child,
+.file-list .file-item:last-child {
+    border-bottom: none;
+}
+.file-item:hover,
+.file-list .file-item:hover {
     background-color: #f7f9fc;
 }
 .file-name {
@@ -494,6 +539,14 @@ input[type="color"] {
     color: #666;
     word-break: break-all;
     margin-top: 4px;
+}
+.file-list .file-item .name {
+    font-weight: 500;
+}
+.file-list .file-item .size {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-left: 16px;
 }
 
 /* 结果卡片列表 */
@@ -527,7 +580,7 @@ input[type="color"] {
     border: 1px solid #d8e2ec;
     border-radius: 6px;
     padding: 12px;
-    margin-toinfop: 8px;
+    margin-top: 8px;
 }
 .batch-head {
     display: flex;
@@ -548,26 +601,6 @@ input[type="color"] {
 }
 
 /* ========== 序列拼接等工具通用样式 ========== */
-
-/* 小按钮和危险按钮 */
-.btn-sm {
-    padding: 4px 10px;
-    font-size: 13px;
-    background: #6c757d;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    color: #fff;
-}
-.btn-sm:hover {
-    background: #5a6268;
-}
-.btn-del {
-    background: #dc3545;
-}
-.btn-del:hover {
-    background: #bb2d3b;
-}
 
 /* 三列内联布局（用于表单分组） */
 .three-inline {
@@ -629,10 +662,6 @@ input[type="color"] {
     font-weight: 500;
 }
 
-/* 让 SVG 文本完全使用内联 font-family，不受全局 * 干扰 */
-svg text {
-    font-family: inherit;
-}
 
 /* ===== 通用布局与数字样式 ===== */
 .flex-wrap {
@@ -657,30 +686,6 @@ svg text {
 }
 
 
-.file-list {
-    border: 1px solid #e8edf2;
-    border-radius: 6px;
-    max-height: 260px;
-    overflow-y: auto;
-}
-.file-list .file-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 12px;
-    border-bottom: 1px solid #e8edf2;
-}
-.file-list .file-item:last-child {
-    border-bottom: none;
-}
-.file-list .file-item .name {
-    font-weight: 500;
-}
-.file-list .file-item .size {
-    color: #6c757d;
-    font-size: 0.85rem;
-    margin-left: 16px;
-}
 
 .download-item {
     display: flex;
@@ -806,6 +811,20 @@ svg text {
             color: #1f4068;
             margin: 6px 0 12px;
         }
+
+/* 行内代码 */
+code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    background: #eef2f7;
+    color: #1f4068;
+    padding: 1px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+}
+.info-box code {
+    background: #e3ecf7;
+}
 
 /* 小字说明 */
 .ref-card {

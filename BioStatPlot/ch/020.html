@@ -38,7 +38,7 @@
                         <select id="yColSel" disabled><option>— 请先导入数据 —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#999;margin-top:8px;">
+                <div style="font-size:12px;color:#000;margin-top:8px;">
                     数值可正可负；同一分类（同一分组）下的多个重复行会自动取均值。
                 </div>
             </div>
@@ -64,7 +64,7 @@
                         <input type="checkbox" id="bigCatSorted" checked data-redraw>
                         按分组聚拢排序
                     </label>
-                    <span style="font-size:12px;color:#999;">
+                    <span style="font-size:12px;color:#000;">
                         勾选：先按分组聚拢，组内按排序依据排；不勾选：所有类别一起排（颜色交错）
                     </span>
                 </div>
@@ -72,7 +72,7 @@
                     <label>分组顺序
                         <input type="text" id="groupOrder" value="" placeholder="如 A,B,C" style="width:280px;">
                     </label>
-                    <span style="font-size:12px;color:#999;">留空按出现顺序</span>
+                    <span style="font-size:12px;color:#000;">留空按出现顺序</span>
                 </div>
             </div>
         </div>
@@ -219,19 +219,6 @@
 
     <div id="common-footer"></div>
 
-    <script src="../COMMON/script/plot-bootstrap.js"></script>
-    <script src="../COMMON/script/plot-header.js"></script>
-    <script src="../COMMON/script/plot-footer.js"></script>
-<script src="../COMMON/donate-widget-left.js"></script>
-
-    <script src="../COMMON/script/plot-common.js"></script>
-    <script src="../COMMON/script/plot-shapes.js"></script>
-    <script src="../COMMON/script/plot-axis.js"></script>
-    <script src="../COMMON/script/plot-canvas.js"></script>
-    <script src="../COMMON/script/plot-i18n.js"></script>
-    <script src="../COMMON/script/plot-app.js"></script>
-    <script src="../COMMON/script/plot-mini-preview.js"></script>
-    <script src="../COMMON/script/bar-common.js"></script>
-    <script src="../COMMON/script/020.js"></script>
+    <script src="../COMMON/script/plot-page.js" data-page="020"></script>
 </body>
 </html>

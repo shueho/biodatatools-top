@@ -502,7 +502,7 @@ function collectDomainNames(rows) {
                     .attr('font-size', catCfg.titleFontSize)
                     .attr('font-weight', catCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(catCfg.titleContent);
             } else {
                 svg.append('text')
@@ -512,7 +512,7 @@ function collectDomainNames(rows) {
                     .attr('font-size', catCfg.titleFontSize)
                     .attr('font-weight', catCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(catCfg.titleContent);
             }
         }
@@ -525,7 +525,7 @@ function collectDomainNames(rows) {
                     .attr('font-size', valCfg.titleFontSize)
                     .attr('font-weight', valCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(valCfg.titleContent);
             } else {
                 svg.append('text')
@@ -534,7 +534,7 @@ function collectDomainNames(rows) {
                     .attr('font-size', valCfg.titleFontSize)
                     .attr('font-weight', valCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(valCfg.titleContent);
             }
         }
@@ -732,20 +732,9 @@ function collectDomainNames(rows) {
     }
 
     function renderAxisPanel(app) {
-        const dir = app.state.barDirection || 'horizontal';
-        PlotAxis.render(app.$('axisPanelContainer'), {
-            state: app.state.axis,
-            direction: dir,
-            axisTypes: dir === 'horizontal'
-                ? { x: 'numeric', y: 'category' }
-                : { x: 'category', y: 'numeric' },
-            onGlobalFontChange: function () { if (app.state.currentSvg) app.drawChart(); },
-            onChange: function () { if (app.state.currentSvg) app.drawChart(); },
-            onDirectionChange: function (newDir) {
-                app.state.barDirection = newDir;
-                renderAxisPanel(app);
-                if (app.state.currentSvg) app.drawChart();
-            }
+
+        PlotAxis.renderFor(app, {
+            direction: app.state.barDirection || 'horizontal'
         });
     }
 

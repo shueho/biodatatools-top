@@ -9,7 +9,7 @@ const ctx = {
   state: {
     mode: "rectangular", rotation: 0, invert: false,
     unrootedDaylightIter: 0,
-    lineShape: "straight", arc: 348, curvature: 0, slantSlope: 1.2,
+    lineShape: "straight", arc: 335, curvature: 0, slantSlope: 1.2,
     showLength: false, showBootstrap: false, bootstrapFormat: "raw",
     bootstrapRange: "auto",
     sortMode: "none", leafReverse: false,
@@ -217,6 +217,10 @@ global.TreeCore = {
   getViewBox: () => ctx.viewBox, setViewBox: v => { ctx.viewBox = v; },
   getRadialLabelR: () => ctx.radialLabelR, setRadialLabelR: r => { ctx.radialLabelR = r; },
   getRadialOuterR: () => ctx.radialOuterR || 0, setRadialOuterR: r => { ctx.radialOuterR = r; },
+  // 环形内容（树枝 + 叶标签 + 轨道 + 色带）的真实外接半径。
+  // radialOuterR 会再减掉 trackGap 供图例定位用，不能拿它当内容边界，
+  // 否则比例尺会算小圆、压进轨道里。
+  getRadialContentR: () => ctx.radialContentR || 0, setRadialContentR: r => { ctx.radialContentR = r; },
   getSelectedId: () => ctx.selectedId, setSelectedId: i => { ctx.selectedId = i; },
   getSelectedBranchId: () => ctx.selectedBranchId, setSelectedBranchId: i => { ctx.selectedBranchId = i; },
   get treeMaxX() { return ctx.treeMaxX; },

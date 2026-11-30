@@ -208,32 +208,9 @@
     }
 
     function refreshAxisPanel(app) {
-        const direction = app.state.barDirection || 'vertical';
-        PlotAxis.render(app.$('axisPanelContainer'), {
-            state: app.state.axis,
-            direction: direction,
+        PlotAxis.renderFor(app, {
             axisTypes: { x: 'numeric', y: 'numeric' },
-            onGlobalFontChange: function () {
-                BarCommon.updatePanelFontInputs(app);
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onDirectionChange: function (newDir) {
-                app.state.barDirection = newDir;
-                syncAxisTitles(app);
-                refreshAxisPanel(app);
-                if (app.state.currentSvg) app.drawChart();
-            }
-        });
-        ['x', 'y'].forEach(k => {
-            const input = app.$('axisPanelContainer').querySelector('.ax-' + k + '-title');
-            if (input) {
-                input.addEventListener('input', function () {
-                    app.state.axis[k].titleEdited = true;
-                });
-            }
+            syncTitles: syncAxisTitles
         });
     }
 
@@ -444,7 +421,7 @@
                         .attr('text-anchor', 'start')
                         .attr('dominant-baseline', 'middle')
                         .attr('font-size', p.barValueFontSize)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(label);
                 }
             } else {
@@ -470,7 +447,7 @@
                         .attr('y', y0 - 4)
                         .attr('text-anchor', 'middle')
                         .attr('font-size', p.barValueFontSize)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(label);
                 }
             }
@@ -518,7 +495,7 @@
                 anchor: 'top-right',
                 margin: 15,
                 fontSize: 14,
-                color: '#333',
+                color: '#000000',
                 bold: true
             });
         }
@@ -589,7 +566,7 @@
                 .attr('font-size', bottomCfg.titleFontSize)
                 .attr('font-weight', bottomCfg.titleBold ? 'bold' : 'normal')
                 .attr('font-style', bottomCfg.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(bottomCfg.titleContent);
         }
         if (leftCfg.titleShow && leftCfg.titleContent) {
@@ -599,7 +576,7 @@
                 .attr('font-size', leftCfg.titleFontSize)
                 .attr('font-weight', leftCfg.titleBold ? 'bold' : 'normal')
                 .attr('font-style', leftCfg.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(leftCfg.titleContent);
         }
 

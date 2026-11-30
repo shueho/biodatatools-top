@@ -64,13 +64,13 @@
                     <label><input type="radio" name="colorMode" value="none"> 无分组</label>
                 </div>
                 <div id="builtinSchemeWrap">
-                    <label style="font-size:14px;color:#666;">内置方案：
+                    <label style="font-size:14px;color:#000;">内置方案：
                         <select id="builtinSchemeSel"></select>
                     </label>
                     <div id="builtinGroupHint" class="info-box" style="margin-top:8px;"></div>
                 </div>
                 <div id="customGroupWrap" style="display:none;">
-                    <label style="font-size:14px;color:#666;">自定义分组（每行一组，或分号分隔；同组字母用空格连接。可写成 <code>组名: A V L I M</code>）</label>
+                    <label style="font-size:14px;color:#000;">自定义分组（每行一组，或分号分隔；同组字母用空格连接。可写成 <code>组名: A V L I M</code>）</label>
                     <textarea id="customGroupText" rows="5" placeholder="例如：&#10;Hydrophobic: A V L I M&#10;Aromatic: F W Y&#10;Basic: K R H&#10;Acidic: D E&#10;Polar: S T N Q&#10;Special: G P C" style="margin-top:6px;"></textarea>
                     <div class="param-inline" style="margin-top:8px;">
                         <label>导入分组文件（.txt / .csv / .tsv）
@@ -91,7 +91,7 @@
                     <label><input type="checkbox" id="reversePalette">反转色板顺序</label>
                     <label><input type="checkbox" id="cycleColors">色板颜色循环</label>
                 </div>
-                <div style="font-size:12px;color:#999;margin-top:4px;">选择色板会按分组顺序重新分配颜色；分组方案在第二步设置，组别颜色可在此单独调整。</div>
+                <div style="font-size:12px;color:#000;margin-top:4px;">选择色板会按分组顺序重新分配颜色；分组方案在第二步设置，组别颜色可在此单独调整。</div>
             </div>
 
             <div id="colorAssignContainer"></div>
@@ -197,7 +197,7 @@
 
             <div class="param-panel">
                 <div class="param-panel-title">坐标轴设置</div>
-                
+
                 <div class="param-subsection">Y轴设置</div>
                 <div class="param-grid cols-4" style="margin-bottom:10px;">
                     <div class="param-item">
@@ -339,16 +339,6 @@
 
     <div id="common-footer"></div>
 
-    <script src="../COMMON/script/plot-bootstrap.js"></script>
-    <script src="../COMMON/script/plot-header.js"></script>
-    <script src="../COMMON/script/plot-footer.js"></script>
-    <script src="../COMMON/donate-widget-left.js"></script>
-
-    <script src="../COMMON/script/plot-common.js"></script>
-    <script src="../COMMON/script/plot-canvas.js"></script>
-    <script src="../COMMON/script/plot-i18n.js"></script>
-    <script src="../COMMON/script/plot-app.js"></script>
-    <script src="../COMMON/script/plot-mini-preview.js"></script>
-    <script src="../COMMON/script/026.js"></script>
+    <script src="../COMMON/script/plot-page.js" data-page="026"></script>
 </body>
 </html>

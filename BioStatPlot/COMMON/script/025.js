@@ -532,7 +532,7 @@
             offset: 36,
             tickValueShow: true,
             groupAlign: false,
-            tickColor: '#333333',
+            tickColor: '#000000',
             tickBold: false,
             lineColor: '#333333',
             tickMode: 'auto',
@@ -561,7 +561,7 @@
             decimals: 1,
             labelFontSize: 10,
             titleFontSize: 12,
-            tickColor: '#333333',
+            tickColor: '#000000',
             offset: { dx: 0, dy: 0 },
             scale: 1
         },
@@ -687,7 +687,6 @@
             'Z'
         ].join(' ');
     }
-
 
     function chromosomeLocalPath(thickness, length, radius, cenFrac) {
         const w = thickness, h = length;
@@ -907,7 +906,7 @@
                     ? (it.axisMaxLen * scale)
                     : L.maxLenPx;
                 const ticks = buildAxisTicks(axisMax, A);
-                const tickClr = A.tickColor || '#7b8aa3';
+                const tickClr = A.tickColor || '#000000';
                 const tickWeight = A.tickBold ? '700' : '400';
                 const axisClr = A.lineColor || '#94a3b8';
 
@@ -924,7 +923,7 @@
                     if (A.titleShow && A.title) {
                         const ttx = axisX - A.fontSize - 26;
                         const tcy = y + axisLenPx / 2;
-                        body.push('<text transform="translate(' + ttx + ',' + tcy + ') rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="' + A.titleFontSize + '" fill="#334155" font-weight="' + (A.titleBold ? '700' : '400') + '" font-style="' + (A.titleItalic ? 'italic' : 'normal') + '" font-family="inherit">' + escapeXml(A.title) + '</text>');
+                        body.push('<text transform="translate(' + ttx + ',' + tcy + ') rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-size="' + A.titleFontSize + '" fill="#000000" font-weight="' + (A.titleBold ? '700' : '400') + '" font-style="' + (A.titleItalic ? 'italic' : 'normal') + '" font-family="inherit">' + escapeXml(A.title) + '</text>');
                     }
                 } else {
                     const ay = y - A.offset;
@@ -938,7 +937,7 @@
                     }
                     if (A.titleShow && A.title) {
                         const tty = ay - A.fontSize - 10;
-                        body.push('<text x="' + (x + axisLenPx / 2) + '" y="' + tty + '" text-anchor="middle" dominant-baseline="auto" font-size="' + A.titleFontSize + '" fill="#334155" font-weight="' + (A.titleBold ? '700' : '400') + '" font-style="' + (A.titleItalic ? 'italic' : 'normal') + '" font-family="inherit">' + escapeXml(A.title) + '</text>');
+                        body.push('<text x="' + (x + axisLenPx / 2) + '" y="' + tty + '" text-anchor="middle" dominant-baseline="auto" font-size="' + A.titleFontSize + '" fill="#000000" font-weight="' + (A.titleBold ? '700' : '400') + '" font-style="' + (A.titleItalic ? 'italic' : 'normal') + '" font-family="inherit">' + escapeXml(A.title) + '</text>');
                     }
                 }
             }
@@ -949,11 +948,11 @@
 
                 if (isV) {
                     const labelY = S.chrLabelPos === 'top' ? (y - 9) : (y + L.maxLenPx + 20);
-                    body.push('<text x="' + (x + T / 2) + '" y="' + labelY + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + weight + '" font-style="' + style + '" fill="#334155" font-family="inherit">' + escapeXml(c.name) + '</text>');
+                    body.push('<text x="' + (x + T / 2) + '" y="' + labelY + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + weight + '" font-style="' + style + '" fill="#000000" font-family="inherit">' + escapeXml(c.name) + '</text>');
                 } else {
                     const labelX = S.chrLabelPos === 'top' ? (x - 9) : (x + L.maxLenPx + 12);
                     const anchor = S.chrLabelPos === 'top' ? 'end' : 'start';
-                    body.push('<text x="' + labelX + '" y="' + (y + T / 2) + '" text-anchor="' + anchor + '" dominant-baseline="middle" font-size="' + fs + '" font-weight="' + weight + '" font-style="' + style + '" fill="#334155" font-family="inherit">' + escapeXml(c.name) + '</text>');
+                    body.push('<text x="' + labelX + '" y="' + (y + T / 2) + '" text-anchor="' + anchor + '" dominant-baseline="middle" font-size="' + fs + '" font-weight="' + weight + '" font-style="' + style + '" fill="#000000" font-family="inherit">' + escapeXml(c.name) + '</text>');
                 }
             }
         }
@@ -1182,7 +1181,7 @@
         const decimals = CB.decimals != null ? CB.decimals : 1;
         const labelFS = CB.labelFontSize || 10;
         const tickLen = 4;
-        const tickColor = CB.tickColor || '#333';
+        const tickColor = CB.tickColor || '#000000';
 
         for (const t of ticks) {
             const p = (t - domLo) / (domHi - domLo);
@@ -1211,9 +1210,9 @@
             const titleFS = CB.titleFontSize || 12;
             if (isH) {
                 const titleY = (tickSide === 'left') ? (barH + tickLen + 18) : (-tickLen - 14);
-                inner.push('<text x="' + (barW / 2) + '" y="' + titleY + '" text-anchor="middle" dominant-baseline="middle" font-size="' + titleFS + '" font-weight="600" fill="#333" font-family="inherit">' + escapeXml(CB.title) + '</text>');
+                inner.push('<text x="' + (barW / 2) + '" y="' + titleY + '" text-anchor="middle" dominant-baseline="middle" font-size="' + titleFS + '" font-weight="600" fill="#000000" font-family="inherit">' + escapeXml(CB.title) + '</text>');
             } else {
-                inner.push('<text x="' + (-tickLen - 2) + '" y="-8" text-anchor="start" font-size="' + titleFS + '" font-weight="600" fill="#333" font-family="inherit">' + escapeXml(CB.title) + '</text>');
+                inner.push('<text x="' + (-tickLen - 2) + '" y="-8" text-anchor="start" font-size="' + titleFS + '" font-weight="600" fill="#000000" font-family="inherit">' + escapeXml(CB.title) + '</text>');
             }
         }
 
@@ -1230,7 +1229,6 @@
         if (svgBtn) svgBtn.disabled = !v;
         if (pngBtn) pngBtn.disabled = !v;
     }
-
 
     function applyResizeToLayout(canvasW, canvasH, model) {
         const L = state.layout;
@@ -2299,7 +2297,7 @@
         document.getElementById('exportPngBtn').addEventListener('click', function () {
             const svg = PlotCanvas.getSvgWithoutBorder(state.currentSvg);
             if (!svg) return;
-            PC.downloadPNG(svg, 'chromosome-view.png', 2, '#ffffff')
+            PC.downloadPNG(svg, 'chromosome-view.png', PC.dpiToScale(PC.MIN_EXPORT_DPI), '#ffffff')
                 .catch(function () { alert(t('err.png')); });
         });
 

@@ -78,7 +78,6 @@
 #transformPanelContainer .vt-row:first-of-type { margin-top: 0; }
 #transformPanelContainer .vt-base-item { min-width: 110px; }
 
-
 `;
         document.head.appendChild(s);
     }
@@ -271,7 +270,6 @@
         c.innerHTML = ''
             + '<div class="param-panel-title">' + T.transformTitle + '</div>'
 
-            /* X 转换一行 */
             + '<div class="param-grid cols-4 vt-row">'
             + '  <div class="param-item" style="grid-column: span 2;"><label>' + T.xTransformLabel + '</label>'
             + '    <select class="vt-x-transform">'
@@ -283,7 +281,6 @@
             + '    <input type="number" class="vt-x-logbase" value="' + v.xLogBase + '" min="0.01" step="0.1"></div>'
             + '</div>'
 
-            /* Y 转换一行 */
             + '<div class="param-grid cols-4 vt-row">'
             + '  <div class="param-item" style="grid-column: span 2;"><label>' + T.yTransformLabel + '</label>'
             + '    <select class="vt-y-transform">'
@@ -295,7 +292,6 @@
             + '    <input type="number" class="vt-y-logbase" value="' + v.yLogBase + '" min="0.01" step="0.1"></div>'
             + '</div>'
 
-            /* 阈值 */
             + '<div class="axis-subsection">' + T.thresholdSection + '</div>'
             + '<div class="param-grid cols-4">'
             + '  <div class="param-item"><label>' + T.xThLabel + '</label>'
@@ -411,31 +407,9 @@ yBaseEl.addEventListener('input', function () {
     }
 
     function refreshAxisPanel(app) {
-        const panel = app.$('axisPanelContainer');
-        if (!panel) return;
-        PlotAxis.render(panel, {
-            state: app.state.axis,
+        PlotAxis.renderFor(app, {
             direction: 'vertical',
-            axisTypes: { x: 'numeric', y: 'numeric' },
-            onGlobalFontChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onDirectionChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            }
-        });
-        const dir = panel.querySelector('.axis-direction-block');
-        if (dir) dir.style.display = 'none';
-        ['x', 'y'].forEach(function (k) {
-            const input = panel.querySelector('.ax-' + k + '-title');
-            if (input) {
-                input.addEventListener('input', function () {
-                    app.state.axis[k].titleEdited = true;
-                });
-            }
+            axisTypes: { x: 'numeric', y: 'numeric' }
         });
     }
 
@@ -533,7 +507,6 @@ function updateAxisTitleInputs(app) {
         c.innerHTML = ''
             + '<div class="param-panel-title">' + (EN ? 'Volcano Plot Settings' : '火山图设置') + '</div>'
 
-            /* 点 */
             + '<div class="axis-subsection">' + secPoint + '</div>'
             + '<div class="param-grid cols-4">'
             + '  <div class="param-item"><label>' + pointSizeLabel + '</label>'
@@ -542,7 +515,6 @@ function updateAxisTitleInputs(app) {
             + '    <input type="number" class="vp-point-alpha" value="' + v.pointAlpha + '" min="0" max="1" step="0.05"></div>'
             + '</div>'
 
-            /* 标签 */
             + '<div class="axis-subsection">' + secLabel + '</div>'
             + '<div class="param-grid cols-4">'
             + '  <div class="param-item"><label class="mini-check"><input type="checkbox" class="vp-label-show" '
@@ -568,7 +540,6 @@ function updateAxisTitleInputs(app) {
 + '    <textarea class="vp-label-custom" rows="4" placeholder="GENE1&#10;GENE2&#10;GENE3" style="width:100%;resize:vertical;box-sizing:border-box;">' + esc(v.labelCustomNames) + '</textarea></div>'
 + '</div>'
 
-            /* 标签样式 */
             + '<div class="param-grid cols-4">'
             + '  <div class="param-item" style="grid-column: span 2;"><label class="mini-check">'
             + '    <input type="checkbox" class="vp-label-bg" ' + (v.labelShowBg ? 'checked' : '') + '>'
@@ -589,7 +560,6 @@ function updateAxisTitleInputs(app) {
             + colorRow('down', downLabel)
             + colorRow('normal', normalLabel)
 
-            /* 图例 */
             + '<div class="axis-subsection">' + secLegend + '</div>'
             + '<div class="param-grid cols-4">'
             + '  <div class="param-item"><label class="mini-check"><input type="checkbox" class="vp-show-count" '
@@ -1037,7 +1007,7 @@ c.querySelectorAll('input, select, textarea').forEach(function (el) {
                 .attr('font-size', axisCfg.x.titleFontSize)
                 .attr('font-weight', axisCfg.x.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.x.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axisCfg.x.titleContent);
         }
         if (axisCfg.y.titleShow && axisCfg.y.titleContent) {
@@ -1047,7 +1017,7 @@ c.querySelectorAll('input, select, textarea').forEach(function (el) {
                 .attr('font-size', axisCfg.y.titleFontSize)
                 .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axisCfg.y.titleContent);
         }
 
@@ -1166,7 +1136,7 @@ c.querySelectorAll('input, select, textarea').forEach(function (el) {
             s.volcano = defaultVolcanoSettings();
 
             fillRoleSelects(app);
-syncAxisTitles(app);          
+syncAxisTitles(app);
 
             renderTransformPanel(app);
             refreshAxisPanel(app);

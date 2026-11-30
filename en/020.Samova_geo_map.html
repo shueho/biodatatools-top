@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAMOVA Map Preview - BioDataTools</title>
+    <meta name="description" content="Upload or paste the SAMOVA-generated HTML file or source code to preview sampling site grouping.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/020.Samova_geo_map.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/020.Samova_geo_map.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/020.Samova_geo_map.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/020.Samova_geo_map.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="SAMOVA Map Preview - BioDataTools">
+    <meta property="og:description" content="Upload or paste the SAMOVA-generated HTML file or source code to preview sampling site grouping.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/020.Samova_geo_map.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -14,7 +25,6 @@
         .legend-color { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
         .stat-badge { display: inline-block; background: #eef2f7; padding: 2px 12px; border-radius: 12px; font-size: 0.8rem; color: #1f4068; margin-right: 8px; }
         .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; align-items: center; }
-        .result-toolbar { margin: 12px 0 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         textarea[readonly] { background-color: #f5f7fa; cursor: default; }
     </style>
 </head>
@@ -44,6 +54,14 @@
                 <textarea id="textInput" placeholder="Paste the full SAMOVA2 result HTML source code here (containing google.maps.Marker definitions)" readonly></textarea>
             </div>
 
+            <div class="param-group">
+                <label>Coordinate order:</label>
+                <select id="coordOrder" style="padding:4px 8px;">
+                    <option value="auto">Auto-detect</option>
+                    <option value="lnglat">Longitude first (SAMOVA default)</option>
+                    <option value="latlng">Latitude first (standard LatLng)</option>
+                </select>
+            </div>
             <div id="msgTip" class="tip-text"></div>
 
             <div class="action-bar">
@@ -72,9 +90,7 @@
 
     <div id="common-footer"></div>
     <script>
-        window.headerConfig = {
-            //author: 'Author: Di Shang Fei Zhu',
-        };
+        window.headerConfig = {};
     </script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="../COMMON/utils.js"></script>
@@ -100,6 +116,7 @@
             var emptyHint = document.getElementById('emptyHint');
             var exportBtn = document.getElementById('exportBtn');
             var exportTip = document.getElementById('exportTip');
+            var coordOrder = document.getElementById('coordOrder');
 
             var mapInstance = null;
             var currentData = null;
@@ -115,26 +132,49 @@
             function getColor(g) { return COLORS[g] || COLORS['default']; }
 
             function parseContent(html) {
-                var result = { centerLng: null, centerLat: null, zoom: 3, markers: [], groups: new Set(), errors: [] };
-                var centerMatch = html.match(/center:\s*new\s+google\.maps\.LatLng\s*\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/);
-                if (centerMatch) { result.centerLng = parseFloat(centerMatch[2]); result.centerLat = parseFloat(centerMatch[1]); }
+                var result = { centerLng: null, centerLat: null, zoom: 3, markers: [], groups: new Set(), errors: [], coordOrder: 'lnglat' };
+                var num = '([-+]?\\d+(?:\\.\\d+)?)';
+                var pairRe = new RegExp('new\\s+google\\.maps\\.LatLng\\s*\\(\\s*' + num + '\\s*,\\s*' + num + '\\s*\\)', 'g');
+                var pairs = [], pm;
+                while ((pm = pairRe.exec(html)) !== null) pairs.push([parseFloat(pm[1]), parseFloat(pm[2])]);
+                var order = coordOrder.value;
+                if (order === 'auto') {
+                    var firstOver = pairs.filter(function(p) { return Math.abs(p[0]) > 90; }).length;
+                    var secondOver = pairs.filter(function(p) { return Math.abs(p[1]) > 90; }).length;
+                    order = secondOver > firstOver ? 'latlng' : 'lnglat';
+                }
+                result.coordOrder = order;
+                var centerMatch = html.match(new RegExp('center:\\s*new\\s+google\\.maps\\.LatLng\\s*\\(\\s*' + num + '\\s*,\\s*' + num + '\\s*\\)'));
+                if (centerMatch) {
+                    var c = resolveCoord(centerMatch[1], centerMatch[2], order);
+                    if (c) { result.centerLat = c.lat; result.centerLng = c.lng; }
+                }
                 var zoomMatch = html.match(/zoom:\s*(\d+)/);
                 if (zoomMatch) result.zoom = parseInt(zoomMatch[1]);
                 var markerRegex = /new\s+google\.maps\.Marker\s*\(\s*\{([^}]*)\}\s*\)/g;
                 var match;
                 while ((match = markerRegex.exec(html)) !== null) {
                     var block = match[1];
-                    var posMatch = block.match(/position:\s*new\s+google\.maps\.LatLng\s*\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/);
+                    var posMatch = block.match(new RegExp('position:\\s*new\\s+google\\.maps\\.LatLng\\s*\\(\\s*' + num + '\\s*,\\s*' + num + '\\s*\\)'));
                     if (!posMatch) continue;
-                    var lng = parseFloat(posMatch[2]), lat = parseFloat(posMatch[1]);
-                    if (isNaN(lng) || isNaN(lat)) continue;
+                    var p = resolveCoord(posMatch[1], posMatch[2], order);
+                    if (!p) { result.errors.push('Coordinates out of range'); continue; }
                     var iconMatch = block.match(/icon:\s*(\w+)/);
                     var group = iconMatch ? iconMatch[1] : 'default';
-                    result.markers.push({ lat: lat, lng: lng, group: group });
+                    result.markers.push({ lat: p.lat, lng: p.lng, group: group });
                     result.groups.add(group);
                 }
                 if (result.markers.length === 0) result.errors.push('No markers parsed');
                 return result;
+            }
+
+            function resolveCoord(a, b, order) {
+                var v1 = parseFloat(a), v2 = parseFloat(b);
+                if (isNaN(v1) || isNaN(v2)) return null;
+                var lat = order === 'latlng' ? v1 : v2;
+                var lng = order === 'latlng' ? v2 : v1;
+                if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+                return { lat: lat, lng: lng };
             }
 
             function renderMap(data) {
@@ -172,7 +212,7 @@
                 exportBtn.style.display = 'inline-block';
                 currentData = data;
                 if (data.errors.length > 0) showMsg(msgTip, 'Warning: ' + data.errors.join('; '), 'warn');
-                else showMsg(msgTip, 'Conversion successful! ' + data.markers.length + ' markers loaded', 'success');
+                else showMsg(msgTip, 'Conversion successful! ' + data.markers.length + ' markers loaded (' + (data.coordOrder === 'latlng' ? 'latitude first' : 'longitude first') + ')', 'success');
                 setTimeout(function() { if (mapInstance) mapInstance.invalidateSize(); }, 200);
                 return true;
             }
@@ -283,7 +323,7 @@
                 showMsg(exportTip, 'Export successful! Downloaded SAMOVA2_map.html', 'success');
             }
 
-            var EXAMPLE_HTML = '<!DOCTYPE html>\n<html>\n    <head>\n        <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />\n        <style type="text/css">\n            html { height: 100% }\n            body { height: 100%; margin: 0; padding: 0 }\n        </style>\n        <script type="text/javascript"\n            src="http://maps.googleapis.com/maps/api/js?key=AIzaSyD7-WIwhNGlOyJrqO3_SRMyUxtpiJVEKB0&sensor=true">\n        <\/script>\n        <script type="text/javascript">\n            function initialize() {\n                var mapOptions = {\n                    center: new google.maps.LatLng(125.937, 35.0888),\n                    zoom: 3,\n                    mapTypeId: google.maps.MapTypeId.SATELLITE\n                };\n                var map = new google.maps.Map(document.getElementById("map_canvas"),mapOptions);\n                var image1 = "images/blue.png";\n                var image2 = "images/green.png";\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(119.483, 34.75), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(129.75, 32.5833), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(120.364, 36.0432), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(122.16, 37.5318), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.539, 37.2022), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.461, 35.6152), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(129.85, 33.3667), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(129.783, 33.4), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.417, 36.3833), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.746, 34.3173), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(127.75, 34.7833), icon: image2, map: map });\n            }\n        <\/script>\n    <\/head>\n    <body onload="initialize()">\n        <div id="map_canvas" style="width:100%; height:100%"><\/div>\n    <\/body>\n<\/html>';
+            var EXAMPLE_HTML = '<!DOCTYPE html>\n<html>\n    <head>\n        <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />\n        <style type="text/css">\n            html { height: 100% }\n            body { height: 100%; margin: 0; padding: 0 }\n        </style>\n        <script type="text/javascript"\n            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD7-WIwhNGlOyJrqO3_SRMyUxtpiJVEKB0&sensor=true">\n        <\/script>\n        <script type="text/javascript">\n            function initialize() {\n                var mapOptions = {\n                    center: new google.maps.LatLng(125.937, 35.0888),\n                    zoom: 3,\n                    mapTypeId: google.maps.MapTypeId.SATELLITE\n                };\n                var map = new google.maps.Map(document.getElementById("map_canvas"),mapOptions);\n                var image1 = "images/blue.png";\n                var image2 = "images/green.png";\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(119.483, 34.75), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(129.75, 32.5833), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(120.364, 36.0432), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(122.16, 37.5318), icon: image1, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.539, 37.2022), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.461, 35.6152), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(129.85, 33.3667), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(129.783, 33.4), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.417, 36.3833), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(126.746, 34.3173), icon: image2, map: map });\n                var marker = new google.maps.Marker({ position: new google.maps.LatLng(127.75, 34.7833), icon: image2, map: map });\n            }\n        <\/script>\n    <\/head>\n    <body onload="initialize()">\n        <div id="map_canvas" style="width:100%; height:100%"><\/div>\n    <\/body>\n<\/html>';
 
             exampleBtn.addEventListener('click', function() {
                 var radio = document.querySelector('input[name="inputMode"][value="text"]');
@@ -294,6 +334,9 @@
                 doConvert();
             });
 
+            coordOrder.addEventListener('change', function() {
+                if (textInput.value.trim()) doConvert();
+            });
             parseBtn.addEventListener('click', doConvert);
             exportBtn.addEventListener('click', exportMap);
 

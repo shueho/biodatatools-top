@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSCU计算工具 - BioDataTools</title>
+    <meta name="description" content="相对同义密码子使用度计算（RSCU）。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/002.RSCU.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/002.RSCU.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/002.RSCU.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/002.RSCU.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="RSCU计算工具 - BioDataTools">
+    <meta property="og:description" content="相对同义密码子使用度计算（RSCU）。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/002.RSCU.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -91,7 +102,6 @@
 
     <script>
         window.headerConfig = {
-            //author: '作者：地上飞猪',
             bilibiliUrl: 'https://www.bilibili.com/video/BV1kYJL6eEnF',
             bilibiliText: '当前工具使用教程视频',
 
@@ -419,10 +429,11 @@
 
         function exportToCSV(){
             if(exportData.length === 0) return;
-            let csv = "\ufeff基因名称,密码子,氨基酸(单字母),氨基酸(三字母),使用频数,RSCU值\n";
-            exportData.forEach(item=>{
-                csv += `${item.gene},${item.codon},${item.aaOne},${item.aaThree},${item.frequency},${item.rscu}\n`;
+            const rows = [["基因名称","密码子","氨基酸(单字母)","氨基酸(三字母)","使用频数","RSCU值"]];
+            exportData.forEach(item => {
+                rows.push([item.gene, item.codon, item.aaOne, item.aaThree, item.frequency, item.rscu]);
             });
+            const csv = "\ufeff" + bdtToCSV(rows);
             const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -438,11 +449,12 @@ function copyResultToClipboard() {
         window.showToast('❌ 暂无可复制的结果');
         return;
     }
-    let csv = "\ufeff基因名称,密码子,氨基酸(单字母),氨基酸(三字母),使用频数,RSCU值\n";
+    const rows = [["基因名称","密码子","氨基酸(单字母)","氨基酸(三字母)","使用频数","RSCU值"]];
     exportData.forEach(item => {
-        csv += `${item.gene},${item.codon},${item.aaOne},${item.aaThree},${item.frequency},${item.rscu}\n`;
+        rows.push([item.gene, item.codon, item.aaOne, item.aaThree, item.frequency, item.rscu]);
     });
-    navigator.clipboard.writeText(csv).then(() => {
+    const tsv = bdtToTSV(rows);
+    navigator.clipboard.writeText(tsv).then(() => {
         window.showToast('✅ 结果已复制到剪贴板');
     }).catch(() => {
         window.showToast('❌ 复制失败，请手动复制');

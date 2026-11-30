@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>转换/颠换计算（多序列比对FASTA文件） - BioDataTools</title>
+    <meta name="description" content="计算比对好的多条序列两两之间的转换、颠换、总数及比值R，支持频数/频率输出。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/051.Transition_transversion_matrix.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/051.Transition_transversion_matrix.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/051.Transition_transversion_matrix.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/051.Transition_transversion_matrix.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="转换/颠换计算（多序列比对FASTA文件） - BioDataTools">
+    <meta property="og:description" content="计算比对好的多条序列两两之间的转换、颠换、总数及比值R，支持频数/频率输出。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/051.Transition_transversion_matrix.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -518,9 +529,7 @@ return true;
             exportBtn.addEventListener('click', function () {
                 const text = getMatrixText();
                 if (!text) { showMsg(resultTip, '无结果可导出', 'error'); return; }
-                const csv = text.split('\n').map(function (line) {
-                    return line.split('\t').join(',');
-                }).join('\n');
+                const csv = bdtTsvToCsv(text);
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

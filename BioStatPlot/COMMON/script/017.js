@@ -173,40 +173,11 @@
         });
     }
 
-    function hideAxisDirection(app) {
-        const panel = app.$('axisPanelContainer');
-        if (!panel) return;
-        const dir = panel.querySelector('.axis-direction-block');
-        if (dir) dir.style.display = 'none';
-    }
-
     function refreshAxisPanel(app) {
-        const direction = app.state.barDirection || 'vertical';
-        PlotAxis.render(app.$('axisPanelContainer'), {
-            state: app.state.axis,
-            direction: direction,
+        PlotAxis.renderFor(app, {
             axisTypes: { x: 'numeric', y: 'numeric' },
-            onGlobalFontChange: function () {
-                BarCommon.updatePanelFontInputs(app);
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onDirectionChange: function (newDir) {
-                app.state.barDirection = newDir;
-                if (app.state.currentSvg) app.drawChart();
-            }
+            syncTitles: syncAxisTitles
         });
-        ['x', 'y'].forEach(function (k) {
-            const input = app.$('axisPanelContainer').querySelector('.ax-' + k + '-title');
-            if (input) {
-                input.addEventListener('input', function () {
-                    app.state.axis[k].titleEdited = true;
-                });
-            }
-        });
-        hideAxisDirection(app);
     }
 
     function syncAxisTitles(app) {

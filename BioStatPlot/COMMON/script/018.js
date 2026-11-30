@@ -147,32 +147,9 @@
     }
 
     function refreshAxisPanel(app) {
-        const direction = app.state.barDirection || 'vertical';
-        PlotAxis.render(app.$('axisPanelContainer'), {
-            state: app.state.axis,
-            direction: direction,
+        PlotAxis.renderFor(app, {
             axisTypes: { x: 'category', y: 'numeric' },
-            onGlobalFontChange: function () {
-                BarCommon.updatePanelFontInputs(app);
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onDirectionChange: function (newDir) {
-                app.state.barDirection = newDir;
-                syncAxisTitles(app);
-                refreshAxisPanel(app);
-                if (app.state.currentSvg) app.drawChart();
-            }
-        });
-        ['x', 'y'].forEach(function (k) {
-            const input = app.$('axisPanelContainer').querySelector('.ax-' + k + '-title');
-            if (input) {
-                input.addEventListener('input', function () {
-                    app.state.axis[k].titleEdited = true;
-                });
-            }
+            syncTitles: syncAxisTitles
         });
     }
 

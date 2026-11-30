@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>丰度表筛选与预处理 - BioDataTools</title>
+    <meta name="description" content="对ASV/OTU/物种/基因丰度表进行筛选与预处理，支持按流行度阈值与相对丰度阈值进行筛选。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/039.Abundance_table_filter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/039.Abundance_table_filter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/039.Abundance_table_filter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/039.Abundance_table_filter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="丰度表筛选与预处理 - BioDataTools">
+    <meta property="og:description" content="对ASV/OTU/物种/基因丰度表进行筛选与预处理，支持按流行度阈值与相对丰度阈值进行筛选。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/039.Abundance_table_filter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -124,7 +135,6 @@
 
     <script>
         window.headerConfig = {
-            //author: '作者：地上飞猪',
             bilibiliUrl: 'https://www.bilibili.com/video/BV1g9hb6mE5v',
             bilibiliText: '当前工具使用教程视频',
         };
@@ -579,7 +589,7 @@
                     return;
                 }
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + resultText).then(() => {
+                    navigator.clipboard.writeText(resultText).then(() => {
                         showMsg(resultMsg, '✅ 已复制结果（TSV格式）', 'success');
                         toast('已复制');
                     }).catch(() => fallbackCopy(resultText));
@@ -590,7 +600,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 ta.style.position = 'fixed';
                 ta.style.left = '-9999px';
                 document.body.appendChild(ta);
@@ -610,7 +620,7 @@
                     showMsg(resultMsg, '❌ 无结果可导出', 'error');
                     return;
                 }
-                const csv = resultText.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csv = bdtTsvToCsv(resultText);
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

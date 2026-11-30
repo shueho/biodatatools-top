@@ -1,9 +1,3 @@
-/* ============================================================
-   BioDataTools 通用页脚注入（英文版，独立版，内联样式）
-   不依赖任何外部 CSS
-   用法：<div id="common-footer"></div>
-        <script src="../COMMON/plot-footer-en.js"></script>
-============================================================ */
 (function () {
     'use strict';
 
@@ -288,7 +282,6 @@
         if (ph) ph.outerHTML = html;
         else document.body.insertAdjacentHTML('beforeend', html);
 
-        // WeChat QR code: open on click, close by clicking overlay or pressing Esc
         const weixinTrigger = document.querySelector('.pd-weixin-trigger');
         const weixinModal = document.getElementById('pd-weixin-modal');
         if (weixinTrigger && weixinModal) {

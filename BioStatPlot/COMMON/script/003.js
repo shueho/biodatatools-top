@@ -271,7 +271,7 @@
                         .attr('font-size', p.scaleFontSize)
                         .attr('font-weight', scaleWeight)
                         .attr('font-style', scaleStyle)
-                        .attr('fill', '#888')
+                        .attr('fill', '#000000')
                         .text(label);
                 }
             });
@@ -321,7 +321,7 @@
                 .attr('font-size', p.axisLabelFontSize)
                 .attr('font-weight', lw)
                 .attr('font-style', ls)
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axes[i].name);
         });
 
@@ -344,7 +344,6 @@
         exportName: 'radar_chart',
         exampleData: 'Indicator\tS1\tS2\tS3\nSpeed\t80\t60\t75\nPower\t70\t90\t65\nAccuracy\t85\t70\t80\nEndurance\t60\t75\t90\nAgility\t90\t65\t70\n',
         importInfo: T.importInfo,
-
 
         setup: function (app) {
             fillAxisSelect(app);

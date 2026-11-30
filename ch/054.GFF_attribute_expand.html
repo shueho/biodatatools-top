@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GFF属性展开工具 - BioDataTools</title>
+    <meta name="description" content="将GFF属性字段展开为独立列，前8列保持原样，可自选特征类型与属性字段，支持缺失值填充与TSV/CSV导出。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/054.GFF_attribute_expand.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/054.GFF_attribute_expand.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/054.GFF_attribute_expand.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/054.GFF_attribute_expand.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="GFF属性展开工具 - BioDataTools">
+    <meta property="og:description" content="将GFF属性字段展开为独立列，前8列保持原样，可自选特征类型与属性字段，支持缺失值填充与TSV/CSV导出。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/054.GFF_attribute_expand.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -667,8 +678,7 @@
                     showMsg(resultMsg, '❌ 无结果可复制', 'error');
                     return;
                 }
-                const delim = outputFormat.value === 'csv' ? ',' : '\t';
-                const text = buildText(delim);
+                const text = buildText('\t');
                 if (navigator.clipboard && window.isSecureContext) {
                     navigator.clipboard.writeText(text).then(function () {
                         showMsg(resultMsg, '✅ 已复制结果', 'success');

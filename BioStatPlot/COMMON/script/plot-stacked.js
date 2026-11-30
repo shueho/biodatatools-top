@@ -280,7 +280,7 @@
                         .attr('text-anchor', 'middle')
                         .attr('dominant-baseline', 'middle')
                         .attr('font-size', p.barValueFontSize)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(PC.fmtNum(seg.value, 2));
                 });
             }
@@ -299,7 +299,7 @@
                             .attr('y', yTop - 4)
                             .attr('text-anchor', 'middle')
                             .attr('font-size', p.stackTotalFontSize)
-                            .attr('fill', '#333')
+                            .attr('fill', '#000000')
                             .text(text);
                     }
                 }
@@ -566,7 +566,7 @@
                         .attr('text-anchor', 'middle')
                         .attr('dominant-baseline', 'middle')
                         .attr('font-size', p.barValueFontSize)
-                        .attr('fill', '#333')
+                        .attr('fill', '#000000')
                         .text(PC.fmtNum(seg.value, 2));
                 });
             }
@@ -586,7 +586,7 @@
                             .attr('text-anchor', 'start')
                             .attr('dominant-baseline', 'middle')
                             .attr('font-size', p.stackTotalFontSize)
-                            .attr('fill', '#333')
+                            .attr('fill', '#000000')
                             .text(text);
                     }
                 }

@@ -240,7 +240,7 @@
             const id = idCol
                 ? (String(row[idCol] || '').trim() || ('Sequence ' + (idx + 1)))
                 : ('Sequence ' + (idx + 1));
-            
+
             let rowSample = globalSample;
             if (sampleCol && row[sampleCol]) {
                 const parsed = parseInt(row[sampleCol], 10);
@@ -520,7 +520,7 @@
         const p = PC.readCommonParams(app, { width: 800, height: 600 });
         p.yMode = ($('logoYMode') && $('logoYMode').value) || 'bits';
         p.legendShowLetters = $('logoLegendShowLetters') ? $('logoLegendShowLetters').checked : true;
-        
+
         p.letterFont = app.state.logoLetterFont ||
             ($('logoLetterFont') && $('logoLetterFont').value) || 'Arial';
         p.minBand = Math.max(8, PC.num(app, 'logoMinBand', 14));
@@ -542,14 +542,14 @@
         p.yMax = PC.num(app, 'logoYMax', 4.5);
         p.yTickInterval = Math.max(0, PC.num(app, 'logoYTickInterval', 0));
         p.showYAxisLine = $('logoShowYAxisLine') ? $('logoShowYAxisLine').checked : true;
-        
+
         p.yTitleMode = ($('logoYTitleMode') && $('logoYTitleMode').value) || 'perFacet';
         p.yTitleText = ($('logoYTitleText') && $('logoYTitleText').value) || '';
 
         p.xLabelMode = ($('logoXLabelMode') && $('logoXLabelMode').value) || 'number';
         p.xTickInterval = Math.max(0, Math.round(PC.num(app, 'logoXTickInterval', 1)));
         p.showXTickLabels = $('logoShowXTickLabels') ? $('logoShowXTickLabels').checked : true;
-        
+
         p.xTitleMode = ($('logoXTitleMode') && $('logoXTitleMode').value) || 'perFacet';
         p.xTitleText = ($('logoXTitleText') && $('logoXTitleText').value) || '';
 
@@ -560,10 +560,10 @@
         p.tickFontSize = PC.num(app, 'logoTickFontSize', 11);
         p.tickBold = $('logoTickBold') ? $('logoTickBold').checked : false;
         p.tickItalic = $('logoTickItalic') ? $('logoTickItalic').checked : false;
-        
+
         p.axisColor = ($('logoAxisColor') && $('logoAxisColor').value) || '#333333';
         p.axisWidth = PC.num(app, 'logoAxisWidth', 1);
-        p.tickLength = PC.num(app, 'logoTickLength', 4);
+        p.tickLength = PC.num(app, 'logoTickLength', 6);
         p.tickWidth = PC.num(app, 'logoTickWidth', 1);
         p.showYGrid = $('logoShowYGrid') ? $('logoShowYGrid').checked : false;
         p.gridColor = ($('logoGridColor') && $('logoGridColor').value) || '#e8edf2';
@@ -585,12 +585,12 @@
         const topPad = opts.showTitle && opts.titlePos === 'top' ? 30 : 10;
         const plotY = opts.y + topPad;
         const dataW = bandW * nPos + Math.max(0, nPos - 1) * opts.positionGap;
-        
+
         let bottomPad = opts.tickLength + 13 + opts.tickFontSize + 5;
         if (opts.xTitleMode === 'perFacet' && opts.xTitleText) {
             bottomPad += opts.axisTitleFontSize + 10;
         }
-        
+
         const plotH = Math.max(5, opts.h - topPad - bottomPad);
         const yScale = d3.scaleLinear().domain([0, opts.yMax]).range([plotY + plotH, plotY]);
 
@@ -633,10 +633,10 @@
         svg.append('defs').append('clipPath')
             .attr('id', clipId)
             .append('rect')
-            .attr('x', plotX - 10) 
-            .attr('y', plotY - 10) 
+            .attr('x', plotX - 10)
+            .attr('y', plotY - 10)
             .attr('width', dataW + 20)
-            .attr('height', plotH + 10); 
+            .attr('height', plotH + 10);
 
         const lettersG = svg.append('g').attr('clip-path', 'url(#' + clipId + ')');
 
@@ -670,7 +670,7 @@
             sorted.forEach(function (l) {
                 if (l.freq > 0) H -= l.freq * Math.log2(l.freq);
             });
-            
+
             let e_n = 0;
             if (opts.sampleSize > 0) {
                 const K = Math.pow(2, opts.maxBits);
@@ -755,7 +755,7 @@
                 .call(yAxis);
 
             yAxisG.select('.domain').attr('stroke', opts.axisColor).attr('stroke-width', opts.axisWidth);
-            
+
             yAxisG.selectAll('.tick line')
                 .attr('x1', -opts.tickLength)
                 .attr('x2', 0)
@@ -763,7 +763,7 @@
                 .attr('y2', 0)
                 .attr('stroke', opts.axisColor)
                 .attr('stroke-width', opts.tickWidth);
-                
+
             yAxisG.selectAll('text')
                 .style('font-family', opts.p.fontFamily || 'sans-serif')
                 .style('font-size', opts.tickFontSize + 'px')
@@ -803,7 +803,7 @@
                     .attr('x1', cx).attr('x2', cx)
                     .attr('y1', plotY + plotH).attr('y2', plotY + plotH + opts.tickLength)
                     .attr('stroke', opts.axisColor).attr('stroke-width', opts.tickWidth);
-                
+
                 let label;
                 if (opts.xLabelMode === 'number') {
                     label = String(i + 1);
@@ -845,11 +845,11 @@
 
     function drawGroupLegend(svg, groups, groupColors, p, canvasW, canvasH) {
         if (!p.showLegend || !groups.length) return;
-        const items = groups.map(function (g) { 
-            return { name: g.name, letters: g.letters, percent: null }; 
+        const items = groups.map(function (g) {
+            return { name: g.name, letters: g.letters, percent: null };
         });
         const colors = groups.map(function (g) { return groupColors[g.name]; });
-        
+
         PC.drawLegendOverlay(svg, {
             p: Object.assign({}, p, { width: canvasW, height: canvasH }),
             items: items,
@@ -909,10 +909,10 @@
         const targetCanvasW = PC.num(app, 'chartWidth', 800);
 
         const totalGap = Math.max(0, nPosMax - 1) * p.positionGap;
-        
+
         let bandW = (targetCanvasW - leftPad - fixedRight - 2 * outerMargin - totalGap) / nPosMax;
         if (!isFinite(bandW) || bandW <= 0) bandW = 26;
-        
+
         bandW = Math.max(p.minBand, Math.min(60, bandW));
 
         const plotWMax = bandW * nPosMax + Math.max(0, nPosMax - 1) * p.positionGap;
@@ -943,7 +943,7 @@
         const outerX = margin;
         const outerY = margin;
         const outerW = width - 2 * margin;
-        
+
         let bottomSinglePad = (p.xTitleMode === 'single' && p.xTitleText) ? 30 : 0;
         let outerH = Math.max(20, height - 2 * margin - bottomSinglePad);
 

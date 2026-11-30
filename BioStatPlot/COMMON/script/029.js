@@ -373,7 +373,7 @@
                     .attr('y', cy)
                     .attr('text-anchor', onRight ? 'start' : 'end')
                     .attr('dominant-baseline', 'middle')
-                    .attr('font-size', p.barValueFontSize)
+                    .attr('font-size', p.barValueFontSize).attr('paint-order', 'stroke').attr('stroke', '#ffffff').attr('stroke-width', 3)
                     .attr('fill', textColor)
                     .text(txt);
             }
@@ -386,7 +386,7 @@
                 .attr('font-size', catCfg.tickFontSize)
                 .attr('font-weight', catCfg.tickBold ? 'bold' : 'normal')
                 .attr('font-style', catCfg.tickItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(cell.x);
 
             if (cell.ext) {
@@ -426,7 +426,7 @@
                 .attr('font-size', numCfg.titleFontSize)
                 .attr('font-weight', numCfg.titleBold ? 'bold' : 'normal')
                 .attr('font-style', numCfg.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(numCfg.titleContent);
         }
 
@@ -574,7 +574,7 @@
                     .attr('y', onTop ? cy - 4 : cy + 4)
                     .attr('text-anchor', 'middle')
                     .attr('dominant-baseline', onTop ? 'auto' : 'hanging')
-                    .attr('font-size', p.barValueFontSize)
+                    .attr('font-size', p.barValueFontSize).attr('paint-order', 'stroke').attr('stroke', '#ffffff').attr('stroke-width', 3)
                     .attr('fill', textColor)
                     .text(txt);
             }
@@ -587,7 +587,7 @@
                     .attr('font-size', catCfg.tickFontSize)
                     .attr('font-weight', catCfg.tickBold ? 'bold' : 'normal')
                     .attr('font-style', catCfg.tickItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(cell.x);
             } else {
                 labelsG.append('text')
@@ -597,7 +597,7 @@
                     .attr('font-size', catCfg.tickFontSize)
                     .attr('font-weight', catCfg.tickBold ? 'bold' : 'normal')
                     .attr('font-style', catCfg.tickItalic ? 'italic' : 'normal')
-                    .attr('fill', '#333')
+                    .attr('fill', '#000000')
                     .text(cell.x);
             }
 
@@ -650,7 +650,7 @@
                 .attr('font-size', numCfg.titleFontSize)
                 .attr('font-weight', numCfg.titleBold ? 'bold' : 'normal')
                 .attr('font-style', numCfg.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(numCfg.titleContent);
         }
 

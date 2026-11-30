@@ -12,14 +12,15 @@ function fontFam() { return C.state.fontFamily || 'Times New Roman'; }
 
 function drawLegend(customX, customY) {
   const st = C.state;
-  if (!st.showLegend || !global.TreeRanges) return;
+  if (!st.showLegend || !global.TreeRanges) return 0;
   const colorRanges = global.TreeRanges.colorRanges;
-  if (!colorRanges.length) return;
+  if (!colorRanges.length) return 0;
   const tc = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
-  const baseX = (customX != null) ? Number(customX) : (Number(st.legendX) || 760);
-  const baseY = (customY != null) ? Number(customY) : (Number(st.legendY) || 60);
-  const lx = baseX + (st.legendOffsetX || 0);
-  const ly = baseY + (st.legendOffsetY || 0);
+  // 统一由图例排版器（placeTrackLegends）传入绝对坐标；无参调用时沿用旧状态位置
+  const baseX = (customX != null) ? Number(customX) : (Number(st.legendX) || 760) + (Number(st.legendOffsetX) || 0);
+  const baseY = (customY != null) ? Number(customY) : (Number(st.legendY) || 60) + (Number(st.legendOffsetY) || 0);
+  const lx = baseX;
+  const ly = baseY;
   const scale = tc.legendScale || 1;
   const tsTitle = SS.textStyle(st.textStyles.legendTitle);
   const tsItem = SS.textStyle(st.textStyles.legendText);
@@ -29,7 +30,7 @@ function drawLegend(customX, customY) {
   const showTitle = tc.legendTitleShow !== false;
   const title = showTitle ? (st.legendTitle != null ? st.legendTitle : "Groups") : "";
   const maxPerRow = Math.max(0, Number(tc.legendMaxPerRow) || 0);
-  const g = C.el("g", { class: "legend-box", "data-legend": "1", style: "cursor:move", transform: `translate(${lx} ${ly})` });
+  const g = C.el("g", { class: "legend-box", "data-legend": "1", "data-legend-range": "1", "data-legend-id": "-1", style: "cursor:move", transform: `translate(${lx} ${ly})` });
   const titleStyle = TT.fromParts({ font: tsTitle.fontFamily || fontFam(), size: titleFS, bold: tsTitle.bold, italic: tsTitle.italic, color: tsTitle.color || "#222222" });
   const itemStyle = TT.fromParts({ font: tsItem.fontFamily || fontFam(), size: fs, bold: tsItem.bold, italic: tsItem.italic, color: tsItem.color || "#222222" });
   let xx = 0, yy = 0, rowItems = 0;
@@ -49,10 +50,13 @@ function drawLegend(customX, customY) {
   });
   yy += fs + pad;
   C.el("rect", { x: 0, y: 0, width: maxX + pad, height: yy, fill: "transparent", "pointer-events": "all" }, g).setAttribute("class", "legend-hit");
+  return yy;
 }
 
 let colorRanges = [];
 let rangeSeq = 0;
+// 分组色带图例的手动位置（与轨道图例同样可拖动/双击单独移动，可随快照保存）
+let rangeLegendX = null, rangeLegendY = null, rangeLegendCol = null;
 let rangeCover = "label";
 let rangeColorBranches = false;
 let rangeColorLabels = false;
@@ -229,7 +233,7 @@ function drawRectangularRanges() {
         x0 = Math.min(labelEdge, axisMinX - 10);
         const rightEdge = Math.max(vb.x + vb.w - 20, axisMaxX + 10);
         width = Math.max(3, rightEdge - x0);
-      } else if (rangeCover === "clade" && C.state.rangeColorLabels) {
+      } else if (rangeCover === "clade" && rangeColorLabels) {
         x0 = Math.min(labelEdge, alignedX + 2);
         width = Math.max(3, segment.x0 - x0);
       } else if (rangeCover === "clade") { x0 = labelEdge; width = Math.max(3, segment.x0 - labelEdge); }
@@ -241,7 +245,7 @@ function drawRectangularRanges() {
         : Math.min(...segment.leaves.map(l => l.x));
       let rightEnd;
       if (rangeCover === "full") rightEnd = Math.max(labelEdge, axisMaxX + 10);
-      else if (rangeCover === "clade" && C.state.rangeColorLabels) rightEnd = Math.min(labelEdge, C.alignedLabelX() - 2);
+      else if (rangeCover === "clade" && rangeColorLabels) rightEnd = Math.min(labelEdge, C.alignedLabelX() - 2);
       else rightEnd = labelEdge;
       width = Math.max(3, rightEnd - x0);
     }
@@ -314,11 +318,11 @@ const a0 = sp.a0, a1 = sp.a1;
       let rIn, rOut;
       if (rangeCover === "clade") {
         if (inv) {
-          rIn = (C.state.rangeColorLabels ? (C.getRadialLabelR() + 2) : innerBase);
+          rIn = (rangeColorLabels ? (C.getRadialLabelR() + 2) : innerBase);
           rOut = Math.max(innerBase, n.r || 0);
         } else {
           rIn = Math.max(0, n.r || 0);
-          rOut = (C.state.rangeColorLabels ? (C.getRadialLabelR() - 2) : (gTipR + 2)) + extEndPx;
+          rOut = (rangeColorLabels ? (C.getRadialLabelR() - 2) : (gTipR + 2)) + extEndPx;
         }
       } else if (rangeCover === "full") {
         if (inv) { rIn = gLabOut; rOut = innerBase + maxR * tMaxUsed / maxD; }
@@ -339,7 +343,7 @@ const a0 = sp.a0, a1 = sp.a1;
   });
 }
 
-function drawRectangularRangeLabelTrack(xBase, leaves, isInv) {
+function drawRectangularRangeLabelTrack(xBase, leaves, isInv, opts) {
   const st = C.state;
   const tc = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
   const gap = Math.max(0, Number(tc.trackGap) || 0);
@@ -376,26 +380,31 @@ function drawRectangularRangeLabelTrack(xBase, leaves, isInv) {
     }
   });
   if (rangeLabelTrackTitleShow && rangeLabelTrackTitle) {
-    const titleFs = Number(tc.trackNameFontSize) || 11;
-    const titleBold = tc.trackNameBold !== false ? 700 : 400;
-    const titleItalic = tc.trackNameItalic ? 'italic' : 'normal';
-    const titleAngle = (tc.trackNameAngle != null) ? Number(tc.trackNameAngle) : -45;
-    const angleRad = titleAngle * Math.PI / 180;
-    const titleWidth = global.PlotCommon.measureText(rangeLabelTrackTitle, titleFs);
-    const lowestOffset = Math.abs((titleWidth / 2) * Math.sin(angleRad)) + Math.abs((titleFs / 2) * Math.cos(angleRad));
-    const ys = leaves.map(l => l.y);
-    const titleY = Math.min(...ys) - rowH * 0.55 - lowestOffset - 4;
+    // 标题位置/字号/字重与普通轨道标题统一：同一条基线、同一个字号、同一套加粗斜体设置
+    const o = opts || {};
+    const titleFs = Number(o.nameFs) || Number(tc.trackNameFontSize) || 11;
+    const titleBold = tc.trackNameBold;
+    const titleItalic = tc.trackNameItalic;
+    const titleAngle = (o.angle != null) ? Number(o.angle) : ((tc.trackNameAngle != null) ? Number(tc.trackNameAngle) : -45);
+    let titleY = Number(o.titleY);
+    if (!Number.isFinite(titleY)) {
+      const angleRad = titleAngle * Math.PI / 180;
+      const titleWidth = global.PlotCommon.measureText(rangeLabelTrackTitle, titleFs);
+      const lowestOffset = Math.abs((titleWidth / 2) * Math.sin(angleRad)) + Math.abs((titleFs / 2) * Math.cos(angleRad));
+      const ys = leaves.map(l => l.y);
+      titleY = Math.min(...ys) - rowH * 0.55 - lowestOffset - 4;
+    }
     const cx = x0 + trackW / 2;
-    const style = TT.fromParts({ font: ff, size: titleFs, bold: titleBold, italic: titleItalic, color: "#3a4a4a" });
+    const style = TT.fromParts({ font: o.fontFamily || ff, size: titleFs, bold: titleBold, italic: titleItalic, color: "#3a4a4a" });
     TT.draw(null, cx, titleY, rangeLabelTrackTitle, style, {
-      "text-anchor": "middle", "dominant-baseline": "middle", class: "range-label-track-title",
+      "text-anchor": "middle", "dominant-baseline": "middle", class: "range-label-track-title", "data-track-title": "range-label-track",
       transform: titleAngle ? `rotate(${titleAngle} ${cx} ${titleY})` : undefined
     });
   }
   return isInv ? (x0 - gap) : (x0 + trackW + gap);
 }
 
-function drawRadialRangeLabelTrack(rBase, leaves) {
+function drawRadialRangeLabelTrack(rBase, leaves, axisAngle) {
   const st = C.state;
   const tc = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
   const gap = Math.max(0, Number(tc.trackGap) || 0);
@@ -503,18 +512,22 @@ function drawRadialRangeLabelTrack(rBase, leaves) {
     });
   }
   if (rangeLabelTrackTitleShow && rangeLabelTrackTitle) {
+    // 标题与普通轨道标题完全同一套规则：同一条径向（titleAng）、同样的字号，
+    // 径向放不下时同样原地转 90° 沿切线排。
     const tc2 = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
-    const nameFs = Math.max(6, Number(tc2.trackNameFontSize) || 11);
-    const axisAngle = (Number(st.rotation) || 0) + (Number(st.axisRotation) || 0);
-    const titleR = (rIn + rOut) / 2;
-    const tp = L.polar(cx, cy, titleR, axisAngle);
-    let rot = axisAngle;
-    while (rot > 90) rot -= 180;
-    while (rot < -90) rot += 180;
-    const style = TT.fromParts({ font: ff, size: nameFs, bold: tc2.trackNameBold !== false, italic: tc2.trackNameItalic === true, color: "#3a4a4a" });
+    const nameFs = Number(tc2.trackNameFontSize) || 11;
+    const midR = (rIn + rOut) / 2;
+    const st2 = global.TreeTracks;
+    const tAng = (axisAngle != null) ? Number(axisAngle)
+      : ((Number(st.rotation) || 0) + (Number(st.axisRotation) || 0));
+    const geom = (st2 && typeof st2.radialTrackTitleGeom === 'function')
+      ? st2.radialTrackTitleGeom(st, tAng, midR, Math.abs(rOut - rIn), nameFs, rangeLabelTrackTitle)
+      : { angle: tAng, rot: tAng - 90, size: nameFs, anchor: 'middle' };
+    const tp = L.polar(cx, cy, midR, geom.angle);
+    const style = TT.fromParts({ font: ff, size: geom.size, bold: tc2.trackNameBold, italic: tc2.trackNameItalic, color: "#3a4a4a" });
     TT.draw(null, tp.x, tp.y, rangeLabelTrackTitle, style, {
-      "text-anchor": "middle", "dominant-baseline": "middle", class: "range-label-track-title",
-      transform: `rotate(${rot} ${tp.x} ${tp.y})`
+      "text-anchor": geom.anchor, "dominant-baseline": "middle", class: "range-label-track-title", "data-track-title": "range-label-track",
+      transform: `rotate(${geom.rot} ${tp.x} ${tp.y})`
     });
   }
   return isInv ? (rOut - gap) : (rOut + gap);
@@ -753,6 +766,7 @@ C.registerSnapshot('ranges', () => ({
   rangeLabelTrackShow, rangeLabelTrackWidth, rangeLabelTrackAutoWidth, rangeLabelTrackOffset,
   rangeLabelTrackOpacity, rangeLabelTrackTextOrientation, rangeLabelTrackTitle, rangeLabelTrackTitleShow,
   rangeLabelTrackTextOffsetX, rangeLabelTrackTextOffsetY,
+  rangeLegendX, rangeLegendY, rangeLegendCol,
   rangeSeq, ringPalette
 }), s => {
   if (Array.isArray(s.colorRanges)) colorRanges = s.colorRanges;
@@ -779,6 +793,9 @@ C.registerSnapshot('ranges', () => ({
   if (typeof s.rangeLabelTrackTitleShow === "boolean") rangeLabelTrackTitleShow = s.rangeLabelTrackTitleShow;
   if (typeof s.rangeLabelTrackTextOffsetX === "number") rangeLabelTrackTextOffsetX = s.rangeLabelTrackTextOffsetX;
   if (typeof s.rangeLabelTrackTextOffsetY === "number") rangeLabelTrackTextOffsetY = s.rangeLabelTrackTextOffsetY;
+  rangeLegendX = (typeof s.rangeLegendX === "number") ? s.rangeLegendX : null;
+  rangeLegendY = (typeof s.rangeLegendY === "number") ? s.rangeLegendY : null;
+  rangeLegendCol = (typeof s.rangeLegendCol === "number") ? s.rangeLegendCol : null;
 });
 
 global.TreeLegend = { drawLegend };
@@ -786,6 +803,9 @@ if (!global.TreeRanges) global.TreeRanges = {};
 Object.defineProperties(global.TreeRanges, {
   colorRanges: { get() { return colorRanges; }, configurable: true },
   ringPalette: { get() { return ringPalette; }, set(v) { ringPalette = v; }, configurable: true },
+  rangeLegendX: { get() { return rangeLegendX; }, set(v) { rangeLegendX = (v == null || v === '') ? null : Number(v); }, configurable: true },
+  rangeLegendY: { get() { return rangeLegendY; }, set(v) { rangeLegendY = (v == null || v === '') ? null : Number(v); }, configurable: true },
+  rangeLegendCol: { get() { return rangeLegendCol; }, set(v) { rangeLegendCol = (v == null || v === '') ? null : Number(v); }, configurable: true },
   rangeCover: { get() { return rangeCover; }, set(v) { rangeCover = v; }, configurable: true },
   rangeBorder: { get() { return rangeBorder; }, set(v) { rangeBorder = v; }, configurable: true },
   rangeBorderColor: { get() { return rangeBorderColor; }, set(v) { rangeBorderColor = v; }, configurable: true },

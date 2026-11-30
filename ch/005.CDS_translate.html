@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>核酸到氨基酸序列翻译 - BioDataTools</title>
+    <meta name="description" content="将蛋白编码基因序列翻译为氨基酸序列（支持简并/混合碱基智能翻译）。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/005.CDS_translate.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/005.CDS_translate.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/005.CDS_translate.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/005.CDS_translate.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="核酸到氨基酸序列翻译 - BioDataTools">
+    <meta property="og:description" content="将蛋白编码基因序列翻译为氨基酸序列（支持简并/混合碱基智能翻译）。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/005.CDS_translate.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -91,9 +102,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
 
     <script src="../COMMON/utils.js"></script>
@@ -456,10 +465,11 @@
 
         function exportToCSV() {
             if (translateResult.length === 0) return;
-            let csv = "\ufeff基因名称,RNA长度(bp),终止密码子处理方式,蛋白序列\n";
+            const rows = [["基因名称","RNA长度(bp)","终止密码子处理方式","蛋白序列"]];
             translateResult.forEach(item => {
-                csv += `${item.geneName},${item.rnaLength},${item.stopMode},${item.protein}\n`;
+                rows.push([item.geneName, item.rnaLength, item.stopMode, item.protein]);
             });
+            const csv = "\ufeff" + bdtToCSV(rows);
             const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");

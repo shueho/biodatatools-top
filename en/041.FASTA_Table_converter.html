@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FASTA/Table Format Converter - BioDataTools</title>
+    <meta name="description" content="Automatically detects whether the input is FASTA or Table format, and converts between them with one click.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/041.FASTA_Table_converter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/041.FASTA_Table_converter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/041.FASTA_Table_converter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/041.FASTA_Table_converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="FASTA/Table Format Converter - BioDataTools">
+    <meta property="og:description" content="Automatically detects whether the input is FASTA or Table format, and converts between them with one click.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/041.FASTA_Table_converter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -52,8 +63,8 @@
                 <div class="param-group">
                     <label>Output table delimiter:
                         <select id="outTableDelim" style="padding:6px 8px;">
-                            <option value="tab" selected>Tab</option>
-                            <option value="comma">Comma (,)</option>
+                            <option value="tab">Tab</option>
+                            <option value="comma" selected>Comma (,)</option>
                         </select>
                     </label>
                 </div>
@@ -115,9 +126,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: 'Author: Di Shang Fei Zhu (Hao Xue)',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>
@@ -166,6 +175,7 @@
             let currentResultText = '';
             let currentResultType = '';  // 'table' | 'fasta'
             let idColSelect = null, seqColSelect = null;
+            let currentResultRows = null;
 
             const EXAMPLE_FASTA =
                 '>seq1 Example sequence one\n' +
@@ -383,6 +393,11 @@
                 colMapWrap.appendChild(wrapLabel('Sequence column: ', seqColSelect));
             }
 
+            function getCopyPayload() {
+                if (currentResultType === 'table' && currentResultRows) return bdtToTSV(currentResultRows);
+                return currentResultText;
+            }
+
             function buildTableResult() {
                 const delim = (outTableDelim.value === 'comma') ? ',' : '\t';
                 const header = ['ID', 'Sequence', 'Length'];
@@ -483,6 +498,7 @@
                     res.rows.forEach(function (row) { lines.push(row.join(res.delim)); });
                     currentResultText = lines.join('\n');
                     currentResultType = 'table';
+                    currentResultRows = [res.header].concat(res.rows);
 
                 } else {
                     tableResultWrap.style.display = 'none';
@@ -621,14 +637,14 @@
                     return;
                 }
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(currentResultText).then(function () {
+                    navigator.clipboard.writeText(getCopyPayload()).then(function () {
                         showMsg(resultMsg, '✅ Result copied', 'success');
                         toast('Copied');
                     }).catch(function () {
-                        fallbackCopy(currentResultText);
+                        fallbackCopy(getCopyPayload());
                     });
                 } else {
-                    fallbackCopy(currentResultText);
+                    fallbackCopy(getCopyPayload());
                 }
             }
 

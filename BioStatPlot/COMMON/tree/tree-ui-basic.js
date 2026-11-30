@@ -9,6 +9,24 @@ const W = global.TreeCommonWidgets;
 function esc(s) { return S.escapeHtml(s); }
 function escA(s) { return S.escapeAttr(s); }
 
+// 修改「开口弧度」时固定开口的左边缘（屏幕上靠左的一侧，也就是环形轴线所在的一侧），
+// 只让另一侧转动：arc 每变化 1°，rotation 反向补偿 0.5°。
+// 「旋转」本身不改这里，仍然是两边一起转。
+function setArcKeepLeftEdge(nextArc, container) {
+  const st = C.state;
+  const prev = Math.max(1, Math.min(360, Number(st.arc) || 335));
+  const arc = Math.max(1, Math.min(360, Number(nextArc) || 335));
+  st.arc = arc;
+  if (arc === prev) return;
+  const rot0 = Number(st.rotation) || 0;
+  let rot = rot0 + (prev - arc) / 2;
+  rot = (((rot + 180) % 360) + 360) % 360 - 180;
+  rot = Math.round(rot * 1000) / 1000;
+  st.rotation = rot;
+  const rin = (container && container.querySelector) ? container.querySelector('#rotation') : document.getElementById('rotation');
+  if (rin && document.activeElement !== rin) rin.value = String(rot);
+}
+
 function renderBasicPanel(container) {
   if (!container) return;
   const st = C.state;
@@ -250,7 +268,7 @@ function renderBasicPanel(container) {
         </div>
         <div class="info-box" style="margin-top:6px;">${I.t('panelArcHint')}</div>`;
       inner.querySelector('#rotation')?.addEventListener('input', e => { C.state.rotation = Number(e.target.value); global.TreeRenderer.draw(); });
-      inner.querySelector('#arc')?.addEventListener('input', e => { C.state.arc = Math.max(1, Math.min(360, Number(e.target.value))); global.TreeRenderer.draw(); });
+      inner.querySelector('#arc')?.addEventListener('input', e => { setArcKeepLeftEdge(e.target.value, container); global.TreeRenderer.draw(); });
       inner.querySelector('#labelAnchorCircSelect')?.addEventListener('change', e => { C.state.labelAnchorCirc = e.target.value; global.TreeRenderer.draw(); });
       inner.querySelector('#labelShift')?.addEventListener('input', e => { C.state.labelShift = Number(e.target.value); global.TreeRenderer.draw(); });
       inner.querySelector('#circularInvertInnerRadius')?.addEventListener('input', e => {
@@ -271,7 +289,7 @@ function renderBasicPanel(container) {
         </div>
         <div class="info-box" style="margin-top:6px;">${I.t('panelUnrootedDaylightIterHint')}</div>`;
       inner.querySelector('#rotation')?.addEventListener('input', e => { C.state.rotation = Number(e.target.value); global.TreeRenderer.draw(); });
-      inner.querySelector('#arc')?.addEventListener('input', e => { C.state.arc = Math.max(1, Math.min(360, Number(e.target.value))); global.TreeRenderer.draw(); });
+      inner.querySelector('#arc')?.addEventListener('input', e => { setArcKeepLeftEdge(e.target.value, container); global.TreeRenderer.draw(); });
       inner.querySelector('#labelAnchorCircSelect')?.addEventListener('change', e => { C.state.labelAnchorCirc = e.target.value; global.TreeRenderer.draw(); });
       inner.querySelector('#labelShift')?.addEventListener('input', e => { C.state.labelShift = Number(e.target.value); global.TreeRenderer.draw(); });
       inner.querySelector('#unrootedDaylightIter')?.addEventListener('input', e => {

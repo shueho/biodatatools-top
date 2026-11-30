@@ -697,7 +697,7 @@
                     anchor: 'top-right',
                     margin: 15,
                     fontSize: 13,
-                    color: '#333',
+                    color: '#000000',
                     bold: false
                 });
             }

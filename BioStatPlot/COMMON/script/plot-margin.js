@@ -1,11 +1,3 @@
-/* ============================================================
-   BioDataTools 绘图区边距拖拽模块
-   用法：
-     PlotMargin.init({ onChange: () => drawChart() });
-     PlotMargin.enable();   // 显示拖拽框
-     PlotMargin.disable();  // 隐藏
-     PlotMargin.get();      // { left, right, top, bottom }
-============================================================ */
 (function (global) {
     'use strict';
 

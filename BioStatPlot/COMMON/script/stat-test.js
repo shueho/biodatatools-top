@@ -1,29 +1,9 @@
-/* ============================================================
-   BioDataTools 假设检验模块
-   支持：
-     - 独立样本 t 检验（Student / Welch）
-     - 配对样本 t 检验
-     - Mann-Whitney U 检验（独立样本 Wilcoxon 秩和）
-     - Wilcoxon 符号秩检验（配对样本）
-   依赖：stat-common.js
-   用法：
-     StatTest.runTest(groupA, groupB, {
-         method: 't' | 'wilcoxon',
-         paired: true | false,
-         varEqual: true | false,          // 仅 t 检验使用
-         alternative: 'two-sided' | 'greater' | 'less'
-     });
-   ============================================================ */
 (function (global) {
     'use strict';
 
     const SC = global.StatCommon;
     if (!SC) throw new Error('StatCommon is required by stat-test.js');
 
-    /* ============================================================
-       独立样本 t 检验
-       opts: { varEqual, alternative }
-    ============================================================ */
     function tTestIndependent(a, b, opts) {
         opts = opts || {};
         const alternative = opts.alternative || 'two-sided';
@@ -37,13 +17,13 @@
 
         let t, df, se;
         if (varEqual) {
-            // Student's t：合并方差
+
             const sp2 = ((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2);
             se = Math.sqrt(sp2 * (1 / n1 + 1 / n2));
             t = se > 0 ? (m1 - m2) / se : 0;
             df = n1 + n2 - 2;
         } else {
-            // Welch's t：不假设方差相等
+
             const se2 = v1 / n1 + v2 / n2;
             se = Math.sqrt(se2);
             t = se > 0 ? (m1 - m2) / se : 0;
@@ -72,10 +52,6 @@
         };
     }
 
-    /* ============================================================
-       配对样本 t 检验
-       opts: { alternative }
-    ============================================================ */
     function tTestPaired(a, b, opts) {
         opts = opts || {};
         const alternative = opts.alternative || 'two-sided';
@@ -110,11 +86,6 @@
         };
     }
 
-    /* ============================================================
-       Mann-Whitney U 检验（独立样本 Wilcoxon 秩和）
-       opts: { alternative }
-       —— 正态近似，含并列秩校正与连续性校正
-    ============================================================ */
     function mannWhitneyU(a, b, opts) {
         opts = opts || {};
         const alternative = opts.alternative || 'two-sided';
@@ -179,11 +150,6 @@
         };
     }
 
-    /* ============================================================
-       Wilcoxon 符号秩检验（配对样本）
-       opts: { alternative }
-       —— 正态近似，含并列秩校正与连续性校正
-    ============================================================ */
     function wilcoxonSignedRank(a, b, opts) {
         opts = opts || {};
         const alternative = opts.alternative || 'two-sided';
@@ -264,15 +230,6 @@
         };
     }
 
-    /* ============================================================
-       统一入口
-       opts: {
-         method: 't' | 'wilcoxon',
-         paired: true | false,
-         varEqual: true | false,       // 仅 t 检验使用
-         alternative: 'two-sided' | 'greater' | 'less'
-       }
-    ============================================================ */
     function runTest(a, b, opts) {
         opts = opts || {};
         const method = opts.method || 't';
@@ -291,12 +248,6 @@
         return null;
     }
 
-    /* ============================================================
-       多组两两比较 + 多重校正
-       groups: [{ name, values }, ...]
-       opts: { method, paired, varEqual, alternative, adjust }
-       adjust: 'none' | 'bonferroni' | 'holm' | 'bh'
-    ============================================================ */
     function pairwiseTests(groups, opts) {
         opts = opts || {};
         const pairs = [];
@@ -325,9 +276,6 @@
         return pairs;
     }
 
-    /* ============================================================
-       对外暴露
-    ============================================================ */
     global.StatTest = {
         tTestIndependent,
         tTestPaired,

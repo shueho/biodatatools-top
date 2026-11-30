@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>密码子各位点碱基组成统计 - BioDataTools</title>
+    <meta name="description" content="计算密码子三个位点A/T/G/C碱基的频数或频率，支持密码子过滤。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/011.Codon_position_base_stats.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/011.Codon_position_base_stats.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/011.Codon_position_base_stats.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/011.Codon_position_base_stats.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="密码子各位点碱基组成统计 - BioDataTools">
+    <meta property="og:description" content="计算密码子三个位点A/T/G/C碱基的频数或频率，支持密码子过滤。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/011.Codon_position_base_stats.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -74,13 +85,6 @@
             .codon-viz-group-label { grid-column: span 4; }
         }
 
-        .result-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 12px;
-        }
         .gene-name {
             text-align: left;
             font-weight: 500;
@@ -93,7 +97,6 @@
         .num { font-family: "Consolas", monospace; text-align: right; }
         .error-badge { color: #dc3545; font-weight: bold; margin-left: 4px; }
         
-        .tip-text { margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -201,9 +204,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
 
     <script src="../COMMON/utils.js"></script>
@@ -771,7 +772,7 @@
                 const rows = getDataRows(outputMode.value);
                 const content = rows.map(row => row.join('\t')).join('\n');
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText('\uFEFF' + content).then(() => {
+                    navigator.clipboard.writeText(content).then(() => {
                         showMsg(toolbarTip, '✅ 已复制', 'success');
                         toast('✅ 已复制');
                     }).catch(() => fallbackCopy(content));
@@ -782,7 +783,7 @@
 
             function fallbackCopy(text) {
                 const ta = document.createElement('textarea');
-                ta.value = '\uFEFF' + text;
+                ta.value = text;
                 document.body.appendChild(ta);
                 ta.select();
                 try {
@@ -801,7 +802,7 @@
                     return;
                 }
                 const rows = getDataRows(outputMode.value);
-                const content = rows.map(row => row.join(',')).join('\n');
+                const content = bdtToCSV(rows);
                 const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

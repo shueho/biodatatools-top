@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gephi图例生成器 - BioDataTools</title>
+    <meta name="description" content="从Gephi导出的网络图SVG中提取节点颜色，生成图例。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/036.Gephi_legend_generator.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/036.Gephi_legend_generator.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/036.Gephi_legend_generator.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/036.Gephi_legend_generator.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Gephi图例生成器 - BioDataTools">
+    <meta property="og:description" content="从Gephi导出的网络图SVG中提取节点颜色，生成图例。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/036.Gephi_legend_generator.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -180,7 +191,6 @@
 
     <script>
         window.headerConfig = {
-            author: '作者：地上飞猪',
             bilibiliUrl: 'https://www.bilibili.com/video/BV1Upbu6JEkM',
             bilibiliText: '当前工具使用教程视频',
         };
@@ -402,8 +412,8 @@
             function updateStats() {
                 const nodeCount = Object.keys(nodeColorMap).length;
                 const taxonCount = Object.keys(taxonColorMap).length;
-                tableStat.innerHTML = dataRows.length > 0 ? '✅ 表格已加载' : '未加载';
-                svgStat.innerHTML = nodeCount > 0 ? `✅ SVG已加载（${nodeCount} 个节点）` : '未加载';
+                if (tableStat) tableStat.innerHTML = dataRows.length > 0 ? '✅ 表格已加载' : '未加载';
+                if (svgStat) svgStat.innerHTML = nodeCount > 0 ? `✅ SVG已加载（${nodeCount} 个节点）` : '未加载';
                 taxaCount.textContent = `分类: ${taxonCount} 个`;
                 if (classColIndex >= 0 && headerRow[classColIndex]) {
                     classColMsg.innerHTML = `<span class="success">当前分类列：${headerRow[classColIndex]}</span>`;
@@ -972,8 +982,8 @@
             tableTextInput.disabled = true;
             svgFileInput.disabled = false;
             svgTextInput.disabled = true;
-            tableStat.innerHTML = '未加载';
-            svgStat.innerHTML = '未加载';
+            if (tableStat) tableStat.innerHTML = '未加载';
+            if (svgStat) svgStat.innerHTML = '未加载';
             previewWrap.innerHTML = '<span class="empty-hint">请完成前三步后点击“生成结果”</span>';
             exportSvgBtn.disabled = true;
             copySvgBtn.disabled = true;

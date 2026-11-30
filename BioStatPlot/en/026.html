@@ -64,13 +64,13 @@
                     <label><input type="radio" name="colorMode" value="none"> No grouping</label>
                 </div>
                 <div id="builtinSchemeWrap">
-                    <label style="font-size:14px;color:#666;">Built-in scheme: 
+                    <label style="font-size:14px;color:#000;">Built-in scheme:
                         <select id="builtinSchemeSel"></select>
                     </label>
                     <div id="builtinGroupHint" class="info-box" style="margin-top:8px;"></div>
                 </div>
                 <div id="customGroupWrap" style="display:none;">
-                    <label style="font-size:14px;color:#666;">Custom groups (one group per line, or separated by semicolon; letters in the same group separated by space. Can be written as <code>Group name: A V L I M</code>)</label>
+                    <label style="font-size:14px;color:#000;">Custom groups (one group per line, or separated by semicolon; letters in the same group separated by space. Can be written as <code>Group name: A V L I M</code>)</label>
                     <textarea id="customGroupText" rows="5" placeholder="e.g.&#10;Hydrophobic: A V L I M&#10;Aromatic: F W Y&#10;Basic: K R H&#10;Acidic: D E&#10;Polar: S T N Q&#10;Special: G P C" style="margin-top:6px;"></textarea>
                     <div class="param-inline" style="margin-top:8px;">
                         <label>Import group file (.txt / .csv / .tsv)
@@ -91,7 +91,7 @@
                     <label><input type="checkbox" id="reversePalette">Reverse palette order</label>
                     <label><input type="checkbox" id="cycleColors">Cycle palette colors</label>
                 </div>
-                <div style="font-size:12px;color:#999;margin-top:4px;">Selecting a palette will reassign colors based on the group order; the grouping scheme is set in Step 2, and group colors can be adjusted individually here.</div>
+                <div style="font-size:12px;color:#000;margin-top:4px;">Selecting a palette will reassign colors based on the group order; the grouping scheme is set in Step 2, and group colors can be adjusted individually here.</div>
             </div>
 
             <div id="colorAssignContainer"></div>
@@ -197,7 +197,7 @@
 
             <div class="param-panel">
                 <div class="param-panel-title">Axis Settings</div>
-                
+
                 <div class="param-subsection">Y-axis Settings</div>
                 <div class="param-grid cols-4" style="margin-bottom:10px;">
                     <div class="param-item">
@@ -339,16 +339,6 @@
 
     <div id="common-footer"></div>
 
-    <script src="../COMMON/script/plot-bootstrap.js"></script>
-    <script src="../COMMON/script/plot-header.js"></script>
-    <script src="../COMMON/script/plot-footer-en.js"></script>
-    <script src="../COMMON/donate-widget-left.js"></script>
-
-    <script src="../COMMON/script/plot-common.js"></script>
-    <script src="../COMMON/script/plot-canvas.js"></script>
-    <script src="../COMMON/script/plot-i18n.js"></script>
-    <script src="../COMMON/script/plot-app.js"></script>
-    <script src="../COMMON/script/plot-mini-preview.js"></script>
-    <script src="../COMMON/script/026.js"></script>
+    <script src="../COMMON/script/plot-page.js" data-page="026"></script>
 </body>
 </html>

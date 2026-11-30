@@ -1,11 +1,3 @@
-/* ============================================================
-   BioDataTools 通用绘图页样式（独立版）
-   版本：1.3
-   - 输入控件与 global.css 完全一致
-   - 不覆盖 input[type="file"]、input:disabled 等浏览器默认样式
-   - 保留角色分配、色板下拉、单色分配、图表预览、Toast 等绘图专用样式
-============================================================ */
-
 :root {
     --primary:       #1f4068;
     --primary-light: #4a6fa5;
@@ -15,9 +7,9 @@
     --card-bg:       #ffffff;
     --border:        #e8edf2;
     --border-strong: #cccccc;
-    --text:          #333333;
-    --text-muted:    #666666;
-    --text-light:    #999999;
+    --text:          #000000;
+    --text-muted:    #000000;
+    --text-light:    #000000;
     --success:       #28a745;
     --warn:          #e67700;
     --error:         #dc3545;
@@ -40,9 +32,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ============================================================
-   主容器 / 页面介绍
-============================================================ */
 .main {
     max-width: 1500px;
     margin: 2rem auto 4rem;
@@ -62,9 +51,6 @@ body {
     font-size: 1.02rem;
 }
 
-/* ============================================================
-   卡片 / 步骤标题
-============================================================ */
 .step-card {
     background: var(--card-bg);
     border-radius: var(--radius);
@@ -82,9 +68,6 @@ body {
     border-bottom: 2px solid var(--border);
 }
 
-/* ============================================================
-   按钮
-============================================================ */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -124,9 +107,6 @@ body {
     margin-top: 12px;
 }
 
-/* ============================================================
-   表单（与 global.css 一致）
-============================================================ */
 input[type="text"],
 input[type="number"],
 input[type="search"],
@@ -178,13 +158,11 @@ input[type="color"] {
     background: #fff;
 }
 
-/* 文件 / 文本输入容器，与 global.css 一致 */
 .file-input,
 .text-input {
     margin: 10px 0;
 }
 
-/* 模式切换 tabs */
 .mode-tabs {
     display: flex;
     gap: 12px;
@@ -215,9 +193,6 @@ input[type="color"] {
     border-color: var(--primary);
 }
 
-/* ============================================================
-   说明 / 提示
-============================================================ */
 .info-box {
     background: #f0f7ff;
     border-left: 4px solid var(--primary);
@@ -247,9 +222,6 @@ input[type="color"] {
     font-size: 14px;
 }
 
-/* ============================================================
-   参数面板
-============================================================ */
 .param-panel {
     background: #fbfcfe;
     border: 1px solid var(--border);
@@ -321,7 +293,6 @@ input[type="color"] {
     flex-shrink: 0;
 }
 
-/* 内联参数组（与旧页面一致） */
 .param-group {
     display: flex;
     flex-wrap: wrap;
@@ -338,9 +309,6 @@ input[type="color"] {
     min-width: 120px;
 }
 
-/* ============================================================
-   表格预览
-============================================================ */
 .table-wrap {
     overflow: auto;
     max-height: 420px;
@@ -392,9 +360,6 @@ input[type="color"] {
 .col-type-tag.categorical { background: #f3e5f5; color: #7b1fa2; }
 .col-type-tag.date        { background: #e8f5e9; color: #2e7d32; }
 
-/* ============================================================
-   变量角色（renderRoleAssigner 备用，本页未使用）
-============================================================ */
 .role-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -431,9 +396,6 @@ input[type="color"] {
     flex-basis: 100%;
 }
 
-/* ============================================================
-   色板下拉组件
-============================================================ */
 .palette-select-wrap {
     position: relative;
     width: 100%;
@@ -555,9 +517,6 @@ input[type="color"] {
     cursor: pointer;
 }
 
-/* ============================================================
-   单色分配
-============================================================ */
 .color-assign-header {
     display: flex;
     align-items: center;
@@ -639,9 +598,6 @@ input[type="color"] {
     font-size: 14px;
 }
 
-/* ============================================================
-   图表预览
-============================================================ */
 .chart-preview {
     background: #fff;
     border: 1px solid var(--border);
@@ -669,9 +625,6 @@ input[type="color"] {
 }
 .result-toolbar .spacer { flex: 1; }
 
-/* ============================================================
-   Toast
-============================================================ */
 .plot-toast {
     position: fixed;
     left: 50%;
@@ -698,14 +651,8 @@ input[type="color"] {
 .plot-toast.warn  { background: #ef6c00; }
 .plot-toast.info  { background: #1565c0; }
 
-/* ============================================================
-   工具类
-============================================================ */
 .hide { display: none !important; }
 
-/* ============================================================
-   响应式
-============================================================ */
 @media (max-width: 768px) {
     .main { padding: 0 1rem; margin: 1.5rem auto 3rem; }
     .step-card { padding: 1.2rem; }
@@ -718,9 +665,6 @@ input[type="color"] {
     .palette-select-wrap { max-width: 100%; }
 }
 
-/* ============================================================
-   字体样式行（标签 / 图例 / 标题）
-============================================================ */
 .font-row {
     display: flex;
     align-items: center;
@@ -759,9 +703,6 @@ input[type="color"] {
     font-size: 14px;
 }
 
-/* ============================================================
-   坐标轴设置面板（plot-axis.js 专用）
-============================================================ */
 .axis-group {
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -835,7 +776,6 @@ input[type="color"] {
     color: var(--text-muted);
 }
 
-
 details.param-panel > summary {
   cursor: pointer;
   font-weight: 700;
@@ -851,9 +791,6 @@ details.param-panel > summary::marker {
   color: #1f4068;
 }
 
-/* ============================================================
-   参数面板内部的分块小标题（通用）
-============================================================ */
 .param-subsection {
     font-size: 13px;
     font-weight: 700;

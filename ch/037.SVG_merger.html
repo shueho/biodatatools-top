@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SVG合并工具 - BioDataTools</title>
+    <meta name="description" content="将多个SVG文件简单合并为一张大图，支持调整每行展示数量、间距和缩放。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/037.SVG_merger.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/037.SVG_merger.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/037.SVG_merger.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/037.SVG_merger.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="SVG合并工具 - BioDataTools">
+    <meta property="og:description" content="将多个SVG文件简单合并为一张大图，支持调整每行展示数量、间距和缩放。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/037.SVG_merger.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
@@ -71,7 +82,7 @@
                 <div class="file-list" id="fileList"></div>
                 <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
                     <span id="fileCount">共0个SVG文件</span>
-                    <button class="btn btn-sm" id="clearFilesBtn" style="margin-left:12px; background:#dc3545;">清空</button>
+                    <button class="btn btn-sm btn-del" id="clearFilesBtn" style="margin-left:12px;">清空</button>
                 </div>
             </div>
             <div class="info-box">
@@ -116,9 +127,7 @@
     <div id="common-footer"></div>
 
     <script>
-        window.headerConfig = {
-            //author: '作者：地上飞猪',
-        };
+        window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
     <script src="../COMMON/header.js"></script>

@@ -3,7 +3,6 @@
 
     const PC = global.PlotCommon;
 
-    /* ---------- 角色下拉 ---------- */
     function fillRoleSelects(app, noGroupLabel) {
         const state = app.state;
         const xSel = app.$('xColSel');
@@ -33,7 +32,6 @@
         ySel.innerHTML = opts(state.roles.y, false);
     }
 
-    /* ---------- 自定义顺序 ---------- */
     function applyCustomOrder(values, customOrder) {
         if (!customOrder) return values;
         const raw = String(customOrder).trim();
@@ -50,7 +48,6 @@
         return out;
     }
 
-    /* ---------- 分类取值 / 排序 ---------- */
     function getXValues(app) {
         const seen = new Set();
         const out = [];
@@ -97,7 +94,6 @@
         });
     }
 
-    /* ---------- 分组取值 / 顺序 ---------- */
     function getGroupValues(app, customOrder) {
         if (!app.state.roles.group) return [];
         const seen = new Set();
@@ -119,7 +115,6 @@
         el.value = vals.join(',');
     }
 
-    /* ---------- 颜色键 ---------- */
     function getColorKeys(app) {
         if (app.state.roles.group) {
             const el = app.$('groupOrder');
@@ -156,7 +151,6 @@
         });
     }
 
-    /* ---------- 构建单元格 ---------- */
     function buildCells(app, xVals, groupVals, hasGroup) {
         const state = app.state;
         const cellMap = new Map();
@@ -188,7 +182,6 @@
         return cells;
     }
 
-    /* ---------- 轴标题同步 ---------- */
     function syncAxisTitlesByDirection(app) {
         const st = app.state;
         const dir = st.barDirection || 'vertical';
@@ -204,7 +197,6 @@
         }
     }
 
-    /* ---------- 面板辅助（保留） ---------- */
     function updatePanelFontInputs(app) {
         const container = app.$('axisPanelContainer');
         if (!container) return;
@@ -225,37 +217,12 @@
         });
     }
 
-    /* ---------- 轴面板 ---------- */
     function refreshAxisPanel(app) {
-        const direction = app.state.barDirection || 'vertical';
-        PlotAxis.render(app.$('axisPanelContainer'), {
-            state: app.state.axis,
-            direction: direction,
-            onGlobalFontChange: function () {
-                /* 全局字体变化 → 同步到 X/Y 轴面板显示 */
-                updatePanelFontInputs(app);
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onChange: function () {
-                if (app.state.currentSvg) app.drawChart();
-            },
-            onDirectionChange: function (newDir) {
-                app.state.barDirection = newDir;
-                syncAxisTitlesByDirection(app);
-                if (app.state.currentSvg) app.drawChart();
-            }
-        });
-        ['x', 'y'].forEach(k => {
-            const input = app.$('axisPanelContainer').querySelector('.ax-' + k + '-title');
-            if (input) {
-                input.addEventListener('input', function () {
-                    app.state.axis[k].titleEdited = true;
-                });
-            }
+        PlotAxis.renderFor(app, {
+            syncTitles: syncAxisTitlesByDirection
         });
     }
 
-    /* ---------- 误差棒面板 ---------- */
     function refreshErrorBarPanel(app) {
         const container = app.$('errorBarPanelContainer');
         if (!container) return;
@@ -282,7 +249,6 @@
         });
     }
 
-    /* ---------- 角色选择事件 ---------- */
     function bindRoleEvents(app, onXChange, onGroupChange, onYChange) {
         app.$('xColSel').addEventListener('change', () => {
             app.state.roles.x = app.$('xColSel').value;
@@ -329,7 +295,6 @@
         }
     }
 
-    /* ---------- 状态 ---------- */
     function createStateExtra() {
         return {
             barDirection: 'vertical',
@@ -352,7 +317,6 @@
         };
     }
 
-    /* ---------- 柱形参数 ---------- */
     function readBarParams(app) {
         const $ = app.$;
         return {
@@ -367,8 +331,6 @@
         };
     }
 
-    /* ---------- 误差棒绘制 ---------- */
-
     function drawErrorBar(parent, opts) {
         const {
             xPx, yPx,
@@ -380,9 +342,9 @@
             capMode
         } = opts;
 
-        const capHalf = (capWidth != null)
-            ? capWidth / 2
-            : Math.min(barThickness * 0.35, 8);
+        const capHalf = (capWidth != null && isFinite(capWidth))
+            ? Math.max(0, capWidth) / 2
+            : Math.min((barThickness > 0 ? barThickness : 40) * 0.35, 8);
         const mode = capMode || 'both';
 
         const line = (x1, y1, x2, y2) => parent.append('line')
@@ -422,7 +384,7 @@
             }
         }
     }
-    /* ---------- 轴标题绘制 ---------- */
+
     function drawAxisTitles(svg, axisCfg, plotX, plotY, plotW, plotH, leftPad, bottomPad) {
         if (axisCfg.x.titleShow && axisCfg.x.titleContent) {
             svg.append('text')
@@ -432,7 +394,7 @@
                 .attr('font-size', axisCfg.x.titleFontSize)
                 .attr('font-weight', axisCfg.x.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.x.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axisCfg.x.titleContent);
         }
         if (axisCfg.y.titleShow && axisCfg.y.titleContent) {
@@ -442,7 +404,7 @@
                 .attr('font-size', axisCfg.y.titleFontSize)
                 .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(axisCfg.y.titleContent);
         }
     }
@@ -457,7 +419,6 @@
         });
     }
 
-    /* ---------- 对外暴露 ---------- */
     global.BarCommon = {
         fillRoleSelects,
         applyCustomOrder,

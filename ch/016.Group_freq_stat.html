@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>分组统计碱基/氨基酸使用情况 - BioDataTools</title>
+    <meta name="description" content="导入FASTA序列并设置分组后按分组统计碱基或氨基酸的频数或频率。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/016.Group_freq_stat.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/016.Group_freq_stat.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/016.Group_freq_stat.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/016.Group_freq_stat.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="分组统计碱基/氨基酸使用情况 - BioDataTools">
+    <meta property="og:description" content="导入FASTA序列并设置分组后按分组统计碱基或氨基酸的频数或频率。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/016.Group_freq_stat.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -100,7 +111,6 @@
 
     <script>
         window.headerConfig = {
-            author: '作者：地上飞猪',
             bilibiliUrl: 'https://www.bilibili.com/video/BV11E411q7nN',
             bilibiliText: '当前工具使用教程视频',
             githubText: 'GitHub项目',
@@ -420,7 +430,7 @@ resultRows.push(totalRow);
                     showMsg(toolbarTip, '无结果可导出', 'error');
                     return;
                 }
-                const csvContent = resultCsvContent.split('\n').map(line => line.split('\t').join(',')).join('\n');
+                const csvContent = bdtTsvToCsv(resultCsvContent);
                 const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

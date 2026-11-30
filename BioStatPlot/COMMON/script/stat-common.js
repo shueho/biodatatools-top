@@ -1,13 +1,6 @@
-/* ============================================================
-   BioDataTools 通用统计工具模块
-   用途：描述统计、分布函数、p 值、显著性星号、多重比较校正
-   ============================================================ */
 (function (global) {
     'use strict';
 
-    /* ============================================================
-       基础数值工具
-    ============================================================ */
     function mean(arr) {
         if (!arr || !arr.length) return 0;
         let s = 0;
@@ -63,10 +56,6 @@
         return sorted[lo] * (1 - frac) + sorted[hi] * frac;
     }
 
-    /* ============================================================
-       特殊函数（用于精确计算 p 值）
-    ============================================================ */
-    // Lanczos 近似下的 ln Γ(x)
     function logGamma(x) {
         const g = 7;
         const C = [
@@ -90,7 +79,6 @@
         return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
     }
 
-    // 正则化不完全贝塔函数：连分式部分
     function betacf(a, b, x) {
         const MAXIT = 200;
         const EPS = 3e-12;
@@ -125,7 +113,6 @@
         return h;
     }
 
-    // 正则化不完全贝塔函数 I_x(a, b)
     function betai(a, b, x) {
         if (x <= 0) return 0;
         if (x >= 1) return 1;
@@ -139,7 +126,6 @@
         return 1 - bt * betacf(b, a, 1 - x) / b;
     }
 
-    // 学生 t 分布 CDF：P(T ≤ t)
     function tCDF(t, df) {
         if (!isFinite(t) || !isFinite(df) || df <= 0) return NaN;
         const x = df / (df + t * t);
@@ -147,7 +133,6 @@
         return t > 0 ? 1 - ib / 2 : ib / 2;
     }
 
-    // 标准正态 CDF（Abramowitz & Stegun 26.2.17，误差 < 1e-7）
     function normCDF(z) {
         const t = 1 / (1 + 0.2316419 * Math.abs(z));
         const d = 0.3989422804014327 * Math.exp(-z * z / 2);
@@ -155,7 +140,6 @@
         return z >= 0 ? 1 - p : p;
     }
 
-    // 标准正态逆 CDF（Acklam 算法）
     function normInv(p) {
         if (p <= 0) return -Infinity;
         if (p >= 1) return Infinity;
@@ -182,8 +166,6 @@
         }
     }
 
-    // 由 t 统计量计算 p 值
-    // alternative: 'two-sided' | 'greater' | 'less'
     function pFromT(t, df, alternative) {
         alternative = alternative || 'two-sided';
         if (alternative === 'two-sided') {
@@ -193,7 +175,6 @@
         return tCDF(t, df);
     }
 
-    // 由 z 统计量计算 p 值
     function pFromZ(z, alternative) {
         alternative = alternative || 'two-sided';
         if (alternative === 'two-sided') {
@@ -203,10 +184,6 @@
         return normCDF(z);
     }
 
-    /* ============================================================
-       描述统计
-    ============================================================ */
-    // t 分布 95% 双侧临界值（供小样本置信区间使用；df > 30 用 1.96）
     function t95(df) {
         if (df <= 0) return 0;
         const table = {
@@ -220,7 +197,6 @@
         return table[df] || 1.96;
     }
 
-    // 完整描述统计
     function calcStats(values) {
         const n = values.length;
         if (n === 0) return null;
@@ -288,9 +264,6 @@
         };
     }
 
-    /* ============================================================
-       格式化与星号
-    ============================================================ */
     function formatNum(v, decimals) {
         if (v === null || v === undefined) return '';
         if (!isFinite(v)) return '';
@@ -310,7 +283,6 @@
         return p.toFixed(decimals);
     }
 
-    // 0.05 阈值对应显著性星号
     function pToStars(p) {
         if (!isFinite(p)) return '';
         if (p < 0.001) return '***';
@@ -319,10 +291,6 @@
         return 'ns';
     }
 
-    /* ============================================================
-       多重比较校正
-       method: 'none' | 'bonferroni' | 'holm' | 'bh'
-    ============================================================ */
     function adjustP(pvals, method) {
         method = method || 'holm';
         const n = pvals.length;
@@ -363,11 +331,6 @@
         return out;
     }
 
-    /* ============================================================
-       由重复观测值计算误差棒（SD / SEM）
-       @param {number[]} values
-       @param {'sd'|'sem'} type
-    ============================================================ */
     function computeErrorStats(values, type) {
         type = type || 'sd';
         if (!values || !values.length) {
@@ -381,15 +344,12 @@
         return { n: n, mean: m, sd: s, sem: se, err: err, upper: m + err, lower: m - err };
     }
 
-    /* ============================================================
-       对外暴露
-    ============================================================ */
     global.StatCommon = {
         mean, sum, variance, sd, sem, median, quantile,
         logGamma, betacf, betai, tCDF, normCDF, normInv,
         pFromT, pFromZ,
         t95, calcStats,
-        computeErrorStats, 
+        computeErrorStats,
         formatNum, formatP, pToStars,
         adjustP
     };

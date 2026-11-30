@@ -1,8 +1,3 @@
-/* ============================================================
-   BioDataTools 通用绘图 JS
-   色板 / 颜色 / 表格 / 导入 / 聚合 / 导出 / 工具
-   / 画布与图例参数 / 覆盖式图例（可拖动·可缩放·可换行）
-============================================================ */
 (function (global) {
     'use strict';
 
@@ -88,7 +83,6 @@ function fontOptionsHTML(selectedValue) {
         }
     };
 
-    /* 色板分组标题 i18n */
     const PALETTE_I18N = {
         zh: {
             groupD3:      'D3配色',
@@ -128,7 +122,6 @@ function fontOptionsHTML(selectedValue) {
         return key;
     }
 
-    /* ---------- 色板 ---------- */
     const CATEGORICAL_LIST = [
         'tableau10', 'category10', 'set1', 'set2', 'set3',
         'paired', 'dark2', 'accent', 'pastel1', 'pastel2'
@@ -161,7 +154,6 @@ function fontOptionsHTML(selectedValue) {
     };
     const GGSCI_LIST = Object.keys(GGSCI_SCHEMES);
 
-    /* ---------- 其他配色（可自定义） ---------- */
     const OTHER_SCHEMES = {
         okabeito:  ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#000000'],
         ibm:       ['#648FFF', '#785EF0', '#DC267F', '#FE6100', '#FFB000'],
@@ -266,7 +258,6 @@ function fontOptionsHTML(selectedValue) {
         return [];
     }
 
-    /* 分类：3 组（D3 / GGSCI / 其他）；连续：1 组（D3 连续） */
     function listPaletteGroups(type) {
         if (type === 'continuous') {
             return [
@@ -305,7 +296,6 @@ function fontOptionsHTML(selectedValue) {
         return result;
     }
 
-    /* ---------- 工具 ---------- */
     function escapeHtml(str) {
         return String(str)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -378,7 +368,6 @@ function fontOptionsHTML(selectedValue) {
         return '';
     }
 
-    /* ---------- 色板下拉 ---------- */
     let paletteDropdownStyleInjected = false;
     function injectPaletteDropdownStyle() {
         if (paletteDropdownStyleInjected) return;
@@ -664,7 +653,6 @@ function fontOptionsHTML(selectedValue) {
             </table>`;
     }
 
-    /* ---------- 导入面板 ---------- */
     function renderImportPanel(containerOrId, opts) {
         opts = opts || {};
         const container = typeof containerOrId === 'string'
@@ -675,8 +663,8 @@ function fontOptionsHTML(selectedValue) {
         const title = opts.title || L10n.importTitle;
         const infoHtml = opts.infoBox || L10n.importInfo;
         const defaultMode = opts.defaultMode || 'file';
-        const groupName = opts.groupName || 'inputMode';   
-        const embedded = !!opts.embedded;      
+        const groupName = opts.groupName || 'inputMode';
+        const embedded = !!opts.embedded;
 
         let examples = [];
         if (Array.isArray(opts.examples) && opts.examples.length) {
@@ -872,7 +860,6 @@ function fontOptionsHTML(selectedValue) {
         return currentValue;
     }
 
-    /* ---------- 角色分配 ---------- */
     function renderRoleAssigner(container, opts) {
         opts = opts || {};
         const headers = opts.headers || [];
@@ -916,7 +903,6 @@ function fontOptionsHTML(selectedValue) {
         });
     }
 
-    /* ---------- 导出 ---------- */
     function triggerDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -934,32 +920,87 @@ function fontOptionsHTML(selectedValue) {
     }
     function downloadSVG(svgEl, filename) {
         if (!svgEl) { showToast(L().noSvg, 'error'); return; }
-        
+
         const clone = cleanSvgForExport(svgEl);
         const xml = new XMLSerializer();
         let source = xml.serializeToString(clone);
-        
+
         if (!/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(source)) {
             source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
         }
         source = '<?xml version="1.0" standalone="no"?>\r\n' + source;
         triggerDownload(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), filename || 'chart.svg');
     }
+    const MIN_EXPORT_DPI = 300;
+    const EXPORT_DPI_MIN_SCALE = MIN_EXPORT_DPI / 96;
+    function dpiToScale(dpi) {
+        const v = Number(dpi);
+        return (isFinite(v) && v > 0 ? v : MIN_EXPORT_DPI) / 96;
+    }
+    function pngCrc32(buf) {
+        let table = pngCrc32.table;
+        if (!table) {
+            table = pngCrc32.table = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                table[n] = c >>> 0;
+            }
+        }
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < buf.length; i++) c = table[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function withPngDpi(blob, dpi) {
+        if (!blob || !blob.arrayBuffer) return Promise.resolve(blob);
+        return blob.arrayBuffer().then(function (ab) {
+            const src = new Uint8Array(ab);
+            const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+            for (let i = 0; i < 8; i++) if (src[i] !== sig[i]) return blob;
+            const ppm = Math.round(dpi / 0.0254);
+            const chunk = new Uint8Array(21);
+            const dv = new DataView(chunk.buffer);
+            dv.setUint32(0, 9);
+            chunk.set([112, 72, 89, 115], 4);
+            dv.setUint32(8, ppm);
+            dv.setUint32(12, ppm);
+            chunk[16] = 1;
+            dv.setUint32(17, pngCrc32(chunk.subarray(4, 17)));
+            let off = 8;
+            while (off + 12 <= src.length) {
+                const len = new DataView(src.buffer, src.byteOffset + off, 4).getUint32(0);
+                const type = String.fromCharCode(src[off + 4], src[off + 5], src[off + 6], src[off + 7]);
+                if (type === 'pHYs' && len === 9) {
+                    src.set(chunk.subarray(8, 17), off + 8);
+                    const crcData = src.subarray(off + 4, off + 17);
+                    new DataView(src.buffer, src.byteOffset + off + 17, 4).setUint32(0, pngCrc32(crcData));
+                    return new Blob([src], { type: 'image/png' });
+                }
+                if (type === 'IDAT' || type === 'IEND') break;
+                off += 12 + len;
+            }
+            const out = new Uint8Array(src.length + 21);
+            const insertAt = Math.min(33, src.length);
+            out.set(src.subarray(0, insertAt), 0);
+            out.set(chunk, insertAt);
+            out.set(src.subarray(insertAt), insertAt + 21);
+            return new Blob([out], { type: 'image/png' });
+        }).catch(function () { return blob; });
+    }
     function downloadPNG(svgEl, filename, scale, bg) {
         return new Promise((resolve, reject) => {
             if (!svgEl) { reject(new Error('no svg')); return; }
-            scale = scale || 2;
+            scale = Math.max(Number(scale) || 0, EXPORT_DPI_MIN_SCALE);
             bg = bg === undefined ? '#ffffff' : bg;
-            
-            // 1. 克隆并清理透明交互层
+
             const clone = cleanSvgForExport(svgEl);
             const xml = new XMLSerializer();
             let source = xml.serializeToString(clone);
-            
+
             if (!/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(source)) {
                 source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
             }
-            
+
             const svgBlob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
             const url = URL.createObjectURL(svgBlob);
             const img = new Image();
@@ -984,17 +1025,17 @@ function fontOptionsHTML(selectedValue) {
                 URL.revokeObjectURL(url);
                 canvas.toBlob(blob => {
                     if (!blob) { reject(new Error('toBlob failed')); return; }
-                    triggerDownload(blob, filename || 'chart.png');
-                    resolve();
+                    withPngDpi(blob, Math.round(scale * 96)).then(out => {
+                        triggerDownload(out, filename || 'chart.png');
+                        resolve();
+                    });
                 }, 'image/png');
             };
             img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
             img.src = url;
         });
     }
-    /* ============================================================
-       参数读取
-    ============================================================ */
+
     function readCanvasParams(app, defW, defH) {
         const $ = app.$;
         return {
@@ -1051,9 +1092,6 @@ function fontOptionsHTML(selectedValue) {
         return true;
     }
 
-    /* ============================================================
-       图例：覆盖式，默认右上角，可拖动·可滚轮缩放·可换行
-    ============================================================ */
     function getLegendMaxPerLine() {
         const el = document.getElementById('legendMaxPerLine');
         if (!el) return 1;
@@ -1085,7 +1123,7 @@ function fontOptionsHTML(selectedValue) {
         const markerSize = fontSize;
         const textGap = 8 * scale;
         const itemGap = 20 * scale;
-        const rowH = markerSize + 8 * scale;
+        const rowH = fontSize * 1.45;
         const pad = 8 * scale;
 
         const hasTitle = !!(p.showLegendTitle && p.legendTitle && p.legendTitle.trim());
@@ -1155,7 +1193,7 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
                 .attr('font-size', titleFontSize)
                 .attr('font-weight', p.legendTitleBold ? 'bold' : 'normal')
                 .attr('font-style', p.legendTitleItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(p.legendTitle);
             cursorY += titleH;
         }
@@ -1281,7 +1319,7 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
                 .attr('font-size', fontSize)
                 .attr('font-weight', p.legendBold ? 'bold' : 'normal')
                 .attr('font-style', p.legendItalic ? 'italic' : 'normal')
-                .attr('fill', '#333')
+                .attr('fill', '#000000')
                 .text(labels[i]);
         });
 
@@ -1335,7 +1373,6 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         });
     }
 
-    /* ---------- 公共面板：全局设置 ---------- */
     function renderGlobalSettings(containerOrId) {
         const container = typeof containerOrId === 'string'
             ? document.getElementById(containerOrId) : containerOrId;
@@ -1376,7 +1413,6 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         `;
     }
 
-    /* ---------- 公共面板：图例组件 ---------- */
     function renderLegendSettings(containerOrId) {
         const container = typeof containerOrId === 'string'
             ? document.getElementById(containerOrId) : containerOrId;
@@ -1448,11 +1484,11 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         fillSortBySelect,
         renderRoleAssigner,
 
-        downloadSVG, downloadPNG,
+        downloadSVG, downloadPNG, dpiToScale, MIN_EXPORT_DPI,
         showToast, escapeHtml, clone, uid,
         getLang, getLangUrl, t, L, PT,
-    FONT_OPTIONS,        
-    fontOptionsHTML,     
+    FONT_OPTIONS,
+    fontOptionsHTML,
         num, numById, intById,
         estTextWidth, fmtNum, textColorOn,
         polarXY, buildValueText,

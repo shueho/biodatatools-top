@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GFF Attribute Expander - BioDataTools</title>
+    <meta name="description" content="Expand the GFF attribute column into separate columns while keeping the first 8 columns unchanged.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/054.GFF_attribute_expand.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/054.GFF_attribute_expand.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/054.GFF_attribute_expand.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/054.GFF_attribute_expand.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="GFF Attribute Expander - BioDataTools">
+    <meta property="og:description" content="Expand the GFF attribute column into separate columns while keeping the first 8 columns unchanged.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/054.GFF_attribute_expand.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
 </head>
@@ -667,8 +678,7 @@
                     showMsg(resultMsg, '❌ No result to copy', 'error');
                     return;
                 }
-                const delim = outputFormat.value === 'csv' ? ',' : '\t';
-                const text = buildText(delim);
+                const text = buildText('\t');
                 if (navigator.clipboard && window.isSecureContext) {
                     navigator.clipboard.writeText(text).then(function () {
                         showMsg(resultMsg, '✅ Result copied', 'success');
