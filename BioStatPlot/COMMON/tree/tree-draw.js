@@ -50,7 +50,7 @@ function drawScaleBox(root) {
     });
     treeSpan = Math.max(maxR, 100);
   } else if (st.mode === "circular") {
-    treeSpan = 285 * (st.scaleH || 1);
+    treeSpan = C.radialMaxR(st);
   } else {
     treeSpan = 560 * (st.scaleH || 1);
   }
@@ -70,7 +70,7 @@ function drawScaleBox(root) {
     // 不能用 getRadialOuterR（它已扣掉 trackGap，会让比例尺压进轨道环带里）。
     const contentR = Math.max(
       Number(C.getRadialContentR ? C.getRadialContentR() : 0) || 0,
-      285 * (st.scaleH || 1)
+      C.radialMaxR(st)
     );
     const R = contentR + 8;
     const d = R / Math.SQRT2;

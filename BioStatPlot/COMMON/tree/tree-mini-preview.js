@@ -9,7 +9,8 @@
             expand: '展开',
             refresh: '刷新',
             resetTitle: '恢复视角',
-            hint: '本预览框仅供查看效果，支持拖动平移与滚轮缩放；为避免误触，如需拖拽图例等组件位置，请到第六步完成。右上角 ⟳ 刷新、↺ 恢复视角，拖动左上角可调整窗口大小。'
+            hint: '本预览框仅供查看效果，支持拖动平移与滚轮缩放；为避免误触，如需拖拽图例等组件位置，请到第六步完成。右上角 ⟳ 刷新、↺ 恢复视角，拖动左上角可调整窗口大小。',
+            resizeTitle: '拖拽调整窗口大小'
         },
         en: {
             title: 'Preview (for preview only — please export the image in the final step)',
@@ -18,7 +19,8 @@
             expand: 'Expand',
             refresh: 'Refresh',
             resetTitle: 'Reset view',
-            hint: 'This preview is for reference only. Drag to pan and scroll to zoom. To avoid accidental edits, please adjust component positions (such as legends) in Step 6. Use ⟳ to refresh and ↺ to reset the view; drag the top-left corner to resize the window.'
+            hint: 'This preview is for reference only. Drag to pan and scroll to zoom. To avoid accidental edits, please adjust component positions (such as legends) in Step 6. Use ⟳ to refresh and ↺ to reset the view; drag the top-left corner to resize the window.',
+            resizeTitle: 'Drag to resize'
         }
     };
 
@@ -225,7 +227,7 @@ function applyStrokeThreshold(svgEl) {
         root.id = 'treeMiniPreview';
         root.className = 'mini-preview';
         root.innerHTML = [
-            '<div class="mini-preview-resize" title="拖拽调整窗口大小">',
+            `<div class="mini-preview-resize" title="${T().resizeTitle}">`,
             '  <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">',
             '    <path d="M1 1 L9 9 M1 4 L6 9 M4 1 L9 6"/>',
             '  </svg>',

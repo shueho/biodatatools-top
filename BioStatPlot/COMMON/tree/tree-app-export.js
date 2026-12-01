@@ -77,14 +77,67 @@ function renderSvgToCanvas(scale) {
   });
 }
 
-async function downloadPng(scale, filename) {
+function pngCrc32(buf) {
+  if (!pngCrc32.table) {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    pngCrc32.table = table;
+  }
+  const table = pngCrc32.table;
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = table[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function withPngDpi(blob, dpi) {
+  if (!blob || !blob.arrayBuffer) return Promise.resolve(blob);
+  return blob.arrayBuffer().then(ab => {
+    const src = new Uint8Array(ab);
+    const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+    for (let i = 0; i < 8; i++) if (src[i] !== sig[i]) return blob;
+    const ppm = Math.round(dpi / 0.0254);
+    const chunk = new Uint8Array(21);
+    const dv = new DataView(chunk.buffer);
+    dv.setUint32(0, 9);
+    chunk.set([112, 72, 89, 115], 4);
+    dv.setUint32(8, ppm);
+    dv.setUint32(12, ppm);
+    chunk[16] = 1;
+    dv.setUint32(17, pngCrc32(chunk.subarray(4, 17)));
+    let off = 8;
+    while (off + 12 <= src.length) {
+      const len = new DataView(src.buffer, src.byteOffset + off, 4).getUint32(0);
+      const type = String.fromCharCode(src[off + 4], src[off + 5], src[off + 6], src[off + 7]);
+      if (type === 'pHYs' && len === 9) {
+        src.set(chunk.subarray(8, 17), off + 8);
+        new DataView(src.buffer, src.byteOffset + off + 17, 4).setUint32(0, pngCrc32(src.subarray(off + 4, off + 17)));
+        return new Blob([src], { type: 'image/png' });
+      }
+      if (type === 'IDAT' || type === 'IEND') break;
+      off += 12 + len;
+    }
+    const out = new Uint8Array(src.length + 21);
+    out.set(src.subarray(0, 33));
+    out.set(chunk, 33);
+    out.set(src.subarray(33), 54);
+    return new Blob([out], { type: 'image/png' });
+  });
+}
+async function downloadPng(scale, filename, dpi) {
   const canvas = await renderSvgToCanvas(scale);
-  canvas.toBlob(blob => {
+  const outDpi = Number(dpi) > 0 ? Number(dpi) : 300;
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    let finalBlob = blob;
+    try { finalBlob = await withPngDpi(blob, outDpi); } catch (_) { finalBlob = blob; }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    a.href = URL.createObjectURL(finalBlob); a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }, "image/png");
 }
 
-global.TreeExport = { exportSvgString, download, renderSvgToCanvas, downloadPng };
+global.TreeExport = { exportSvgString, download, renderSvgToCanvas, withPngDpi, downloadPng };
 })(window);

@@ -9,9 +9,9 @@ const W = global.TreeCommonWidgets;
 function esc(s) { return S.escapeHtml(s); }
 function escA(s) { return S.escapeAttr(s); }
 
-// 修改「开口弧度」时固定开口的左边缘（屏幕上靠左的一侧，也就是环形轴线所在的一侧），
+// 修改“开口弧度”时固定开口的左边缘（屏幕上靠左的一侧，也就是环形轴线所在的一侧），
 // 只让另一侧转动：arc 每变化 1°，rotation 反向补偿 0.5°。
-// 「旋转」本身不改这里，仍然是两边一起转。
+// “旋转”本身不改这里，仍然是两边一起转。
 function setArcKeepLeftEdge(nextArc, container) {
   const st = C.state;
   const prev = Math.max(1, Math.min(360, Number(st.arc) || 335));
@@ -51,7 +51,7 @@ function renderBasicPanel(container) {
       <select id="sortModeSelect"><option value="none" ${st.sortMode==='none'?'selected':''}>${I.t('optSortNone')}</option><option value="ascending" ${st.sortMode==='ascending'?'selected':''}>${I.t('optSortAsc')}</option><option value="descending" ${st.sortMode==='descending'?'selected':''}>${I.t('optSortDesc')}</option></select></div>
     <div class="param-item"><label>${I.t('panelLeafReverse')}</label>
       <select id="leafReverseSelect"><option value="false" ${!st.leafReverse?'selected':''}>${I.t('optReverseKeep')}</option><option value="true" ${st.leafReverse?'selected':''}>${I.t('optReverseReverse')}</option></select></div>
-    <div class="param-item"><label>${I.t('panelScaleH')}</label><input id="scaleH" type="number" value="${st.scaleH}" min="0.3" max="4" step="0.1"></div>
+    <div class="param-item"><label>${I.t('panelScaleH')}</label><input id="scaleH" type="number" value="${st.scaleH}" min="0.3" step="0.1" title="${I.t('panelScaleHHint')}"></div>
     <div class="param-item"><label>${I.t('panelScaleV')}</label><input id="scaleV" type="number" value="${st.scaleV}" min="0.3" max="4" step="0.1"></div>
     <div class="param-item"><label class="mini-check"><input type="checkbox" id="forceMidpointRoot" ${st.forceMidpointRoot?'checked':''}> ${I.t('forceMidpointRoot')}</label></div>
     <div class="param-item"><label>${I.t('panelLabelPos')}</label>
@@ -177,12 +177,14 @@ function renderBasicPanel(container) {
       <select id="axisPosSelect"><option value="top" ${st.axisPos==='top'?'selected':''}>${I.t('axisPosTop')}</option><option value="bottom" ${st.axisPos==='bottom'?'selected':''}>${I.t('axisPosBottom')}</option></select></div>
     <div class="param-item" id="axisRotItem" style="display:none;"><label>${I.t('axisRotation')}</label>
       <input id="axisRotationInput" type="number" value="${st.axisRotation}" min="-360" max="360" step="1"></div>
+    <div class="param-item" id="axisOffsetItem"><label>${I.t('axisOffsetPx')}</label>
+      <input id="axisOffsetPxInput" type="number" value="${st.axisOffsetPx || 0}" step="1" title="${I.t('axisOffsetPxHint')}"></div>
     <div class="param-item"><label class="mini-check"><input id="axisReverseChk" type="checkbox" ${st.axisReverse?'checked':''}> ${I.t('axisReverse')}</label></div>
     <div class="param-item"><label>${I.t('axisMinVal')}</label>
       <input id="axisMinValInput" type="number" value="${st.axisMinVal != null ? st.axisMinVal : ''}" step="any" title="${I.t('axisMinValHint')}" placeholder="${I.t('axisAutoPlaceholder')}"></div>
     <div class="param-item"><label>${I.t('axisMaxVal')}</label>
       <input id="axisMaxValInput" type="number" value="${st.axisMaxVal != null ? st.axisMaxVal : 0}" step="any" title="${I.t('axisMaxValHint')}" placeholder="${I.t('axisAutoPlaceholder')}"></div>
-    <div class="param-item" style="grid-column:1/-1;"><div class="info-box" style="margin:0 0 8px;padding:6px 10px;font-size:12px;">${I.t('axisRangeHint')}</div></div>
+    <div class="param-item" style="grid-column:1/-1;"><div class="info-box" style="margin:0 0 8px;padding:6px 10px;font-size:12px;">${I.t('axisRangeHint')} ${I.t('axisOffsetPxHint')}</div></div>
   </div>
   <div class="sub-section-title" style="margin-top:8px;"><strong>${I.t('tickLabelStyle')}</strong></div>
   <div class="param-grid cols-4">
@@ -345,8 +347,25 @@ function renderBasicPanel(container) {
       const isCirc = C.state.mode === 'circular' || C.state.mode === 'unrooted';
       const posItem = container.querySelector('#axisPosItem');
       const rotItem = container.querySelector('#axisRotItem');
+      const offItem = container.querySelector('#axisOffsetItem');
       if (posItem) posItem.style.display = isCirc ? 'none' : '';
       if (rotItem) rotItem.style.display = isCirc ? '' : 'none';
+      if (offItem) offItem.style.display = isCirc ? 'none' : '';
+      const tcAxisLbl = document.querySelector('#tcAxisOffsetLabel');
+      if (tcAxisLbl) tcAxisLbl.textContent = I.t(isCirc ? 'trackAxisOffsetRing' : 'trackAxisOffsetRect');
+      // 环形厚度权重只在环形下有意义；轨道长度输入框的默认值也随布局变（结构域 40 / 350），
+      // 所以切换布局后要把自定义轨道面板按新模式重建一次。
+      const rwwItem = document.querySelector('#tcRadialWidthWeightItem');
+      if (rwwItem) rwwItem.style.display = isCirc ? '' : 'none';
+      if (global.TreeUITracks && global.TreeUITracks.syncNameSideLabels) global.TreeUITracks.syncNameSideLabels();
+      // 轨道长度输入框写的是“实际生效值”，默认值随布局变（结构域 40 / 350），
+      // 这里只刷新显示，不重建整个面板，避免用户正在编辑的轨道被折叠。
+      if (global.TreeTracks && global.TreeTracks.trackWidthForInput) {
+        document.querySelectorAll('[data-tprop="width"]').forEach(el => {
+          const t = (global.TreeTracks.tracks || []).find(x => x.id === Number(el.dataset.tid));
+          if (t) el.value = global.TreeTracks.trackWidthForInput(t, isCirc);
+        });
+      }
       renderLayoutSpecific();
       global.TreeRenderer.draw();
       if (global.TreeApp && typeof global.TreeApp.drawTree === "function") global.TreeApp.drawTree();
@@ -355,8 +374,10 @@ function renderBasicPanel(container) {
   const isCirc = C.state.mode === 'circular' || C.state.mode === 'unrooted';
   const posItem = container.querySelector('#axisPosItem');
   const rotItem = container.querySelector('#axisRotItem');
+  const offItem = container.querySelector('#axisOffsetItem');
   if (posItem) posItem.style.display = isCirc ? 'none' : '';
   if (rotItem) rotItem.style.display = isCirc ? '' : 'none';
+  if (offItem) offItem.style.display = isCirc ? 'none' : '';
 
   const posSel = container.querySelector('#labelPositionSelect');
   if (posSel) posSel.addEventListener('change', (e) => {

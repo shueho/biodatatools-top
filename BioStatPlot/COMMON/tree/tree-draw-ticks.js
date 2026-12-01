@@ -61,7 +61,7 @@ function drawRectTicks(root) {
   const tipPos = isInv ? (root.x - treeW) : (root.x + treeW);
   const maxD = T.maxDepth(root, 0) || 1;
   const pxPerUnit = treeW / maxD;
-  const yAxis = isTop ? (yTop - 20) : (yBot + 30);
+  const yAxis = (isTop ? (yTop - 20) : (yBot + 30)) + (Number(st.axisOffsetPx) || 0);
   if (!st.axisShow) return;
   function tickPx(v) {
     const t = st.axisReverse ? (maxD - v) : v;
@@ -194,7 +194,7 @@ function drawCircularTicks(root) {
   if (st.mode === 'unrooted') return;
   const maxD = T.maxDepth(root, 0) || 1;
   const innerBase = L.getRadialInnerBase ? L.getRadialInnerBase() : 0;
-  const maxR = 285 * (st.scaleH || 1);
+  const maxR = C.radialMaxR(st);
   const isInv = C.isTrue(st.invert);
   const isReverse = C.isTrue(st.axisReverse);
   const extEndT = Math.max(0, Number(st.axisExtendEnd) || 0) * maxD / maxR;
@@ -300,22 +300,37 @@ function drawCircularTicks(root) {
     });
 
     if (opts.showLabel !== false) {
-      const tx = centerX + (tickSize + labelGap) * lx;
-      const ty = centerY + (tickSize + labelGap) * ly;
+      const fsUsed = Math.max(5, Number(opts.fs) || unifyFs);
+      // 数字整块排在轴线外侧：偏移随字号一起变大，字号调大后不会压在轴线上
+      const off = tickSize + Math.max(labelGap, fsUsed * 0.62);
+      const tx = centerX + off * lx;
+      const ty = centerY + off * ly;
       const style = global.TreeText.fromParts({
         font: st.fontFamily,
-        size: opts.fs || unifyFs,
+        size: fsUsed,
         bold: opts.bold,
         italic: opts.italic,
         color
       });
-      global.TreeText.draw(null, tx, ty,
-        opts.labelText != null ? opts.labelText : timeTickText(v, opts.precInterval),
-        style, {
-          "text-anchor": "middle",
-          "dominant-baseline": "middle",
-          transform: `rotate(${baseRot} ${tx} ${ty})`
-        });
+      const labelText = opts.labelText != null ? opts.labelText : timeTickText(v, opts.precInterval);
+      // 沿轴向自适应对齐：靠内端向外排、靠外端向内收，避免大字号时数字越过轴线两端
+      let tw = 0;
+      try {
+        tw = (global.PlotCommon && global.PlotCommon.measureText)
+          ? global.PlotCommon.measureText(String(labelText), fsUsed) : 0;
+      } catch (_) { tw = 0; }
+      if (!(tw > 0)) tw = String(labelText).length * fsUsed * 0.58;
+      const half = tw / 2;
+      const outSign = (Math.cos(baseRot * Math.PI / 180) * ux
+        + Math.sin(baseRot * Math.PI / 180) * uy) >= 0 ? 1 : -1;
+      let anchor = 'middle';
+      if (R_total - r < half) anchor = (outSign > 0) ? 'end' : 'start';
+      else if (r - R_start < half) anchor = (outSign > 0) ? 'start' : 'end';
+      global.TreeText.draw(null, tx, ty, labelText, style, {
+        "text-anchor": anchor,
+        "dominant-baseline": "middle",
+        transform: `rotate(${baseRot} ${tx} ${ty})`
+      });
     }
   }
   const vStart = Math.ceil(vLo / interval - 1e-9) * interval;

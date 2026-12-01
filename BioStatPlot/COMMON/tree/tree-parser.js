@@ -1,6 +1,7 @@
 (function (global) {
 'use strict';
 const C = global.TreeCore;
+const I = global.TreeI18N;
 
 function splitTopLevel(str, sepChar) {
   const out = []; let depth = 0, quote = 0, start = 0;
@@ -45,7 +46,7 @@ function parseNewick(input, translateMap) {
   let rootFlag = null;
   const flagMatch = s.match(/^\s*\[&([RU])\]/i);
   if (flagMatch) rootFlag = flagMatch[1].toUpperCase() === 'R';
-  if (!s.trim()) throw new Error("Newick 输入为空");
+  if (!s.trim()) throw new Error(I.t("parserNewickEmpty"));
   s = s.replace(/^\s*\[&[RU]\]\s*/i, "").replace(/;\s*$/, "");
   let i = 0; const N = s.length;
   function skipWhite() {
@@ -114,7 +115,7 @@ function parseNewick(input, translateMap) {
   }
   let depthGuard = 0;
   function subtree(parent) {
-    if (++depthGuard > 100000) throw new Error("Newick 递归过深");
+    if (++depthGuard > 100000) throw new Error(I.t("parserNewickDeep"));
     skipWhite();
     const node = C.emptyNode(parent);
     if (i < N && s[i] === "(") {
@@ -150,7 +151,7 @@ function parseNewick(input, translateMap) {
     return node;
   }
   const root = subtree(null);
-  if (!root || ((!root.children || root.children.length === 0) && !root.name)) throw new Error("Newick 结构解析为空");
+  if (!root || ((!root.children || root.children.length === 0) && !root.name)) throw new Error(I.t("parserNewickStructEmpty"));
   if (rootFlag !== null) root.rootFlag = rootFlag;
   else if (!root._hasExplicitLength) root.rootFlag = false;
   return root;
@@ -217,9 +218,9 @@ function parseNexus(text) {
     }
   }
   flushTree();
-  if (!trees.length) throw new Error("NEXUS 中未找到任何 tree 记录");
+  if (!trees.length) throw new Error(I.t("parserNexusNoTree"));
   const chosen = trees.find(t => t.newick && t.newick.indexOf("(") !== -1) || trees[0];
-  if (!chosen.newick) throw new Error("NEXUS 中的 tree 记录为空");
+  if (!chosen.newick) throw new Error(I.t("parserNexusEmpty"));
   const tree = parseNewick(chosen.newick, translate);
   if (tree.rootFlag !== false) tree.rootFlag = true;
   if (trees.length > 1) {
@@ -234,14 +235,14 @@ function parseNexus(text) {
 function parsePhyloXML(text) {
   const src = String(text == null ? "" : text).replace(/^\uFEFF/, "");
   const doc = new DOMParser().parseFromString(src, "application/xml");
-  if (doc.getElementsByTagName("parsererror")[0]) throw new Error("PhyloXML 解析失败");
+  if (doc.getElementsByTagName("parsererror")[0]) throw new Error(I.t("parserPhyloXmlFail"));
   const phylogeny = doc.getElementsByTagName("phylogeny")[0] ||
                     doc.getElementsByTagNameNS("*", "phylogeny")[0];
-  if (!phylogeny) throw new Error("PhyloXML 中未找到 <phylogeny>");
+  if (!phylogeny) throw new Error(I.t("parserPhyloXmlNoRootTag"));
   const rootClade = Array.from(phylogeny.children || []).find(
     c => c.localName === "clade" || c.nodeName.replace(/^.*:/, "") === "clade"
   );
-  if (!rootClade) throw new Error("PhyloXML 中未找到根 <clade>");
+  if (!rootClade) throw new Error(I.t("parserPhyloXmlNoClade"));
   const seen = {};
   function uniqueName(node) {
     if (!node.name) return;
@@ -328,8 +329,8 @@ function parseTree(text) {
   const fmt = detectTreeFormat(text);
   if (fmt === "nexus") return parseNexus(text);
   if (fmt === "phyloxml") return parsePhyloXML(text);
-  if (fmt === "empty") throw new Error("输入为空");
-  if (fmt === "xml") throw new Error("不支持的 XML 格式");
+  if (fmt === "empty") throw new Error(I.t("parserInputEmpty"));
+  if (fmt === "xml") throw new Error(I.t("parserXmlUnsupported"));
   return parseNewick(text);
 }
 

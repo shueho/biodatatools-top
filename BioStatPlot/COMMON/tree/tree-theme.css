@@ -269,7 +269,7 @@ details.param-panel > summary + *{border:1px solid #a9c9ec;border-top:none;borde
 .node-action-panel .nap-sub{
   display:none;position:fixed;
   min-width:240px;max-width:300px;
-  background:#f4f7fb;border:1px solid #d4d4d4;border-radius:4px;
+  background:#f8f8f8;border:1px solid #d4d4d4;border-radius:4px;
   box-shadow:0 10px 30px rgba(8,41,45,.18);
   padding:4px 0 6px;z-index:9200;
   max-height:calc(100vh - 20px);overflow-y:auto;
@@ -277,9 +277,9 @@ details.param-panel > summary + *{border:1px solid #a9c9ec;border-top:none;borde
 .node-action-panel .nap-sub.open{display:block;}
 .node-action-panel .nap-sub-title{padding:6px 14px 4px;font-size:11.5px;font-weight:700;color:#000;letter-spacing:.5px;}
 .node-action-panel .nap-sub-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 22px;cursor:pointer;font:inherit;color:#000;}
-.node-action-panel .nap-sub-btn:hover{background:#e6eef8;}
+.node-action-panel .nap-sub-btn:hover{background:#cfcac6;}
 .node-action-panel .nap-sub-btn:disabled{color:#aaa;cursor:not-allowed;background:none;}
-.node-action-panel .nap-sub-btn.active{background:#dbe6f0;font-weight:700;}
+.node-action-panel .nap-sub-btn.active{background:#c4beb9;font-weight:700;}
 .node-action-panel .nap-sub-radio{width:14px;display:inline-block;text-align:center;font-size:12px;color:#2a5a8e;}
 .node-action-panel .nap-hint{padding:2px 14px 6px;font-size:11px;color:#000;line-height:1.4;}
 .node-action-panel .nap-close{border-top:1px solid #ddd;color:#000;text-align:center;margin-top:4px;}

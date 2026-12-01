@@ -284,7 +284,7 @@ function drawColoredRanges(radial) {
   const inv = C.isTrue(st.invert);
   const root = C.getRoot();
   const maxD = Math.max(T.maxDepth(root, 0), 0.01);
-  const maxR = 285 * (st.scaleH || 1);
+  const maxR = C.radialMaxR(st);
   const innerBase = L.getRadialInnerBase ? L.getRadialInnerBase() : 0;
   const extEnd = Math.max(0, Number(st.axisExtendEnd) || 0);
   const extEndPx = extEnd;
@@ -518,10 +518,11 @@ function drawRadialRangeLabelTrack(rBase, leaves, axisAngle) {
     const nameFs = Number(tc2.trackNameFontSize) || 11;
     const midR = (rIn + rOut) / 2;
     const st2 = global.TreeTracks;
+    const dirS = (tc2.nameSideRing === 'right') ? -1 : 1;
     const tAng = (axisAngle != null) ? Number(axisAngle)
       : ((Number(st.rotation) || 0) + (Number(st.axisRotation) || 0));
     const geom = (st2 && typeof st2.radialTrackTitleGeom === 'function')
-      ? st2.radialTrackTitleGeom(st, tAng, midR, Math.abs(rOut - rIn), nameFs, rangeLabelTrackTitle)
+      ? st2.radialTrackTitleGeom(st, tAng, midR, Math.abs(rOut - rIn), nameFs, rangeLabelTrackTitle, dirS)
       : { angle: tAng, rot: tAng - 90, size: nameFs, anchor: 'middle' };
     const tp = L.polar(cx, cy, midR, geom.angle);
     const style = TT.fromParts({ font: ff, size: geom.size, bold: tc2.trackNameBold, italic: tc2.trackNameItalic, color: "#3a4a4a" });

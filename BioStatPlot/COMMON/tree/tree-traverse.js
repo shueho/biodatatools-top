@@ -104,9 +104,11 @@ function suppressUnary(node, rt) {
     if (idx >= 0) node.parent.children[idx] = only;
   }
 }
-function rerootAt(target) {
+function rerootAt(target, splitLower) {
   if (!target || !target.parent) return false;
-  const L = Number(target.length || 0), half = L > 0 ? L / 2 : 0;
+  const L = Number(target.length || 0);
+  const lower = Number.isFinite(splitLower) ? Math.max(0, Math.min(L, splitLower)) : L / 2;
+  const upper = L - lower;
   const newRoot = {
     name: "", length: 0, children: [], parent: null,
     collapsed: false, deleted: false, color: null, label: null, highlight: false,
@@ -115,7 +117,7 @@ function rerootAt(target) {
   const path = [];
   for (let x = target.parent; x; x = x.parent) path.push(x);
   target.parent.children = (target.parent.children || []).filter(c => c !== target);
-  let childSide = newRoot, edgeLen = half;
+  let childSide = newRoot, edgeLen = upper;
   for (const node of path) {
     const up = node.parent, upEdge = Number(node.length || 0);
     if (up) up.children = (up.children || []).filter(c => c !== node);
@@ -126,7 +128,7 @@ function rerootAt(target) {
     edgeLen = upEdge;
   }
   target.parent = newRoot;
-  target.length = half;
+  target.length = lower;
   newRoot.children.push(target);
   suppressUnary(newRoot, newRoot);
   C.setRoot(newRoot);
@@ -134,6 +136,71 @@ function rerootAt(target) {
   C.setSelectedId(null);
   C.setSelectedBranchId(null);
   return true;
+}
+function pathToRoot(n) {
+  const out = [];
+  for (let x = n; x; x = x.parent) out.push(x);
+  return out;
+}
+function distanceBetween(a, b) {
+  if (!a || !b) return 0;
+  const pb = pathToRoot(b), setB = new Set(pb);
+  let lca = null;
+  for (let x = a; x; x = x.parent) { if (setB.has(x)) { lca = x; break; } }
+  if (!lca) return 0;
+  let d = 0;
+  for (let x = a; x !== lca; x = x.parent) d += Number(x.length) || 0;
+  for (let x = b; x !== lca; x = x.parent) d += Number(x.length) || 0;
+  return d;
+}
+function farthestLeafFrom(root, source) {
+  let best = source, bestD = -1;
+  allWalk(root, n => {
+    const kids = (n.children || []).filter(c => !c.deleted);
+    if (kids.length || n.deleted) return;
+    const d = distanceBetween(source, n);
+    if (d > bestD) { bestD = d; best = n; }
+  });
+  return best;
+}
+function rerootMidpoint() {
+  const root = C.getRoot();
+  if (!root) return false;
+  const leaves = visibleLeaves(root);
+  if (leaves.length < 2) return false;
+  const a = farthestLeafFrom(root, leaves[0]);
+  const b = farthestLeafFrom(root, a);
+  if (a === b) return false;
+  const pa = pathToRoot(a), pb = pathToRoot(b), setB = new Set(pb);
+  let lca = null;
+  for (const x of pa) { if (setB.has(x)) { lca = x; break; } }
+  if (!lca) return false;
+  const total = distanceBetween(a, b);
+  if (!(total > 0)) return rerootAt(lca);
+  const distA = new Map();
+  let d = 0;
+  for (let x = a; x !== lca; x = x.parent) { distA.set(x, d); d += Number(x.length) || 0; }
+  distA.set(lca, d);
+  const half = total / 2;
+  let target = null, splitLower = 0;
+  for (let x = a; x !== lca; x = x.parent) {
+    const da = distA.get(x) || 0;
+    const len = Number(x.length) || 0;
+    if (da + len >= half) { target = x; splitLower = half - da; break; }
+  }
+  if (!target) {
+    const bPath = [];
+    for (let x = b; x !== lca; x = x.parent) bPath.push(x);
+    bPath.reverse();
+    let acc = distA.get(lca) || 0;
+    for (const x of bPath) {
+      const len = Number(x.length) || 0;
+      if (acc + len >= half) { target = x; splitLower = acc + len - half; break; }
+      acc += len;
+    }
+  }
+  if (!target || !target.parent) return false;
+  return rerootAt(target, splitLower);
 }
 function moveNodeBeside(src, target) {
   if (!src || !target || src === target || !src.parent) return false;
@@ -230,7 +297,7 @@ global.TreeTraverse = {
   walk, allWalk, visibleChildren, isLeaf, labelOf, visibleLeaves,
   maxDepth, nodeById, leavesUnder, leafRowBounds,
   countInnerLeaves, collectInnerLeaves, hasRealChildren, duplicateLeafNames,
-  suppressUnary, rerootAt, moveNodeBeside
+  suppressUnary, rerootAt, rerootMidpoint, moveNodeBeside, distanceBetween, farthestLeafFrom
 };
 global.TreeSerialize = { newickName, toNewick, toNexus, toPhyloXMLWithMeta, cropTreeToPathAndSubtree };
 })(window);

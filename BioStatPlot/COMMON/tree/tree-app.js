@@ -153,6 +153,9 @@ function applyLoadedState(raw, opts) {
   bindAllControls();
   syncControls();
   if (typeof rebuildSidebarNav === 'function') rebuildSidebarNav();
+  if (!keepRoot && C.getRoot() && global.TreeSerialize && global.TreeSerialize.toNewick) {
+    try { C.originalTreeText = global.TreeSerialize.toNewick(); } catch (_) {}
+  }
   drawTree();
 }
 function renderTreeImportPanel() {
@@ -270,6 +273,7 @@ function showTreeMsg(msg, type) {
 function loadTree(text) {
   try {
     if (!text || !String(text).trim()) { showTreeMsg(I.t('treeMsgEmpty'), "error"); return; }
+    C.originalTreeText = String(text);
     const fmt = (P.detectTreeFormat && P.detectTreeFormat(text)) || "newick";
     if (fmt === "empty") { showTreeMsg(I.t('treeMsgEmpty2'), "error"); return; }
     if (fmt === "xml") { showTreeMsg(I.t('treeMsgXmlUnsupport'), "error"); return; }
@@ -335,6 +339,70 @@ function loadTree(text) {
     drawTree();
   } catch (e) {
     console.error("[TreeApp] loadTree error:", e);
+    showTreeMsg("❌ " + (e && e.message ? e.message : e), "error");
+  }
+}
+function remapRangeIds(oldRoot, newRoot) {
+  if (!oldRoot || !newRoot) return;
+  const pending = [];
+  T.allWalk(oldRoot, n => {
+    if (n.rangeId == null) return;
+    const names = T.leavesUnder(n).map(l => T.labelOf(l));
+    if (names.length) pending.push({ id: n.rangeId, names });
+  });
+  if (!pending.length) return;
+  const byName = new Map();
+  T.visibleLeaves(newRoot).forEach(l => {
+    const nm = T.labelOf(l);
+    byName.set(nm, byName.has(nm) ? null : l);
+  });
+  pending.forEach(r => {
+    const nodes = r.names.map(nm => byName.get(nm));
+    if (nodes.some(x => !x)) return;
+    let cur = nodes[0];
+    let anc = new Set();
+    for (let x = cur; x; x = x.parent) anc.add(x);
+    for (let i = 1; i < nodes.length; i++) {
+      let x = nodes[i];
+      while (x && !anc.has(x)) x = x.parent;
+      if (!x) return;
+      cur = x;
+      anc = new Set();
+      for (let y = cur; y; y = y.parent) anc.add(y);
+    }
+    if (!cur || T.leavesUnder(cur).length !== r.names.length) return;
+    cur.rangeId = r.id;
+  });
+}
+function resetTreeStructure() {
+  const raw = C.originalTreeText;
+  if (!raw || !C.getRoot()) { showTreeMsg(I.t('alertNeedTree'), "error"); return; }
+  try {
+    const oldRoot = C.getRoot();
+    const t = (P.parseTree && P.parseTree(raw)) || P.parseNewick(raw);
+    if (!t) { showTreeMsg(I.t('treeMsgParseFail'), "error"); return; }
+    C.resetIdSeq();
+    P.assign(t, null);
+    C.setRoot(t);
+    const isTime = detectAndFixTimeTree(t);
+    if (isTime) { C.state.hasRoot = true; C.state.forceMidpointRoot = true; C.state.showRoot = true; }
+    else if (t.rootFlag === false) C.state.hasRoot = false;
+    else if (t.rootFlag === true) C.state.hasRoot = true;
+    else C.state.hasRoot = (t._hasExplicitLength === true && Number(t.length) > 0);
+    remapRangeIds(oldRoot, t);
+    if (Array.isArray(global.TreeTracks && global.TreeTracks.tracks)) {
+      global.TreeTracks.tracks.forEach(x => { try { global.TreeTracks.refreshTrackData(x); } catch (_) {} });
+    }
+    global.TreeAppData.rebuildLeafRowsFromTree();
+    global.TreeAppData.renderLeafDataPreview();
+    global.TreeAppData.refreshDataSummary();
+    global.TreeAppNodes.renderNodeTable();
+    C.setSelectedId(null);
+    C.setSelectedBranchId(null);
+    drawTree();
+    showTreeMsg(I.t('treeMsgResetTree'), "success");
+  } catch (e) {
+    console.error("[TreeApp] resetTreeStructure error:", e);
     showTreeMsg("❌ " + (e && e.message ? e.message : e), "error");
   }
 }
@@ -495,6 +563,7 @@ function bindAllControls() {
   };
   bindNullableNum("axisMinValInput", "axisMinVal");
   bindNullableNum("axisMaxValInput", "axisMaxVal");
+  bindInp("axisOffsetPxInput", "axisOffsetPx", "num");
   bindPath("tickLabelFontSize", "tickLabelFontSize", "num");
   bindPath("tickLabelBold", "tickLabelBold");
   bindPath("tickLabelItalic", "tickLabelItalic");
@@ -654,6 +723,7 @@ function syncControls() {
   set("axisReverseChk", st.axisReverse);
   set("axisMinValInput", st.axisMinVal != null ? st.axisMinVal : '');
   set("axisMaxValInput", st.axisMaxVal != null ? st.axisMaxVal : 0);
+  set("axisOffsetPxInput", st.axisOffsetPx || 0);
   set("tickLabelFontSize", st.tickLabelFontSize);
   set("tickLabelBold", st.tickLabelBold);
   set("tickLabelItalic", st.tickLabelItalic);
@@ -844,7 +914,7 @@ function init() {
   });
   document.getElementById("exportPngBtn")?.addEventListener("click", async () => {
     if (!C.getSvg()) return;
-    try { await global.TreeExport.downloadPng(2, "phylogenetic_tree.png"); showToolbar(I.t('treeMsgExportPng')); }
+    try { await global.TreeExport.downloadPng(300 / 96, "phylogenetic_tree.png", 300); showToolbar(I.t('treeMsgExportPng')); }
     catch (_) { showToolbar(I.t('treeMsgExportPngErr')); }
   });
   document.getElementById("saveExportStateBtn")?.addEventListener("click", () => {
@@ -864,7 +934,7 @@ function init() {
 }
 
 global.TreeApp = {
-  init, drawTree, loadTree, enableWheelZoom,
+  init, drawTree, loadTree, resetTreeStructure, enableWheelZoom,
   refreshTreeView: () => global.TreeUI.refreshTreeView(),
   showNodeActionPanel: (id, x, y) => global.TreeAppNodes.showNodeActionPanel(id, x, y),
   showBranchActionPanel: (id, x, y) => global.TreeAppNodes.showBranchActionPanel(id, x, y),

@@ -52,8 +52,10 @@ function getGeoExtra() {
   let sum = 0;
   geoTimeTracks.forEach(t => { sum += (Number(t.height) || 18) + (Number(t.gap) || 4); });
   let maxOffset = 0;
-  geoTimeTracks.forEach(t => { const off = Number(t.offset) || 0; if (off > maxOffset) maxOffset = off; });
-  return baseGap + sum + maxOffset + 20;
+  geoTimeTracks.forEach(t => { const off = Number(t.offset) || 0; if (off > 0) maxOffset += off; });
+  const shift = Number(st.axisOffsetPx) || 0;
+  const axisPush = C.state.axisPos === 'top' ? Math.max(0, -shift) : Math.max(0, shift);
+  return baseGap + sum + maxOffset + axisPush + 20;
 }
 
 function geoJsonCandidates() {
@@ -262,7 +264,7 @@ function drawGeoTimeTracks(radial) {
     if (Number.isFinite(xLo) && Number.isFinite(xHi)) { axisLo = Math.min(axisLo, xLo, xHi); axisHi = Math.max(axisHi, xLo, xHi); }
   }
   const axisSide = st.axisPos === 'top' ? 'top' : 'bottom';
-  const yAxis = axisSide === 'top' ? (yTop - 20) : (yBot + 30);
+  const yAxis = (axisSide === 'top' ? (yTop - 20) : (yBot + 30)) + (Number(st.axisOffsetPx) || 0);
   const timeToDepth = makeTimeToDepth(geoTimeTracks, maxD);
   const fillBg = C.el("g", { class: "geotime-filltree" });
   C.getSvg().insertBefore(fillBg, C.getSvg().firstChild);
@@ -290,10 +292,11 @@ function drawGeoTimeTracks(radial) {
   else { cursorAway = yAxis - tickSpace; awaySign = -1; }
   sortTracks(sameSide).forEach(track => {
     const h = track.height;
+    cursorAway += awaySign * (Number(track.offset) || 0);
     const y = awaySign > 0 ? cursorAway : (cursorAway - h);
     drawGeoTrackRectBand(track, y, tickPx, axisLo, axisHi, timeToDepth);
     drawGeoTrackTitleRect(track, axisLo - 8, y + h / 2, 'end');
-    cursorAway = awaySign > 0 ? (y + h + track.gap) : (y - track.gap);
+    cursorAway = awaySign > 0 ? (cursorAway + h + track.gap) : (cursorAway - h - track.gap);
   });
   if (otherSide.length) {
     let cursorIn, inSign;
@@ -301,10 +304,11 @@ function drawGeoTimeTracks(radial) {
     else { cursorIn = yAxis + tickSpace; inSign = 1; }
     sortTracks(otherSide).forEach(track => {
       const h = track.height;
+      cursorIn += inSign * (Number(track.offset) || 0);
       const y = inSign > 0 ? cursorIn : (cursorIn - h);
       drawGeoTrackRectBand(track, y, tickPx, axisLo, axisHi, timeToDepth);
       drawGeoTrackTitleRect(track, axisLo - 8, y + h / 2, 'end');
-      cursorIn = inSign > 0 ? (y + h + track.gap) : (y - track.gap);
+      cursorIn = inSign > 0 ? (cursorIn + h + track.gap) : (cursorIn - h - track.gap);
     });
   }
 }
@@ -314,7 +318,7 @@ function drawGeoTimeTracksRadial(leaves) {
   const root = C.getRoot();
   const maxD = Math.max(T.maxDepth(root, 0), 1e-9);
   const innerBase = (L && typeof L.getRadialInnerBase === 'function') ? L.getRadialInnerBase() : 0;
-  const maxR = 285 * (st.scaleH || 1);
+  const maxR = C.radialMaxR(st);
   const isReverse = C.isTrue(st.axisReverse);
   const isInv = C.isTrue(st.invert);
   const extEnd = Math.max(0, Number(st.axisExtendEnd) || 0);

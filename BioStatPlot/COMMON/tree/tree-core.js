@@ -40,7 +40,7 @@ const ctx = {
     hasRoot: true,
     axisShow: true, axisPos: "bottom", axisRotation: 0, axisReverse: false,
     axisMinVal: null, axisMaxVal: null,
-    axisExtendStart: 0, axisExtendEnd: 0,
+    axisExtendStart: 0, axisExtendEnd: 0, axisOffsetPx: 0,
     tickPrimary: { interval: 0, showLabels: true, showGrid: false, gridDashed: false, gridWidth: 1, gridColor: "#dddddd", customTicks: [] },
     tickSecondary: { interval: 0, showLabels: false, showGrid: false, gridDashed: false, gridWidth: 1, gridColor: "#dddddd", customTicks: [] },
     tickLabelFontSize: 15, tickLabelBold: false, tickLabelItalic: false,
@@ -127,6 +127,15 @@ function el(tag, attrs, parent) {
 }
 
 function isTrue(v) { return v === true || v === "true"; }
+
+// 环形布局的径向树深（px，根到叶的径向跨度）。
+// 反转（叶在内、根在外）时，轨道与留白都挤在树环内侧，树本身会被压得很薄，
+// 因此给一个放大系数；所有用到“环形树深”的模块共用本函数，保证几何一致。
+function radialMaxR(st) {
+  const s = st || ctx.state;
+  const base = 285 * (Number(s && s.scaleH) || 1);
+  return isTrue(s && s.invert) ? base * 1.9 : base;
+}
 
 function getAxisRange(maxD) {
   const st = ctx.state;
@@ -230,7 +239,7 @@ global.TreeCore = {
   get rootY() { return ctx.rootY; },
   setAlignedLabelX: v => { alignedLabelXCache = v; },
   nextId, resetIdSeq, restoreParents, branchLen, alignedLabelX, el,
-  getAxisRange,
+  getAxisRange, radialMaxR,
   captureSnapshot, applySnapshot, registerSnapshot, buildSnapshotObj,
   isTrue, emptyNode
 };

@@ -660,7 +660,7 @@ function drawLengthLabel(parent, child, radial) {
 }
 
 function drawCollapsedTriangle(n, hiddenLeaves, radial) {
-  if (!hiddenLeaves || hiddenLeaves.length < 2) return;
+  if (!hiddenLeaves || !hiddenLeaves.length) return;
   const st = C.state;
   const mode = st.collapsedMode || "actual";
   const tipOffset = Math.max(0, Number(st.collapsedTipOffset) || 0);
@@ -669,7 +669,7 @@ function drawCollapsedTriangle(n, hiddenLeaves, radial) {
   const fill = st.collapsedFill || "#dbe6f0";
   const fillOpacity = (st.collapsedFillOpacity != null) ? Number(st.collapsedFillOpacity) : 0.9;
   const isInv = C.isTrue(st.invert);
-  const isUnrooted = C.state.mode === 'unrooted';
+  const isUnrooted = st.mode === 'unrooted';
   let tipPoint;
   if (isUnrooted) {
     const dx = (n.x || 0) - 470, dy = (n.y || 0) - 380;
@@ -682,34 +682,46 @@ function drawCollapsedTriangle(n, hiddenLeaves, radial) {
   }
   let points;
   if (isUnrooted) {
-    const sorted = [...hiddenLeaves].sort((a, b) => Math.atan2(a.y - 380, a.x - 470) - Math.atan2(b.y - 380, b.x - 470));
+    const centerAng = Math.atan2((n.y || 0) - 380, (n.x || 0) - 470);
+    const norm = a => { let v = a - centerAng; while (v > Math.PI) v -= 2 * Math.PI; while (v < -Math.PI) v += 2 * Math.PI; return v; };
+    const sorted = [...hiddenLeaves].sort((a, b) =>
+      norm(Math.atan2(a.y - 380, a.x - 470)) - norm(Math.atan2(b.y - 380, b.x - 470)));
     const first = sorted[0], last = sorted[sorted.length - 1];
-    points = `${tipPoint.x},${tipPoint.y} ${first.x},${first.y} ${last.x},${last.y}`;
+    if (sorted.length === 1) {
+      const cx = (tipPoint.x + first.x) / 2, cy = (tipPoint.y + first.y) / 2;
+      points = `${tipPoint.x},${tipPoint.y} ${cx - 5},${cy - 5} ${cx + 5},${cy + 5}`;
+    } else points = `${tipPoint.x},${tipPoint.y} ${first.x},${first.y} ${last.x},${last.y}`;
   } else if (radial) {
     const sorted = [...hiddenLeaves].sort((a, b) => (a.angle || 0) - (b.angle || 0));
-    const first = sorted[0], last = sorted[sorted.length - 1];
-    if (useExtended) {
-      const baseR = isInv ? Math.max(4, C.getRadialLabelR() + 10) : (C.getRadialLabelR() - 10);
-      const sA = (n._slotStartA != null) ? n._slotStartA : (first.angle || 0);
-      const eA = (n._slotEndA != null) ? n._slotEndA : (last.angle || 0);
-      const p0 = L.polar(470, 380, baseR, sA), p1 = L.polar(470, 380, baseR, eA);
-      points = `${tipPoint.x},${tipPoint.y} ${p0.x},${p0.y} ${p1.x},${p1.y}`;
-    } else {
-      const p0 = L.polar(470, 380, first.r || 0, first.angle || 0);
-      const p1 = L.polar(470, 380, last.r || 0, last.angle || 0);
-      points = `${tipPoint.x},${tipPoint.y} ${p0.x},${p0.y} ${p1.x},${p1.y}`;
+    let sA = n._slotStartA, eA = n._slotEndA;
+    if (sA == null || eA == null || !(eA > sA)) {
+      sA = Math.min(...sorted.map(x => x.angle || 0));
+      eA = Math.max(...sorted.map(x => x.angle || 0));
     }
+    if (!(eA - sA > 0.2)) { const mid = (sA + eA) / 2; sA = mid - 0.1; eA = mid + 0.1; }
+    const baseR = useExtended
+      ? (isInv ? Math.max(4, C.getRadialLabelR() + 10) : Math.max(4, C.getRadialLabelR() - 10))
+      : Math.max(8, ...sorted.map(x => x.r || 0));
+    const spanA = eA - sA;
+    const steps = Math.max(1, Math.min(72, Math.ceil(spanA / 4)));
+    const pts = [`${tipPoint.x},${tipPoint.y}`];
+    for (let i = 0; i <= steps; i++) {
+      const p = L.polar(470, 380, baseR, sA + spanA * i / steps);
+      pts.push(`${p.x},${p.y}`);
+    }
+    points = pts.join(' ');
   } else {
     const sorted = [...hiddenLeaves].sort((a, b) => (a.y || 0) - (b.y || 0));
-    const first = sorted[0], last = sorted[sorted.length - 1];
-    if (useExtended) {
-      const baseX = isInv ? (C.alignedLabelX() + 10) : (C.alignedLabelX() - 10);
-      const sY = (n._slotStart != null) ? n._slotStart : (first.y || 0);
-      const eY = (n._slotEnd != null) ? n._slotEnd : (last.y || 0);
-      points = `${tipPoint.x},${tipPoint.y} ${baseX},${sY} ${baseX},${eY}`;
-    } else {
-      points = `${tipPoint.x},${tipPoint.y} ${first.x || 0},${first.y || 0} ${last.x || 0},${last.y || 0}`;
+    let sY = n._slotStart, eY = n._slotEnd;
+    if (sY == null || eY == null || !(eY > sY)) {
+      sY = Math.min(...sorted.map(x => x.y || 0));
+      eY = Math.max(...sorted.map(x => x.y || 0));
     }
+    if (!(eY - sY > 0.2)) { const mid = (sY + eY) / 2; sY = mid - 0.1; eY = mid + 0.1; }
+    const baseX = useExtended
+      ? (isInv ? (C.alignedLabelX() + 10) : (C.alignedLabelX() - 10))
+      : (isInv ? Math.min(...sorted.map(x => x.x || 0)) : Math.max(...sorted.map(x => x.x || 0)));
+    points = `${tipPoint.x},${tipPoint.y} ${baseX},${sY} ${baseX},${eY}`;
   }
   if (tipOffset > 0) {
     C.el("line", {
@@ -862,7 +874,7 @@ function drawRangeLabels(radial) {
   const maxD = Math.max(T.maxDepth(root, 0), 0.01);
   const treeW = 560 * (st.scaleH || 1);
   const innerBase = L.getRadialInnerBase ? L.getRadialInnerBase() : 24;
-  const maxR = 285 * (st.scaleH || 1);
+  const maxR = C.radialMaxR(st);
   const isInv = isInvert();
   const left = 90;
   const scale = treeW / maxD;

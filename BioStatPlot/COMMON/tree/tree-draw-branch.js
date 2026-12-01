@@ -32,7 +32,7 @@ function radialBranchWeight(n) {
   const st = C.state;
   if (st.mode !== 'circular') return 1;
   const inner = Number(global.TreeCommon && global.TreeCommon._radialInnerR) || 0;
-  const maxR = Math.max(1, 285 * (Number(st.scaleH) || 1));
+  const maxR = Math.max(1, C.radialMaxR(st));
   const t = Math.max(0, Math.min(1, (Math.abs(Number(n && n.r) || 0) - inner) / maxR));
   return (C.isTrue(st.invert) ? 1.5 : 1.25) * (0.8 + 0.7 * t);
 }

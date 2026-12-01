@@ -63,8 +63,13 @@ let trackCommon = {
   legendTitleShow: true, legendFontSize: 15, legendBold: false, legendItalic: false,
   legendTitleFontSize: 30, legendTitleBold: true, legendTitleItalic: false,
   trackGap: 50, legendMaxPerRow: 0, legendScale: 1, legendColumns: 0,
+  // 环形布局的厚度权重：0 表示固定像素厚度；正数让外圈轨道按半径比例变厚，
+  // 负数让外圈变薄，用于抵消半径变化带来的视觉差异。
+  radialWidthWeight: 0,
+  axisOffset: 0, axisSide: 'bottom', nameSide: 'top', nameSideRing: 'right', axisFontSize: 20,
+  axisColor: '#333333', axisLineWidth: 0.8, axisBold: false, axisItalic: false,
   trackNameShow: true, trackNameFontSize: 26, trackNameBold: true,
-  trackNameItalic: false, trackNameAngle: -45,
+  trackNameItalic: false, trackNameAngle: -45, trackNameColor: '#3a4a4a',
   autoShapeSize: true,
   extendLineShow: false,
   extendLineStyle: {
@@ -80,12 +85,71 @@ const TRACK_TYPE_LABEL_KEYS = {
   feature: 'trackTypeFeature', gene: 'trackTypeGene', bubble: 'trackTypeBubble'
 };
 
+function trackAxisOnTop() { return trackCommon.axisSide === 'top' || trackCommon.axisSide === 'right'; }
+// 轴线与轨道条带之间的距离：矩形布局用 axisOffset 在这 6px 的基础上加/减，
+// 环形布局的 axisOffset 另有含义（轴线沿开口方向旋转），不参与这里。
+function trackAxisGap() {
+  const extra = Number(trackCommon.axisOffset) || 0;
+  return Math.max(1, 6 + extra);
+}
+function trackAxisGapDelta() { return trackAxisGap() - 6; }
+function trackAxisY(yTop, yBottom) {
+  const gap = trackAxisGap();
+  return trackAxisOnTop() ? (yTop - gap) : (yBottom + gap);
+}
+function trackAxisTickDir() { return trackAxisOnTop() ? -1 : 1; }
+function trackAxisFont(track) {
+  const common = Number(trackCommon.axisFontSize);
+  const base = (Number.isFinite(common) && common > 0) ? common : 20;
+  const explicit = track && track.textStyle && Number(track.textStyle.fontSize);
+  return Math.max(5, (Number.isFinite(explicit) && explicit > 0) ? explicit : base);
+}
+// 轴线/刻度的公共外观：颜色、线宽、字重。列名与刻度数字共用同一套字重设置。
+function trackAxisColor() {
+  const c = trackCommon.axisColor;
+  return (typeof c === 'string' && c) ? c : '#333333';
+}
+function trackAxisWidth() {
+  const w = Number(trackCommon.axisLineWidth);
+  return (Number.isFinite(w) && w > 0) ? Math.max(0.1, w) : 0.8;
+}
+function trackAxisBold() { return !!trackCommon.axisBold; }
+function trackAxisItalic() { return !!trackCommon.axisItalic; }
+function trackAxisStyle(font, size, extra) {
+  const o = extra || {};
+  return TT.fromParts({
+    font, size, bold: !!o.bold || trackAxisBold(), italic: !!o.italic || trackAxisItalic(),
+    color: o.color || trackAxisColor()
+  });
+}
+function trackNameColor() {
+  const c = trackCommon.trackNameColor;
+  return (typeof c === 'string' && c) ? c : '#3a4a4a';
+}
+// 估算刻度文字宽度：用于沿轴向做自适应对齐（start/end），避免大字号时溢出轴线两端。
+function measureAxisText(txt, fs) {
+  const s = String(txt == null ? '' : txt);
+  try {
+    const w = global.PlotCommon && global.PlotCommon.measureText ? global.PlotCommon.measureText(s, fs) : 0;
+    if (w > 0) return w;
+  } catch (e) { /* fall through */ }
+  return s.length * fs * 0.58;
+}
+function trackAxisLabelY(yAxis, fs) {
+  return trackAxisOnTop() ? (yAxis - 4) : (yAxis + fs + 4);
+}
 function trackTypeLabel(type) { const k = TRACK_TYPE_LABEL_KEYS[type]; return k ? I.t(k) : type; }
-function trackDefaultName(type, column) { return column ? column : trackTypeLabel(type); }
+function trackTypeLabelEn(type) {
+  const k = TRACK_TYPE_LABEL_KEYS[type];
+  const d = (I.dict && I.dict.en) ? I.dict.en : null;
+  const s = (k && d && d[k] != null) ? d[k] : '';
+  return s || (k ? I.t(k) : type);
+}
+function trackDefaultName(type, column) { return column ? column : trackTypeLabelEn(type); }
 
 function newTrackDefaults(type) {
   return {
-    id: ++trackSeq, type, name: '',
+    id: ++trackSeq, type, name: trackDefaultName(type),
     column: '', columns: [], colorColumn: '', shapeColumn: '',
     collapsed: false, offset: 0, offsetX: 0, width: 0,
     palette: 'tableau10',
@@ -103,6 +167,9 @@ function newTrackDefaults(type) {
     gradientReverse: false, gradientStops: null,
     legendTickInterval: null, legendTickDecimals: 2,
     legendTickCount: 3, legendTickBold: true,
+    heatShowValues: false, heatValueFontSize: 9, heatValueColor: '#222222',
+    heatValueBold: false, heatValueItalic: false,
+    heatValueDecimals: 2, heatNormalize: 'none', heatNormDirection: 'col', heatNormStd: 'sample',
     legendBarLength: 0, legendBarWidth: 0,
     barColor: '#4DBBD5', barColorMode: 'uniform', barColorColumn: '',
     barAxisValue: 0,
@@ -119,7 +186,7 @@ function newTrackDefaults(type) {
     percentMode: false, pieRadius: 9,
     showColLabels: true, colLabelFontSize: 10, colLabelColor: '#333333',
     colLabelOffset: 6, colLabelOrientation: 'vertical',
-    showLegend: true, legendTitle: '', legendOrientation: 'horizontal',
+    showLegend: true, legendTitle: '', legendOrientation: 'horizontal', legendMode: 'items',
     legendX: null, legendY: null,
     featureColumn: '', featureLengthColumn: '',
     geneRaw: '', geneHeight: 12, geneGapX: 2, geneFontSize: 9, geneFontBold: true,
@@ -143,6 +210,9 @@ function newTrackDefaults(type) {
     featureBaselineRect: false,
     featureBaselineRectHeight: 1,
     featureBaselineRectOpacity: 1,
+    featureLinkEnable: false, featureLinkGenes: '',
+    featureLinkColorMode: 'palette', featureLinkColor: '#4DBBD5',
+    featureLinkOpacity: 0.35, featureLinkCurve: 0.5,
     connectHeaders: [], connectSourceColumn: '', connectTargetColumn: '', connectColorColumn: '',
     connectOffset: 0, connectOffsetRect: null, curveInset: null, connectReverse: false,
     connectArrow: 'off',
@@ -465,32 +535,53 @@ function computeTrackWidth(track, opts) {
     return Math.max(20, Math.ceil(maxW + 16));
   }
   if (Number(track.width) > 0) return Number(track.width);
-  switch (track.type) {
+  return defaultTrackWidth(track.type, opts, track);
+}
+// 各类型轨道的默认长度（面板上显示的默认值也来自这里，保证“显示值 = 实际生效值”）
+function defaultTrackWidth(type, opts, track) {
+  opts = opts || {};
+  const radial = !!opts.radial;
+  switch (type) {
     case 'colorstrip': return 20;
     case 'heatstrip': return 20;
     case 'binary': return 22;
-    case 'bar': return 100;
+    case 'bar': return radial ? 80 : 200;
     case 'text': return 96;
     case 'multisymbol': return 22;
-    case 'stackedbar': return 80;
-    case 'connect': return Math.max(40, Number(track.width) || 200);
-    case 'feature': return Math.max(60, Number(track.width) || 140);
-    case 'gene': return Math.max(24, geneNaturalWidth(track) + 2);
+    case 'stackedbar': return radial ? 60 : 160;
+    case 'connect': return radial ? 120 : 200;
+    case 'feature': return radial ? 80 : 350;
+    case 'gene': return radial ? 0 : Math.max(24, geneNaturalWidth(track || {}) + 2);
     case 'pie': return 30;
-    case 'groupedbar': return 100;
+    case 'groupedbar': return radial ? 80 : 200;
     case 'multiheatmap': {
-      const cellW = Number(track.cellWidth) > 0 ? Number(track.cellWidth) : 20;
-      const n = Math.max(1, (track.columns || []).length);
+      const cellW = Number(track && track.cellWidth) > 0 ? Number(track.cellWidth) : 20;
+      const n = Math.max(1, ((track && track.columns) || []).length);
       return cellW * n;
     }
     case 'bubble': {
-      const n = Math.max(1, (track.columns || []).length);
-      const cw = Number(track.cellWidth) > 0 ? Number(track.cellWidth) : 24;
-      const cg = Math.max(0, Number(track.cellGap) || 0);
+      const n = Math.max(1, ((track && track.columns) || []).length);
+      const cw = Number(track && track.cellWidth) > 0 ? Number(track.cellWidth) : 24;
+      const cg = Math.max(0, Number(track && track.cellGap) || 0);
       return cw * n + cg * (n - 1);
     }
     default: return 22;
   }
+}
+// 面板输入框里应显示的“轨道长度”：用户填过的用填写值，没填的显示该类型当前布局下的默认值
+function trackWidthForInput(track, radial) {
+  const w = Number(track && track.width);
+  if (w > 0) return w;
+  return defaultTrackWidth(track ? track.type : '', { radial: !!radial }, track);
+}
+// 环形布局下的厚度权重：以第一圈起点半径为基准做幂次缩放。
+// 0 = 固定像素（保持原样）；正数让外圈按半径比例变厚；负数让外圈变薄。
+// 半径越大，同样像素厚度在圆周上占的圆心角越小，用它可以抵消这种视觉差异。
+function radialTrackWidthWeighted(baseW, rMid, refR) {
+  const weight = Math.max(-1, Math.min(1, Number(trackCommon.radialWidthWeight) || 0));
+  if (!weight) return baseW;
+  const k = Math.pow(Math.max(1, rMid) / Math.max(1, refR), weight);
+  return Math.max(4, baseW * Math.max(0.25, Math.min(4, k)));
 }
 /* ---------- 基因排列（gene order）轨道 ---------- */
 function geneDefaultTypes() {
@@ -1034,20 +1125,22 @@ function drawOneTrack(track, x, w, leaves, rowH, rowBounds, invert) {
       });
     }
   } else if (track.type === 'heatstrip') {
-    const nums = leaves.map(l => parseFloat(datasetValue(track, l))).filter(Number.isFinite);
-    let mn = track.gradientMin, mx = track.gradientMax;
-    if (!Number.isFinite(mn)) mn = Math.min(...nums);
-    if (!Number.isFinite(mx)) mx = Math.max(...nums);
-    if (mn === mx) mx = mn + 1;
+    const ctx = heatColorContext(track, leaves);
+    const valueStyle = TT.fromParts({ font: ts.fontFamily || ff, size: Math.max(6, Number(track.heatValueFontSize) || 9), bold: !!track.heatValueBold, italic: !!track.heatValueItalic, color: track.heatValueColor || ts.color || '#222222' });
     leaves.forEach(l => {
-      const v = parseFloat(datasetValue(track, l)); if (!Number.isFinite(v)) return;
-      let t = (v - mn) / (mx - mn);
+      const rowValues = ctx.valuesByLeaf.get(l) || [];
+      const v = rowValues[0]; if (!Number.isFinite(v)) return;
+      let t = (v - ctx.mn) / (ctx.mx - ctx.mn);
       if (track.gradientReverse) t = 1 - t;
       const fill = sampleTrackColor(track, t);
       const row = rowOf(l);
       const attrs = { x, y: row.top, width: w, height: row.bottom - row.top, fill };
       if (showBorder) { attrs.stroke = stroke; attrs["stroke-width"] = sw; attrs["stroke-dasharray"] = dashArr; attrs["stroke-opacity"] = opa; }
       C.el("rect", attrs);
+      if (track.heatShowValues) {
+        const raw = (ctx.rawByLeaf.get(l) || [])[0];
+        if (Number.isFinite(raw)) TT.draw(null, x + w / 2, (row.top + row.bottom) / 2, heatValueText(track, raw), valueStyle, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'pointer-events': 'none' });
+      }
     });
   } else if (track.type === 'binary') {
     const shapeStyle = trackShapeStyle(track);
@@ -1373,39 +1466,62 @@ function drawOneConnectTrackRadial(track, ringStart, ringW, leaves, invert) {
     }
   });
 }
-// 环形布局中「开口边缘」的角度：开口 = 360 - arc，居中在 rotation 上，
+// 环形布局中“开口边缘”的角度：开口 = 360 - arc，居中在 rotation 上，
 // 其角度较小的一侧（屏幕上偏左、也是树的逆时针端）就是刻度数字能排进空白的那一侧。
-// 开口为 0（满圆）时退回 rotation。st.axisRotation 作为相对偏移叠加，方便微调。
+// 开口为 0（满圆）时退回 rotation。
 // 轴线紧贴这条边摆放：留出的空隙按“像素”折算成角度（约 7px），
 // 与矩形布局里轴线挨着轨道的那点距离相当，半径变大也不会被撑开。
-function radialGapEdgeAngle(st, refR) {
+// 注意：这里不含 st.axisRotation —— 那个角度只旋转进化树自身的轴与轴线色带，
+// 轨道轴线的位置由“自定义轨道通用设置”里的整体偏移单独控制。
+function radialGapEdgeAngle(st, refR, side) {
   const rot = Number(st.rotation) || 0;
   const arcRaw = Number(st.arc);
   const arc = (Number.isFinite(arcRaw) && arcRaw > 0) ? Math.min(360, arcRaw) : 360;
   const openGap = Math.max(0, 360 - arc);
-  const edge = rot + 360 - openGap / 2;
+  const right = side === 'right';
+  const edge = right ? (rot + openGap / 2) : (rot + 360 - openGap / 2);
   const r = Math.max(80, Number(refR) || 400);
-  const insetDeg = Math.min(openGap * 0.35, (7 / r) * 180 / Math.PI);   // 紧贴开口边缘，只让开约 7px
-  return edge + insetDeg + (Number(st.axisRotation) || 0);
+  const insetDeg = Math.min(openGap * 0.35, (7 / r) * 180 / Math.PI);
+  return edge + (right ? -insetDeg : insetDeg);
 }
-// 环形布局所有轨道标题共用的「那一条半径」：轴线角度 + 顺时针让开轴线与刻度数字。
-// 用统一的参考半径折算像素偏移，因此所有轨道的标题都排在**同一条径向**上，
+// 轨道名所在的边缘，与轴线所在的边缘**互不相干**：轴线可以只在左边缘、名字在右边缘。
+// 'left' = 左边缘（名字朝顺时针方向让开轴线）／'right' = 右边缘（朝逆时针方向让开）。
+// 兼容旧值：'top' 视作左边缘、'bottom' 视作右边缘。
+function radialNameEdge(nameSide) {
+  return (nameSide === 'right' || nameSide === 'bottom') ? 'right' : 'left';
+}
+// 环形布局所有轨道标题共用的“那一条半径”：在名字自己选定的那条边缘上，
+// 朝开口内侧贴边排开，因此名字永远落在开口里、不会压到环带。
+// 名字与轴线同边时再多让开一个名字宽度，避免压住轴线；名字在对侧时没有轴线可避，
+// 偏移归零——否则文字会横跨整个开口，撞到另一端的数值标签。
+// 用统一的参考半径折算像素偏移，所有轨道的标题都排在**同一条径向**上，
 // 而不是各按自己的半径各偏一点。自定义轨道与分组色带共用这个角度。
-function radialTrackTitleAngle(st, refR, fs) {
+function radialTrackTitleAngle(st, refR, fs, side, nameSide) {
   const nameFs = Math.max(6, Number(fs) || 11);
-  // 标题与轴线之间只留“让开刻度数字”的最小距离（原来 1.9 倍字号偏远，现收到约 1.35 倍）
-  const nameOffPx = Math.max(9, nameFs * 1.35);
+  // 刻度数字也在轴线外侧排，而且偏移随刻度字号增长：名字必须让到它们外面，
+  // 否则放大刻度字号后名字会和刻度数字叠在一起。
+  const axFs = trackAxisFont(null);
+  const tickOuter = Math.max(2.4, axFs * 0.22) + axFs * 0.62 + 2 + axFs * 0.5;
+  const nameOffPx = Math.max(9, nameFs * 1.35, tickOuter + nameFs * 0.5 + 4);
   const openGapDeg = Math.max(0, 360 - (Number(st.arc) || 335));
-  const nameOffDeg = Math.min((nameOffPx / Math.max(40, Number(refR) || 400)) * 180 / Math.PI, Math.max(1, openGapDeg * 0.8));
-  return radialGapEdgeAngle(st, refR) + nameOffDeg;
+  const maxOff = Math.max(1, openGapDeg * 0.8);
+  const baseOff = (nameOffPx / Math.max(40, Number(refR) || 400)) * 180 / Math.PI;
+  const edge = radialNameEdge(nameSide);
+  const axisEdge = (side === 'right') ? 'right' : 'left';
+  const sign = (edge === 'right') ? -1 : 1;
+  const off = (edge === axisEdge) ? Math.min(baseOff, maxOff) : 0;
+  return radialGapEdgeAngle(st, refR, edge) + sign * off;
 }
 // 环形布局的轨道标题几何。字号永远不变（统一用轨道名称字号）；
 // 默认沿半径排（径向），若文字按径向放不进环带，就把标题原地旋转 90°
 // ——锚点仍是同一点、仍从相同的“离轴线的距离”开始，只是改成沿切线排，
 // 这样窄轨道也能完整显示标题而不必缩小字号。
-function radialTrackTitleGeom(st, titleAng, midR, bandW, fs, label) {
+// dir = 开口内侧方向（+1 顺时针 / -1 逆时针）：切线排字时朝开口内侧延伸，
+// 右边缘（-1）用 end 锚点，文字才不会越过轴线压到环带上。
+function radialTrackTitleGeom(st, titleAng, midR, bandW, fs, label, dir) {
   const nameFs = Math.max(6, Number(fs) || 11);
   const angle = Number(titleAng) || 0;
+  const inward = (dir === -1) ? -1 : 1;
   let tw = 0;
   try { tw = global.PlotCommon.measureText(String(label || ''), nameFs); } catch (_) {}
   const availLen = Math.max(16, (Number(bandW) || 0) - 4);
@@ -1418,14 +1534,14 @@ function radialTrackTitleGeom(st, titleAng, midR, bandW, fs, label) {
     while (rot > 90) rot -= 180;
     while (rot < -90) rot += 180;
   }
-  return { angle, rot, size: nameFs, anchor: tangential ? 'start' : 'middle', tangential };
+  return { angle, rot, size: nameFs, anchor: tangential ? (inward < 0 ? 'end' : 'start') : 'middle', tangential };
 }
 // 环形布局的线宽权重：同样像素宽度的线，在环/放射方向上看起来比直线细，
 // 因此按半径补偿——越靠外圈越粗；反向布局越靠近根部越粗。只动权重，不改结构。
 function radialLineWeight(r, extra) {
   const st = C.state;
   const inner = Number(global.TreeCommon && global.TreeCommon._radialInnerR) || 0;
-  const maxR = Math.max(1, 285 * (Number(st.scaleH) || 1));
+  const maxR = Math.max(1, C.radialMaxR(st));
   const t = Math.max(0, Math.min(1, (Math.abs(Number(r) || 0) - inner) / maxR));
   return (Number(extra) || 1) * (0.8 + 0.7 * t);
 }
@@ -1436,13 +1552,16 @@ function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
   const o = opts || {};
   const r0 = Math.min(rFrom, rTo), r1 = Math.max(rFrom, rTo);
   if (!(r1 - r0 > 0.5)) return;
-  const col = o.lineColor || '#333333';
-  const lw = (o.lineWidth != null) ? o.lineWidth : 0.8;
+  const col = o.lineColor || trackAxisColor();
+  const lw = (o.lineWidth != null) ? o.lineWidth : trackAxisWidth();
   const fs = Math.max(5, Number(o.fontSize) || 10);
-  const tickLen = 2.4;
-  const labelOff = fs * 0.55 + 3;
+  const tickLen = Math.max(2.4, fs * 0.22);
+  // 刻度数字整块排在轴线外侧：先让出刻度线长度，再按字号留出文字高度，
+  // 字号调大后数字不会压在轴线上。
+  const labelOff = tickLen + fs * 0.62 + 2;
   const rad = (angDeg - 90) * Math.PI / 180;
-  const tx = -Math.sin(rad), ty = Math.cos(rad);   // 切线方向：数字贴着轴线一侧排
+  const tx = -Math.sin(rad), ty = Math.cos(rad);   // 切线方向（角度增大）：数字贴着轴线一侧排
+  const sideDir = (o.dir === -1) ? -1 : 1;         // 朝开口内侧：右边缘为 -1（逆时针）
   const block = o.block;
   const hasBlock = !!(block && block.to > block.from);
   const seg = (ra, rb) => {
@@ -1460,23 +1579,35 @@ function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
   let rot = angDeg;
   while (rot > 90) rot -= 180;
   while (rot < -90) rot += 180;
+  // 字号很大时同一根轴上的数字会互相压住：按半径顺序排，放不下的那条只画刻度不写数字。
+  const placed = [];
   (ticks || []).forEach(t => {
     if (!t) return;
     const r = Number(t.r);
     if (!Number.isFinite(r) || r < r0 - 0.2 || r > r1 + 0.2) return;
     const p = L.polar(cx, cy, r, angDeg);
+    // 刻度线只朝刻度数字那一侧伸，不再跨过轴线两边
     C.el('line', {
-      x1: p.x - tx * tickLen, y1: p.y - ty * tickLen,
-      x2: p.x + tx * tickLen, y2: p.y + ty * tickLen,
-      stroke: '#555555', 'stroke-width': 0.8, 'pointer-events': 'none'
+      x1: p.x, y1: p.y,
+      x2: p.x + tx * tickLen * sideDir, y2: p.y + ty * tickLen * sideDir,
+      stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8), 'pointer-events': 'none'
     });
     if (o.showLabels === false) return;
     if (hasBlock && r > block.from && r < block.to) return;
     const label = (t.label != null) ? String(t.label) : '';
     if (!label) return;
-    const lx = p.x + tx * labelOff, ly = p.y + ty * labelOff;
+    const lx = p.x + tx * labelOff * sideDir, ly = p.y + ty * labelOff * sideDir;
+    const half = fs * 0.62;
+    let clash = false;
+    for (let i = 0; i < placed.length; i++) {
+      if (r + half + 2 > placed[i][0] && r - half - 2 < placed[i][1]) { clash = true; break; }
+    }
+    if (clash) return;
+    placed.push([r - half, r + half]);
+    const anchor = ((sideDir * ((Math.cos(rot * Math.PI / 180) * Math.cos(angDeg * Math.PI / 180)
+      + Math.sin(rot * Math.PI / 180) * Math.sin(angDeg * Math.PI / 180)) >= 0 ? 1 : -1)) > 0) ? 'start' : 'end';
     TT.draw(null, lx, ly, label, o.style, {
-      'text-anchor': 'middle', 'dominant-baseline': 'middle',
+      'text-anchor': anchor, 'dominant-baseline': 'middle',
       transform: `rotate(${rot} ${lx} ${ly})`, 'pointer-events': 'none'
     });
   });
@@ -1540,25 +1671,25 @@ function drawStackedBarAdvanced(track, x, w, leaves, rowOf, invert) {
   });
   const ff = fontFam();
   const ts = trackTextStyle(track);
-  const fs = Math.max(6, Number(ts.fontSize) || 10);
+  const fs = trackAxisFont(track);
   if (track.showBox) {
-    const yAxis = yBottom + 24 + fs;
-    C.el('rect', { x, y: yTop, width: w, height: yAxis - yTop, fill: 'none', stroke: track.boxColor || '#bbb', 'stroke-width': Number(track.boxWidth) || 0.5, 'stroke-dasharray': track.boxDashed ? '4 3' : '' });
+    const yAxis = trackAxisOnTop() ? (yTop - 24 - fs - trackAxisGapDelta()) : (yBottom + 24 + fs + trackAxisGapDelta());
+    C.el('rect', { x, y: trackAxisOnTop() ? yAxis : yTop, width: w, height: Math.abs(yAxis - yTop), fill: 'none', stroke: track.boxColor || '#bbb', 'stroke-width': Number(track.boxWidth) || 0.5, 'stroke-dasharray': track.boxDashed ? '4 3' : '' });
   }
-  const yAxis = yBottom + 6;
-  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
+  const yAxis = trackAxisY(yTop, yBottom);
+  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
   const baseX = pos(mn);
-  C.el('line', { x1: baseX, y1: yTop, x2: baseX, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
+  C.el('line', { x1: baseX, y1: trackAxisOnTop() ? yBottom : yTop, x2: baseX, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
   if (track.showAxisNumbers) {
     const interval = track.axisInterval || (mx - mn) / 2;
     const ticks = [];
     const start = Math.ceil(mn / interval) * interval;
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
-    const tickStyle = TT.fromParts({ font: ff, size: fs, color: '#333' });
+    const tickStyle = trackAxisStyle(ff, fs);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3, stroke: '#555', 'stroke-width': 0.8 });
-      TT.draw(null, px, yAxis + fs + 4, track.percentMode ? v.toFixed(0) + '%' : Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+      TT.draw(null, px, trackAxisLabelY(yAxis, fs), track.percentMode ? v.toFixed(0) + '%' : Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
 }
@@ -1577,11 +1708,13 @@ function drawBarTrackAdvanced(track, x, w, leaves, rowOf, invert) {
   const rowHeight = sampleRow.bottom - sampleRow.top;
   const barW = Math.max(1, Math.min(Number(track.barWidth) || rowHeight * 0.6, 40));
   const fs = Math.max(6, Number(ts.fontSize) || 10);
-  const tickStyle = TT.fromParts({ font: ff, size: fs, color: ts.color || '#333', bold: ts.bold });
+  const valStyle = TT.fromParts({ font: ff, size: fs, color: ts.color || '#333', bold: ts.bold });
+  const tickFs = trackAxisFont(track);
+  const tickStyle = trackAxisStyle(ff, tickFs);
   const baseX = pos(axVal);
   if (track.showBox) {
-    const yAxis = yBottom + 24 + fs;
-    C.el('rect', { x, y: yTop, width: w, height: yAxis - yTop, fill: 'none', stroke: track.boxColor || '#bbb', 'stroke-width': Number(track.boxWidth) || 0.5, 'stroke-dasharray': track.boxDashed ? '4 3' : '' });
+    const yAxis = trackAxisOnTop() ? (yTop - 24 - fs - trackAxisGapDelta()) : (yBottom + 24 + fs + trackAxisGapDelta());
+    C.el('rect', { x, y: trackAxisOnTop() ? yAxis : yTop, width: w, height: Math.abs(yAxis - yTop), fill: 'none', stroke: track.boxColor || '#bbb', 'stroke-width': Number(track.boxWidth) || 0.5, 'stroke-dasharray': track.boxDashed ? '4 3' : '' });
   }
   leaves.forEach(l => {
     const v = parseFloat(datasetValue(track, l)); if (!Number.isFinite(v)) return;
@@ -1597,12 +1730,12 @@ function drawBarTrackAdvanced(track, x, w, leaves, rowOf, invert) {
     });
     if (track.showValues) {
       const textX = invert ? (vx - 4) : (vx + 4);
-      TT.draw(null, textX, l.y + fs * 0.34, Number(v).toFixed(2), tickStyle, { 'text-anchor': invert ? 'end' : 'start' });
+      TT.draw(null, textX, l.y + fs * 0.34, Number(v).toFixed(2), valStyle, { 'text-anchor': invert ? 'end' : 'start' });
     }
   });
-  const yAxis = yBottom + 6;
-  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
-  C.el('line', { x1: baseX, y1: yTop, x2: baseX, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
+  const yAxis = trackAxisY(yTop, yBottom);
+  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
+  C.el('line', { x1: baseX, y1: trackAxisOnTop() ? yBottom : yTop, x2: baseX, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
   if (track.showAxisNumbers) {
     const interval = track.axisInterval || (mx - mn) / 2;
     const ticks = [];
@@ -1610,8 +1743,8 @@ function drawBarTrackAdvanced(track, x, w, leaves, rowOf, invert) {
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3, stroke: '#555', 'stroke-width': 0.8 });
-      TT.draw(null, px, yAxis + fs + 4, Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+      TT.draw(null, px, trackAxisLabelY(yAxis, tickFs), Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
   (track.refLines || []).forEach(rl => {
@@ -1638,10 +1771,11 @@ function drawGroupedBarAdvanced(track, x, w, leaves, rowOf, invert) {
   const colorFor = (col, i) => (track.columnColors && track.columnColors[col]) || palette[i % palette.length];
   const ts = trackTextStyle(track);
   const fs = Math.max(6, Number(ts.fontSize) || 10);
-  const tickStyle = TT.fromParts({ font: ff, size: fs, color: ts.color || '#333', bold: ts.bold });
+  const tickFs = trackAxisFont(track);
+  const tickStyle = trackAxisStyle(ff, tickFs);
   if (track.showBox) {
-    const yAxis = yBottom + 24 + fs;
-    C.el('rect', { x, y: yTop, width: w, height: yAxis - yTop, fill: 'none', stroke: track.boxColor || '#bbb', 'stroke-width': Number(track.boxWidth) || 0.5, 'stroke-dasharray': track.boxDashed ? '4 3' : '' });
+    const yAxis = trackAxisOnTop() ? (yTop - 24 - tickFs - trackAxisGapDelta()) : (yBottom + 24 + tickFs + trackAxisGapDelta());
+    C.el('rect', { x, y: trackAxisOnTop() ? yAxis : yTop, width: w, height: Math.abs(yAxis - yTop), fill: 'none', stroke: track.boxColor || '#bbb', 'stroke-width': Number(track.boxWidth) || 0.5, 'stroke-dasharray': track.boxDashed ? '4 3' : '' });
   }
   const baseX = pos(mn);
   leaves.forEach(l => {
@@ -1666,9 +1800,9 @@ function drawGroupedBarAdvanced(track, x, w, leaves, rowOf, invert) {
       });
     });
   });
-  const yAxis = yBottom + 6;
-  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
-  C.el('line', { x1: baseX, y1: yTop, x2: baseX, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
+  const yAxis = trackAxisY(yTop, yBottom);
+  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
+  C.el('line', { x1: baseX, y1: trackAxisOnTop() ? yBottom : yTop, x2: baseX, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
   if (track.showAxisNumbers) {
     const interval = track.axisInterval || (mx - mn) / 2;
     const ticks = [];
@@ -1676,8 +1810,8 @@ function drawGroupedBarAdvanced(track, x, w, leaves, rowOf, invert) {
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3, stroke: '#555', 'stroke-width': 0.8 });
-      TT.draw(null, px, yAxis + fs + 4, Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+      TT.draw(null, px, trackAxisLabelY(yAxis, tickFs), Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
   (track.refLines || []).forEach(rl => {
@@ -1767,52 +1901,136 @@ function drawBubbleTrackRect(track, x, w, leaves, rowOf) {
     });
   });
 
-  if (track.showColLabels !== false && cols.length) {
-    const lfs = Math.max(6, Number(track.colLabelFontSize) || 10);
-    const offset = Number(track.colLabelOffset) || 6;
-    const color = track.colLabelColor || '#333333';
-    const vertical = (track.colLabelOrientation || 'vertical') === 'vertical';
-    const anchorY = yBot + offset;
-    const labelStyle = TT.fromParts({ font: ff, size: lfs, color });
-    cols.forEach((col, i) => {
-      const anchorX = x + i * (cellW + gap) + cellW / 2;
-      if (vertical) {
-        TT.draw(null, anchorX, anchorY, col, labelStyle, { 'text-anchor': 'end', 'dominant-baseline': 'middle', transform: `rotate(-90 ${anchorX} ${anchorY})` });
-      } else {
-        TT.draw(null, anchorX, anchorY, col, labelStyle, { 'text-anchor': 'middle', 'dominant-baseline': 'hanging' });
-      }
-    });
-  }
+  const colCenters = cols.map((c, i) => x + i * (cellW + gap) + cellW / 2);
+  drawColumnLabelsRect(track, cols, colCenters, yTop, yBot);
 }
-// 多热图色域：矩形与环形共用同一来源（优先全部叶数据行，与图例一致），
-// 否则有隐藏/折叠叶时两种布局的色阶会对不上。
-function multiHeatDomain(track, leaves) {
-  const cols = track.columns || [];
-  const allNums = [];
-  const ld = global.TreeAppData && global.TreeAppData.leafData;
-  if (ld && ld.rows) {
-    ld.rows.forEach(r => { cols.forEach(c => { const v = parseFloat(r[c]); if (Number.isFinite(v)) allNums.push(v); }); });
-  }
-  if (!allNums.length) {
-    (leaves || []).forEach(l => {
-      const raw = datasetValue(track, l);
-      if (raw == null || raw === '') return;
-      String(raw).split(',').forEach(s => { const v = parseFloat(s); if (Number.isFinite(v)) allNums.push(v); });
+function heatValueText(track, v) {
+  const d = Number.isFinite(Number(track.heatValueDecimals)) ? Math.max(0, Math.min(6, Number(track.heatValueDecimals))) : 2;
+  return Number.isFinite(v) ? v.toFixed(d) : '';
+}
+// 多列热图 / 点阵图的列名：矩形布局下跟着轴线走（轴线在下侧就写在下方，在上侧就写在上方）。
+function drawColumnLabelsRect(track, cols, centers, yTop, yBot) {
+  if (track.showColLabels === false || !cols || !cols.length) return;
+  const fs = Math.max(6, Number(track.colLabelFontSize) || 10);
+  const offset = Number(track.colLabelOffset) || 6;
+  const color = track.colLabelColor || '#333333';
+  const vertical = (track.colLabelOrientation || 'vertical') === 'vertical';
+  const ff = C.state.fontFamily || 'Times New Roman';
+  const onTop = trackAxisOnTop();
+  const yAnchor = onTop ? (yTop - offset - trackAxisGapDelta()) : (yBot + offset + trackAxisGapDelta());
+  // 列名的字重与轴线刻度统一，不再单独设一套
+  const style = TT.fromParts({ font: ff, size: fs, bold: trackAxisBold(), italic: trackAxisItalic(), color });
+  cols.forEach((col, i) => {
+    const anchorX = centers[i];
+    if (anchorX == null || !Number.isFinite(anchorX)) return;
+    if (vertical) {
+      TT.draw(null, anchorX, yAnchor, col, style, {
+        'text-anchor': onTop ? 'start' : 'end', 'dominant-baseline': 'middle',
+        transform: `rotate(-90 ${anchorX} ${yAnchor})`
+      });
+    } else {
+      TT.draw(null, anchorX, yAnchor, col, style, {
+        'text-anchor': 'middle', 'dominant-baseline': onTop ? 'auto' : 'hanging'
+      });
+    }
+  });
+}
+// 环形布局的列名：列沿半径排列，列名写在轴线一侧（开口内），随轴线位置左右切换。
+function drawColumnLabelsRadial(track, cols, ringStart, ringW, isInv, angleDeg, dirSign, cx, cy) {
+  if (track.showColLabels === false || !cols || !cols.length) return;
+  const N = cols.length;
+  if (!(N > 0) || !(ringW > 0.5)) return;
+  const fs = Math.max(6, Number(track.colLabelFontSize) || 10);
+  const offset = Math.max(0, Number(track.colLabelOffset) || 6);
+  const color = track.colLabelColor || '#333333';
+  const cellW = ringW / N;
+  const refR = Math.max(40, ringStart + ringW / 2);
+  const offDeg = ((offset + fs * 0.55) / refR) * 180 / Math.PI;
+  const ang = angleDeg + (dirSign === -1 ? -offDeg : offDeg);
+  let rot = angleDeg;
+  while (rot > 90) rot -= 180;
+  while (rot < -90) rot += 180;
+  const along = (Math.cos(rot * Math.PI / 180) * Math.cos(angleDeg * Math.PI / 180)
+    + Math.sin(rot * Math.PI / 180) * Math.sin(angleDeg * Math.PI / 180)) >= 0 ? 1 : -1;
+  const anchor = (dirSign * along > 0) ? 'start' : 'end';
+  const ocx = Number.isFinite(cx) ? cx : 470, ocy = Number.isFinite(cy) ? cy : 380;
+  const style = TT.fromParts({ font: fontFam(), size: fs, bold: trackAxisBold(), italic: trackAxisItalic(), color });
+  cols.forEach((col, i) => {
+    const r = isInv ? (ringStart + ringW - (i + 0.5) * cellW) : (ringStart + (i + 0.5) * cellW);
+    const p = L.polar(ocx, ocy, r, ang);
+    TT.draw(null, p.x, p.y, col, style, {
+      'text-anchor': anchor, 'dominant-baseline': 'middle',
+      'pointer-events': 'none', transform: `rotate(${rot} ${p.x} ${p.y})`
     });
+  });
+}
+function heatColorContext(track, leaves) {
+  const cols = track.type === 'heatstrip' ? [''] : (track.columns || []);
+  const nCols = Math.max(1, cols.length);
+  const rawRows = leaves.map(l => {
+    if (track.type === 'heatstrip') return [parseFloat(datasetValue(track, l))];
+    const raw = datasetValue(track, l);
+    const parts = String(raw == null ? '' : raw).split(',').map(parseFloat);
+    return Array.from({ length: nCols }, (_, i) => Number.isFinite(parts[i]) ? parts[i] : NaN);
+  });
+  let method = track.heatNormalize || 'none';
+  let dir = track.heatNormDirection === 'row' ? 'row' : 'col';
+  if (method === 'zrow') { method = 'zscore'; dir = 'row'; }
+  else if (method === 'zcol') { method = 'zscore'; dir = 'col'; }
+  else if (method === 'mmrow') { method = 'minmax'; dir = 'row'; }
+  else if (method === 'mmcol') { method = 'minmax'; dir = 'col'; }
+  const single = track.type === 'heatstrip';
+  if (single) dir = 'col';
+  const values = rawRows.map(r => r.slice());
+  if (method !== 'none') {
+    const byRow = dir === 'row';
+    const sampleStd = track.heatNormStd !== 'population';
+    const len = byRow ? values.length : nCols;
+    for (let idx = 0; idx < len; idx++) {
+      const line = byRow ? values[idx] : values.map(r => r[idx]);
+      const finite = line.filter(Number.isFinite);
+      if (!finite.length) continue;
+      const n = finite.length;
+      const mean = finite.reduce((a, b) => a + b, 0) / n;
+      const mn0 = Math.min(...finite), mx0 = Math.max(...finite);
+      const range = mx0 - mn0;
+      const sum = finite.reduce((a, b) => a + b, 0);
+      let std = 0;
+      if (method === 'zscore' || method === 'pareto') {
+        const denom = (sampleStd && n > 1) ? n - 1 : n;
+        std = Math.sqrt(finite.reduce((a, b) => a + (b - mean) * (b - mean), 0) / denom);
+      }
+      line.forEach((v, k) => {
+        if (!Number.isFinite(v)) return;
+        let out;
+        if (method === 'minmax') out = range === 0 ? 0 : (v - mn0) / range;
+        else if (method === 'zscore') out = std === 0 ? 0 : (v - mean) / std;
+        else if (method === 'mean') out = range === 0 ? 0 : (v - mean) / range;
+        else if (method === 'pareto') out = std === 0 ? 0 : (v - mean) / Math.sqrt(std);
+        else if (method === 'center') out = v - mean;
+        else if (method === 'relative') out = sum === 0 ? 0 : v / sum;
+        else out = v;
+        if (byRow) values[idx][k] = out; else values[k][idx] = out;
+      });
+    }
   }
+  const all = values.flat().filter(Number.isFinite);
   const gMinRaw = track.gradientMin, gMaxRaw = track.gradientMax;
-  const gMin = (gMinRaw != null && gMinRaw !== '' && Number.isFinite(Number(gMinRaw))) ? Number(gMinRaw) : (allNums.length ? Math.min(...allNums) : 0);
-  let gMax = (gMaxRaw != null && gMaxRaw !== '' && Number.isFinite(Number(gMaxRaw))) ? Number(gMaxRaw) : (allNums.length ? Math.max(...allNums) : 1);
-  if (gMin === gMax) gMax = gMin + 1;
-  return { min: gMin, max: gMax };
+  let mn = (gMinRaw !== null && gMinRaw !== '' && Number.isFinite(Number(gMinRaw))) ? Number(gMinRaw) : (all.length ? Math.min(...all) : 0);
+  let mx = (gMaxRaw !== null && gMaxRaw !== '' && Number.isFinite(Number(gMaxRaw))) ? Number(gMaxRaw) : (all.length ? Math.max(...all) : 1);
+  if (mn === mx) mx = mn + 1;
+  const valuesByLeaf = new Map(), rawByLeaf = new Map();
+  leaves.forEach((l, i) => { valuesByLeaf.set(l, values[i]); rawByLeaf.set(l, rawRows[i]); });
+  return { mn, mx, valuesByLeaf, rawByLeaf, nCols };
 }
 function drawMultiHeatmapRect(track, x, w, leaves, rowOf) {
   const cols = track.columns || [];
   if (!cols.length) return;
   const N = cols.length;
   const cellW = w / N;
-  const dom = multiHeatDomain(track, leaves);
-  const gMin = dom.min, gMax = dom.max;
+  const ctx = heatColorContext(track, leaves);
+  const gMin = ctx.mn, gMax = ctx.mx;
+  const valueStyle = TT.fromParts({ font: C.state.fontFamily || 'Times New Roman', size: Math.max(5, Number(track.heatValueFontSize) || 8), bold: !!track.heatValueBold, italic: !!track.heatValueItalic, color: track.heatValueColor || '#222222' });
   const bs = trackBorderStyle(track);
   const showBorder = (track.showBorder !== false) && bs.strokeWidth > 0;
   const stroke = showBorder ? bs.stroke : 'none';
@@ -1820,9 +2038,8 @@ function drawMultiHeatmapRect(track, x, w, leaves, rowOf) {
   const dashArr = showBorder ? SS.dashArrayOf(bs) : '';
   const opa = showBorder ? bs.opacity : 1;
   leaves.forEach(l => {
-    const raw = datasetValue(track, l);
-    if (raw == null || raw === '') return;
-    const vals = String(raw).split(',').map(parseFloat);
+    const vals = ctx.valuesByLeaf.get(l) || [];
+    const raws = ctx.rawByLeaf.get(l) || [];
     const row = rowOf(l);
     vals.forEach((v, i) => {
       if (!Number.isFinite(v) || i >= N) return;
@@ -1832,34 +2049,96 @@ function drawMultiHeatmapRect(track, x, w, leaves, rowOf) {
       const attrs = { x: x + i * cellW, y: row.top, width: cellW, height: Math.max(1, row.bottom - row.top), fill };
       if (showBorder) { attrs.stroke = stroke; attrs["stroke-width"] = sw; attrs["stroke-dasharray"] = dashArr; attrs["stroke-opacity"] = opa; }
       C.el('rect', attrs);
-    });
-  });
-  if (track.showColLabels !== false && cols.length) {
-    const fs = Math.max(6, Number(track.colLabelFontSize) || 10);
-    const offset = Number(track.colLabelOffset) || 6;
-    const color = track.colLabelColor || '#333333';
-    const vertical = (track.colLabelOrientation || 'vertical') === 'vertical';
-    const ff = C.state.fontFamily || 'Times New Roman';
-    const yBot = Math.max(...leaves.map(l => rowOf(l).bottom));
-    const anchorY = yBot + offset;
-    const labelStyle = TT.fromParts({ font: ff, size: fs, color });
-    cols.forEach((col, i) => {
-      const anchorX = x + (i + 0.5) * cellW;
-      if (vertical) {
-        TT.draw(null, anchorX, anchorY, col, labelStyle, { 'text-anchor': 'end', 'dominant-baseline': 'middle', transform: `rotate(-90 ${anchorX} ${anchorY})` });
-      } else {
-        TT.draw(null, anchorX, anchorY, col, labelStyle, { 'text-anchor': 'middle', 'dominant-baseline': 'hanging' });
+      if (track.heatShowValues && Number.isFinite(raws[i])) {
+        TT.draw(null, x + (i + 0.5) * cellW, (row.top + row.bottom) / 2, heatValueText(track, raws[i]), valueStyle, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'pointer-events': 'none' });
       }
     });
-  }
+  });
+  const colCenters = cols.map((c, i) => x + (i + 0.5) * cellW);
+  const yTopCells = Math.min(...leaves.map(l => rowOf(l).top));
+  const yBotCells = Math.max(...leaves.map(l => rowOf(l).bottom));
+  drawColumnLabelsRect(track, cols, colCenters, yTopCells, yBotCells);
 }
 // 箭头几何：返回 { tri, body }（像素）。箭头长度同时充当矩形段的最小长度：
 // 矩形段短于箭头长度时，整条只用三角形表示（总长仍等于区间长度，不额外延长）。
+function featureLinkGeneSet(track) {
+  const raw = String(track.featureLinkGenes == null ? '' : track.featureLinkGenes).trim();
+  if (!raw) return null;
+  const set = new Set();
+  raw.split(/[,，]/).forEach(s => { const v = s.trim(); if (v) set.add(v); });
+  return set.size ? set : null;
+}
+function featureLinkFill(track, name, colorMap) {
+  const mode = String(track.featureLinkColorMode || 'palette');
+  if (mode === 'uniform') {
+    const c = track.featureLinkColor;
+    return (typeof c === 'string' && c) ? c : '#4DBBD5';
+  }
+  return colorOf(track, name, colorMap);
+}
+function featureLinkOpacityOf(track) {
+  const v = Number(track.featureLinkOpacity);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.35;
+}
+function featureLinkCurveOf(track) {
+  const v = Number(track.featureLinkCurve);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
+}
+// 矩形：把相邻两行同名结构域用一条带子连起来。
+// arrowed=true（该轨道画箭头）：两端取“枝干延长线（该行水平中线）与色块的交线段”，
+//   即整条条形（含箭头）的长度，带子衬在色块下面，箭头末端收窄也不会露白；
+// arrowed=false（纯矩形块）：沿用原来的做法，从上一块的下边连到下一块的上边。
+function drawFeatureLinkRect(parent, a, b, fill, opacity, curve, arrowed) {
+  let d;
+  if (arrowed) {
+    if (!(Math.abs(b.y - a.y) > 0.01)) return;
+    const cc = (b.y - a.y) * curve * 0.5;
+    d = `M ${a.l} ${a.y} C ${a.l} ${a.y + cc} ${b.l} ${b.y - cc} ${b.l} ${b.y}`
+      + ` L ${b.r} ${b.y} C ${b.r} ${b.y - cc} ${a.r} ${a.y + cc} ${a.r} ${a.y} Z`;
+  } else {
+    const cc = (b.t - a.b) * curve * 0.5;
+    d = `M ${a.l} ${a.b} C ${a.l} ${a.b + cc} ${b.l} ${b.t - cc} ${b.l} ${b.t}`
+      + ` L ${b.r} ${b.t} C ${b.r} ${b.t - cc} ${a.r} ${a.b + cc} ${a.r} ${a.b} Z`;
+  }
+  C.el('path', { d, fill, opacity, 'pointer-events': 'none' }, parent);
+}
+// 环形：沿半径范围把相邻两行同名结构域连成一段环带（不跨越开口缺口）。
+function drawFeatureLinkRadial(parent, cx, cy, aL, aR, rInA, rOutA, rInB, rOutB, fill, opacity, curve) {
+  if (!(Math.abs(aR - aL) > 0.01)) return;
+  // 两端各按自己的厚度成型，中间靠贝塞尔过渡，因此不再要求两个径向区间相交
+  // （同名结构域在不同行可以落在不同半径上）。
+  if (!(rOutA - rInA > 0.01) || !(rOutB - rInB > 0.01)) return;
+  const t = Math.max(0, Math.min(1, Number(curve) || 0));
+  const mid = (aL + aR) / 2;
+  // 端点是“枝干延长线（叶子的径向线）与结构域块的交线段”，
+  // 即两条径向线段；带子的边按曲率在“直线弦”与“沿环带弯”之间过渡。
+  const p0 = L.polar(cx, cy, rInA, aL), p1 = L.polar(cx, cy, rInB, aR);
+  const p2 = L.polar(cx, cy, rOutB, aR), p3 = L.polar(cx, cy, rOutA, aL);
+  // 曲率 0 时控制点落在弦中点上（直边），1 时落在环带的中点角上（随环带弯）
+  const mixPt = (a, b, q) => {
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    return { x: mx + (q.x - mx) * t, y: my + (q.y - my) * t };
+  };
+  const arcIn = L.polar(cx, cy, (rInA + rInB) / 2, mid);
+  const arcOut = L.polar(cx, cy, (rOutA + rOutB) / 2, mid);
+  const cIn = mixPt(p0, p1, arcIn);
+  const cOut = mixPt(p3, p2, arcOut);
+  const d = `M ${p0.x} ${p0.y} Q ${cIn.x} ${cIn.y} ${p1.x} ${p1.y}`
+    + ` L ${p2.x} ${p2.y} Q ${cOut.x} ${cOut.y} ${p3.x} ${p3.y} Z`;
+  C.el('path', { d, fill, opacity, 'pointer-events': 'none' }, parent);
+}
+// 箭头长度的默认上限（px）：默认取“区块较短边的一半”，再压到这以内，
+// 否则厚块会带出一个很长的三角，看着不像箭头。
+const FEATURE_ARROW_MAX = 24;
 function featureArrowGeom(track, span, thick) {
   const total = Math.max(0, Number(span) || 0);
   if (!(total > 0)) return { tri: 0, body: 0 };
   let a = Number(track.featureArrowSize);
-  if (!Number.isFinite(a) || a <= 0) a = Math.max(1, Number(thick) || 1);
+  if (!Number.isFinite(a) || a <= 0) {
+    // 留空=自动：取长度与厚度中较短者的一半，并受 FEATURE_ARROW_MAX 封顶
+    const shortSide = Math.min(total, Math.max(1, Number(thick) || 1));
+    a = Math.max(1, Math.min(shortSide * 0.5, FEATURE_ARROW_MAX));
+  }
   a = Math.min(a, total);
   const body = total - a;
   if (body < a) return { tri: total, body: 0 };
@@ -1871,24 +2150,25 @@ function drawFeatureArcArrow(cx, cy, angleDeg, rTail, rTip, thick, geom, fill) {
   const tx = -Math.sin(rad), ty = Math.cos(rad);                // 切向单位向量
   const halfW = thick / 2;
   const dirR = rTip >= rTail ? 1 : -1;
-  const hasBody = geom.body > 0.01;
-  const rBase = hasBody ? rTip - dirR * geom.body : rTail;
-  if (hasBody) {
-    const pStart = L.polar(cx, cy, rTail, angleDeg);
-    const pEnd = L.polar(cx, cy, rBase, angleDeg);
-    C.el('line', {
-      x1: pStart.x, y1: pStart.y, x2: pEnd.x, y2: pEnd.y,
-      stroke: fill, 'stroke-width': thick, 'stroke-linecap': 'butt',
-      'pointer-events': 'none'
-    });
-  }
+  const rBase = (geom.tri < Math.abs(rTip - rTail) - 0.01)
+    ? rTip - dirR * geom.tri
+    : rTail;
+  const tailC = L.polar(cx, cy, rTail, angleDeg);
   const baseC = L.polar(cx, cy, rBase, angleDeg);
   const tip = L.polar(cx, cy, rTip, angleDeg);
-  const pts = [
-    [baseC.x + tx * halfW, baseC.y + ty * halfW],
-    [tip.x, tip.y],
-    [baseC.x - tx * halfW, baseC.y - ty * halfW]
-  ];
+  const pts = (Math.abs(rBase - rTail) > 0.01)
+    ? [
+      [tailC.x + tx * halfW, tailC.y + ty * halfW],
+      [baseC.x + tx * halfW, baseC.y + ty * halfW],
+      [tip.x, tip.y],
+      [baseC.x - tx * halfW, baseC.y - ty * halfW],
+      [tailC.x - tx * halfW, tailC.y - ty * halfW]
+    ]
+    : [
+      [baseC.x + tx * halfW, baseC.y + ty * halfW],
+      [tip.x, tip.y],
+      [baseC.x - tx * halfW, baseC.y - ty * halfW]
+    ];
   C.el('polygon', {
     points: pts.map(p => p[0] + ',' + p[1]).join(' '),
     fill, 'pointer-events': 'none'
@@ -1898,7 +2178,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
   const colorMap = getTrackColorMap(track);
   const ff = fontFam();
   const ts = trackTextStyle(track);
-  const tfs = Math.max(6, Number(ts.fontSize) || 10);
+  const tfs = trackAxisFont(track);
   const specialSet = (track.featureSpecialEnable && track.featureSpecialTypes)
     ? new Set(String(track.featureSpecialTypes).split(/[,，]/).map(s => s.trim()).filter(Boolean))
     : null;
@@ -1920,13 +2200,20 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
   const yBot = Math.max(...leaves.map(l => rowOf(l).bottom));
 
   if (track.showBox) {
-    const yAxis = yBot + 24 + tfs;
+    const yAxis = trackAxisOnTop() ? (yTop - 24 - tfs - trackAxisGapDelta()) : (yBot + 24 + tfs + trackAxisGapDelta());
     C.el('rect', {
-      x, y: yTop, width: w, height: yAxis - yTop, fill: 'none',
+      x, y: trackAxisOnTop() ? yAxis : yTop, width: w, height: Math.abs(yAxis - yTop), fill: 'none',
       stroke: track.boxColor || '#bbbbbb', 'stroke-width': Number(track.boxWidth) || 0.5,
       'stroke-dasharray': track.boxDashed ? '4 3' : ''
     });
   }
+
+  const linkOn = !!track.featureLinkEnable;
+  const linkSet = linkOn ? featureLinkGeneSet(track) : null;
+  const linkOp = featureLinkOpacityOf(track);
+  const linkCurve = featureLinkCurveOf(track);
+  const linkG = linkOn ? C.el('g', { class: 'feature-links', 'pointer-events': 'none' }) : null;
+  const linkBoxes = new Map();
 
   leaves.forEach(l => {
     const info = datasetValue(track, l);
@@ -1975,6 +2262,12 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
       const top = cy - thisBarH / 2, bot = cy + thisBarH / 2;
       const dirPx = tipX >= tailX ? 1 : -1;
       let labelCx = left + width / 2, labelW = width - 2;
+      if (linkOn && d.name) {
+        if (!linkBoxes.has(l)) linkBoxes.set(l, new Map());
+        // 只记“该行水平中线与色块的交线段”：左/右取条形（含箭头）的真实两端，
+        // y 取行中线 —— 带子两端都落在这条中线上，与环形布局的端点语义一致。
+        linkBoxes.get(l).set(String(d.name), { l: left, r: left + width, y: cy, t: top, b: bot });
+      }
       if (track.featureArrow && thisBarH >= 1) {
         const g = featureArrowGeom(track, width, thisBarH);
         let pts;
@@ -2007,8 +2300,22 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
     });
   });
 
-  const yAxis = yBot + 6;
-  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: '#333', 'stroke-width': 0.8 });
+  if (linkOn) {
+    for (let i = 0; i + 1 < leaves.length; i++) {
+      const A = linkBoxes.get(leaves[i]);
+      const B = linkBoxes.get(leaves[i + 1]);
+      if (!A || !B) continue;
+      A.forEach((ba, key) => {
+        if (linkSet && !linkSet.has(key)) return;
+        const bb = B.get(key);
+        if (!bb) return;
+        drawFeatureLinkRect(linkG, ba, bb, featureLinkFill(track, key, colorMap), linkOp, linkCurve, !!track.featureArrow);
+      });
+    }
+  }
+
+  const yAxis = trackAxisY(yTop, yBot);
+  C.el('line', { x1: x, y1: yAxis, x2: x + w, y2: yAxis, stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
 
   const intRaw = Number(track.featureTickInterval);
   let ticks;
@@ -2018,7 +2325,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
   } else {
     ticks = [axMin, (axMin + axMax) / 2, axMax];
   }
-  const tickStyle = TT.fromParts({ font: ff, size: tfs, color: ts.color || '#333', bold: ts.bold });
+  const tickStyle = trackAxisStyle(ff, tfs);
   const fmtTick = v => {
     if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
     const dec = Math.abs(axMax - axMin) < 10 ? 2 : 1;
@@ -2027,8 +2334,8 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
   ticks.forEach(v => {
     if (v < axMin - 1e-9 || v > axMax + 1e-9) return;
     const px = pos(v);
-    C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3, stroke: '#555', 'stroke-width': 0.8 });
-    TT.draw(null, px, yAxis + tfs + 4, fmtTick(v), tickStyle, { 'text-anchor': 'middle' });
+    C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+    TT.draw(null, px, trackAxisLabelY(yAxis, tfs), fmtTick(v), tickStyle, { 'text-anchor': 'middle' });
   });
 }
 function legendTextStyles() {
@@ -2037,6 +2344,44 @@ function legendTextStyles() {
   return { tsTitle, tsItem };
 }
 
+function drawGradientLegendBar(track, x, y, mn, mx, title, titleStyle, itemStyle, fs, titleFS, scale, tsTitleRaw, tsItemRaw) {
+  const isVertical = track.legendOrientation === 'vertical';
+  const tickDecimals = Math.max(0, Math.min(6, track.legendTickDecimals != null && Number.isFinite(Number(track.legendTickDecimals)) ? Number(track.legendTickDecimals) : 2));
+  const tickInterval = Number(track.legendTickInterval);
+  let stops = getGradientStops(track);
+  if (track.gradientReverse) stops = stops.slice().reverse();
+  let ticks;
+  if (Number.isFinite(tickInterval) && tickInterval > 0) {
+    ticks = [];
+    const start = Math.ceil(mn / tickInterval - 1e-9) * tickInterval;
+    for (let v = start; v <= mx + 1e-9; v += tickInterval) { ticks.push(Number(v.toFixed(10))); if (ticks.length > 200) break; }
+    if (!ticks.length) ticks = [mn, mx];
+  } else {
+    const tickCount = Math.max(2, Math.min(11, Number(track.legendTickCount) || 3));
+    ticks = [];
+    for (let i = 0; i < tickCount; i++) ticks.push(mn + (mx - mn) * i / (tickCount - 1));
+  }
+  const gid = 'tkl-grad-' + track.id + '-' + Math.random().toString(36).slice(2, 8);
+  const defs = C.getSvg().querySelector('defs') || C.el('defs');
+  const grad = C.el('linearGradient', { id: gid, x1: '0%', y1: isVertical ? '100%' : '0%', x2: isVertical ? '0%' : '100%', y2: '0%' }, defs);
+  stops.forEach((c, i) => C.el('stop', { offset: (i / (stops.length - 1) * 100) + '%', 'stop-color': c }, grad));
+  const barL = Number(track.legendBarLength) > 0 ? Number(track.legendBarLength) : 80;
+  const barT = Number(track.legendBarWidth) > 0 ? Number(track.legendBarWidth) : 12;
+  const barW = (isVertical ? barT : barL) * scale;
+  const barH = (isVertical ? barL : barT) * scale;
+  const g = C.el('g', { class: 'track-legend legend-box', 'data-legend': '1', 'data-track-id': track.id, 'data-legend-id': String(track.id), style: 'cursor:move', transform: `translate(${x} ${y})` });
+  let cursorY = 0;
+  if (title) { drawText(g, 0, titleFS, title, titleStyle, tsTitleRaw); cursorY = titleFS + 14; }
+  C.el('rect', { x: 0, y: cursorY, width: barW, height: barH, fill: `url(#${gid})`, stroke: '#999', 'stroke-width': 0.5 }, g);
+  ticks.forEach(v => {
+    const t = Math.max(0, Math.min(1, (v - mn) / (mx - mn)));
+    const pos = isVertical ? (cursorY + (1 - t) * barH) : (t * barW);
+    const labelX = isVertical ? (barW + 4) : pos;
+    const labelY = isVertical ? (pos + fs * 0.34) : (cursorY + barH + fs + 3);
+    drawText(g, labelX, labelY, Number(v).toFixed(tickDecimals), itemStyle, tsItemRaw, { 'text-anchor': isVertical ? 'start' : 'middle' });
+  });
+  return cursorY + barH + fs + 8;
+}
 function drawCustomLegend(track, x, y) {
   const tc = trackCommon;
   const ff = fontFam();
@@ -2047,10 +2392,17 @@ function drawCustomLegend(track, x, y) {
   const title = (tc.legendTitleShow && track.legendTitle) ? String(track.legendTitle) : '';
   const maxPerRow = Math.max(0, Number(tc.legendMaxPerRow) || 0);
   const items = track.legendItems || [];
-  if (!items.length && !title) return 0;
-  const g = C.el('g', { class: 'track-legend legend-box', 'data-legend': '1', 'data-track-id': track.id, 'data-legend-id': String(track.id), style: 'cursor:move', transform: `translate(${x} ${y})` });
   const titleStyle = TT.fromParts({ font: tsTitle.fontFamily || ff, size: titleFS, bold: tsTitle.bold, italic: tsTitle.italic, color: tsTitle.color });
   const itemStyle = TT.fromParts({ font: tsItem.fontFamily || ff, size: fs, bold: tsItem.bold, italic: tsItem.italic, color: tsItem.color });
+  if (track.legendMode === 'gradient') {
+    let mn = Number(track.gradientMin), mx = Number(track.gradientMax);
+    if (!Number.isFinite(mn)) mn = 0;
+    if (!Number.isFinite(mx)) mx = mn + 1;
+    if (mx === mn) mx = mn + 1;
+    return drawGradientLegendBar(track, x, y, mn, mx, title, titleStyle, itemStyle, fs, titleFS, scale, tsTitle, tsItem);
+  }
+  if (!items.length && !title) return 0;
+  const g = C.el('g', { class: 'track-legend legend-box', 'data-legend': '1', 'data-track-id': track.id, 'data-legend-id': String(track.id), style: 'cursor:move', transform: `translate(${x} ${y})` });
   let xx = 0, yy = 0, rowItems = 0;
   if (title) { drawText(g, 0, titleFS, title, titleStyle, tsTitle); yy = titleFS + 14; }
   const symWidthOf = it => (it.shape === 'line') ? fs * 2 : fs;
@@ -2145,21 +2497,9 @@ function drawTrackLegend(track, x, y, colorMap) {
       shape
     }));
   } else if (track.type === 'heatstrip' || track.type === 'multiheatmap') {
-    const nums = [];
-    if (track.type === 'multiheatmap' && track.columns && track.columns.length) {
-      const ld = global.TreeAppData && global.TreeAppData.leafData;
-      if (ld && ld.rows) ld.rows.forEach(r => { track.columns.forEach(c => { const v = parseFloat(r[c]); if (Number.isFinite(v)) nums.push(v); }); });
-    }
-    if (!nums.length) {
-      Object.values(track.data || {}).forEach(raw => {
-        if (raw == null || raw === '') return;
-        String(raw).split(',').forEach(s => { const v = parseFloat(s); if (Number.isFinite(v)) nums.push(v); });
-      });
-    }
-    const gMinRaw = track.gradientMin, gMaxRaw = track.gradientMax;
-    let mn = (gMinRaw != null && gMinRaw !== '' && Number.isFinite(Number(gMinRaw))) ? Number(gMinRaw) : (nums.length ? Math.min(...nums) : 0);
-    let mx = (gMaxRaw != null && gMaxRaw !== '' && Number.isFinite(Number(gMaxRaw))) ? Number(gMaxRaw) : (nums.length ? Math.max(...nums) : 1);
-    if (mn === mx) mx = mn + 1;
+    const heatLegLeaves = C.getRoot() ? T.visibleLeaves(C.getRoot()) : [];
+    const heatCtx = heatColorContext(track, heatLegLeaves);
+    let mn = heatCtx.mn, mx = heatCtx.mx;
     const isVertical = track.legendOrientation === 'vertical';
     const tickDecimals = Math.max(0, Math.min(6, track.legendTickDecimals != null && Number.isFinite(Number(track.legendTickDecimals)) ? Number(track.legendTickDecimals) : 2));
     const tickInterval = Number(track.legendTickInterval);
@@ -2512,14 +2852,33 @@ function renderCustomTracks(radial) {
       if (w > maxNameWidth) maxNameWidth = w;
     }
     const lowestOffset = Math.abs((maxNameWidth / 2) * Math.sin(angleRad)) + Math.abs((nameFs / 2) * Math.cos(angleRad));
-    const titleY = Math.min(...ys) - rowH * 0.55 - lowestOffset - 4;
+    // 轴线/刻度数字/列名占用的额外高度：标题必须在它们的外侧，不能压着轴线。
+    const axisFs = trackAxisFont(null);
+    let colSpace = 0;
+    customTracks.forEach(t => {
+      if (!t || t.showColLabels === false) return;
+      if (t.type !== 'multiheatmap' && t.type !== 'bubble') return;
+      const cfs = Math.max(6, Number(t.colLabelFontSize) || 10);
+      const horizontal = (t.colLabelOrientation || 'vertical') === 'horizontal';
+      let w = 0;
+      (t.columns || []).forEach(c => {
+        const tw = global.PlotCommon.measureText(String(c == null ? '' : c), cfs);
+        if (tw > w) w = tw;
+      });
+      const need = (Number(t.colLabelOffset) || 6) + (horizontal ? cfs + 2 : w);
+      if (need > colSpace) colSpace = need;
+    });
+    const axisBlock = Math.max(24 + axisFs, colSpace + 4) + trackAxisGapDelta();
+    const titleY = (tc.nameSide === 'bottom')
+      ? (Math.max(...ys) + rowH * 0.55 + lowestOffset + 4 + (trackAxisOnTop() ? 0 : axisBlock))
+      : (Math.min(...ys) - rowH * 0.55 - lowestOffset - 4 - (trackAxisOnTop() ? axisBlock : 0));
     if (global.TreeRanges && global.TreeRanges.colorRanges.length && global.TreeRanges.rangeLabelTrackShow) {
       xBase = global.TreeRanges.drawRectangularRangeLabelTrack(xBase, leaves, isInv, {
         titleY, nameFs, fontFamily: ff, angle: trackNameAngle
       });
     }
     const placed = [];
-    const titleStyle = TT.fromParts({ font: ff, size: nameFs, bold: tc.trackNameBold, italic: tc.trackNameItalic, color: "#3a4a4a" });
+    const titleStyle = TT.fromParts({ font: ff, size: nameFs, bold: tc.trackNameBold, italic: tc.trackNameItalic, color: trackNameColor() });
     customTracks.forEach(track => {
       if (track.type === 'legend') { placed.push({ track, x: xBase, w: 0 }); return; }
       if (track.type === 'connect') return;
@@ -2608,8 +2967,8 @@ function renderCustomTracks(radial) {
     const halfStep = gStep / 2;
     const isInv = C.isTrue(st.invert);
     // 环形数值轴 / 轨道名所在的角度：取开口的左缘（树的逆时针端），
-    // 随「开口角度(arc)」和「旋转角度(rotation)」自适应，刻度数字朝开口内侧排，
-    // 不会压住开口另一侧的叶标签与分支；「轴线旋转角度」再叠加一个相对偏移。
+    // 随“开口角度(arc)”和“旋转角度(rotation)”自适应，刻度数字朝开口内侧排，
+    // 不会压住开口另一侧的叶标签与分支；“轴线旋转角度”再叠加一个相对偏移。
     const nameFS = Math.max(6, Number(tc.trackNameFontSize) || 11);
     const labelEdges = leaves.map(l => {
       let w = T.labelOf(l).length * st.fontSize * (l.labelSizeFactor || 1) * 0.6;
@@ -2619,20 +2978,33 @@ function renderCustomTracks(radial) {
     });
     const ar = C.getAxisRange(maxD2);
     const tMaxUsed = Math.max(maxD2, ar.vHi);
-    const rOutMax = L.getRadialInnerBase() + (285 * (st.scaleH || 1)) * tMaxUsed / maxD2;
+    const rOutMax = L.getRadialInnerBase() + C.radialMaxR(st) * tMaxUsed / maxD2;
     let rBase;
     if (isInv) rBase = Math.max(20, Math.min(...labelEdges) - 20);
     else rBase = Math.max(...labelEdges, C.getRadialLabelR(), rOutMax) + 20;
-    // 轴线角度（贴开口边缘）与标题角度（轴线 + 顺时针让开）各算一次，
+    // 轴线角度（贴开口边缘）与标题角度（轴线内侧让开）各算一次，
     // 所有轨道（含分组色带）共用同一个标题角度 —— 标题排在同一条径向上。
-    const axisAngRange = radialGapEdgeAngle(st, rBase + 40);
-    const titleAng = radialTrackTitleAngle(st, rBase + 40, tc.trackNameFontSize);
+    // 环形里的“轴线偏移(px)”等价于把轴线沿开口方向旋转（像素换算成角度），
+    // 不再推动整圈环带；刻度数字与轨道名跟着轴线一起转。
+    const axisSide = (tc.axisSide === 'right' || tc.axisSide === 'top') ? 'right' : 'left';
+    const gapDir = axisSide === 'right' ? -1 : 1;
+    const refR = rBase + 40;
+    const axisOffsetDeg = ((Number(tc.axisOffset) || 0) / Math.max(40, refR)) * 180 / Math.PI * gapDir;
+    // 轨道名角度：由环形自己的“轨道名位置”（左边缘/右边缘）决定，
+    // 与轴线在哪条边缘无关——轴在左边缘时名字也可以落在右边缘。
+    // 名字与轴线同边时跟着轴线一起让开（保持间距）；不同边时不受轴线偏移影响。
+    const nameEdge = radialNameEdge(tc.nameSideRing);
+    const titleOffsetDeg = (nameEdge === axisSide) ? axisOffsetDeg : 0;
+    const titleAng = radialTrackTitleAngle(st, refR, tc.trackNameFontSize, axisSide, tc.nameSideRing) + titleOffsetDeg;
     if (global.TreeRanges && global.TreeRanges.colorRanges.length && global.TreeRanges.rangeLabelTrackShow) {
       rBase = global.TreeRanges.drawRadialRangeLabelTrack(rBase, leaves, titleAng);
     }
-    const axisAng = radialGapEdgeAngle(st, rBase + 40);
+    const axisAng = radialGapEdgeAngle(st, rBase + 40, axisSide) + axisOffsetDeg;
     const placed = [];
     const connectBands = new Map();
+    // 环形厚度权重的基准半径：所有轨道厚度都相对“第一圈起点”缩放，
+    // 这样半径变化时内外圈厚度的比例关系可预期（见 radialTrackWidthWeighted）。
+    const rTrack0 = rBase;
     customTracks.forEach(track => {
       if (track.type === 'legend') { placed.push({ track, ringW: 0, ringStart: rBase }); return; }
       if (track.type === 'connect') {
@@ -2640,9 +3012,10 @@ function renderCustomTracks(radial) {
         // 正向布局必须为连线预留一段环带，否则没有任何空间可画。
         const connRows = Array.isArray(track.data) ? track.data : [];
         if (!isInv && connRows.length) {
-          const bandW = Math.max(24, computeTrackWidth(track, { radial: true }));
+          const baseW = Math.max(24, computeTrackWidth(track, { radial: true }));
           rBase += (gap + (Number(track.offset) || 0));
           const bandStart = rBase;
+          const bandW = radialTrackWidthWeighted(baseW, bandStart + baseW / 2, rTrack0);
           rBase = bandStart + bandW;
           connectBands.set(track.id, { ringStart: bandStart, ringW: bandW });
           placed.push({ track, ringW: bandW, ringStart: bandStart });
@@ -2650,13 +3023,14 @@ function renderCustomTracks(radial) {
         return;
       }
       if (track.type === 'gene') return;
-      const ringW = Math.max(6, computeTrackWidth(track, { radial: true }));
+      const baseW = Math.max(6, computeTrackWidth(track, { radial: true }));
       const colorMap = getTrackColorMap(track);
       const trackOffset = Number(track.offset) || 0;
-      let ringStart, rMid;
+      let ringStart, rMid, ringW = baseW;
       if (isInv) {
         rBase -= (gap + trackOffset);
         const outer = rBase;
+        ringW = radialTrackWidthWeighted(baseW, outer - baseW / 2, rTrack0);
         ringStart = Math.max(4, outer - ringW);
         const _customInner = Number(st.circularInvertInnerRadius);
         const _userBoundary = (Number.isFinite(_customInner) && _customInner > 0) ? _customInner : 0;
@@ -2666,6 +3040,9 @@ function renderCustomTracks(radial) {
       } else {
         rBase += (gap + trackOffset);
         ringStart = rBase;
+        // 先按固定厚度估一个中点，再据此缩放：外圈半径越大，同一厚度占的圆心角越小，
+        // 权重为正时按比例补偿，为负时反向压缩。
+        ringW = radialTrackWidthWeighted(baseW, ringStart + baseW / 2, rTrack0);
         rMid = ringStart + ringW / 2;
       }
       const isBarLike = track.type === 'bar' || track.type === 'stackedbar' || track.type === 'groupedbar';
@@ -2683,7 +3060,7 @@ function renderCustomTracks(radial) {
       else if (track.type === 'groupedbar') stackDomain = barDomain(track, leaves, false);
       else if (track.type === 'multiheatmap') {
         // 与矩形布局/图例共用同一色域来源
-        colRanges = multiHeatDomain(track, leaves);
+        colRanges = heatColorContext(track, leaves);
       } else if (track.type === 'bubble') {
         const bd = computeBubbleDomain(track, leaves);
         colRanges = { min: bd.min, max: bd.max };
@@ -2743,19 +3120,14 @@ function renderCustomTracks(radial) {
       } : null;
       // 与叶子无关的值域只算一次（原先放在 leaves.forEach 内，叶子多时性能很差）
       let heatRange = null;
-      if (track.type === 'heatstrip') {
-        const nums = leaves.map(x => parseFloat(datasetValue(track, x))).filter(Number.isFinite);
-        let mn = track.gradientMin, mx = track.gradientMax;
-        if (!Number.isFinite(mn)) mn = Math.min(...nums);
-        if (!Number.isFinite(mx)) mx = Math.max(...nums);
-        if (mn === mx) mx = mn + 1;
-        heatRange = { mn, mx };
-      }
+      if (track.type === 'heatstrip') heatRange = heatColorContext(track, leaves);
       const radialBarDom = (track.type === 'bar') ? barDomain(track, leaves, false) : null;
       // 结构域：坐标域/线宽等与叶子无关，先算一次（原先每个叶子都重算一遍）
       let featCtx = null;
       if (track.type === 'feature') {
         const featMidR = ringStart + ringW / 2;
+        // 槽位弧长只用来封顶：块厚按“轨道厚度 × 高度比例”算，
+        // 若按弧长算，外圈半径一大块就膨胀成一大片、相邻行连成一块。
         const featArc = (2 * halfStep) * Math.PI / 180 * featMidR;
         const featBh = Math.max(0.05, Math.min(0.98, Number(track.featureBarHeight) || 0.6));
         featCtx = {
@@ -2763,7 +3135,7 @@ function renderCustomTracks(radial) {
           lineC: track.featureLineColor || '#888888',
           lineW: Math.max(0.2, Number(track.featureLineWidth) || 1),
           lineGap: Math.max(0, Number(track.featureLineGap) || 0),
-          domStrokeW: Math.max(0.5, featArc * featBh),
+          domStrokeW: Math.max(0.5, Math.min(ringW * featBh, featArc * 0.82)),
           specialSet: (track.featureSpecialEnable && track.featureSpecialTypes)
             ? new Set(String(track.featureSpecialTypes).split(/[,，]/).map(s => s.trim()).filter(Boolean))
             : null,
@@ -2776,6 +3148,14 @@ function renderCustomTracks(radial) {
         'stroke-width': Number(track.barOutlineWidth),
         'stroke-dasharray': track.barOutlineDashed ? '4 3' : ''
       } : null;
+      // 桑基带：环形里以“枝干延长线与结构域块的交线段”为两端，带子画在色块下面，
+      // 因此有箭头时末端的收窄不会在带子上留下空白或变形。
+      const featLinkOn = (track.type === 'feature') && !!track.featureLinkEnable;
+      const featLinkSet = featLinkOn ? featureLinkGeneSet(track) : null;
+      const featLinkOp = featureLinkOpacityOf(track);
+      const featLinkCurve = featureLinkCurveOf(track);
+      const featLinkG = featLinkOn ? C.el('g', { class: 'feature-links', 'pointer-events': 'none' }) : null;
+      const featLinkBoxes = new Map();
       leaves.forEach(l => {
         if (l.angle == null) return;
         const v = datasetValue(track, l);
@@ -2799,9 +3179,21 @@ function renderCustomTracks(radial) {
         } else if (track.type === 'heatstrip') {
           const num = parseFloat(v); if (!Number.isFinite(num)) return;
           const hr = heatRange || { mn: 0, mx: 1 };
-          let t = (num - hr.mn) / (hr.mx - hr.mn);
+          const rowVals = hr.valuesByLeaf.get(l) || [];
+          const normNum = Number.isFinite(rowVals[0]) ? rowVals[0] : num;
+          let t = (normNum - hr.mn) / (hr.mx - hr.mn);
           if (track.gradientReverse) t = 1 - t;
           drawRingSegment(ringStart, ringStart + ringW, sampleTrackColor(track, t), borderAttrs);
+          if (track.heatShowValues) {
+            const rawCell = (hr.rawByLeaf.get(l) || [])[0];
+            if (Number.isFinite(rawCell)) {
+              const pv = L.polar(cx, cy, ringStart + ringW / 2, l.angle);
+              let rot = l.angle - 90;
+              if (l.angle > 180 && l.angle < 360) rot += 180;
+              const vs = TT.fromParts({ font: ff, size: Math.max(5, Number(track.heatValueFontSize) || 8), bold: !!track.heatValueBold, italic: !!track.heatValueItalic, color: track.heatValueColor || '#222222' });
+              TT.draw(null, pv.x, pv.y, heatValueText(track, rawCell), vs, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'pointer-events': 'none', transform: `rotate(${rot} ${pv.x} ${pv.y})` });
+            }
+          }
         } else if (track.type === 'binary') {
           if (v == null || v === '') return;
           if (isExcluded(track, v)) return;
@@ -2932,13 +3324,13 @@ function renderCustomTracks(radial) {
         } else if (track.type === 'multiheatmap') {
           if (v == null || v === '') return;
           if (!colRanges) return;
-          const vals = String(v).split(',').map(parseFloat);
+          const vals = colRanges.valuesByLeaf.get(l) || [];
           const N = (track.columns || []).length;
           if (!N) return;
           const cellW = ringW / N;
           vals.forEach((val, i) => {
             if (!Number.isFinite(val) || i >= N) return;
-            let t = (val - colRanges.min) / (colRanges.max - colRanges.min);
+            let t = (val - colRanges.mn) / (colRanges.mx - colRanges.mn);
             if (track.gradientReverse) t = 1 - t;
             const fill = sampleTrackColor(track, t);
             // 与气泡图保持一致：反向布局下第 1 列也在外圈
@@ -2949,6 +3341,16 @@ function renderCustomTracks(radial) {
             const p0i = L.polar(cx, cy, r0, a0b), p0o = L.polar(cx, cy, r1, a0b);
             const p1o = L.polar(cx, cy, r1, a1b), p1i = L.polar(cx, cy, r0, a1b);
             C.el("path", Object.assign({ d: `M ${p0i.x} ${p0i.y} L ${p0o.x} ${p0o.y} A ${r1} ${r1} 0 0 1 ${p1o.x} ${p1o.y} L ${p1i.x} ${p1i.y} A ${r0} ${r0} 0 0 0 ${p0i.x} ${p0i.y} Z`, fill }, borderAttrs || {}));
+            if (track.heatShowValues) {
+              const rawCell = (colRanges.rawByLeaf.get(l) || [])[i];
+              if (Number.isFinite(rawCell)) {
+                const pv = L.polar(cx, cy, (r0 + r1) / 2, l.angle);
+                let rot = l.angle - 90;
+                if (l.angle > 180 && l.angle < 360) rot += 180;
+                const vs = TT.fromParts({ font: ff, size: Math.max(5, Number(track.heatValueFontSize) || 8), bold: !!track.heatValueBold, italic: !!track.heatValueItalic, color: track.heatValueColor || '#222222' });
+                TT.draw(null, pv.x, pv.y, heatValueText(track, rawCell), vs, { 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'pointer-events': 'none', transform: `rotate(${rot} ${pv.x} ${pv.y})` });
+              }
+            }
           });
         } else if (track.type === 'bubble') {
           if (v == null || v === '') return;
@@ -3047,6 +3449,16 @@ function renderCustomTracks(radial) {
             const rA = toR(d.start), rB = toR(d.end);
             const isSpecial = specialSet && specialSet.has(String(d.name));
             const thisStrokeW = isSpecial ? domStrokeW * specialRatio : domStrokeW;
+            if (featLinkOn && d.name) {
+              if (!featLinkBoxes.has(l)) featLinkBoxes.set(l, new Map());
+              // 只记径向区间：连接线的角度锚点用槽位的中心线（l.angle），
+              // 不取槽位边界——画成箭头时边界处的切向宽度会收窄到 0，
+              // 带子如果从边界起笔就会悬在色块外侧、看着没连上。
+              featLinkBoxes.get(l).set(String(d.name), {
+                rIn: Math.min(rA, rB),
+                rOut: Math.max(rA, rB)
+              });
+            }
             const fill = colorOf(track, d.name, colorMap);
             if (!(track.featureArrow && thisStrokeW >= 1)) {
               const p0 = L.polar(cx, cy, rA, l.angle);
@@ -3067,6 +3479,26 @@ function renderCustomTracks(radial) {
           });
         }
       });
+      if (featLinkOn) {
+        for (let i = 0; i + 1 < leaves.length; i++) {
+          const l1 = leaves[i], l2 = leaves[i + 1];
+          if (l1.angle == null || l2.angle == null) continue;
+          const A = featLinkBoxes.get(l1), B = featLinkBoxes.get(l2);
+          if (!A || !B) continue;
+          const da = ((l2.angle - l1.angle + 540) % 360) - 180;
+          if (Math.abs(da) > 2.6 * halfStep) continue;
+          const sgn = da > 0 ? 1 : -1;
+          A.forEach((ba, key) => {
+            if (featLinkSet && !featLinkSet.has(key)) return;
+            const bb = B.get(key);
+            if (!bb) return;
+            // 两端都锚在槽位中心线上，带子从色块中间长出，箭头收窄也不会错位
+            drawFeatureLinkRadial(featLinkG, cx, cy, l1.angle, l2.angle,
+              ba.rIn, ba.rOut, bb.rIn, bb.rOut,
+              featureLinkFill(track, key, colorMap), featLinkOp, featLinkCurve);
+          });
+        }
+      }
       if (track.type === 'colorstrip' && track.showText) {
         const tsLocal = trackTextStyle(track);
         const verticalText = track.textOrientation === 'vertical';
@@ -3114,6 +3546,9 @@ function renderCustomTracks(radial) {
             drawOneText(l.angle - halfStep, l.angle + halfStep, v);
           });
         }
+      }
+      if ((track.type === 'multiheatmap' || track.type === 'bubble') && (track.columns || []).length) {
+        drawColumnLabelsRadial(track, track.columns, ringStart, ringW, isInv, axisAng, gapDir, cx, cy);
       }
       if (track.type === 'feature' && featCtx) {
         const fdom = featCtx.dom;
@@ -3178,7 +3613,7 @@ function renderCustomTracks(radial) {
         }
         // 数值轴：线性布局底部那根“轴线 + 刻度”在环形里是沿半径的标尺（此前环形完全没有轴线）
         const fTs = trackTextStyle(track);
-        const fTickFS = Math.max(6, Number(fTs.fontSize) || 10);
+        const fTickFS = trackAxisFont(track);
         const fInt = Number(track.featureTickInterval);
         let fTickVals;
         if (Number.isFinite(fInt) && fInt > 0) {
@@ -3197,7 +3632,10 @@ function renderCustomTracks(radial) {
             .map(v => ({ r: toR(v), label: fFmt(v) })),
           {
             fontSize: fTickFS,
-            style: TT.fromParts({ font: ff, size: fTickFS, color: fTs.color || '#333', bold: fTs.bold }),
+            dir: gapDir,
+            lineColor: trackAxisColor(),
+            lineWidth: trackAxisWidth(),
+            style: trackAxisStyle(ff, fTickFS),
             // 轨道名已挪到轴线顺时针一侧，轴线不再需要为它断开
             block: null
           });
@@ -3213,10 +3651,10 @@ function renderCustomTracks(radial) {
           const segAxis = isInv ? (ringStart + ringW * (1 - Math.max(0, Math.min(1, tAxis)))) : (ringStart + ringW * Math.max(0, Math.min(1, tAxis)));
           const pb0 = L.polar(cx, cy, segAxis, aStart);
           const pb1 = L.polar(cx, cy, segAxis, aEnd);
-          C.el('path', { d: `M ${pb0.x} ${pb0.y} A ${segAxis} ${segAxis} 0 ${large} 1 ${pb1.x} ${pb1.y}`, fill: 'none', stroke: '#333', 'stroke-width': 0.8 });
+          C.el('path', { d: `M ${pb0.x} ${pb0.y} A ${segAxis} ${segAxis} 0 ${large} 1 ${pb1.x} ${pb1.y}`, fill: 'none', stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
           // 半径标尺 + 刻度数字（线性布局底部那根“轴线 + 刻度”在环形里的对应物）
           const bTs = trackTextStyle(track);
-          const bFS = Math.max(6, Number(bTs.fontSize) || 10);
+          const bFS = trackAxisFont(track);
           const spanV = (dom.mx - dom.mn) || 1;
           const rOfV = v => {
             const t = Math.max(0, Math.min(1, (v - dom.mn) / spanV));
@@ -3236,7 +3674,10 @@ function renderCustomTracks(radial) {
               .map(v => ({ r: rOfV(v), label: Number(v.toFixed(2)).toString() })),
             {
               fontSize: bFS,
-              style: TT.fromParts({ font: ff, size: bFS, color: bTs.color || '#333', bold: bTs.bold }),
+              dir: gapDir,
+              lineColor: trackAxisColor(),
+              lineWidth: trackAxisWidth(),
+              style: trackAxisStyle(ff, bFS),
               block: null
             });
         }
@@ -3262,9 +3703,9 @@ function renderCustomTracks(radial) {
         const midR = ringStart + ringW / 2;
         // 轨道名不压轴线：所有轨道的标题都落在同一条径向（titleAng）上。
         // 径向放不下的窄轨道，标题原地转 90° 沿切线排，字号不变。
-        const geom = radialTrackTitleGeom(st, titleAng, midR, ringW, tc.trackNameFontSize, track.name);
+        const geom = radialTrackTitleGeom(st, titleAng, midR, ringW, tc.trackNameFontSize, track.name, nameEdge === 'right' ? -1 : 1);
         const p = L.polar(cx, cy, midR, geom.angle);
-        const style = TT.fromParts({ font: ff, size: geom.size, bold: tc.trackNameBold, italic: tc.trackNameItalic, color: "#3a4a4a" });
+        const style = TT.fromParts({ font: ff, size: geom.size, bold: tc.trackNameBold, italic: tc.trackNameItalic, color: trackNameColor() });
         TT.draw(null, p.x, p.y, track.name, style, { "text-anchor": geom.anchor, "dominant-baseline": "middle", "data-track-title": track.id, transform: `rotate(${geom.rot} ${p.x} ${p.y})` });
       }
       const hitAngs = leaves.map(l => l.angle).filter(a => a != null);
@@ -3319,7 +3760,7 @@ function renderCustomTracks(radial) {
     }
     applyBubbleTrackBg(true, placed, leaves, 0, null, halfStep);
 
-    const _rootR = L.getRadialInnerBase() + (285 * (st.scaleH || 1)) * tMaxUsed / maxD2;
+    const _rootR = L.getRadialInnerBase() + C.radialMaxR(st) * tMaxUsed / maxD2;
     const _ringEdge = Math.max(0, rBase - Math.max(0, Number(tc.trackGap) || 0));
     if (C.setRadialOuterR) C.setRadialOuterR(_ringEdge);
     // 比例尺用真实外缘（最后一圈轨道/标签的外边界），不再减 trackGap
@@ -3395,7 +3836,13 @@ C.registerSnapshot('customTracks', () => ({
         if (t.featureSpecialEnable == null) t.featureSpecialEnable = false;
         if (t.featureSpecialHeightRatio == null) t.featureSpecialHeightRatio = 0.6;
         if (t.featureArrow == null) t.featureArrow = false;
-        if (t.featureArrowSize == null) t.featureArrowSize = 0;
+        if (t.featureArrowSize == null) t.featureArrowSize = 1;
+        if (t.featureLinkEnable == null) t.featureLinkEnable = false;
+        if (t.featureLinkGenes == null) t.featureLinkGenes = '';
+        if (t.featureLinkColorMode == null) t.featureLinkColorMode = 'palette';
+        if (t.featureLinkColor == null) t.featureLinkColor = '#4DBBD5';
+        if (t.featureLinkOpacity == null) t.featureLinkOpacity = 0.35;
+        if (t.featureLinkCurve == null) t.featureLinkCurve = 0.5;
       }
       if (t.type === 'bubble') {
         if (t.bubbleBgShow == null) t.bubbleBgShow = false;
@@ -3431,10 +3878,12 @@ global.TreeTracks = {
   parseFeatureTableText, applyFeatureTable, generateRandomFeatureTable,
   geneTypesOf, geneRuleType, geneUniqueNames, geneRowPitch, applyGeneText, generateGeneExample, geneFillLeaves,
   getTrackColorMap, collectUniqueValues, renderCustomTracks,
-  computeTrackWidth, datasetValue, getBarColumnValues, getBarColorMap,
+  computeTrackWidth, defaultTrackWidth, trackWidthForInput, radialTrackWidthWeighted,
+  featureNamesOf: collectUniqueValues,
+  datasetValue, getBarColumnValues, getBarColorMap,
   drawTrackSymbol, sampleTrackColor, evalBinaryLogic,
   featureArrowGeom, drawFeatureArcArrow,
-  radialTrackTitleGeom, radialTrackTitleAngle,
+  radialTrackTitleGeom, radialTrackTitleAngle, radialNameEdge,
   trackTextStyle, trackBorderStyle, trackShapeStyle,
   resetLegendPins, syncLegendSoloClass, finishLegendLayout, legendSoloId: 0,
   _legendDrawn: false

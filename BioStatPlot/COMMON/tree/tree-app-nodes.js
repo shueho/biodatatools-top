@@ -658,6 +658,8 @@ function showBranchActionPanel(branchNodeId, clientX, clientY) {
   panel.innerHTML = `
     <div class="nap-title">${I.t('branchTitle', { name: escapeHtml(T.labelOf(n)) })}</div>
     <button class="nap-btn" data-nap="reroot-branch">${I.t('branchReroot')}</button>
+    <button class="nap-btn" data-nap="reroot-mid" title="${I.t('branchRerootMidTip')}">${I.t('branchRerootMid')}</button>
+    <button class="nap-btn" data-nap="reset-tree" title="${I.t('branchResetTreeTip')}">${I.t('branchResetTree')}</button>
     <button class="nap-btn nap-close" data-nap="close">${I.t('branchClose')}</button>
   `;
   panel.style.display = "block";
@@ -677,6 +679,24 @@ function showBranchActionPanel(branchNodeId, clientX, clientY) {
       global.TreeAppData.renderLeafDataPreview();
       global.TreeAppData.refreshDataSummary();
     }
+    panel.style.display = "none";
+  });
+  panel.querySelector('[data-nap="reroot-mid"]')?.addEventListener("click", () => {
+    if (T.rerootMidpoint()) {
+      C.state.hasRoot = true;
+      const root = C.getRoot();
+      if (root) root.rootFlag = true;
+      C.setSelectedBranchId(null);
+      global.TreeUI.refreshTreeView();
+      renderNodeTable();
+      global.TreeAppData.rebuildLeafRowsFromTree();
+      global.TreeAppData.renderLeafDataPreview();
+      global.TreeAppData.refreshDataSummary();
+    }
+    panel.style.display = "none";
+  });
+  panel.querySelector('[data-nap="reset-tree"]')?.addEventListener("click", () => {
+    global.TreeApp.resetTreeStructure();
     panel.style.display = "none";
   });
   panel.querySelector('[data-nap="close"]')?.addEventListener("click", () => {
