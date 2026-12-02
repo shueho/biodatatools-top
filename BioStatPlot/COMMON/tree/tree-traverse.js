@@ -100,6 +100,11 @@ function suppressUnary(node, rt) {
     const only = node.children[0];
     only.length = Number(only.length || 0) + Number(node.length || 0);
     only.parent = node.parent;
+    // 定根时合并单子节点会丢弃 node 本身，把它身上的标签/背景色标注迁到子节点上
+    ['rangeId', 'label', 'styleRuns', 'labelColor', 'labelBg', 'color', 'highlight',
+      'branchDash', 'branchWidth', 'widthFactor'].forEach(k => {
+      if (node[k] !== undefined && only[k] === undefined) only[k] = node[k];
+    });
     const idx = node.parent.children.indexOf(node);
     if (idx >= 0) node.parent.children[idx] = only;
   }
@@ -241,6 +246,28 @@ function toNewick(node) {
   }
   return r(node) + ";";
 }
+// 只写原始叶名（不写自定义标签），用于保存"可还原的树结构"文本。
+// toNewick() 会优先输出 n.label，若拿它当 originalTreeText，还原时叶名会变成标签文字，
+// 按叶名匹配的背景色分组与轨道数据就全对不上了。
+function toNewickOriginal(node) {
+  node = node || C.getRoot();
+  if (!node) return "";
+  function nameOf(n) {
+    const raw = String(n.name || n.uid || n.id || "");
+    return /[\s(),:;'\[\]]/.test(raw) ? "'" + raw.replace(/'/g, "''") + "'" : raw;
+  }
+  function r(n) {
+    const kids = (n.children || []).filter(c => !c.deleted);
+    let s;
+    if (kids.length && !n.collapsed) {
+      s = "(" + kids.map(r).join(",") + ")";
+      if (n.support) s += n.support;
+    } else s = nameOf(n);
+    if (n.length != null && n.parent) s += ":" + String(+Number(n.length).toFixed(6));
+    return s;
+  }
+  return r(node) + ";";
+}
 function toNexus() {
   return "#NEXUS\nBEGIN TREES;\n  TREE tree1 = [&R] " + toNewick(C.getRoot()) + "\nEND;\n";
 }
@@ -299,5 +326,5 @@ global.TreeTraverse = {
   countInnerLeaves, collectInnerLeaves, hasRealChildren, duplicateLeafNames,
   suppressUnary, rerootAt, rerootMidpoint, moveNodeBeside, distanceBetween, farthestLeafFrom
 };
-global.TreeSerialize = { newickName, toNewick, toNexus, toPhyloXMLWithMeta, cropTreeToPathAndSubtree };
+global.TreeSerialize = { newickName, toNewick, toNewickOriginal, toNexus, toPhyloXMLWithMeta, cropTreeToPathAndSubtree };
 })(window);

@@ -146,17 +146,21 @@ function trackTypeLabelEn(type) {
   return s || (k ? I.t(k) : type);
 }
 function trackDefaultName(type, column) { return column ? column : trackTypeLabelEn(type); }
-// 图例标题回退：用户未填图例标题时，依次取轨道名称、轨道类型的英文名称
+// 只涉及一列数据的轨道：新建时名称留空，选定数据列后默认采用该列名。
+const SINGLE_COLUMN_TRACKS = new Set(['colorstrip', 'binary', 'heatstrip', 'bar', 'text', 'multisymbol']);
+function isSingleColumnTrack(type) { return SINGLE_COLUMN_TRACKS.has(type); }
+// 图例标题回退：用户未填时依次取轨道名称、数据列名、轨道类型的英文名称
 function effectiveLegendTitle(t) {
   if (!t) return '';
   if (t.legendTitle) return String(t.legendTitle);
   if (t.name) return String(t.name);
+  if (t.column) return String(t.column);
   return trackTypeLabelEn(t.type);
 }
 
 function newTrackDefaults(type) {
   return {
-    id: ++trackSeq, type, name: trackDefaultName(type),
+    id: ++trackSeq, type, name: isSingleColumnTrack(type) ? '' : trackDefaultName(type),
     column: '', columns: [], colorColumn: '', shapeColumn: '',
     collapsed: false, offset: 0, offsetX: 0, width: 0,
     palette: 'tableau10',
@@ -426,6 +430,8 @@ function addCustomTrack(cfg) {
   const t = newTrackDefaults(cfg.type || 'colorstrip');
   Object.assign(t, cfg);
   if (t.type === 'multisymbol' && !t.column && t.shapeColumn) t.column = t.shapeColumn;
+  // 名称留空但已指定数据列时，默认名取列名
+  if (!t.name && t.column) t.name = t.column;
   if (t.type === 'gene') {
     t.geneTypes = geneTypesOf(t);
     t.geneTypeMap = (t.geneTypeMap && typeof t.geneTypeMap === 'object') ? t.geneTypeMap : {};
@@ -441,7 +447,10 @@ function updateCustomTrack(id, patch) {
   const t = customTracks.find(x => x.id === id); if (!t) return;
   const oldDefault = defaultLegendTitle(t);
   const titleWasDefault = !t.legendTitle || t.legendTitle === oldDefault;
+  // 名称仍是"自动名"（空或等于旧列名）时，换数据列后默认名跟着换
+  const nameFollowsColumn = !t.name || t.name === t.column;
   Object.assign(t, patch);
+  if ('column' in patch && !('name' in patch) && nameFollowsColumn) t.name = patch.column || '';
   if (['column', 'columns', 'shapeColumn', 'colorColumn', 'featureColumn', 'featureLengthColumn', 'geneColumn', 'geneInputMode'].some(k => k in patch)) {
     refreshTrackData(t);
     if (titleWasDefault) t.legendTitle = defaultLegendTitle(t);
@@ -2462,7 +2471,7 @@ function drawTrackLegend(track, x, y, colorMap) {
   const fs = Math.max(6, Number(tsItem.fontSize) || 11) * scale;
   const titleFS = Math.max(6, Number(tsTitle.fontSize) || 12) * scale;
   const _fallbackTitle = (track.type === 'bar' && track.barColorMode === 'column' && track.barColorColumn) ? track.barColorColumn : '';
-  const _effectiveTitle = track.legendTitle || _fallbackTitle || effectiveLegendTitle({ type: track.type, name: track.name });
+  const _effectiveTitle = track.legendTitle || _fallbackTitle || effectiveLegendTitle(track);
   const title = (tc.legendTitleShow && _effectiveTitle) ? String(_effectiveTitle) : '';
   const maxPerRow = Math.max(0, Number(tc.legendMaxPerRow) || 0);
   const titleStyle = TT.fromParts({ font: tsTitle.fontFamily || ff, size: titleFS, bold: tsTitle.bold, italic: tsTitle.italic, color: tsTitle.color });

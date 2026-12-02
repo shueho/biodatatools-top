@@ -48,11 +48,21 @@ function rebuildLeafRowsFromTree() {
       if (k) prev.set(k, r);
     });
   }
+  // 数据表里的 Leaf 可能写的是自定义标签文字，而树节点用原始叶名；
+  // 重建行时两种键都要能匹配，否则附加列（轨道数据、分组列）会被清空。
+  const alias = new Map();
+  if (C.getRoot()) {
+    T.visibleLeaves(C.getRoot()).forEach(n => {
+      const nm = String(n.name || "").trim();
+      const lb = String(n.label || "").trim();
+      if (nm && lb && nm !== lb) { alias.set(nm, lb); alias.set(lb, nm); }
+    });
+  }
   const extraCols = leafData.headers.slice(1);
   leafData.headers = ["Leaf", ...extraCols];
   leafData.rows = leaves.map(name => {
     const row = { Leaf: name };
-    const old = prev.get(name);
+    const old = prev.get(name) || prev.get(alias.get(name) || "");
     if (old) extraCols.forEach(col => { row[col] = old[col]; });
     return row;
   });

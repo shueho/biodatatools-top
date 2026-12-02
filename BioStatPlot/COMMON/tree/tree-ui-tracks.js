@@ -214,12 +214,21 @@ function syncNameSideLabels() {
   sel.value = (vals.indexOf(cur) >= 0) ? cur : opts[0].v;
 }
 
-// 图例标题文本框的默认提示：轨道名称有内容时随轨道名称，否则用轨道类型的英文名称
+// 图例标题文本框的默认提示：轨道名称有内容时随轨道名称，否则随数据列名，最后用轨道类型英文名
 function legendTitlePlaceholder(t) {
   const name = (t && t.name && String(t.name).trim()) ? String(t.name) : '';
   if (name) return name;
   const TT = global.TreeTracks;
-  return (TT && TT.trackDefaultName) ? TT.trackDefaultName(t.type) : '';
+  return (TT && TT.trackDefaultName)
+    ? TT.trackDefaultName(t.type, t.column || t.shapeColumn || t.featureColumn)
+    : '';
+}
+// 轨道名称输入框留空时的默认提示：单列轨道显示所选列名，其余显示类型英文名
+function trackNamePlaceholder(t) {
+  const TT = global.TreeTracks;
+  return (TT && TT.trackDefaultName)
+    ? TT.trackDefaultName(t.type, t.column || t.shapeColumn || t.featureColumn)
+    : '';
 }
 
 function legendBlock(t, opts) {
@@ -422,7 +431,7 @@ function refreshTrackList(container) {
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackNameLabel')}</label>
-            <input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+            <input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label>
             <input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           <div class="param-item"><label>${I.t('trackTrackLength')}</label>
@@ -541,7 +550,7 @@ function refreshTrackList(container) {
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackNameLabel')}</label>
-            <input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+            <input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label>
             <input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           <div class="param-item"><label>${I.t('trackTrackLength')}</label>
@@ -670,7 +679,7 @@ function refreshTrackList(container) {
         <button class="btn" data-add-legend-item="${t.id}" type="button" style="margin-top:8px;">${I.t('legendAddItem')}</button>`;
       body = `
         <div class="param-grid cols-4">
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('legendTitleLabel')}</label><input type="text" data-tprop="legendTitle" data-tid="${t.id}" value="${escA(t.legendTitle || '')}" placeholder="${escA(legendTitlePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('legendMode')}</label>
             <select data-tprop="legendMode" data-tid="${t.id}">
@@ -708,7 +717,7 @@ ${gradientEditor(t, stops)}
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackMergeGroups')}</label>
             <select data-tprop="mergeGroups" data-tid="${t.id}"><option value="true" ${t.mergeGroups?'selected':''}>${I.t('trackMergeGroupsOn')}</option><option value="false" ${!t.mergeGroups?'selected':''}>${I.t('trackMergeGroupsOff')}</option></select></div>
           <div class="param-item"><label>${I.t('trackStripWidth')}</label><input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="4" max="400" ${t.textAutoWidth?'disabled':''}></div>
@@ -747,7 +756,7 @@ ${gradientEditor(t, stops)}
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackBinaryLogic')}</label><select data-tprop="binaryLogic" data-tid="${t.id}">${valOpts}</select></div>
           <div class="param-item"><label>${I.t('trackBinaryValue')}</label><input type="text" data-tprop="binaryValue" data-tid="${t.id}" value="${escA(t.binaryValue||'')}"></div>
           <div class="param-item"><label>${I.t('trackBinaryTrueColor')}</label><input type="color" data-tprop="binaryTrueColor" data-tid="${t.id}" value="${t.binaryTrueColor}"></div>
@@ -764,7 +773,7 @@ ${gradientEditor(t, stops)}
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item" style="grid-column: span 2;"><label>${I.t('trackContinuousPalette')}</label><div class="palette-slot" data-palette-continuous="${t.id}"></div></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showBorder" data-tid="${t.id}" ${t.showBorder!==false?'checked':''}> ${I.t('trackShowBorder')}</label></div>
@@ -788,7 +797,7 @@ ${gradientEditor(t, stops)}
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackBarColor')}</label><input type="color" data-tprop="barColor" data-tid="${t.id}" value="${t.barColor}"></div>
           <div class="param-item"><label>${I.t('trackTrackLength')}</label><input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="20" max="800"></div>
           <div class="param-item"><label>${I.t('trackBarWidth')}</label><input type="number" data-tprop="barWidth" data-tid="${t.id}" value="${t.barWidth||0}" min="0" max="40" placeholder="0"></div>
@@ -842,7 +851,7 @@ ${gradientEditor(t, stops)}
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackAlign')}</label>
             <select data-tprop="textAlign" data-tid="${t.id}">
               <option value="left" ${t.textAlign==='left'?'selected':''}>${I.t('trackAlignLeft')}</option>
@@ -858,7 +867,7 @@ ${gradientEditor(t, stops)}
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackMultiColHint')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column||t.shapeColumn)}</select></div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label><input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
         </div>
         ${subTitle(I.t('styleBoxTrackShape'))}
@@ -874,7 +883,7 @@ ${gradientEditor(t, stops)}
               ${cols.map(c => `<label class="mini-check" style="display:block;padding:2px 0;"><input type="checkbox" data-tcol="${t.id}" data-cname="${escA(c)}" ${(t.columns||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}
             </div>
           </div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label><input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           ${t.type==='pie'?`<div class="param-item"><label>${I.t('trackPieRadius')}</label><input type="number" data-tprop="pieRadius" data-tid="${t.id}" value="${t.pieRadius||9}" min="2" max="40"></div>`:''}
           ${t.type==='stackedbar'?`
@@ -909,7 +918,7 @@ ${gradientEditor(t, stops)}
               ${cols.map(c => `<label class="mini-check" style="display:block;padding:2px 0;"><input type="checkbox" data-tcol="${t.id}" data-cname="${escA(c)}" ${(t.columns||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}
             </div>
           </div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label><input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           <div class="param-item"><label>${I.t('trackTrackLength')}</label><input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="20" max="800"></div>
         </div>
@@ -957,7 +966,7 @@ ${gradientEditor(t, stops)}
               ${cols.map(c => `<label class="mini-check" style="display:block;padding:2px 0;"><input type="checkbox" data-tcol="${t.id}" data-cname="${escA(c)}" ${(t.columns||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}
             </div>
           </div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label><input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           <div class="param-item"><label>${I.t('bubbleCellWidth')}</label><input type="number" data-tprop="cellWidth" data-tid="${t.id}" value="${t.cellWidth||24}" min="4" max="200"></div>
           <div class="param-item"><label>${I.t('bubbleCellGap')}</label><input type="number" data-tprop="cellGap" data-tid="${t.id}" value="${t.cellGap||0}" min="0" max="80"></div>
@@ -1029,7 +1038,7 @@ ${gradientEditor(t, stops)}
         .map(h => `<option value="${escA(h)}" ${h===t.connectColorColumn?'selected':''}>${esc(h)}</option>`).join('');
       body = `
         <div class="param-grid cols-4">
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('connectSourceCol')}</label>
             <select data-tprop="connectSourceColumn" data-tid="${t.id}">
               <option value="">${I.t('colPlaceholder')}</option>
@@ -1093,7 +1102,7 @@ ${gradientEditor(t, stops)}
               ${cols.map(c => `<label class="mini-check" style="display:block;padding:2px 0;"><input type="checkbox" data-tcol="${t.id}" data-cname="${escA(c)}" ${(t.columns||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}
             </div>
           </div>
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label><input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           <div class="param-item" style="grid-column: span 2;"><label>${I.t('trackContinuousPalette')}</label><div class="palette-slot" data-palette-continuous="${t.id}"></div></div>
           <div class="param-item"><label>${I.t('trackHeatCellWidth')}</label><input type="number" data-tprop="cellWidth" data-tid="${t.id}" value="${t.cellWidth||20}" min="4" max="200"></div>

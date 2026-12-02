@@ -113,30 +113,20 @@ function sameTree(raw) {
 function applyLoadedState(raw, opts) {
   const keepRoot = !!(opts && opts.keepRoot);
   const currentRoot = C.getRoot();
-  let snapshotRanges = new Map();
+  let snapRoot = null;
   try {
     const snap = JSON.parse(raw);
-    if (keepRoot && snap.root) {
-      (function walk(n) {
-        const kids = (n.children || []).filter(c => !c.deleted);
-        if (n.collapsed || !kids.length) {
-          if (n.rangeId != null) snapshotRanges.set(String(n.name || n.label || n.id), n.rangeId);
-        } else kids.forEach(walk);
-      })(snap.root);
-    }
+    // 加载绘图状态并保留当前拓扑时，图例/背景色标记可能挂在内部分支上，
+    // 需要按叶名集合整体重映射（原来只处理叶节点， clade 分组会丢）
+    if (keepRoot && snap.root) { snapRoot = snap.root; C.restoreParents(snapRoot, null); }
   } catch (_) {}
   C.applySnapshot(raw);
   C.state.zoom = 1; C.state.panX = 0; C.state.panY = 0;
   if (keepRoot && currentRoot) {
     C.setRoot(currentRoot);
     C.restoreParents(currentRoot, null);
-    T.allWalk(currentRoot, n => {
-      const kids = (n.children || []).filter(c => !c.deleted);
-      if (n.collapsed || !kids.length) {
-        const key = String(n.name || n.label || n.id);
-        if (snapshotRanges.has(key)) n.rangeId = snapshotRanges.get(key);
-      }
-    });
+    T.allWalk(currentRoot, n => { if (n.rangeId != null) n.rangeId = null; });
+    if (snapRoot) remapRangeIds(snapRoot, currentRoot);
   }
   if (global.TreeTracks && global.TreeTracks.tracks) {
     global.TreeTracks.tracks.forEach(t => global.TreeTracks.refreshTrackData(t));
@@ -153,8 +143,9 @@ function applyLoadedState(raw, opts) {
   bindAllControls();
   syncControls();
   if (typeof rebuildSidebarNav === 'function') rebuildSidebarNav();
-  if (!keepRoot && C.getRoot() && global.TreeSerialize && global.TreeSerialize.toNewick) {
-    try { C.originalTreeText = global.TreeSerialize.toNewick(); } catch (_) {}
+  if (!keepRoot && C.getRoot() && global.TreeSerialize) {
+    const ser = global.TreeSerialize.toNewickOriginal || global.TreeSerialize.toNewick;
+    try { C.originalTreeText = ser(C.getRoot()); } catch (_) {}
   }
   drawTree();
 }
@@ -281,10 +272,19 @@ function loadTree(text) {
     if (!t) { showTreeMsg(I.t('treeMsgParseFail'), "error"); return; }
     const leafCount = T.visibleLeaves(t).length;
     if (leafCount < 2) { showTreeMsg(I.t('treeMsgTooFew', { n: leafCount }), "error"); return; }
+    // 叶名集合不变时视为"只换拓扑"（例如重新载入原树来还原结构）：
+    // 叶标签、叶背景色、自定义轨道、地质年代轨道都按叶名迁移，不清空。
+    const oldRoot = C.getRoot();
+    const sameLeaves = !!oldRoot && T.visibleLeaves(oldRoot).length > 1 &&
+      leafNameSetKey(oldRoot) === leafNameSetKey(t);
+    const leafStyles = sameLeaves ? captureLeafStyles(oldRoot) : null;
     C.resetIdSeq();
     P.assign(t, null);
     C.setRoot(t);
-    if (global.TreeRanges) {
+    if (sameLeaves) {
+      remapRangeIds(oldRoot, t);
+      restoreLeafStyles(t, leafStyles);
+    } else if (global.TreeRanges) {
       global.TreeRanges.clearAllColorRanges();
       global.TreeRanges.rangeSeq = 0;
       if (Array.isArray(global.TreeRanges.geoTimeTracks)) global.TreeRanges.geoTimeTracks.length = 0;
@@ -292,10 +292,12 @@ function loadTree(text) {
       global.TreeRanges.geoEntrySeq = 0;
       global.TreeRanges.geoTimeShow = false;
     }
-    if (global.TreeTracks && Array.isArray(global.TreeTracks.tracks)) global.TreeTracks.tracks.length = 0;
-    C.state.legendOffsetX = 0;
-    C.state.legendOffsetY = 0;
-    if (global.TreeTracks && global.TreeTracks.resetLegendPins) global.TreeTracks.resetLegendPins();
+    if (!sameLeaves && global.TreeTracks && Array.isArray(global.TreeTracks.tracks)) global.TreeTracks.tracks.length = 0;
+    if (!sameLeaves) {
+      C.state.legendOffsetX = 0;
+      C.state.legendOffsetY = 0;
+      if (global.TreeTracks && global.TreeTracks.resetLegendPins) global.TreeTracks.resetLegendPins();
+    }
     if (!C.state.extendLineStyle) C.state.extendLineStyle = SS.lineStyle({});
     if (!C.state.textStyles) C.state.textStyles = {};
     ["rangeLabel","geoText","pieMarker","scaleBoxTitle","scaleBoxText","legendTitle","legendText","trackText"].forEach(k => {
@@ -307,6 +309,10 @@ function loadTree(text) {
     else if (t.rootFlag === true) C.state.hasRoot = true;
     else C.state.hasRoot = (t._hasExplicitLength === true && Number(t.length) > 0);
     global.TreeAppData.rebuildLeafRowsFromTree();
+    // 数据表行重建后再按新行重算轨道数据，避免轨道值映射到旧行而显示为空
+    if (global.TreeTracks && Array.isArray(global.TreeTracks.tracks)) {
+      global.TreeTracks.tracks.forEach(x => { try { global.TreeTracks.refreshTrackData(x); } catch (_) {} });
+    }
     global.TreeAppData.renderLeafDataPreview();
     global.TreeAppData.refreshDataSummary();
     global.TreeAppNodes.renderNodeTable();
@@ -342,19 +348,68 @@ function loadTree(text) {
     showTreeMsg("❌ " + (e && e.message ? e.message : e), "error");
   }
 }
+// 节点级样式/标注字段。"重置树结构"会重新解析 Newick 生成全新节点，
+// 这些挂在旧节点上的设置需要按原始叶名（name）迁移过去，否则"仅还原拓扑"会把样式一起清掉。
+const NODE_STYLE_KEYS = [
+  'label', 'styleRuns', 'labelColor', 'labelBg',
+  'color', 'highlight', 'branchDash', 'branchWidth', 'widthFactor',
+  'branchColor', 'nodeColor', 'nodeSize', 'lineWidth', 'labelSize', 'symbol', 'symbolSize'
+];
+// 用原始叶名做匹配：不能用 labelOf（自定义标签文字），新树里标签还没恢复。
+function nodeKey(n) {
+  return String((n && n.name) || '').trim() || String(T.labelOf(n));
+}
+// 判断两棵树的叶名集合是否一致（顺序无关），用于区分"换拓扑"与"换了一棵新树"
+function leafNameSetKey(root) {
+  if (!root) return '';
+  return T.visibleLeaves(root)
+    .map(n => String((n && n.name) || '').trim())
+    .filter(Boolean).sort().join('\u0001');
+}
+function captureLeafStyles(root) {
+  const snap = new Map();
+  if (!root) return snap;
+  T.allWalk(root, n => {
+    if (n.deleted) return;
+    // 只按原始叶名捕获叶节点：内部节点的 name 可能是支持率等，会与叶名冲突
+    if ((n.children || []).some(c => !c.deleted)) return;
+    const key = String(n.name || '').trim();
+    if (!key || snap.has(key)) return;
+    const s = {};
+    NODE_STYLE_KEYS.forEach(k => {
+      if (Object.prototype.hasOwnProperty.call(n, k)) s[k] = n[k];
+    });
+    if (Object.keys(s).length) snap.set(key, s);
+  });
+  return snap;
+}
+function restoreLeafStyles(root, snap) {
+  if (!root || !snap || !snap.size) return;
+  T.allWalk(root, n => {
+    if (n.deleted) return;
+    if ((n.children || []).some(c => !c.deleted)) return;
+    const key = String(n.name || '').trim();
+    if (!key) return;
+    const s = snap.get(key);
+    if (!s) return;
+    NODE_STYLE_KEYS.forEach(k => {
+      if (Object.prototype.hasOwnProperty.call(s, k)) n[k] = s[k];
+    });
+  });
+}
 function remapRangeIds(oldRoot, newRoot) {
   if (!oldRoot || !newRoot) return;
   const pending = [];
   T.allWalk(oldRoot, n => {
     if (n.rangeId == null) return;
-    const names = T.leavesUnder(n).map(l => T.labelOf(l));
+    const names = T.leavesUnder(n).map(nodeKey);
     if (names.length) pending.push({ id: n.rangeId, names });
   });
   if (!pending.length) return;
   const byName = new Map();
   T.visibleLeaves(newRoot).forEach(l => {
-    const nm = T.labelOf(l);
-    byName.set(nm, byName.has(nm) ? null : l);
+    const nm = nodeKey(l);
+    if (!byName.has(nm)) byName.set(nm, l);
   });
   pending.forEach(r => {
     const nodes = r.names.map(nm => byName.get(nm));
@@ -365,12 +420,16 @@ function remapRangeIds(oldRoot, newRoot) {
     for (let i = 1; i < nodes.length; i++) {
       let x = nodes[i];
       while (x && !anc.has(x)) x = x.parent;
-      if (!x) return;
+      if (!x) { cur = null; break; }
       cur = x;
       anc = new Set();
       for (let y = cur; y; y = y.parent) anc.add(y);
     }
-    if (!cur || T.leavesUnder(cur).length !== r.names.length) return;
+    if (!cur || T.leavesUnder(cur).length !== r.names.length) {
+      // 重新定根/还原后该分组可能不再是单系群：逐叶标记，背景色不能丢
+      nodes.forEach(x => { if (x) x.rangeId = r.id; });
+      return;
+    }
     cur.rangeId = r.id;
   });
 }
@@ -379,8 +438,24 @@ function resetTreeStructure() {
   if (!raw || !C.getRoot()) { showTreeMsg(I.t('alertNeedTree'), "error"); return; }
   try {
     const oldRoot = C.getRoot();
+    const leafStyles = captureLeafStyles(oldRoot);
     const t = (P.parseTree && P.parseTree(raw)) || P.parseNewick(raw);
     if (!t) { showTreeMsg(I.t('treeMsgParseFail'), "error"); return; }
+    // 兼容旧版本保存的"原始树文本"里写的是自定义标签：把叶名还原成原始名，
+    // 否则按叶名匹配的背景色分组、数据表附加列和轨道数据都会错位。
+    const labelToName = new Map();
+    T.visibleLeaves(oldRoot).forEach(l => {
+      const nm = String(l.name || '').trim();
+      const lb = String(l.label || '').trim();
+      if (nm && lb && nm !== lb) labelToName.set(lb, nm);
+    });
+    if (labelToName.size) {
+      const parsedNames = new Set(T.visibleLeaves(t).map(l => String(l.name || '').trim()));
+      T.visibleLeaves(t).forEach(l => {
+        const orig = labelToName.get(String(l.name || '').trim());
+        if (orig && !parsedNames.has(orig)) { l.name = orig; l.label = null; }
+      });
+    }
     C.resetIdSeq();
     P.assign(t, null);
     C.setRoot(t);
@@ -390,13 +465,19 @@ function resetTreeStructure() {
     else if (t.rootFlag === true) C.state.hasRoot = true;
     else C.state.hasRoot = (t._hasExplicitLength === true && Number(t.length) > 0);
     remapRangeIds(oldRoot, t);
+    restoreLeafStyles(t, leafStyles);
+    global.TreeAppData.rebuildLeafRowsFromTree();
+    // 数据表行重建后再重算轨道数据，保证轨道与叶背景色面板都能正确显示
     if (Array.isArray(global.TreeTracks && global.TreeTracks.tracks)) {
       global.TreeTracks.tracks.forEach(x => { try { global.TreeTracks.refreshTrackData(x); } catch (_) {} });
     }
-    global.TreeAppData.rebuildLeafRowsFromTree();
     global.TreeAppData.renderLeafDataPreview();
     global.TreeAppData.refreshDataSummary();
     global.TreeAppNodes.renderNodeTable();
+    try { global.TreeRanges && global.TreeRanges.renderRangesPanel(); } catch (_) {}
+    try {
+      if (global.TreeUITracks && global.TreeUITracks.refreshTrackList) global.TreeUITracks.refreshTrackList(document);
+    } catch (_) {}
     C.setSelectedId(null);
     C.setSelectedBranchId(null);
     drawTree();

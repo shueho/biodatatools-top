@@ -365,4 +365,6 @@ details.param-panel > summary + *{border:1px solid #a9c9ec;border-top:none;borde
 #customTrackPanel .track-body .tmod-grid > :not(.param-item){grid-column:1/-1;}
 #customTrackPanel .track-body .tmod-grid > button{align-self:start;justify-self:start;width:auto;}
 #customTrackPanel .track-body .tmod-grid > .btn-group{align-self:start;justify-self:start;}
-#customTrackPanel .palette-select-wrap{margin:0;max-width:none;width:100%;}
+/* 自定义轨道面板里的色板下拉：与单个参数控件同宽，不要横跨整行 */
+#customTrackPanel .palette-select-wrap,
+#trackList .palette-select-wrap{margin:0;max-width:320px;width:100%;}
