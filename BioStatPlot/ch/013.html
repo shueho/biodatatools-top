@@ -42,9 +42,7 @@
                         <select id="yColSel" disabled><option value="">— 请先导入数据 —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#000;margin-top:8px;">
-                    分类列为必选项，定义X轴刻度；分组列为可选项，留空则每个分类一个小提琴，选中后每个分类下按分组并列绘制多个小提琴。仅进行配对检验时，需设置重复标记列，且各组重复编号必须严格一致。
-                </div>
+                <div class="info-box"><b>分类列</b>必选；<b>分组列</b>可选，选后每组并排一个小提琴。配对检验需设<b>重复标记列</b>且编号一致。</div>
             </div>
 
             <div class="param-panel">
@@ -53,13 +51,11 @@
                     <label>分类顺序
                         <input type="text" id="catOrder" value="" placeholder="如 B,A,C" style="width:320px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">留空按数据中出现顺序；未列出的分类附后</span>
                 </div>
                 <div class="param-inline">
                     <label>分组顺序
                         <input type="text" id="groupOrder" value="" placeholder="如 Trt2,Ctrl,Trt1" style="width:320px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">仅在有分组列时生效；留空按数据中出现顺序</span>
                 </div>
             </div>
         </div>

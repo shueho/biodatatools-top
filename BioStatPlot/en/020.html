@@ -38,9 +38,7 @@
                         <select id="yColSel" disabled><option>— Please import data first —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#000;margin-top:8px;">
-                    Values can be positive or negative; multiple duplicate rows under the same category (and same group) are automatically averaged.
-                </div>
+                <div class="info-box">Values may be positive or negative; <b>duplicate rows</b> in a category and group are averaged.</div>
             </div>
 
             <div class="param-panel">
@@ -64,15 +62,12 @@
                         <input type="checkbox" id="bigCatSorted" checked data-redraw>
                         Group by grouping column
                     </label>
-                    <span style="font-size:12px;color:#000;">
-                        Checked: group rows by group first, then sort within each group; Unchecked: sort all categories together (colors interleaved)
-                    </span>
+                    <div class="info-box">Checked: group first, then sort; unchecked: all categories mixed.</div>
                 </div>
                 <div class="param-inline" style="margin-top:8px;">
                     <label>Group order
                         <input type="text" id="groupOrder" value="" placeholder="e.g. A,B,C" style="width:280px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">Leave blank to use the order of appearance</span>
                 </div>
             </div>
         </div>

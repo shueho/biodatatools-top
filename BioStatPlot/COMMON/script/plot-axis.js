@@ -33,8 +33,8 @@
             titleShow: '显示',
             titleContent: '内容',
             fontSize: '字号',
-            bold: '粗',
-            italic: '斜',
+            bold: '加粗',
+            italic: '斜体',
 
             domainGroup: '轴范围',
             domainAuto: '自动',
@@ -126,8 +126,8 @@
             titleShow: 'Show',
             titleContent: 'Text',
             fontSize: 'Size',
-            bold: 'B',
-            italic: 'I',
+            bold: 'Bold',
+            italic: 'Italic',
 
             domainGroup: 'Axis Range',
             domainAuto: 'Auto',
@@ -266,29 +266,30 @@
         s.textContent = `
 .axis-block {
     margin: 0 0 14px 0;
-    padding: 10px 12px;
-    background: #fbfdff;
-    border: 1px solid #e3ebf3;
+    padding: 14px 16px;
+    background: #fbfcfe;
+    border: 1px solid var(--border, #dbe4ee);
     border-radius: 6px;
 }
 .axis-block:last-child { margin-bottom: 0; }
 .axis-direction-block {
-    background: #f6fbfd;
-    border-color: #c5dce6;
+    background: #fbfcfe;
+    border-color: var(--border, #dbe4ee);
 }
 .axis-block-title {
     font-size: 14px;
     font-weight: 700;
-    color: #1f4068;
+    color: var(--primary, #1f4068);
     margin: 0 0 10px 0;
     padding: 0 0 6px 0;
     border-bottom: 2px solid #1f4068;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 6px;
 }
+.axis-block-title > span:first-of-type { flex: 1; }
 .axis-block-title .axis-type-hint {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
     color: #8da3b8;
     background: #eef4fb;
@@ -296,25 +297,54 @@
     border-radius: 10px;
 }
 .axis-subsection {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
-    color: #4a6784;
-    margin: 10px 0 6px 0;
+    color: var(--primary, #1f4068);
+    margin: 14px 0 8px 0;
+    padding: 0;
+    border-bottom: none;
 }
 .axis-subsection:first-child { margin-top: 0; }
+/* 坐标轴区内所有文字与外侧参数面板统一为 14px，复选框与文字垂直居中 */
+.axis-block .font-row,
+.axis-block .font-row > label,
+.axis-block .font-row > .font-label,
+.axis-block .font-row > label.mini-check,
+.axis-block .font-row > label.axis-direction-radio,
+.axis-block .axis-tip {
+    font-size: 14px;
+    line-height: 1.35;
+}
+.axis-block .font-row { align-items: center; }
+.axis-block .font-row > label.mini-check,
+.axis-block .font-row > label.axis-direction-radio {
+    display: inline-flex;
+    align-items: center;
+    min-height: 21px;
+}
+.axis-block .font-row > label.mini-check > input[type="checkbox"],
+.axis-block .font-row > label.mini-check > input[type="radio"],
+.axis-block .font-row > label.axis-direction-radio > input[type="radio"] {
+    margin: 0;
+    flex: none;
+    align-self: center;
+    position: relative;
+    top: 0;
+}
 .axis-tip {
-    font-size: 12px;
-    color: #000;
-    line-height: 1.5;
+    font-size: 14px;
+    color: var(--text-muted, #4a6784);
+    line-height: 1.35;
 }
 .axis-direction-radio {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     margin-right: 16px;
     cursor: pointer;
-    font-size: 13px;
-    color: #1f4068;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--text-muted, #4a6784);
 }
 `;
         document.head.appendChild(s);

@@ -46,9 +46,7 @@
                         <select id="yColSel" disabled><option value="">— 请先导入数据 —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#000;margin-top:8px;">
-                    分类列定义每个子图的 X 轴刻度（各分面共享同一套分类）；分面列决定把数据切分成几个子图；分组列为可选项，用于在每个分类下并排绘制。
-                </div>
+                <div class="info-box"><b>分类列</b>定 X 轴刻度（各分面共用）；<b>分面列</b>切分子图；<b>分组列</b>可选，分类内并排。</div>
             </div>
 
             <div class="param-panel">
@@ -57,19 +55,16 @@
                     <label>分类顺序
                         <input type="text" id="catOrder" value="" placeholder="如 B,A,C" style="width:280px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">留空按数据中出现顺序</span>
                 </div>
                 <div class="param-inline" style="margin-bottom:8px;">
                     <label>分组顺序
                         <input type="text" id="groupOrder" value="" placeholder="如 Trt2,Ctrl" style="width:280px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">仅在有分组列时生效</span>
                 </div>
                 <div class="param-inline">
                     <label>分面顺序
                         <input type="text" id="facetOrder" value="" placeholder="如 F2,F1,F3" style="width:280px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">留空按数据中出现顺序</span>
                 </div>
             </div>
         </div>

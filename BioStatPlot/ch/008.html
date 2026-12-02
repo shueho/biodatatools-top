@@ -38,9 +38,7 @@
                         <select id="yColSel" disabled><option>— 请先导入数据 —</option></select>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#000;margin-top:8px;">
-                    每个大类下可包含若干小类，不同大类的小类可不同。颜色按大类分配。
-                </div>
+                <div class="info-box"><b>大类</b>含若干小类，颜色按大类分配。</div>
             </div>
 
             <div class="param-panel">
@@ -64,16 +62,13 @@
                         <input type="checkbox" id="bigCatSorted" checked data-redraw>
                         按大类分组排序
                     </label>
-                    <span style="font-size:12px;color:#000;">
-                        勾选：大类按顺序，大类内小类按排序依据排；不勾选：所有小类一起排（颜色错杂）
-                    </span>
+                    <div class="info-box">勾选：先大类后小类排序；不勾选：所有小类混排。</div>
                 </div>
 
                 <div class="param-inline" style="margin-top:8px;">
                     <label>大类顺序
                         <input type="text" id="groupOrder" value="" placeholder="如 B,A,C" style="width:280px;">
                     </label>
-                    <span style="font-size:12px;color:#000;">留空按出现顺序；未列出的附后</span>
                 </div>
             </div>
         </div>
