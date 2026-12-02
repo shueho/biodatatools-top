@@ -28,7 +28,7 @@
             <summary>Import Node Metadata</summary>
             <div style="padding:10px 12px;">
                 <div class="info-box" style="margin-bottom:8px;line-height:1.7;">
-                    The unique identifier of a node is ID. If the header of the first column is ID (case-insensitive), matching is performed by ID. Otherwise, matching uses Label / UID (duplicates may exist; only the first match will be taken). Remaining columns are merged as meta fields. Labels, branch lengths, support values and other non-meta data will NOT be modified.
+                    First column = node <b>ID</b> (case-insensitive); otherwise match by Label / UID (first match only). Other columns merge as meta; <b>labels, branch lengths and support values are unchanged</b>.
                 </div>
                 <textarea id="nodeMetaText" class="import-text" spellcheck="false" placeholder="First column: Node ID or Label&#10;Other columns: Metadata"></textarea>
                 <div class="btn-group" style="margin-top:8px;">
@@ -49,7 +49,7 @@
                     <input type="text" id="nodeTableSearch" placeholder="Search ID / label / parent / metadata" style="flex:1;min-width:220px;">
                 </div>
                 <div class="info-box" style="margin-bottom:8px;padding:6px 10px;font-size:12px;line-height:1.6;">
-                    Hint: Double-click the "Label", "Length", "Support", or "Meta: xxx" cells to edit. Press Enter to save, Esc to cancel.
+                    Double-click a <b>Label / Length / Support / Meta</b> cell to edit; <b>Enter</b> saves, <b>Esc</b> cancels.
                 </div>
                 <div id="nodeTableWrap" class="table-wrap" style="max-height:420px;overflow:auto;">
                     <div class="empty-tip">Node data will be shown here after loading a tree</div>
@@ -65,7 +65,7 @@
     <div class="step-card" id="step2">
         <div class="step-title">Step 2: Import Leaf Label Data Table</div>
         <div class="info-box">
-            To associate data with each leaf node or rename leaf labels, you can upload a data table here. You may prepare the data in Excel and import it, or use the built-in algorithms. Use the collapsible sections below to add new columns; the final result will appear in the table at the bottom of the page. If you used any of the example data in Step 1, you can <a href="https://www.biodatatools.top/BioStatPlot/COMMON/tree/data.txt" target="_blank" rel="noopener noreferrer">click here to download the example table</a>.
+            Attach data or rename leaf labels: upload an Excel-prepared table, or use the sections below to add columns; the result appears in the table at the bottom. If you used example data in Step 1, you can <a href="https://www.biodatatools.top/BioStatPlot/COMMON/tree/data.txt" target="_blank" rel="noopener noreferrer">click here to download the example table</a>.
         </div>
 
         <details class="param-panel">
@@ -81,7 +81,7 @@
                 <div class="ext-text-input">
                     <textarea id="externalDataText" class="import-text" spellcheck="false" placeholder="The first column must contain leaf names (Leaf); the remaining columns may be numeric or plain text."></textarea>
                 </div>
-                <div class="info-box" style="margin-top:8px;">The first column must match the leaf labels on the tree. Missing values will be filled according to each column's type (NA if missing).</div>
+                <div class="info-box" style="margin-top:8px;">First column must match <b>leaf labels</b>; missing values are filled by column type (NA).</div>
                 <div class="btn-group" style="margin-top:8px;">
                     <button class="btn" id="autoFillLeavesBtn" type="button">Fill all leaf names</button>
                     <button class="btn" id="generateRandomBtn" type="button">Generate random data</button>
@@ -154,7 +154,7 @@
                         <input type="text" id="customPrefixNewCol" placeholder="e.g. Sample_col1">
                     </div>
                 </div>
-                <div class="info-box" style="margin-top:8px;">A new column will be appended at the right; each value = prefix + original value. The source column is unchanged.</div>
+                <div class="info-box" style="margin-top:8px;">Appends a column at the right = <b>prefix + original value</b>; source column is unchanged.</div>
                 <div class="btn-group" style="margin-top:8px;">
                     <button class="btn" id="applyCustomPrefixBtn" type="button">Create prefixed column</button>
                 </div>

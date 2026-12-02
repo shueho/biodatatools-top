@@ -42,6 +42,165 @@ function featureLinkGeneText(t) {
     return (list || []).join(',');
   } catch (e) { return ''; }
 }
+// ===== 自定义轨道面板：自动值具体化 + 分块整理（仅作用轨道面板） =====
+// 从当前轨道数据取数值，把输入框的 auto 占位显示成具体默认值；
+// 只影响显示，不修改 t 上的属性，内部自动计算逻辑保持不变。
+function panelNumericValues(t) {
+  const d = t && t.data;
+  const out = [];
+  const push = v => { const n = Number(v); if (Number.isFinite(n)) out.push(n); };
+  if (Array.isArray(d)) { d.forEach(push); return out; }
+  if (d && typeof d === 'object') {
+    Object.keys(d).forEach(k => {
+      const v = d[k];
+      if (v && typeof v === 'object') {
+        push(v.len);
+        String(v.raw || '').split('|').forEach(seg => {
+          const mm = seg.match(/=\s*(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)/);
+          if (mm) { push(mm[1]); push(mm[2]); }
+        });
+      } else if (typeof v === 'string') v.split(',').forEach(push);
+      else push(v);
+    });
+  }
+  return out;
+}
+function autoDisplay(t, prop) {
+  const raw = t && t[prop];
+  const isAutoZero = prop === 'featureArrowSize' && Number(raw) <= 0;
+  if (!isAutoZero && raw != null && raw !== '' && Number.isFinite(Number(raw))) return raw;
+  const nums = panelNumericValues(t);
+  const mn = nums.length ? Math.min.apply(null, nums) : 0;
+  const mx = nums.length ? Math.max.apply(null, nums) : 1;
+  const span = mx > mn ? mx - mn : 1;
+  let v = null;
+  switch (prop) {
+    case 'curveInset': v = nameSideCircular() ? 0.65 : 1; break;
+    case 'featureMin': v = 0; break;
+    case 'featureMax': v = mn + span; break;
+    case 'featureTickInterval': v = span / 2; break;
+    case 'featureArrowSize': v = 10; break;
+    case 'axisMin': v = Math.min(0, mn); break;
+    case 'axisMax': v = mn + span; break;
+    case 'axisInterval': v = span / 4; break;
+    case 'gradientMin': v = mn; break;
+    case 'gradientMax': v = mn + span; break;
+    case 'bubbleMin': v = mn; break;
+    case 'bubbleMax': v = mn + span; break;
+    case 'legendTickInterval': v = span / 4; break;
+    default: v = null;
+  }
+  if (v == null || !Number.isFinite(Number(v))) return '';
+  return Number(Number(v).toFixed(4));
+}
+// 把原生轨道面板内容按统一模块重排；只移动已有节点，不重建控件，
+// 因此所有 data-tprop / data-* 业务钩子与已绑定的函数都保持原样。
+function organizeTrackPanels(box) {
+  const ORDERS = ['基础设置', '数据导入', '色板与渐变', '轨道特有参数', '数值与坐标', '图例'];
+  const BASIC = new Set(['name', 'offset', 'width']);
+  const LEGEND_P = new Set(['legendTitle','showLegend','legendMode','legendOrientation','legendTickInterval','legendTickCount','legendTickDecimals','legendBarLength','legendBarWidth','bubbleLegendTicks']);
+  const DATA_P = new Set(['column','featureInputMode','featureLengthColumn','featureColumn','geneInputMode','connectSourceColumn','connectTargetColumn','connectColorColumn']);
+  const PALETTE_P = new Set(['gradientMin','gradientMax','gradientReverse']);
+  const NUM_P = new Set(['featureMin','featureMax','featureTickInterval','axisMin','axisMax','axisInterval','barAxisValue','showAxisNumbers','percentMode','heatNormalize','heatNormStd','heatNormDirection']);
+  const PALETTE_A = new Set(['data-palette-continuous','data-track-palette-host','data-cw-palette','data-bar-palette-host','data-customgrad','data-tmode','data-tgrad','data-tcustom']);
+  const DATA_A = new Set(['data-feature-apply','data-feature-file','data-feature-random','data-feature-table-textarea','data-feature-table-wrap','data-feature-upload','data-feature-hint','data-gene-apply','data-gene-upload','data-gene-sample','data-gene-autoassign','data-gene-file','data-gene-textarea','data-connect-apply','data-connect-upload','data-connect-genrandom','data-connect-textarea','data-tcol','data-cname','data-gene-assign','data-gt-add','data-gt-del']);
+  const LEGEND_A = new Set(['data-lgfield','data-add-legend-item','data-del-legend-item','data-lgtid','data-lgidx','data-legend-text-host','data-legend-title-host']);
+  const NUM_A = new Set(['data-add-refline','data-rlprop','data-rlidx','data-del-refline']);
+  const HEAD = ['sub-section-title', 'style-box-title'];
+  const hasHead = el => !!(el.classList && HEAD.some(c => el.classList.contains(c)));
+  const hit = (set, arr) => arr.some(x => set.has(x));
+  function propsOf(el) {
+    const out = [];
+    if (el.dataset && el.dataset.tprop) out.push(el.dataset.tprop);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-tprop]'), x => out.push(x.dataset.tprop));
+    return out;
+  }
+  function attrsOf(el) {
+    const out = new Set();
+    const all = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*')));
+    all.forEach(x => Array.prototype.forEach.call(x.attributes || [], a => {
+      if (a.name.indexOf('data-') === 0 && a.name !== 'data-tid' && a.name !== 'data-tprop') out.add(a.name);
+    }));
+    return out;
+  }
+  function classify(el) {
+    const props = propsOf(el), attrs = Array.from(attrsOf(el));
+    const ctl = !!el.querySelector('button,input,select,textarea') || /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+    if (!props.length && !attrs.length && !ctl) return null;
+    if (hit(LEGEND_P, props) || hit(LEGEND_A, attrs)) return '图例';
+    if (hit(PALETTE_A, attrs)) return '色板与渐变';
+    if (props.length && props.every(p => BASIC.has(p))) return '基础设置';
+    if (hit(DATA_P, props) || hit(DATA_A, attrs)) return '数据导入';
+    if (hit(PALETTE_P, props)) return '色板与渐变';
+    if (hit(NUM_P, props) || hit(NUM_A, attrs)) return '数值与坐标';
+    return '轨道特有参数';
+  }
+  function collect(node, out, pending) {
+    Array.prototype.slice.call(node.children).forEach(k => {
+      if (hasHead(k)) { pending.push(k); return; }
+      if (k.classList.contains('param-grid')) {
+        const wrappers = Array.prototype.filter.call(k.attributes, a => a.name.indexOf('data-') === 0);
+        const st = k.getAttribute('style');
+        Array.prototype.slice.call(k.children).forEach(ch => {
+          wrappers.forEach(a => { if (!ch.hasAttribute(a.name)) ch.setAttribute(a.name, a.value); });
+          if (st) ch.setAttribute('style', st + ';' + (ch.getAttribute('style') || ''));
+          out.push({ el: ch, head: pending.slice() });
+        });
+        return;
+      }
+      if (k.classList.contains('style-box')) {
+        const next = pending.slice();
+        const title = k.querySelector('.style-box-title');
+        if (title) next.push(title);
+        collect(k, out, next);
+        return;
+      }
+      out.push({ el: k, head: pending.slice() });
+    });
+  }
+  Array.prototype.forEach.call(box.querySelectorAll('.track-item'), item => {
+    const body = item.querySelector('.track-body');
+    if (!body) return;
+    const list = [];
+    collect(body, list, []);
+    const groups = {};
+    ORDERS.forEach(n => { groups[n] = []; });
+    list.forEach(entry => {
+      const cat = classify(entry.el);
+      if (!cat) return;
+      const g = groups[cat];
+      if (entry.head.length) {
+        const h = entry.head[entry.head.length - 1];
+        if (g.length && g[g.length - 1].isHead) g[g.length - 1] = { el: h, isHead: true };
+        else g.push({ el: h, isHead: true });
+      }
+      g.push({ el: entry.el, isHead: false });
+    });
+    // 连线轨道：先放数据文本框，再选择起点/终点/上色列，避免输入流程倒置
+    const dg = groups['数据导入'];
+    const ti = dg.findIndex(e => (e.el.matches && e.el.matches('textarea[data-connect-textarea]')) || (e.el.querySelector && e.el.querySelector('textarea[data-connect-textarea]')));
+    if (ti > 0) dg.unshift(dg.splice(ti, 1)[0]);
+    const frag = document.createDocumentFragment();
+    ORDERS.forEach(name => {
+      const els = groups[name].slice();
+      while (els.length && els[els.length - 1].isHead) els.pop();
+      if (!els.some(e => !e.isHead)) return;
+      const mod = document.createElement('div');
+      mod.className = 'tmod';
+      const title = document.createElement('div');
+      title.className = 'tmod-title';
+      title.textContent = name;
+      mod.appendChild(title);
+      const grid = document.createElement('div');
+      grid.className = 'param-grid cols-4 tmod-grid';
+      els.forEach(e => { if (!e.isHead) grid.appendChild(e.el); });
+      mod.appendChild(grid);
+      frag.appendChild(mod);
+    });
+    while (body.firstChild) body.removeChild(body.firstChild);
+    body.appendChild(frag);
+  });
+}
 function syncNameSideLabels() {
   const sel = document.getElementById('tcNameSide');
   if (!sel) return;
@@ -55,6 +214,14 @@ function syncNameSideLabels() {
   sel.value = (vals.indexOf(cur) >= 0) ? cur : opts[0].v;
 }
 
+// 图例标题文本框的默认提示：轨道名称有内容时随轨道名称，否则用轨道类型的英文名称
+function legendTitlePlaceholder(t) {
+  const name = (t && t.name && String(t.name).trim()) ? String(t.name) : '';
+  if (name) return name;
+  const TT = global.TreeTracks;
+  return (TT && TT.trackDefaultName) ? TT.trackDefaultName(t.type) : '';
+}
+
 function legendBlock(t, opts) {
   opts = opts || {};
   const isHeatLike = !!opts.heatLike;
@@ -64,14 +231,14 @@ function legendBlock(t, opts) {
       <div class="style-box-title">${I.t('legendPanelTitle')}</div>
       <div class="param-grid cols-4">
         <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showLegend" data-tid="${t.id}" ${t.showLegend !== false ? 'checked' : ''}> ${I.t('legendShowChk')}</label></div>
-        <div class="param-item"><label>${I.t('legendTitleLabel')}</label><input type="text" data-tprop="legendTitle" data-tid="${t.id}" value="${escA(t.legendTitle || '')}" placeholder="${escA(t.column || (t.columns && t.columns[0]) || '')}"></div>
+        <div class="param-item"><label>${I.t('legendTitleLabel')}</label><input type="text" data-tprop="legendTitle" data-tid="${t.id}" value="${escA(t.legendTitle || '')}" placeholder="${escA(legendTitlePlaceholder(t))}"></div>
         ${isHeatLike ? `
           <div class="param-item"><label>${I.t('legendDirection')}</label>
             <select data-tprop="legendOrientation" data-tid="${t.id}">
               <option value="horizontal" ${t.legendOrientation !== 'vertical' ? 'selected' : ''}>${I.t('legendHorizontal')}</option>
               <option value="vertical" ${t.legendOrientation === 'vertical' ? 'selected' : ''}>${I.t('legendVertical')}</option>
             </select></div>
-          <div class="param-item"><label>${I.t('heatLegendTickInterval')}</label><input type="number" data-tprop="legendTickInterval" data-tid="${t.id}" value="${t.legendTickInterval != null ? t.legendTickInterval : ''}" min="0" step="any" placeholder="auto"></div>
+          <div class="param-item"><label>${I.t('heatLegendTickInterval')}</label><input type="number" data-tprop="legendTickInterval" data-tid="${t.id}" value="${autoDisplay(t, 'legendTickInterval')}" min="0" step="any"></div>
           <div class="param-item"><label>${I.t('heatLegendTickDecimals')}</label><input type="number" data-tprop="legendTickDecimals" data-tid="${t.id}" value="${t.legendTickDecimals != null ? t.legendTickDecimals : 2}" min="0" max="6" step="1"></div>
           <div class="param-item"><label>${I.t('heatLegendTickCount')}</label><input type="number" data-tprop="legendTickCount" data-tid="${t.id}" value="${t.legendTickCount != null ? t.legendTickCount : 3}" min="2" max="11" step="1"></div>
           <div class="param-item"><label>${I.t('legendBarLengthLabel')}</label><input type="number" data-tprop="legendBarLength" data-tid="${t.id}" value="${t.legendBarLength != null && t.legendBarLength > 0 ? t.legendBarLength : ''}" min="0" step="1" placeholder="80"></div>
@@ -87,18 +254,32 @@ function legendBlock(t, opts) {
     </div>`;
 }
 
+// 自定义渐变默认色：三色 蓝-白-红，两色 白-红
+const GRAD_DEFAULT_THREE = ['#2166ac', '#ffffff', '#b2182b'];
+const GRAD_DEFAULT_TWO = ['#ffffff', '#b2182b'];
+function defaultGradientStops(three) {
+  return (three ? GRAD_DEFAULT_THREE : GRAD_DEFAULT_TWO).slice();
+}
+function sameStops(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every((c, i) => String(c).toLowerCase() === String(b[i]).toLowerCase());
+}
 function gradientEditor(t, stops) {
   const three = stops.length >= 3;
-  const right = stops[three ? 2 : 1] || stops[stops.length - 1] || '#000000';
+  const right = stops[three ? 2 : 1] || stops[stops.length - 1] || GRAD_DEFAULT_TWO[1];
   return `
-          <div class="param-item"><label>${I.t('trackGradientMode')}</label>
-            <select data-tmode="${t.id}">
-              <option value="two" ${three ? '' : 'selected'}>${I.t('trackGradientTwo')}</option>
-              <option value="three" ${three ? 'selected' : ''}>${I.t('trackGradientThree')}</option>
-            </select></div>
-          <div class="param-item"><label>${I.t('trackLeftColor')}</label><input type="color" data-tgrad="0" data-tid="${t.id}" value="${stops[0]||'#ffffff'}"></div>
-          ${three ? `<div class="param-item"><label>${I.t('trackMidColor')}</label><input type="color" data-tgrad="1" data-tid="${t.id}" value="${stops[1]||'#888888'}"></div>` : ''}
-          <div class="param-item"><label>${I.t('trackRightColor')}</label><input type="color" data-tgrad="${three ? 2 : 1}" data-tid="${t.id}" value="${right}"></div>`;
+          <div class="param-item grad-editor" style="grid-column:1/-1;">
+            <div class="grad-cells">
+              <div class="grad-cell"><label>${I.t('trackGradientMode')}</label>
+                <select data-tmode="${t.id}">
+                  <option value="two" ${three ? '' : 'selected'}>${I.t('trackGradientTwo')}</option>
+                  <option value="three" ${three ? 'selected' : ''}>${I.t('trackGradientThree')}</option>
+                </select></div>
+              <div class="grad-cell"><label>${I.t('trackLeftColor')}</label><input type="color" data-tgrad="0" data-tid="${t.id}" value="${stops[0]||GRAD_DEFAULT_THREE[0]}"></div>
+              ${three ? `<div class="grad-cell"><label>${I.t('trackMidColor')}</label><input type="color" data-tgrad="1" data-tid="${t.id}" value="${stops[1]||GRAD_DEFAULT_THREE[1]}"></div>` : ''}
+              <div class="grad-cell"><label>${I.t('trackRightColor')}</label><input type="color" data-tgrad="${three ? 2 : 1}" data-tid="${t.id}" value="${right}"></div>
+            </div>
+          </div>`;
 }
 function heatValueOptions(t) {
   const single = t.type === 'heatstrip';
@@ -282,11 +463,11 @@ function refreshTrackList(container) {
         ${subTitle(I.t('featureAxisTitle'))}
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackMinValue')}</label>
-            <input type="number" data-tprop="featureMin" data-tid="${t.id}" value="${t.featureMin!=null?t.featureMin:''}" placeholder="auto"></div>
+            <input type="number" data-tprop="featureMin" data-tid="${t.id}" value="${autoDisplay(t, 'featureMin')}"></div>
           <div class="param-item"><label>${I.t('trackMaxValue')}</label>
-            <input type="number" data-tprop="featureMax" data-tid="${t.id}" value="${t.featureMax!=null?t.featureMax:''}" placeholder="auto"></div>
+            <input type="number" data-tprop="featureMax" data-tid="${t.id}" value="${autoDisplay(t, 'featureMax')}"></div>
           <div class="param-item"><label>${I.t('trackAxisInterval')}</label>
-            <input type="number" data-tprop="featureTickInterval" data-tid="${t.id}" value="${t.featureTickInterval!=null?t.featureTickInterval:''}" placeholder="auto"></div>
+            <input type="number" data-tprop="featureTickInterval" data-tid="${t.id}" value="${autoDisplay(t, 'featureTickInterval')}"></div>
         </div>
         ${subTitle(I.t('featureBarTitle'))}
         <div class="param-grid cols-4">
@@ -302,8 +483,7 @@ function refreshTrackList(container) {
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="featureArrow" data-tid="${t.id}" ${t.featureArrow?'checked':''}> ${I.t('featureArrow')}</label></div>
           ${t.featureArrow ? `
             <div class="param-item"><label>${I.t('featureArrowSize')}</label>
-              <input type="number" data-tprop="featureArrowSize" data-tid="${t.id}" value="${t.featureArrowSize>0?t.featureArrowSize:''}" min="1" max="200" step="1"
-                     placeholder="auto" title="${I.t('featureArrowSizeHint')}"></div>
+              <input type="number" data-tprop="featureArrowSize" data-tid="${t.id}" value="${autoDisplay(t, 'featureArrowSize')}" min="1" max="200" step="1" title="${I.t('featureArrowSizeHint')}"></div>
           ` : ''}
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="featureBaselineRect" data-tid="${t.id}" ${t.featureBaselineRect?'checked':''}> ${I.t('featureBaselineRect')}</label></div>
           ${t.featureBaselineRect ? `
@@ -365,7 +545,7 @@ function refreshTrackList(container) {
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label>
             <input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
           <div class="param-item"><label>${I.t('trackTrackLength')}</label>
-            <input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="0" max="1600" step="10" placeholder="${escA(I.t('phAuto'))}"></div>
+            <input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="0" max="1600" step="10"></div>
           <div class="param-item"><label>${I.t('geneHeight')}</label>
             <input type="number" data-tprop="geneHeight" data-tid="${t.id}" value="${t.geneHeight != null ? t.geneHeight : 12}" min="4" max="80" step="1"></div>
           <div class="param-item"><label>${I.t('geneGap')}</label>
@@ -417,7 +597,7 @@ function refreshTrackList(container) {
                 <option value="italic" ${ty.fontStyle === 'italic' ? 'selected' : ''}>${I.t('geneFontItalic')}</option>
               </select>
               <label class="mini-check" style="margin:0;"><input type="checkbox" data-gtf="rotate" data-gti="${i}" data-tid="${t.id}" ${ty.rotate ? 'checked' : ''}></label>
-              <span><button class="btn btn-outline" data-gt-del="${i}" data-tid="${t.id}" type="button" style="padding:2px 8px;color:#a33;">×</button></span>
+              <span><button class="btn btn-outline" data-gt-del="${i}" data-tid="${t.id}" type="button" style="padding:2px 8px;">×</button></span>
             `).join('')}
           </div>
           <button class="btn btn-outline" data-gt-add="${t.id}" type="button" style="margin-top:8px;">${I.t('geneTypeAdd')}</button>
@@ -452,9 +632,9 @@ function refreshTrackList(container) {
             <div class="param-item"><label>${I.t('geneExclColor')}</label>
               <input type="color" data-tprop="geneExclColor" data-tid="${t.id}" value="${t.geneExclColor || '#0000cc'}"></div>
             <div class="param-item"><label>${I.t('geneExclLineLength')}</label>
-              <input type="number" data-tprop="geneExclLineLength" data-tid="${t.id}" value="${t.geneExclLineLength != null ? t.geneExclLineLength : 0}" min="0" max="400" step="1" placeholder="${escA(I.t('phAuto'))}" title="${escA(I.t('geneExclHint'))}"></div>
+              <input type="number" data-tprop="geneExclLineLength" data-tid="${t.id}" value="${t.geneExclLineLength != null ? t.geneExclLineLength : 0}" min="0" max="400" step="1" title="${escA(I.t('geneExclHint'))}"></div>
             <div class="param-item"><label>${I.t('geneExclFontSize')}</label>
-              <input type="number" data-tprop="geneExclFontSize" data-tid="${t.id}" value="${t.geneExclFontSize != null ? t.geneExclFontSize : 0}" min="0" max="60" step="1" placeholder="${escA(I.t('phAuto'))}"></div>
+              <input type="number" data-tprop="geneExclFontSize" data-tid="${t.id}" value="${t.geneExclFontSize != null ? t.geneExclFontSize : 0}" min="0" max="60" step="1"></div>
           </div>
           <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('geneExclHint')}</div>
         </div>
@@ -464,40 +644,9 @@ function refreshTrackList(container) {
       const items = t.legendItems || [];
       const gradMode = t.legendMode === 'gradient';
       const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
-      const stops = useCustom ? t.gradientStops : ['#ffffff', '#888888', '#000000'];
-      body = `
-        <div class="param-grid cols-4">
-          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
-          <div class="param-item"><label>${I.t('legendTitleLabel')}</label><input type="text" data-tprop="legendTitle" data-tid="${t.id}" value="${escA(t.legendTitle || '')}"></div>
-          <div class="param-item"><label>${I.t('legendMode')}</label>
-            <select data-tprop="legendMode" data-tid="${t.id}">
-              <option value="items" ${!gradMode?'selected':''}>${I.t('legendModeItems')}</option>
-              <option value="gradient" ${gradMode?'selected':''}>${I.t('legendModeGradient')}</option>
-            </select></div>
-        </div>
-        ${gradMode ? `
-          <div class="info-box" style="margin:6px 0;font-size:12px;line-height:1.6;">${I.t('legendGradientHint')}</div>
-          <div class="param-grid cols-4">
-            <div class="param-item" style="grid-column:span 2;"><label>${I.t('trackContinuousPalette')}</label><div class="palette-slot" data-palette-continuous="${t.id}"></div></div>
-            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
-            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
-            <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${t.gradientMin!=null?t.gradientMin:0}" step="any"></div>
-            <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${t.gradientMax!=null?t.gradientMax:1}" step="any"></div>
-            <div class="param-item"><label>${I.t('legendDirection')}</label>
-              <select data-tprop="legendOrientation" data-tid="${t.id}">
-                <option value="horizontal" ${t.legendOrientation!=='vertical'?'selected':''}>${I.t('legendHorizontal')}</option>
-                <option value="vertical" ${t.legendOrientation==='vertical'?'selected':''}>${I.t('legendVertical')}</option>
-              </select></div>
-            <div class="param-item"><label>${I.t('heatLegendTickInterval')}</label><input type="number" data-tprop="legendTickInterval" data-tid="${t.id}" value="${t.legendTickInterval!=null?t.legendTickInterval:''}" step="any" placeholder="auto"></div>
-            <div class="param-item"><label>${I.t('heatLegendTickCount')}</label><input type="number" data-tprop="legendTickCount" data-tid="${t.id}" value="${t.legendTickCount!=null?t.legendTickCount:3}" min="2" max="11" step="1"></div>
-            <div class="param-item"><label>${I.t('heatLegendTickDecimals')}</label><input type="number" data-tprop="legendTickDecimals" data-tid="${t.id}" value="${t.legendTickDecimals!=null?t.legendTickDecimals:2}" min="0" max="6" step="1"></div>
-            <div class="param-item"><label>${I.t('legendBarLengthLabel')}</label><input type="number" data-tprop="legendBarLength" data-tid="${t.id}" value="${t.legendBarLength>0?t.legendBarLength:''}" min="0" step="1" placeholder="80"></div>
-            <div class="param-item"><label>${I.t('legendBarWidthLabel')}</label><input type="number" data-tprop="legendBarWidth" data-tid="${t.id}" value="${t.legendBarWidth>0?t.legendBarWidth:''}" min="0" step="1" placeholder="12"></div>
-          </div>
-          <div class="param-grid cols-4" style="${useCustom?'':'display:none;'}" data-customgrad="${t.id}">
-${gradientEditor(t, stops)}
-          </div>
-        ` : ''}
+      const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
+      // 连续渐变色条由图例轨道自己按色板/极值/刻度绘制，不需要“图例项目”
+      const legendItemsSection = gradMode ? '' : `
         ${subTitle(I.t('legendItemsTitle'))}
         <div id="legendItemsWrap_${t.id}" style="display:flex;flex-direction:column;gap:6px;">
           ${items.map((it, i) => `
@@ -515,10 +664,46 @@ ${gradientEditor(t, stops)}
               <div class="param-item"><label>${I.t('legendItemFill')}</label><input type="color" data-lgfield="fillColor" data-lgtid="${t.id}" data-lgidx="${i}" value="${it.fillColor||'#4DBBD5'}"></div>
               <div class="param-item"><label>${I.t('legendItemStroke')}</label><input type="color" data-lgfield="strokeColor" data-lgtid="${t.id}" data-lgidx="${i}" value="${it.strokeColor||'#333333'}"></div>
               <div class="param-item"><label>${I.t('legendItemStrokeWidth')}</label><input type="number" data-lgfield="strokeWidth" data-lgtid="${t.id}" data-lgidx="${i}" value="${Number(it.strokeWidth)||0}" min="0" max="6" step="0.5"></div>
-              <div class="param-item" style="align-self:end;"><button class="btn btn-outline" data-del-legend-item="${t.id}" data-lgidx="${i}" type="button" style="padding:4px 10px;color:#a33;">×</button></div>
+              <div class="param-item" style="align-self:end;"><button class="btn btn-outline" data-del-legend-item="${t.id}" data-lgidx="${i}" type="button" style="padding:4px 10px;">×</button></div>
             </div>`).join('')}
         </div>
         <button class="btn" data-add-legend-item="${t.id}" type="button" style="margin-top:8px;">${I.t('legendAddItem')}</button>`;
+      body = `
+        <div class="param-grid cols-4">
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}"></div>
+          <div class="param-item"><label>${I.t('legendTitleLabel')}</label><input type="text" data-tprop="legendTitle" data-tid="${t.id}" value="${escA(t.legendTitle || '')}" placeholder="${escA(legendTitlePlaceholder(t))}"></div>
+          <div class="param-item"><label>${I.t('legendMode')}</label>
+            <select data-tprop="legendMode" data-tid="${t.id}">
+              <option value="items" ${!gradMode?'selected':''}>${I.t('legendModeItems')}</option>
+              <option value="gradient" ${gradMode?'selected':''}>${I.t('legendModeGradient')}</option>
+            </select></div>
+        </div>
+        ${gradMode ? `
+          ${subTitle(I.t('legendGradientSettings'))}
+          <div class="info-box" style="margin:6px 0;font-size:12px;line-height:1.6;">${I.t('legendGradientHint')}</div>
+          <div class="param-grid cols-4">
+            <div class="param-item" style="grid-column:span 2;"><label>${I.t('trackContinuousPalette')}</label><div class="palette-slot" data-palette-continuous="${t.id}"></div></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
+            <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${t.gradientMin!=null?t.gradientMin:0}" step="any"></div>
+            <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${t.gradientMax!=null?t.gradientMax:1}" step="any"></div>
+            <div class="param-item"><label>${I.t('legendDirection')}</label>
+              <select data-tprop="legendOrientation" data-tid="${t.id}">
+                <option value="horizontal" ${t.legendOrientation!=='vertical'?'selected':''}>${I.t('legendHorizontal')}</option>
+                <option value="vertical" ${t.legendOrientation==='vertical'?'selected':''}>${I.t('legendVertical')}</option>
+              </select></div>
+            <div class="param-item"><label>${I.t('heatLegendTickInterval')}</label><input type="number" data-tprop="legendTickInterval" data-tid="${t.id}" value="${autoDisplay(t, 'legendTickInterval')}" step="any"></div>
+            <div class="param-item"><label>${I.t('heatLegendTickCount')}</label><input type="number" data-tprop="legendTickCount" data-tid="${t.id}" value="${t.legendTickCount!=null?t.legendTickCount:3}" min="2" max="11" step="1"></div>
+            <div class="param-item"><label>${I.t('heatLegendTickDecimals')}</label><input type="number" data-tprop="legendTickDecimals" data-tid="${t.id}" value="${t.legendTickDecimals!=null?t.legendTickDecimals:2}" min="0" max="6" step="1"></div>
+            <div class="param-item"><label>${I.t('legendBarLengthLabel')}</label><input type="number" data-tprop="legendBarLength" data-tid="${t.id}" value="${t.legendBarLength>0?t.legendBarLength:''}" min="0" step="1" placeholder="80"></div>
+            <div class="param-item"><label>${I.t('legendBarWidthLabel')}</label><input type="number" data-tprop="legendBarWidth" data-tid="${t.id}" value="${t.legendBarWidth>0?t.legendBarWidth:''}" min="0" step="1" placeholder="12"></div>
+          </div>
+          <div class="param-grid cols-4" style="${useCustom?'':'display:none;'}" data-customgrad="${t.id}">
+${gradientEditor(t, stops)}
+          </div>
+        ` : ''}
+        ${legendItemsSection}
+`;
     } else if (t.type === 'colorstrip') {
       body = `
         <div class="param-grid cols-4">
@@ -575,7 +760,7 @@ ${gradientEditor(t, stops)}
         ${legendBlock(t)}`;
     } else if (t.type === 'heatstrip') {
       const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
-      const stops = useCustom ? t.gradientStops : ['#ffffff', '#888888', '#000000'];
+      const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
@@ -590,8 +775,8 @@ ${gradientEditor(t, stops)}
         <div data-track-border-host></div>
         ${subTitle(I.t('trackColorSettings'))}
         <div class="param-grid cols-4">
-          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${t.gradientMin!=null?t.gradientMin:''}" placeholder="auto"></div>
-          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${t.gradientMax!=null?t.gradientMax:''}" placeholder="auto"></div>
+          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMin')}"></div>
+          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMax')}"></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
         </div>
         <div class="param-grid cols-4" style="${useCustom?'':'display:none;'}" data-customgrad="${t.id}">
@@ -635,9 +820,9 @@ ${gradientEditor(t, stops)}
         <div class="param-grid cols-4">
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showValues" data-tid="${t.id}" ${t.showValues?'checked':''}> ${I.t('trackShowTopValues')}</label></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showAxisNumbers" data-tid="${t.id}" ${t.showAxisNumbers!==false?'checked':''}> ${I.t('trackShowAxisTicks')}</label></div>
-          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="axisMin" data-tid="${t.id}" value="${t.axisMin!=null?t.axisMin:''}" placeholder="auto"></div>
-          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="axisMax" data-tid="${t.id}" value="${t.axisMax!=null?t.axisMax:''}" placeholder="auto"></div>
-          <div class="param-item"><label>${I.t('trackAxisInterval')}</label><input type="number" data-tprop="axisInterval" data-tid="${t.id}" value="${t.axisInterval!=null?t.axisInterval:''}" placeholder="auto"></div>
+          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="axisMin" data-tid="${t.id}" value="${autoDisplay(t, 'axisMin')}"></div>
+          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="axisMax" data-tid="${t.id}" value="${autoDisplay(t, 'axisMax')}"></div>
+          <div class="param-item"><label>${I.t('trackAxisInterval')}</label><input type="number" data-tprop="axisInterval" data-tid="${t.id}" value="${autoDisplay(t, 'axisInterval')}"></div>
         </div>
         ${subTitle(I.t('trackRefLine'))}<div style="margin-top:4px;"><button class="btn btn-outline" data-add-refline="${t.id}" type="button" style="padding:2px 8px;font-size:12px;">${I.t('trackAddRefLine')}</button></div>
         <div class="refline-list">
@@ -709,9 +894,9 @@ ${gradientEditor(t, stops)}
           ${subTitle(I.t('trackXAxis'))}
           <div class="param-grid cols-4">
             <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showAxisNumbers" data-tid="${t.id}" ${t.showAxisNumbers!==false?'checked':''}> ${I.t('trackShowAxisTicks')}</label></div>
-            <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="axisMin" data-tid="${t.id}" value="${t.axisMin!=null?t.axisMin:''}" placeholder="auto"></div>
-            <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="axisMax" data-tid="${t.id}" value="${t.axisMax!=null?t.axisMax:''}" placeholder="auto"></div>
-            <div class="param-item"><label>${I.t('trackAxisInterval')}</label><input type="number" data-tprop="axisInterval" data-tid="${t.id}" value="${t.axisInterval!=null?t.axisInterval:''}" placeholder="auto"></div>
+            <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="axisMin" data-tid="${t.id}" value="${autoDisplay(t, 'axisMin')}"></div>
+            <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="axisMax" data-tid="${t.id}" value="${autoDisplay(t, 'axisMax')}"></div>
+            <div class="param-item"><label>${I.t('trackAxisInterval')}</label><input type="number" data-tprop="axisInterval" data-tid="${t.id}" value="${autoDisplay(t, 'axisInterval')}"></div>
           </div>
         `:''}
         <div class="style-box" style="margin-top:8px;">${styleBoxTitle('groupPaletteLabel')}<div data-track-palette-host></div></div>
@@ -744,9 +929,9 @@ ${gradientEditor(t, stops)}
         ${subTitle(I.t('trackXAxis'))}
         <div class="param-grid cols-4">
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showAxisNumbers" data-tid="${t.id}" ${t.showAxisNumbers!==false?'checked':''}> ${I.t('trackShowAxisTicks')}</label></div>
-          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="axisMin" data-tid="${t.id}" value="${t.axisMin!=null?t.axisMin:''}" placeholder="auto"></div>
-          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="axisMax" data-tid="${t.id}" value="${t.axisMax!=null?t.axisMax:''}" placeholder="auto"></div>
-          <div class="param-item"><label>${I.t('trackAxisInterval')}</label><input type="number" data-tprop="axisInterval" data-tid="${t.id}" value="${t.axisInterval!=null?t.axisInterval:''}" placeholder="auto"></div>
+          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="axisMin" data-tid="${t.id}" value="${autoDisplay(t, 'axisMin')}"></div>
+          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="axisMax" data-tid="${t.id}" value="${autoDisplay(t, 'axisMax')}"></div>
+          <div class="param-item"><label>${I.t('trackAxisInterval')}</label><input type="number" data-tprop="axisInterval" data-tid="${t.id}" value="${autoDisplay(t, 'axisInterval')}"></div>
         </div>
         ${subTitle(I.t('trackRefLine'))}<div style="margin-top:4px;"><button class="btn btn-outline" data-add-refline="${t.id}" type="button" style="padding:2px 8px;font-size:12px;">${I.t('trackAddRefLine')}</button></div>
         <div class="refline-list">
@@ -789,8 +974,8 @@ ${gradientEditor(t, stops)}
           <div class="param-item" style="${fixedMode?'display:none;':''}"><label>${I.t('bubbleMinSize')}</label><input type="number" data-tprop="bubbleMinSize" data-tid="${t.id}" value="${t.bubbleMinSize||2}" min="1" max="60" step="0.5"></div>
           <div class="param-item" style="${fixedMode?'display:none;':''}"><label>${I.t('bubbleMaxSize')}</label><input type="number" data-tprop="bubbleMaxSize" data-tid="${t.id}" value="${t.bubbleMaxSize||10}" min="1" max="60" step="0.5"></div>
           <div class="param-item" style="${fixedMode?'':'display:none;'}"><label>${I.t('bubbleFixedSize')}</label><input type="number" data-tprop="bubbleFixedSize" data-tid="${t.id}" value="${t.bubbleFixedSize||5}" min="1" max="60" step="0.5"></div>
-          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="bubbleMin" data-tid="${t.id}" value="${t.bubbleMin!=null?t.bubbleMin:''}" placeholder="auto"></div>
-          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="bubbleMax" data-tid="${t.id}" value="${t.bubbleMax!=null?t.bubbleMax:''}" placeholder="auto"></div>
+          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="bubbleMin" data-tid="${t.id}" value="${autoDisplay(t, 'bubbleMin')}"></div>
+          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="bubbleMax" data-tid="${t.id}" value="${autoDisplay(t, 'bubbleMax')}"></div>
         </div>
         ${subTitle(I.t('bubbleValuesTitle'))}
         <div class="param-grid cols-4">
@@ -874,8 +1059,8 @@ ${gradientEditor(t, stops)}
                    title="${I.t('connectOffsetHint')}"></div>
           <div class="param-item"><label>${I.t('connectCurveInsetLabel')}</label>
             <input type="number" data-tprop="curveInset" data-tid="${t.id}"
-                   value="${t.curveInset != null ? t.curveInset : ''}"
-                   min="0" max="1" step="0.05" placeholder="auto"
+                   value="${autoDisplay(t, 'curveInset')}"
+                   min="0" max="1" step="0.05"
                    title="${I.t('connectCurveInsetHint')}"></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="connectReverse" data-tid="${t.id}" ${t.connectReverse?'checked':''}> ${I.t('connectReverseLabel')}</label></div>
           <div class="param-item"><label>${I.t('connectArrowLabel')}</label>
@@ -900,7 +1085,7 @@ ${gradientEditor(t, stops)}
         ${legendBlock(t)}`;
     } else if (t.type === 'multiheatmap') {
       const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
-      const stops = useCustom ? t.gradientStops : ['#ffffff', '#888888', '#000000'];
+      const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
       body = `
         <div class="param-grid cols-4">
           <div class="param-item" style="grid-column: span 2;"><label>${I.t('trackMultiColData')}</label>
@@ -930,8 +1115,8 @@ ${gradientEditor(t, stops)}
         </div>
         ${subTitle(I.t('trackColorSettings'))}
         <div class="param-grid cols-4">
-          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${t.gradientMin!=null?t.gradientMin:''}" placeholder="empty = data min"></div>
-          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${t.gradientMax!=null?t.gradientMax:''}" placeholder="empty = data max"></div>
+          <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMin')}"></div>
+          <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMax')}"></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
         </div>
@@ -953,6 +1138,8 @@ ${gradientEditor(t, stops)}
         <div class="track-body" style="${t.collapsed?'display:none;':''}">${body}</div>
       </div>`;
   }).join('');
+
+  organizeTrackPanels(box);
 
   box.querySelectorAll('.multi-col-checks').forEach((el, i) => {
     if (savedMultiColScroll[i] != null) el.scrollTop = savedMultiColScroll[i];
@@ -980,6 +1167,11 @@ ${gradientEditor(t, stops)}
       }
       TT.updateCustomTrack(id, patch);
       global.TreeRenderer.draw();
+      // 图例标题留空时，占位提示随轨道名称实时变化
+      if (prop === 'name') {
+        const ph = legendTitlePlaceholder(t);
+        box.querySelectorAll('input[data-tprop="legendTitle"][data-tid="' + id + '"]').forEach(el => { el.placeholder = ph; });
+      }
       if (prop === 'column' || prop === 'shapeColumn' || prop === 'colorColumn'
           || prop === 'featureColumn' || prop === 'featureLengthColumn'
           || prop === 'textAutoWidth' || prop === 'barColorMode' || prop === 'barColorColumn'
@@ -1026,8 +1218,7 @@ ${gradientEditor(t, stops)}
       const t = TT.tracks.find(x => x.id === id);
       if (!t) return;
       if (el.checked) {
-        const stops = global.TreePalette.getContinuousColors(t.gradient || 'Viridis', 3);
-        TT.updateCustomTrack(id, { gradientStops: stops });
+        TT.updateCustomTrack(id, { gradientStops: defaultGradientStops(true) });
       } else TT.updateCustomTrack(id, { gradientStops: null });
       refreshTrackList(container);
       global.TreeRenderer.draw();
@@ -1039,7 +1230,7 @@ ${gradientEditor(t, stops)}
       const idx = Number(el.dataset.tgrad);
       const t = TT.tracks.find(x => x.id === id);
       if (!t) return;
-      const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : ['#ffffff', '#888888', '#000000'];
+      const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : defaultGradientStops(true);
       cur[idx] = e.target.value;
       t.gradientStops = cur;
       global.TreeRenderer.draw();
@@ -1050,11 +1241,20 @@ ${gradientEditor(t, stops)}
       const id = Number(el.dataset.tmode);
       const t = TT.tracks.find(x => x.id === id);
       if (!t) return;
-      const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : ['#ffffff', '#888888', '#000000'];
+      const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : defaultGradientStops(true);
       let next;
-      if (e.target.value === 'two') next = cur.length >= 3 ? [cur[0], cur[cur.length - 1]] : cur.slice(0, 2);
-      else if (cur.length >= 3) next = cur.slice(0, 3);
-      else next = [cur[0], global.TreePalette.mixColor(cur[0], cur[1], 0.5), cur[1]];
+      if (e.target.value === 'two') {
+        // 仍是默认三色（蓝白红）时，切到两色给默认白红
+        if (sameStops(cur, GRAD_DEFAULT_THREE)) next = defaultGradientStops(false);
+        else next = cur.length >= 3 ? [cur[0], cur[cur.length - 1]] : cur.slice(0, 2);
+      } else if (cur.length >= 3) {
+        next = cur.slice(0, 3);
+      } else if (sameStops(cur, GRAD_DEFAULT_TWO)) {
+        // 仍是默认两色（白红）时，切到三色给默认蓝白红
+        next = defaultGradientStops(true);
+      } else {
+        next = [cur[0], global.TreePalette.mixColor(cur[0], cur[1], 0.5), cur[1]];
+      }
       t.gradientStops = next;
       refreshTrackList(container);
       global.TreeRenderer.draw();
@@ -1844,8 +2044,10 @@ function renderDatasetsPanel(container) {
         <div class="param-item" style="grid-column: span 2;"><label>${I.t('leafLabelDataColumn')}</label>
           <select id="leafLabelColumn"><option value="">${I.t('leafLabelUseLeafName')}</option></select></div>
         <div class="param-item" style="align-self:end;">
-          <button class="btn" id="applyLeafLabelColumn" type="button">${I.t('applyLeafLabel')}</button>
-          <button class="btn btn-outline" id="resetLeafLabelColumn" type="button">${I.t('resetLeafLabel')}</button>
+          <div class="btn-group" style="margin-top:0;gap:8px;">
+            <button class="btn" id="applyLeafLabelColumn" type="button">${I.t('applyLeafLabel')}</button>
+            <button class="btn btn-outline" id="resetLeafLabelColumn" type="button">${I.t('resetLeafLabel')}</button>
+          </div>
         </div>
       </div>
       <div class="sub-section-title" style="margin-top:10px;">${I.t('leafLabelStylePanel')}</div>
@@ -1853,8 +2055,10 @@ function renderDatasetsPanel(container) {
         <div class="param-item" style="grid-column: span 2;"><label>${I.t('leafLabelStyleColumn')}</label>
           <select id="leafLabelStyleColumn"><option value="">${I.t('leafLabelStyleNone')}</option></select></div>
         <div class="param-item" style="align-self:end;">
-          <button class="btn" id="applyLeafLabelStyleColumn" type="button">${I.t('applyLeafLabelStyle')}</button>
-          <button class="btn btn-outline" id="resetLeafLabelStyleColumn" type="button">${I.t('resetLeafLabelStyle')}</button>
+          <div class="btn-group" style="margin-top:0;gap:8px;">
+            <button class="btn" id="applyLeafLabelStyleColumn" type="button">${I.t('applyLeafLabelStyle')}</button>
+            <button class="btn btn-outline" id="resetLeafLabelStyleColumn" type="button">${I.t('resetLeafLabelStyle')}</button>
+          </div>
         </div>
       </div>
       <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('leafLabelStyleHint')}</div>
@@ -1925,10 +2129,12 @@ function renderDatasetsPanel(container) {
       <div class="param-panel-title">${I.t('rangeBackgroundPanel')}</div>
       <div class="param-grid cols-4">
         <div class="param-item"><label>${I.t('groupDataColumn')}</label><select id="groupByColumn"><option value="">${I.t('groupChooseColumn')}</option></select></div>
-        <div class="param-item" style="grid-column: span 2;"><label>${I.t('groupPaletteLabel')}</label><div id="groupPaletteContainer"></div></div>
+        <div class="param-item"><label>${I.t('groupPaletteLabel')}</label><div id="groupPaletteContainer"></div></div>
         <div class="param-item" style="align-self:end;">
-          <button class="btn" id="applyGroupByColumn" type="button">${I.t('applyGroup')}</button>
-          <button class="btn btn-outline" id="clearGroupsBtn" type="button">${I.t('clearGroup')}</button>
+          <div class="btn-group" style="margin-top:0;gap:8px;">
+            <button class="btn" id="applyGroupByColumn" type="button">${I.t('applyGroup')}</button>
+            <button class="btn btn-outline" id="clearGroupsBtn" type="button">${I.t('clearGroup')}</button>
+          </div>
         </div>
       </div>
       <div class="rp-list" id="rpList" style="max-height:220px;overflow:auto;margin-top:10px;border:1px solid #eef1f0;border-radius:4px;"></div>

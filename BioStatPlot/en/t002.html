@@ -126,7 +126,7 @@
         <div class="param-item"><label>Depth tolerance</label>
           <input type="number" id="tgDepthTolerance" value="" min="0" step="any" placeholder="0.1"></div>
       </div>
-      <div class="info-box">Links turn red when the relative depth of a same-named leaf differs by more than the tolerance.</div>
+      <div class="info-box">Links turn <b>red</b> when the relative depth of a same-named leaf exceeds the tolerance.</div>
     </div>
 
     <div class="param-panel">
@@ -134,7 +134,7 @@
       <div class="param-grid cols-4">
         <div class="param-item"><label class="mini-check"><input type="checkbox" id="tgTopoHighlight" checked> Highlight topology mismatch (branches)</label></div>
       </div>
-      <div class="info-box">Colored branches mark where the topology differs; the same color means the same divergence.</div>
+      <div class="info-box">Colored branches mark <b>topology differences</b>; the same color means the same divergence.</div>
     </div>
   </div>
 
@@ -151,7 +151,7 @@
       <span id="tgMsg" class="tip-text"></span>
     </div>
     <div class="info-box" style="margin:8px 0 12px;line-height:1.75;">
-      <b>Note:</b> matching depth only means a leaf sits at a similar position on both sides, <b>not that the topology is the same</b>. Colored branches mark where the topology changes; if nothing below a node is colored, that local region is identical in both trees. Sorting labels before adjusting nodes is recommended.
+      <b>Note:</b> matching depth ≠ <b>same topology</b>. Colored branches mark topology changes; no color below a node means that local region is identical. Sort labels before adjusting nodes.
     </div>
     <div id="tgLegend" class="param-inline"></div>
     <div class="chart-preview" id="chartPreview">

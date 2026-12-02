@@ -126,7 +126,7 @@
         <div class="param-item"><label>深度容差</label>
           <input type="number" id="tgDepthTolerance" value="" min="0" step="any" placeholder="0.1"></div>
       </div>
-      <div class="info-box">同名叶的相对深度差超过容差时，连线标红。</div>
+      <div class="info-box">同名叶的相对深度差超过容差时，<b>连线标红</b>。</div>
     </div>
 
     <div class="param-panel">
@@ -134,7 +134,7 @@
       <div class="param-grid cols-4">
         <div class="param-item"><label class="mini-check"><input type="checkbox" id="tgTopoHighlight" checked> 拓扑不一致标色（树枝）</label></div>
       </div>
-      <div class="info-box">彩色树枝表示该处拓扑与另一棵树不同；颜色相同表示同一处分化。</div>
+      <div class="info-box">彩色树枝表示该处<b>拓扑不同</b>；同色表示同一处分化。</div>
     </div>
   </div>
 
@@ -151,7 +151,7 @@
       <span id="tgMsg" class="tip-text"></span>
     </div>
     <div class="info-box" style="margin:8px 0 12px;line-height:1.75;">
-      <b>说明：</b>深度一致只说明该叶在两侧位置相近，<b>不代表拓扑相同</b>。彩色树枝标出的是拓扑发生变化的位置；如果某个节点以下没有颜色，说明这一段局部结构在两棵树中是一致的。建议先排序标签，再调整节点。
+      <b>说明：</b>深度一致 ≠ <b>拓扑相同</b>。彩色树枝标出拓扑变化处；节点以下无颜色则该段局部结构一致。建议先排序标签再调整节点。
     </div>
     <div id="tgLegend" class="param-inline"></div>
     <div class="chart-preview" id="chartPreview">

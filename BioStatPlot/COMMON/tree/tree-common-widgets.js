@@ -168,7 +168,7 @@ function palettePanel(host, opts) {
   function effectiveColor(v, i) {
     return colors[v] || basePal[i % basePal.length] || '#cccccc';
   }
-  let html = `<div class="param-item" style="grid-column: span 2;"><label>${esc(label('groupPaletteLabel'))}</label>
+  let html = `<div class="param-item"><label>${esc(label('groupPaletteLabel'))}</label>
     <div class="palette-slot" data-cw-palette></div></div>`;
   if (values.length && !opts.noColorList) {
     html += `<div class="param-item" style="grid-column: 1/-1;"><label>${esc(label('trackCustomColors'))}</label>

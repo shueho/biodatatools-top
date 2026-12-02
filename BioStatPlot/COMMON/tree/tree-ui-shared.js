@@ -689,7 +689,7 @@ function renderEditor() {
     <label>${I.t('editorColor')} <input id="selColor" type="color" value="${n.color || '#e64b35'}"></label>
     <button class="btn" id="selApply" type="button">${I.t('editorApply')}</button>
     <button class="btn btn-outline" id="selCollapse" type="button">${n.collapsed ? I.t('editorExpand') : I.t('editorCollapse')}</button>
-    <button class="btn btn-outline" id="selDelete" type="button" style="color:#dc3545;border-color:#dc3545;">${I.t('editorDelete')}</button>
+    <button class="btn btn-outline" id="selDelete" type="button">${I.t('editorDelete')}</button>
   </div>`;
   document.getElementById("selApply").onclick = () => { n.label = document.getElementById("selLabel").value; n.color = document.getElementById("selColor").value; global.TreeRenderer.draw(); };
   document.getElementById("selCollapse").onclick = () => { n.collapsed = !n.collapsed; global.TreeRenderer.draw(); };

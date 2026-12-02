@@ -146,6 +146,13 @@ function trackTypeLabelEn(type) {
   return s || (k ? I.t(k) : type);
 }
 function trackDefaultName(type, column) { return column ? column : trackTypeLabelEn(type); }
+// 图例标题回退：用户未填图例标题时，依次取轨道名称、轨道类型的英文名称
+function effectiveLegendTitle(t) {
+  if (!t) return '';
+  if (t.legendTitle) return String(t.legendTitle);
+  if (t.name) return String(t.name);
+  return trackTypeLabelEn(t.type);
+}
 
 function newTrackDefaults(type) {
   return {
@@ -545,15 +552,15 @@ function defaultTrackWidth(type, opts, track) {
     case 'colorstrip': return 20;
     case 'heatstrip': return 20;
     case 'binary': return 22;
-    case 'bar': return radial ? 80 : 200;
+    case 'bar': return 200;
     case 'text': return 96;
     case 'multisymbol': return 22;
-    case 'stackedbar': return radial ? 60 : 160;
-    case 'connect': return radial ? 120 : 200;
-    case 'feature': return radial ? 80 : 350;
+    case 'stackedbar': return 160;
+    case 'connect': return 200;
+    case 'feature': return 350;
     case 'gene': return radial ? 0 : Math.max(24, geneNaturalWidth(track || {}) + 2);
     case 'pie': return 30;
-    case 'groupedbar': return radial ? 80 : 200;
+    case 'groupedbar': return 200;
     case 'multiheatmap': {
       const cellW = Number(track && track.cellWidth) > 0 ? Number(track.cellWidth) : 20;
       const n = Math.max(1, ((track && track.columns) || []).length);
@@ -1590,7 +1597,7 @@ function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
     C.el('line', {
       x1: p.x, y1: p.y,
       x2: p.x + tx * tickLen * sideDir, y2: p.y + ty * tickLen * sideDir,
-      stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8), 'pointer-events': 'none'
+      stroke: col, 'stroke-width': lw, 'pointer-events': 'none'
     });
     if (o.showLabels === false) return;
     if (hasBlock && r > block.from && r < block.to) return;
@@ -1688,7 +1695,7 @@ function drawStackedBarAdvanced(track, x, w, leaves, rowOf, invert) {
     const tickStyle = trackAxisStyle(ff, fs);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
       TT.draw(null, px, trackAxisLabelY(yAxis, fs), track.percentMode ? v.toFixed(0) + '%' : Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
@@ -1743,7 +1750,7 @@ function drawBarTrackAdvanced(track, x, w, leaves, rowOf, invert) {
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
       TT.draw(null, px, trackAxisLabelY(yAxis, tickFs), Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
@@ -1810,7 +1817,7 @@ function drawGroupedBarAdvanced(track, x, w, leaves, rowOf, invert) {
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
       TT.draw(null, px, trackAxisLabelY(yAxis, tickFs), Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
@@ -2085,21 +2092,37 @@ function featureLinkCurveOf(track) {
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
 }
 // 矩形：把相邻两行同名结构域用一条带子连起来。
-// arrowed=true（该轨道画箭头）：两端取“枝干延长线（该行水平中线）与色块的交线段”，
-//   即整条条形（含箭头）的长度，带子衬在色块下面，箭头末端收窄也不会露白；
-// arrowed=false（纯矩形块）：沿用原来的做法，从上一块的下边连到下一块的上边。
-function drawFeatureLinkRect(parent, a, b, fill, opacity, curve, arrowed) {
-  let d;
-  if (arrowed) {
-    if (!(Math.abs(b.y - a.y) > 0.01)) return;
-    const cc = (b.y - a.y) * curve * 0.5;
-    d = `M ${a.l} ${a.y} C ${a.l} ${a.y + cc} ${b.l} ${b.y - cc} ${b.l} ${b.y}`
-      + ` L ${b.r} ${b.y} C ${b.r} ${b.y - cc} ${a.r} ${a.y + cc} ${a.r} ${a.y} Z`;
-  } else {
-    const cc = (b.t - a.b) * curve * 0.5;
-    d = `M ${a.l} ${a.b} C ${a.l} ${a.b + cc} ${b.l} ${b.t - cc} ${b.l} ${b.t}`
-      + ` L ${b.r} ${b.t} C ${b.r} ${b.t - cc} ${a.r} ${a.b + cc} ${a.r} ${a.b} Z`;
-  }
+// 端点沿色块真实轮廓取样：平边一侧贴整条边（上一块下边→下一块上边），
+// 箭头一侧沿三角斜边收窄到尖端，两种边界由同一条带子同时照顾。
+function featureLinkEdgeY(box, x, face) {
+  const edge = face > 0 ? box.b : box.t;
+  if (!box.arrow) return edge;
+  const tip = box.tip, base = box.base;
+  if (!(Math.abs(tip - base) > 1e-6)) return edge;
+  const inArrow = base < tip ? x > base : x < base;
+  if (!inArrow) return edge;
+  const t = Math.max(0, Math.min(1, (tip - x) / (tip - base)));
+  return box.y + (edge - box.y) * t;
+}
+function featureLinkEdgePts(box, face) {
+  const f = box.arrow
+    ? Math.max(0, Math.min(1, (box.base - box.l) / Math.max(1e-6, box.r - box.l)))
+    : 0.5;
+  return [box.l, box.l + (box.r - box.l) * f, box.r]
+    .map(x => ({ x, y: featureLinkEdgeY(box, x, face) }));
+}
+function drawFeatureLinkRect(parent, a, b, fill, opacity, curve) {
+  const faceA = b.y >= a.y ? 1 : -1;
+  const pa = featureLinkEdgePts(a, faceA);
+  const pb = featureLinkEdgePts(b, -faceA);
+  const bend = (p, q) => {
+    const cc = (q.y - p.y) * curve * 0.5;
+    return ` C ${p.x} ${p.y + cc} ${q.x} ${q.y - cc} ${q.x} ${q.y}`;
+  };
+  const d = `M ${pa[0].x} ${pa[0].y}` + bend(pa[0], pb[0])
+    + ` L ${pb[1].x} ${pb[1].y} L ${pb[2].x} ${pb[2].y}`
+    + bend(pb[2], pa[2])
+    + ` L ${pa[1].x} ${pa[1].y} L ${pa[0].x} ${pa[0].y} Z`;
   C.el('path', { d, fill, opacity, 'pointer-events': 'none' }, parent);
 }
 // 环形：沿半径范围把相邻两行同名结构域连成一段环带（不跨越开口缺口）。
@@ -2261,15 +2284,20 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
       const fill = colorOf(track, d.name, colorMap);
       const top = cy - thisBarH / 2, bot = cy + thisBarH / 2;
       const dirPx = tipX >= tailX ? 1 : -1;
+      const arrowOn = !!(track.featureArrow && thisBarH >= 1);
+      const ag = arrowOn ? featureArrowGeom(track, width, thisBarH) : null;
       let labelCx = left + width / 2, labelW = width - 2;
       if (linkOn && d.name) {
         if (!linkBoxes.has(l)) linkBoxes.set(l, new Map());
-        // 只记“该行水平中线与色块的交线段”：左/右取条形（含箭头）的真实两端，
-        // y 取行中线 —— 带子两端都落在这条中线上，与环形布局的端点语义一致。
-        linkBoxes.get(l).set(String(d.name), { l: left, r: left + width, y: cy, t: top, b: bot });
+        // base 是三角箭头的底边：平边区取块上下边，箭头区沿斜边收到尖端。
+        const baseX = ag && ag.body > 0.01 ? tipX - dirPx * ag.tri : tailX;
+        linkBoxes.get(l).set(String(d.name), {
+          l: left, r: left + width, y: cy, t: top, b: bot,
+          arrow: arrowOn, base: baseX, tip: tipX
+        });
       }
-      if (track.featureArrow && thisBarH >= 1) {
-        const g = featureArrowGeom(track, width, thisBarH);
+      if (arrowOn) {
+        const g = ag;
         let pts;
         if (g.body <= 0.01) {
           // 区间太短：矩形段不足箭头长度，整条只画三角形
@@ -2309,7 +2337,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
         if (linkSet && !linkSet.has(key)) return;
         const bb = B.get(key);
         if (!bb) return;
-        drawFeatureLinkRect(linkG, ba, bb, featureLinkFill(track, key, colorMap), linkOp, linkCurve, !!track.featureArrow);
+        drawFeatureLinkRect(linkG, ba, bb, featureLinkFill(track, key, colorMap), linkOp, linkCurve);
       });
     }
   }
@@ -2334,7 +2362,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
   ticks.forEach(v => {
     if (v < axMin - 1e-9 || v > axMax + 1e-9) return;
     const px = pos(v);
-    C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': Math.max(0.4, trackAxisWidth() * 0.8) });
+    C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
     TT.draw(null, px, trackAxisLabelY(yAxis, tfs), fmtTick(v), tickStyle, { 'text-anchor': 'middle' });
   });
 }
@@ -2389,7 +2417,7 @@ function drawCustomLegend(track, x, y) {
   const scale = tc.legendScale || 1;
   const fs = Math.max(6, Number(tsItem.fontSize) || 11) * scale;
   const titleFS = Math.max(6, Number(tsTitle.fontSize) || 12) * scale;
-  const title = (tc.legendTitleShow && track.legendTitle) ? String(track.legendTitle) : '';
+  const title = (tc.legendTitleShow && effectiveLegendTitle(track)) ? String(effectiveLegendTitle(track)) : '';
   const maxPerRow = Math.max(0, Number(tc.legendMaxPerRow) || 0);
   const items = track.legendItems || [];
   const titleStyle = TT.fromParts({ font: tsTitle.fontFamily || ff, size: titleFS, bold: tsTitle.bold, italic: tsTitle.italic, color: tsTitle.color });
@@ -2434,7 +2462,7 @@ function drawTrackLegend(track, x, y, colorMap) {
   const fs = Math.max(6, Number(tsItem.fontSize) || 11) * scale;
   const titleFS = Math.max(6, Number(tsTitle.fontSize) || 12) * scale;
   const _fallbackTitle = (track.type === 'bar' && track.barColorMode === 'column' && track.barColorColumn) ? track.barColorColumn : '';
-  const _effectiveTitle = track.legendTitle || _fallbackTitle;
+  const _effectiveTitle = track.legendTitle || _fallbackTitle || effectiveLegendTitle({ type: track.type, name: track.name });
   const title = (tc.legendTitleShow && _effectiveTitle) ? String(_effectiveTitle) : '';
   const maxPerRow = Math.max(0, Number(tc.legendMaxPerRow) || 0);
   const titleStyle = TT.fromParts({ font: tsTitle.fontFamily || ff, size: titleFS, bold: tsTitle.bold, italic: tsTitle.italic, color: tsTitle.color });
