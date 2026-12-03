@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Notes on bioinformatics tools, omics analysis and data visualization.">
+    <meta property="og:title" content="Di Shang Fei Zhu - Blog">
+    <meta property="og:description" content="Notes on bioinformatics tools, omics analysis and data visualization.">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://www.biodatatools.top/blog/home-en.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Di Shang Fei Zhu - Blog - BioDataTools</title>
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+<body>
+
+<header>
+    <div class="header-wrap">
+        <div class="header-left">
+            <img src="../images/logo.png" alt="BioDataTools Logo" class="header-logo">
+            <div class="site-title">
+                <h1 data-i18n="siteTitle">地上飞猪的博客</h1>
+                <div class="author" data-i18n="siteSub">生物信息学组学分析与数据可视化</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <a class="bilibili-link" href="https://space.bilibili.com/33053326" target="_blank" rel="noopener" data-i18n="bilibili">前往B站主页</a>
+            <a class="github-link" href="https://github.com/shueho/BioDataTools" target="_blank" rel="noopener" data-i18n="github">GitHub项目</a>
+            <a class="back-home" href="../index.html" id="backSiteLink" data-i18n="backSite">Back to BioDataTools</a>
+            <button class="lang-switch-btn" id="langSwitchBtn" type="button" data-i18n="langBtn">🌐 English</button>
+        </div>
+    </div>
+</header>
+
+<div class="main" id="mainWrap">
+
+    <div class="intro">
+        <h2 data-i18n="introTitle">生物信息学笔记</h2>
+        <p data-i18n="introDesc">工具、组学分析与可视化的实践记录；文章用 Markdown 撰写，目录自动生成。</p>
+    </div>
+
+    <div class="search-bar">
+        <input type="search" id="postSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="🔍 搜索标题、标签或摘要…">
+    </div>
+
+    <div class="home-layout">
+
+        <div class="home-main">
+            <div id="featuredWrap"></div>
+
+            <section class="home-block">
+                <div class="block-head">
+                    <h2 data-i18n="all">全部文章</h2>
+                    <span class="count" id="postCount"></span>
+                </div>
+                <div class="post-list" id="listWrap">
+                    <div class="state-box">
+                        <span class="state-emoji">📄</span>
+                        <span data-i18n="loading">正在加载文章…</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="home-side">
+            <div id="noticeWrap"></div>
+
+            <div class="side-block about-block">
+                <img src="images/avatar.png" alt="地上飞猪" class="about-avatar">
+                <h3 data-i18n="aboutName">地上飞猪</h3>
+                <p class="about-desc" data-i18n="aboutDesc">世界和平，国泰民安！</p>
+                <div class="about-links">
+                    <a href="https://space.bilibili.com/33053326" target="_blank" rel="noopener">Bilibili</a>
+                    <a href="https://github.com/shueho" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://www.zhihu.com/people/di-shang-fei-zhu" target="_blank" rel="noopener">知乎</a>
+                </div>
+            </div>
+
+            <div class="side-block">
+                <div class="side-title" data-i18n="navCategories">文章分类</div>
+                <ul class="cat-list" id="catList"></ul>
+            </div>
+
+            <div class="side-block">
+                <div class="side-title" data-i18n="navLinks">相关站点</div>
+                <ul class="link-list">
+                    <li><a href="../index-ch.html" id="siteHomeLink" target="_blank" rel="noopener">BioDataTools</a></li>
+                    <li><a href="../BioStatPlot/home-ch.html" id="sitePlotLink" target="_blank" rel="noopener">BioStatPlot</a></li>
+                    <li><a href="https://www.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">NCBI</a></li>
+                    <li><a href="https://www.ebi.ac.uk/" target="_blank" rel="noopener">EBI</a></li>
+                </ul>
+            </div>
+        </aside>
+
+    </div>
+
+</div>
+
+<div id="common-footer"></div>
+
+<script>window.BLOG_PAGE_LANG = 'en';</script>
+<script src="posts/posts.js"></script>
+<script src="posts/content.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/blog.js"></script>
+<script src="../COMMON/donate-widget.js"></script>
+</body>
+</html>
+
+

@@ -105,7 +105,12 @@
             .pd-link-column.pd-right {
                 flex: 1;
                 text-align: left;
-                white-space: nowrap;
+                white-space: normal;
+            }
+            .pd-link-column.pd-right .pd-cite-ref {
+                line-height: 1.7;
+                word-break: break-word;
+                color: #dce8f7;
             }
             .pd-link-column h4 {
                 font-size: .95rem;
@@ -258,16 +263,15 @@
                                 </span>
                             </div>
                             <div class="pd-link-column pd-right">
-                                <h4>建议引用格式（二选一）</h4>
+                                <h4>建议引用格式</h4>
                                 <ul>
-                                    <li>使用了 <a href="https://www.biodatatools.cn" target="_blank">BioDataTools（https://www.biodatatools.cn）</a> 进行XXX分析；</li>
-                                    <li>使用了 <a href="https://www.biodatatools.top" target="_blank">BioDataTools（https://www.biodatatools.top）</a> 进行XXX分析。</li>
+                                    <li class="pd-cite-ref">Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24653709" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24653709</a></li>
                                 </ul>
                             </div>
                         </div>
                         <div class="pd-footer-bottom">
                             <p>BioDataTools &copy; ${yearText} 地上飞猪</p>
-                            <p>参考文献：薛浩, 大石鸡（<em>Alectoris magna</em>）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.</p>
+                            <p>参考文献：薛浩. 大石鸡（<em>Alectoris magna</em>）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.</p>
                         </div>
                     </div>
                 </div>

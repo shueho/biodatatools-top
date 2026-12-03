@@ -20,23 +20,22 @@
 </head>
 <body>
 
-    <header>
-        <div class="header-wrap">
-            <div class="header-left">
-                <img src="../images/logo.png" alt="BioDataTools Logo" class="header-logo">
-                <div class="site-title">
-                    <h1>BioStatPlot</h1>
-                    <div class="author" id="authorText">作者：地上飞猪</div>
-                </div>
-            </div>
-            <div class="header-right">
-                <a href="https://space.bilibili.com/33053326" target="_blank" class="bilibili-link" id="bilibiliText">前往B站主页</a>
-                <a href="https://github.com/shueho/BioDataTools" target="_blank" class="github-link" id="githubText">GitHub项目</a>
-                <a href="../index-ch.html" class="back-home" id="backHomeText">← 返回 BioDataTools</a>
-                <button id="langSwitchBtn" class="lang-switch-btn">English</button>
-            </div>
-        </div>
-    </header>
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'zh',
+            title: 'BioStatPlot',
+            logo: '../images/logo.png',
+            author: '作者：地上飞猪',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            homeText: '返回 BioDataTools',
+            returnHomeUrl: '../index-ch.html',
+            langText: '🌐 English',
+            langUrl: 'home.html'
+        };
+    </script>
+    <script src="COMMON/script/plot-header.js"></script>
 
     <button class="toggle-side-btn" id="toggleSideBtn">⇆</button>
 

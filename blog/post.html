@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="地上飞猪的博客文章">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:type" content="article">
+
+    <title>文章 - 地上飞猪的博客</title>
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/blog.css">
+    <link rel="stylesheet" href="css/article.css">
+    <script>window.BLOG_PAGE_LANG = 'zh';</script>
+</head>
+<body>
+
+<div class="read-progress" id="readProgress"></div>
+
+<button class="toggle-side-btn" id="toggleSideBtn" aria-label="收起 / 展开目录">⇆</button>
+
+<header>
+    <div class="header-wrap">
+        <div class="header-left">
+            <img src="../images/logo.png" alt="BioDataTools Logo" class="header-logo">
+            <div class="site-title">
+                <h1 data-i18n="siteTitle">地上飞猪的博客</h1>
+                <div class="author" data-i18n="siteSub">生物信息学 · 组学分析 · 数据可视化</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <a class="bilibili-link" href="https://space.bilibili.com/33053326" target="_blank" rel="noopener" data-i18n="bilibili">前往B站主页</a>
+            <a class="github-link" href="https://github.com/shueho/BioDataTools" target="_blank" rel="noopener" data-i18n="github">GitHub项目</a>
+            <a class="back-home" href="home.html" id="backSiteLink" data-i18n="backBlog">返回博客首页</a>
+            <button class="lang-switch-btn" id="langSwitchBtn" type="button" data-i18n="langBtn">🌐 English</button>
+        </div>
+    </div>
+</header>
+
+<div class="main post-main" id="mainWrap">
+
+    <nav class="side-nav" id="sideNav">
+        <h4 data-i18n="toc">目录</h4>
+        <div class="nav-scroll">
+            <ul class="toc-list" id="tocList"></ul>
+            <div class="toc-empty" id="tocEmpty" data-i18n="tocEmpty">本文暂无小节</div>
+        </div>
+    </nav>
+
+    <details class="toc-mobile" id="tocMobile">
+        <summary data-i18n="toc">目录</summary>
+        <ul class="toc-list" id="tocListMobile"></ul>
+    </details>
+
+    <article class="article-card">
+        <div class="article-top">
+            <span class="article-chip" id="articleChip"></span>
+            <a class="article-back" href="home.html" id="backBlogTop" data-i18n="backBlog">返回博客首页</a>
+        </div>
+
+        <h1 class="article-title" id="articleTitle">正在加载…</h1>
+        <div class="article-meta" id="articleMeta"></div>
+        <div class="article-tags" id="articleTags"></div>
+
+        <div class="md-content" id="articleBody"></div>
+
+        <div class="article-foot" id="articleFoot"></div>
+
+        <div class="article-actions">
+            <a href="home.html" id="backBlogBottom" data-i18n="backBlog">返回博客首页</a>
+        </div>
+    </article>
+
+</div>
+
+<div id="common-footer"></div>
+<div class="lightbox" id="lightbox"><img src="" alt=""></div>
+
+<script src="posts/posts.js"></script>
+<script src="posts/content.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/post.js"></script>
+<script src="../COMMON/donate-widget.js"></script>
+</body>
+</html>

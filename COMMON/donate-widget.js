@@ -16,6 +16,14 @@
 
     function detectLang() {
         if (CFG.lang === 'zh' || CFG.lang === 'en') return CFG.lang;
+        try {
+            var q = new URLSearchParams(window.location.search).get('lang');
+            if (q === 'zh' || q === 'en') return q;
+        } catch (e) { /* ignore */ }
+        // blog 等页面会显式声明自己的语言
+        if (window.BLOG_PAGE_LANG === 'zh' || window.BLOG_PAGE_LANG === 'en') {
+            return window.BLOG_PAGE_LANG;
+        }
         var path = window.location.pathname || '';
         if (/\/ch(\/|$)/i.test(path)) return 'zh';
         if (/-ch(?:[-._/]|$)/i.test(path)) return 'zh';
@@ -31,14 +39,11 @@
             dialogLabel: '赞赏支持',
             imgAlt: '赞赏二维码',
             paras: [
-                '本项目网页源码开源，平台全部工具免费开放使用。',
-                '如有需要可以引用本站：' +
-                    '<a href="https://www.biodatatools.cn" target="_blank" rel="noopener noreferrer">https://www.biodatatools.cn</a>' +
-                    ' / ' +
-                    '<a href="https://www.biodatatools.top" target="_blank" rel="noopener noreferrer">https://www.biodatatools.top</a>' +
-                    '。',
-                '同时期待您助力项目发展：'
+                'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请点击【获取帮助】按钮。'
             ],
+            citeLabel: '若本工具对您的研究有所帮助，欢迎引用（<strong>点击复制</strong>）：',
+            citeText: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
+            supportLabel: '期待您助力平台的持续维护：',
             helpButton: '获取帮助',
             helpTitle: '获取帮助',
             helpDialogLabel: '获取帮助',
@@ -55,14 +60,11 @@
             dialogLabel: 'Support this project',
             imgAlt: 'Donation QR code',
             paras: [
-                'This project\'s source code is open-source, and all tools on this platform are free to use.',
-                'If needed, please cite this site:' +
-                    '<a href="https://www.biodatatools.cn" target="_blank" rel="noopener noreferrer">https://www.biodatatools.cn</a>' +
-                    ' / ' +
-                    '<a href="https://www.biodatatools.top" target="_blank" rel="noopener noreferrer">https://www.biodatatools.top</a>' +
-                    '.',
-                'Your support helps the project keep growing:'
+                'BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source. To cite the tools, click the "Get Help" button.'
             ],
+            citeLabel: 'If these tools have contributed to your research, please cite them as follows (<strong>click to copy</strong>):',
+            citeText: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
+            supportLabel: 'Your support helps us maintain this platform:',
             helpButton: 'Get Help',
             helpTitle: 'Get Help',
             helpDialogLabel: 'Get help',
@@ -244,6 +246,30 @@
         text-decoration: underline;
     }
 
+    /* 引用块：独立成行，可点击复制 */
+    .bdt-cite {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0 0 12px;
+        padding: 9px 11px 8px;
+        background: #f5f8fc;
+        border: 1px dashed #b8d4f0;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: #1f4068;
+        text-align: left;
+        word-break: break-word;
+        cursor: pointer;
+        transition: background .2s, border-color .2s;
+    }
+    .bdt-cite:hover {
+        background: #eaf2fb;
+        border-color: #4773AA;
+    }
+
     .bdt-donate-img {
         display: block;
         width: 100%;
@@ -301,10 +327,48 @@
             .replace(/'/g, '&#39;');
     }
 
+    function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            try {
+                var ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) { resolve(); } else { reject(new Error('copy failed')); }
+            } catch (err) {
+                document.body.removeChild(ta);
+                reject(err);
+            }
+        });
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).catch(function () {
+                return legacyCopy(text);
+            });
+        }
+        return legacyCopy(text);
+    }
+
     function buildTextHtml(paras) {
         return '<div class="bdt-donate-text">' +
             paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
             '</div>';
+    }
+
+    function buildCiteHtml() {
+        return '<div class="bdt-donate-text"><p class="bdt-cite-label">' + T.citeLabel + '</p></div>' +
+            '<button type="button" class="bdt-cite" data-cite="' + escapeAttr(T.citeText) + '">' +
+                '<span class="bdt-cite-text">' + escapeAttr(T.citeText) + '</span>' +
+            '</button>';
     }
 
     function createWidget() {
@@ -317,12 +381,14 @@
                 '<button type="button" class="bdt-donate-close" aria-label="' + escapeAttr(T.closeLabel) + '">&times;</button>' +
                 '<div class="bdt-donate-title">' + T.title + '</div>' +
                 buildTextHtml(T.paras) +
+                '<div class="bdt-donate-text"><p>' + T.supportLabel + '</p></div>' +
                 '<img class="bdt-donate-img" src="' + escapeAttr(CFG.image) + '" alt="' + escapeAttr(T.imgAlt) + '" loading="lazy">' +
             '</div>' +
             '<div class="bdt-donate-panel bdt-donate-panel--help" role="dialog" aria-label="' + escapeAttr(T.helpDialogLabel) + '">' +
                 '<button type="button" class="bdt-donate-close" aria-label="' + escapeAttr(T.closeLabel) + '">&times;</button>' +
                 '<div class="bdt-donate-title">' + T.helpTitle + '</div>' +
                 buildTextHtml(T.helpParas) +
+                buildCiteHtml() +
                 '<img class="bdt-donate-img" src="' + escapeAttr(CFG.helpImage) + '" alt="' + escapeAttr(T.helpImgAlt) + '" loading="lazy">' +
             '</div>' +
             '<button type="button" class="bdt-donate-btn bdt-donate-btn--donate" aria-expanded="false" aria-label="' + escapeAttr(T.button) + '">' +
@@ -385,6 +451,14 @@
                 closeAll();
             });
         });
+
+        var citeBlock = wrap.querySelector('.bdt-cite');
+        if (citeBlock) {
+            citeBlock.addEventListener('click', function (e) {
+                e.stopPropagation();
+                copyText(citeBlock.getAttribute('data-cite') || '');
+            });
+        }
 
         wrap.querySelectorAll('.bdt-donate-panel').forEach(function (panel) {
             panel.addEventListener('click', function (e) {

@@ -20,23 +20,22 @@
 </head>
 <body>
 
-    <header>
-        <div class="header-wrap">
-            <div class="header-left">
-                <img src="../images/logo.png" alt="BioDataTools Logo" class="header-logo">
-                <div class="site-title">
-                    <h1>BioStatPlot</h1>
-                    <div class="author" id="authorText">Author: Di Shang Fei Zhu (Hao Xue)</div>
-                </div>
-            </div>
-            <div class="header-right">
-                <a href="https://space.bilibili.com/33053326" target="_blank" class="bilibili-link" id="bilibiliText">Bilibili Channel</a>
-                <a href="https://github.com/shueho/BioDataTools" target="_blank" class="github-link" id="githubText">GitHub</a>
-                <a href="../index.html" class="back-home" id="backHomeText">← Back to BioDataTools</a>
-                <button id="langSwitchBtn" class="lang-switch-btn">中文</button>
-            </div>
-        </div>
-    </header>
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'en',
+            title: 'BioStatPlot',
+            logo: '../images/logo.png',
+            author: 'Author: Di Shang Fei Zhu (Hao Xue)',
+            bilibiliText: 'Bilibili Channel',
+            githubText: 'GitHub',
+            homeText: 'Back to BioDataTools',
+            returnHomeUrl: '../index.html',
+            langText: '🌐 中文',
+            langUrl: 'home-ch.html'
+        };
+    </script>
+    <script src="COMMON/script/plot-header.js"></script>
 
     <button class="toggle-side-btn" id="toggleSideBtn">⇆</button>
 

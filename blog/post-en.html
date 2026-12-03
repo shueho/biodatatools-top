@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redirecting… - Di Shang Fei Zhu · Blog</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="post.html">
+<script>
+    (function () {
+        var p = new URLSearchParams(location.search);
+        var target = 'post.html';
+        if (p.get('p')) target += '?p=' + encodeURIComponent(p.get('p'));
+        target += (target.indexOf('?') === -1 ? '?' : '&') + 'lang=en';
+        location.replace(target);
+    })();
+</script>
+</head>
+<body>
+<p>Moved to <a href="post.html">post.html</a>.</p>
+</body>
+</html>

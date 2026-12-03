@@ -136,10 +136,15 @@
                 .link-column.right-col {
                     flex: 1;
                     text-align: left;
-                    white-space: nowrap;
+                    white-space: normal;
                 }
                 .link-column.right-col ul li {
-                    white-space: nowrap;
+                    white-space: normal;
+                }
+                .link-column.right-col .cite-ref {
+                    line-height: 1.7;
+                    word-break: break-word;
+                    color: #dce8f7;
                 }
 
                 .link-column h4 {
@@ -336,17 +341,16 @@
                             </div>
 
                             <div class="link-column right-col">
-                                <h4>Suggested Citation (Choose one)</h4>
+                                <h4>Suggested Citation</h4>
                                 <ul>
-                                    <li>Used <a href="https://www.biodatatools.cn" target="_blank">BioDataTools (https://www.biodatatools.cn)</a> for XXX analysis;</li>
-                                    <li>Used <a href="https://www.biodatatools.top" target="_blank">BioDataTools (https://www.biodatatools.top)</a> for XXX analysis.</li>
+                                    <li class="cite-ref">Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24653709" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24653709</a></li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="footer-bottom">
                             <p>BioDataTools &copy; ${yearText} Di Shang Fei Zhu (Hao Xue)</p>
-                            <p>Reference: Xue H. <em>Genome structure and comparative genomic analysis of the Przewalski's partridge (Alectoris magna)</em> [D]. Yantai University, 2024.</p>
+                            <p>Reference: Xue, H. <em>Genome structure and comparative genomic analysis of the Przewalski's partridge (Alectoris magna)</em> [D]. Yantai: Yantai University, 2024.</p>
                         </div>
                     </div>
                 </div>

@@ -2,6 +2,8 @@
     'use strict';
 
     const DEFAULT_CFG = {
+        title: 'BioDataTools',
+        logo: '../../images/logo.png',
         author: '作者：地上飞猪',
         bilibiliUrl: 'https://space.bilibili.com/33053326',
         bilibiliText: '前往B站主页',
@@ -20,10 +22,16 @@
         langText: '🌐 中文'
     };
 
+    // 首页不在 /ch/ /en/ 目录下，靠 headerConfig.lang 指定语言
+    function isEnglishPage() {
+        if (window.headerConfig && (window.headerConfig.lang === 'en' || window.headerConfig.lang === 'zh')) {
+            return window.headerConfig.lang === 'en';
+        }
+        return window.location.pathname.includes('/en/');
+    }
+
     function getConfig() {
-        const path = window.location.pathname;
-        const isEnglish = path.includes('/en/');
-        let cfg = isEnglish
+        let cfg = isEnglishPage()
             ? Object.assign({}, DEFAULT_CFG, EN_CFG)
             : Object.assign({}, DEFAULT_CFG);
         if (window.headerConfig) Object.assign(cfg, window.headerConfig);
@@ -38,8 +46,8 @@
 
     function inject() {
         const cfg = getConfig();
-        const isEnglish = window.location.pathname.includes('/en/');
-        const langUrl = getLangUrl();
+        const isEnglish = isEnglishPage();
+        const langUrl = cfg.langUrl || getLangUrl();
         const langBtnText = isEnglish ? cfg.langText : '🌐 English';
 
         const html = `
@@ -136,9 +144,9 @@
         <header class="pd-header">
             <div class="pd-header-wrap">
                 <div class="pd-header-left">
-                    <img src="../../images/logo.png" alt="BioDataTools Logo" class="pd-header-logo">
+                    <img src="${cfg.logo}" alt="BioDataTools Logo" class="pd-header-logo">
                     <div class="pd-header-title">
-                        <h1>BioDataTools</h1>
+                        <h1>${cfg.title}</h1>
                         <div class="pd-author">${cfg.author}</div>
                     </div>
                 </div>

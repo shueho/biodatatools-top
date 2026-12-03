@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Blog - 地上飞猪个人博客">
-    <meta property="og:title" content="Blog - BioDataTools">
-    <meta property="og:description" content="地上飞猪个人博客，发布生物信息学分析方法。">
+    <meta name="description" content="地上飞猪的博客 —— 生物信息学工具、组学分析与数据可视化笔记。">
+    <meta property="og:title" content="地上飞猪的博客 - BioDataTools">
+    <meta property="og:description" content="生物信息学工具、组学分析与数据可视化笔记。">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -14,191 +14,104 @@
     <meta property="og:site_name" content="BioDataTools">
     <meta name="twitter:card" content="summary_large_image">
 
-    <title>Blog - BioDataTools</title>
+    <title>地上飞猪的博客 - BioDataTools</title>
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="css/blog.css">
-
 </head>
 <body>
 
 <header>
-        <div class="header-wrap">
-            <div class="header-left">
-                <img src="../images/logo.png" alt="BioDataTools Logo" class="header-logo">
-                <div class="site-title">
-                    <h1>BioStatPlot</h1>
-                    <div class="author" id="authorText">作者：地上飞猪</div>
-                </div>
-            </div>
-            <div class="header-right">
-                <a href="https://space.bilibili.com/33053326" target="_blank" class="bilibili-link" id="bilibiliText">前往B站主页</a>
-                <a href="https://github.com/shueho/BioDataTools" target="_blank" class="github-link" id="githubText">GitHub项目</a>
-                <a href="../index-ch.html" class="back-home" id="backHomeText">返回BioDataTools</a>
+    <div class="header-wrap">
+        <div class="header-left">
+            <img src="../images/logo.png" alt="BioDataTools Logo" class="header-logo">
+            <div class="site-title">
+                <h1 data-i18n="siteTitle">地上飞猪的博客</h1>
+                <div class="author" data-i18n="siteSub">生物信息学、组学分析与数据可视化</div>
             </div>
         </div>
-    </header>
-
-    <div class="main">
-        <div class="page-intro">
-            <h2>地上飞猪个人博客</h2>
-            <p>分享生物信息学工具使用技巧</p>
-        </div>
-
-        <div class="blog-container">
-            <div class="article-wrap">
-                <div class="article-header">博客文章</div>
-                <div class="article-list" id="articleList">正在加载文章...</div>
-            </div>
-
-            <div class="sidebar">
-                <!-- 关于博主 -->
-                <div class="sidebar-card author-info">
-                    <div class="sidebar-title">关于博主</div>
-                    <img src="images/avatar.png" alt="博主头像" class="author-avatar">
-                    <h3>地上飞猪</h3>
-                    <p class="author-desc">世界和平，国泰民安！</p>
-                </div>
-
-                <div class="sidebar-card">
-                    <div class="sidebar-title">最新公告</div>
-                    <div id="noticeBoard">正在加载公告...</div>
-                </div>
-
-                <!-- 文章分类 -->
-                <div class="sidebar-card">
-                    <div class="sidebar-title">文章分类</div>
-                    <div class="categoryNav" id="categoryNav"></div>
-                </div>
-
-                <!-- 友情链接 -->
-                <div class="sidebar-card">
-                    <div class="sidebar-title">常用链接</div>
-                    <div class="friend-link">
-                        <a href="https://www.ncbi.nlm.nih.gov/" target="_blank">NCBI</a>
-                        <a href="https://www.ebi.ac.uk/" target="_blank">EBI</a>
-                        <a href="https://bioinformatics.tools/" target="_blank">Bioinformatics Tools</a>
-                        <a href="https://www.r-project.org/" target="_blank">R语言官网</a>
-                    </div>
-                </div>
-            </div>
+        <div class="header-right">
+            <a class="bilibili-link" href="https://space.bilibili.com/33053326" target="_blank" rel="noopener" data-i18n="bilibili">前往B站主页</a>
+            <a class="github-link" href="https://github.com/shueho/BioDataTools" target="_blank" rel="noopener" data-i18n="github">GitHub项目</a>
+            <a class="back-home" href="../index-ch.html" id="backSiteLink" data-i18n="backSite">返回BioDataTools</a>
+            <button class="lang-switch-btn" id="langSwitchBtn" type="button" data-i18n="langBtn">🌐 English</button>
         </div>
     </div>
+</header>
 
-    <!-- 公共页脚占位符 -->
-    <div id="common-footer"></div>
+<div class="main" id="mainWrap">
 
-    <!-- 自定义页眉配置（覆盖默认值） -->
-    <script>
-        window.headerConfig = {
-            author: '地上飞猪个人博客',
-            bilibiliUrl: 'https://space.bilibili.com/33053326',
-            bilibiliText: '前往B站主页',
-            githubUrl: 'https://github.com/shueho/BioDataTools',
-            githubText: 'GitHub项目',
-            returnHomeUrl: 'https://biodatatools.top/'
-        };
-    </script>
+    <div class="intro">
+        <h2 data-i18n="introTitle">生物信息学笔记</h2>
+        <p data-i18n="introDesc">工具、组学分析与可视化的实践记录。</p>
+    </div>
 
-    <!-- 引入公共组件（页眉、页脚、工具函数） -->
-    <script src="../COMMON/utils.js"></script>
-    <script src="../COMMON/footer.js"></script>
+    <div class="search-bar">
+        <input type="search" id="postSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="🔍 搜索标题、标签或摘要…">
+    </div>
 
-    <!-- 博客业务逻辑 -->
-    <script>
-        async function loadArticleList() {
-    try {
-        const res = await fetch('https://www.biodatatools.top/blog/list.txt');
-        if (!res.ok) throw new Error('文件请求失败');
-        const raw = await res.text();
-        const lines = raw.split(/\r?\n/)
-            .map(s => s.trim())
-            .filter(s => s !== '' && !s.startsWith('#'));
+    <div class="home-layout">
 
-        const categoryMap = new Map();
-        lines.forEach(line => {
-            const cols = line.split('\t');
-            const category = cols[0] || '';
-            const title = cols[1] || '';
-            let path = cols[2] || '';
-            let cover = cols[3] || '';
-            const desc = cols[4] || '暂无简介';
+        <div class="home-main">
+            <div id="featuredWrap"></div>
 
-            if (!category || !title) return;
-            
-            // 处理文章链接：如果是 http:// 或 https:// 开头，则为外部链接
-            let isExternalLink = false;
-            if (path.startsWith('http://') || path.startsWith('https://')) {
-                isExternalLink = true;
-            } else {
-                // 本地链接，加上 ./document/ 前缀
-                path = `./document/${path}`;
-            }
-            
-            // 处理封面图：如果是 http:// 或 https:// 开头，直接使用；否则加上 images/ 前缀
-            let coverUrl = cover;
-            if (!(cover.startsWith('http://') || cover.startsWith('https://'))) {
-                coverUrl = `images/${cover}`;
-            }
-            
-            if (!categoryMap.has(category)) {
-                categoryMap.set(category, []);
-            }
-            categoryMap.get(category).push({ title, path, isExternalLink, cover: coverUrl, desc });
-        });
-
-        const catNav = document.getElementById('categoryNav');
-        catNav.innerHTML = '';
-        categoryMap.forEach((_, name) => {
-            const a = document.createElement('a');
-            a.href = `#${name}`;
-            a.textContent = name;
-            catNav.appendChild(a);
-        });
-
-        const artList = document.getElementById('articleList');
-        artList.innerHTML = '';
-        categoryMap.forEach((articles, catName) => {
-            const h3 = document.createElement('h3');
-            h3.className = 'category-title';
-            h3.id = catName;
-            h3.textContent = catName;
-            artList.appendChild(h3);
-
-            articles.forEach(art => {
-                const card = document.createElement('div');
-                card.className = 'article-card';
-                const linkTarget = art.isExternalLink ? 'target="_blank" rel="noopener noreferrer"' : '';
-                card.innerHTML = `
-                    <img src="${art.cover}" alt="${art.title}" class="article-cover" onerror="this.style.display='none'">
-                    <div class="article-info">
-                        <a href="${art.path}" class="article-title" ${linkTarget}>${art.title}</a>
-                        <p class="article-desc">${art.desc}</p>
+            <section class="home-block">
+                <div class="block-head">
+                    <h2 data-i18n="all">全部文章</h2>
+                    <span class="count" id="postCount"></span>
+                </div>
+                <div class="post-list" id="listWrap">
+                    <div class="state-box">
+                        <span class="state-emoji">📄</span>
+                        <span data-i18n="loading">正在加载文章…</span>
                     </div>
-                `;
-                artList.appendChild(card);
-            });
-        });
-    } catch (e) {
-        document.getElementById('articleList').innerHTML = '<p style="color:red;text-align:center;padding:2rem;">文章加载异常</p>';
-        console.error('文章加载错误：', e);
-    }
-}
+                </div>
+            </section>
+        </div>
 
-        async function loadNotice() {
-            try {
-                const res = await fetch('https://www.biodatatools.top/blog/notice.txt');
-                const text = await res.text();
-                document.getElementById('noticeBoard').innerHTML = `<p class="author-desc">${text.replace(/\n/g, '<br>')}</p>`;
-            } catch (e) {
-                document.getElementById('noticeBoard').innerHTML = '<p class="author-desc">公告加载异常</p>';
-                console.error('公告加载错误：', e);
-            }
-        }
+        <aside class="home-side">
+            <div id="noticeWrap"></div>
 
-        window.addEventListener('load', function(){
-            loadArticleList();
-            loadNotice();
-        });
-    </script>
+            <div class="side-block about-block">
+                <img src="images/avatar.png" alt="地上飞猪" class="about-avatar">
+                <h3 data-i18n="aboutName">地上飞猪</h3>
+                <p class="about-desc" data-i18n="aboutDesc">世界和平，国泰民安！</p>
+                <div class="about-links">
+                    <a href="https://space.bilibili.com/33053326" target="_blank" rel="noopener">Bilibili</a>
+                    <a href="https://github.com/shueho" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://www.zhihu.com/people/di-shang-fei-zhu" target="_blank" rel="noopener">知乎</a>
+                </div>
+            </div>
+
+            <div class="side-block">
+                <div class="side-title" data-i18n="navCategories">文章分类</div>
+                <ul class="cat-list" id="catList"></ul>
+            </div>
+
+            <div class="side-block">
+                <div class="side-title" data-i18n="navLinks">相关站点</div>
+                <ul class="link-list">
+                    <li><a href="../index-ch.html" id="siteHomeLink" target="_blank" rel="noopener">BioDataTools</a></li>
+                    <li><a href="../BioStatPlot/home-ch.html" id="sitePlotLink" target="_blank" rel="noopener">BioStatPlot</a></li>
+                    <li><a href="https://www.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">NCBI</a></li>
+                    <li><a href="https://www.ebi.ac.uk/" target="_blank" rel="noopener">EBI</a></li>
+                </ul>
+            </div>
+        </aside>
+
+    </div>
+
+</div>
+
+<div id="common-footer"></div>
+
+<script>window.BLOG_PAGE_LANG = 'zh';</script>
+<script src="posts/posts.js"></script>
+<script src="posts/content.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/blog.js"></script>
+<script src="../COMMON/donate-widget.js"></script>
 </body>
 </html>
+
+
