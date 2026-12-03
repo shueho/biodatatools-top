@@ -161,6 +161,7 @@
         }
 
         let rawFasta = "";
+        let parseError = "";
         let geneList = [];
         let geneSeqMap = new Map();
         let currentCodonTable = {};
@@ -232,18 +233,29 @@
             }
             const lines = txt.split(/\r?\n/).filter(line => line.trim());
             const temp = {};
-            let ok = true;
+            const badLines = [];
+            const dupCodons = [];
             for(const line of lines){
                 const p = line.trim().split(/\s+/);
-                if(p.length < 2){ ok=false; break; }
-                temp[p[0].toUpperCase()] = p[1];
+                const codon = (p[0] || "").toUpperCase().replace(/T/g,"U");
+                const aa = (p[1] || "").trim();
+                if(p.length < 2 || !/^[ACGU]{3}$/.test(codon) || !aa){
+                    badLines.push(line.trim());
+                    continue;
+                }
+                if(temp.hasOwnProperty(codon) && !dupCodons.includes(codon)) dupCodons.push(codon);
+                temp[codon] = aa;
             }
-            if(!ok){
-                customTip.innerHTML = '<span class="error">格式错误</span>';
+            if(badLines.length){
+                customTip.innerHTML = `<span class="error">格式错误：${badLines.length} 行不是「三碱基密码子 + 氨基酸」，例如「${badLines[0]}」</span>`;
+                return;
+            }
+            if(dupCodons.length){
+                customTip.innerHTML = `<span class="error">密码子重复：${dupCodons.join("、")}</span>`;
                 return;
             }
             currentCodonTable = temp;
-            customTip.innerHTML = '<span class="success">加载成功</span>';
+            customTip.innerHTML = `<span class="success">加载成功：${Object.keys(temp).length} 个密码子</span>`;
             tableViewTip.innerHTML = '<span class="success">当前：自定义密码子表</span>';
             renderCodonPreview(currentCodonTable);
         };
@@ -262,32 +274,51 @@
                 msgTip.innerHTML = `<span class="success">已读取：${file.name}</span>`;
                 window.showToast(`✅ 文件 ${file.name} 加载成功`);
                 parseFasta(rawFasta);
+                if(parseError){
+                    msgTip.innerHTML = `<span class="error">❌ ${parseError}</span>`;
+                    resultBox.innerHTML = `<span class="error">❌ ${parseError}</span>`;
+                }
             };
             reader.readAsText(file);
         });
 
+        // 序列标准化：不删除任何字符，非法字符一律占位为 N，保证长度守恒（读框不偏移）
+        function normalizeSeq(raw){
+            return raw.toUpperCase()
+                      .replace(/U/g, "T")                    // 先把 RNA 统一成 DNA，避免 U 被当成非法字符删掉
+                      .replace(/[^ACGTRYSWKMBDHVN]/g, "N")   // 简并碱基保留，空格/数字/间隙/终止符 → N 占位
+                      .replace(/T/g, "U");
+        }
+
         function parseFasta(str){
             geneList = [];
             geneSeqMap.clear();
+            parseError = "";
             const lines = str.split(/\r?\n/).filter(line=>line.trim());
             let name = "", seq = "";
+            const dupNames = [];
+            const addGene = (n, s) => {
+                if(geneSeqMap.has(n)){
+                    if(!dupNames.includes(n)) dupNames.push(n);
+                    return;
+                }
+                geneList.push(n);
+                geneSeqMap.set(n, normalizeSeq(s));
+            };
             for(const line of lines){
                 if(line.startsWith(">")){
-                    if(name && seq){
-                        const rna = seq.toUpperCase().replace(/[^ATGC]/g,"").replace(/T/g,"U");
-                        geneList.push(name);
-                        geneSeqMap.set(name, rna);
-                    }
+                    if(name && seq) addGene(name, seq);
                     name = line.replace(/^>\s*/,"").trim().split(/\s+/)[0];
                     seq = "";
                 }else{
                     seq += line;
                 }
             }
-            if(name && seq){
-                const rna = seq.toUpperCase().replace(/[^ATGC]/g,"").replace(/T/g,"U");
-                geneList.push(name);
-                geneSeqMap.set(name, rna);
+            if(name && seq) addGene(name, seq);
+            if(dupNames.length){
+                parseError = `序列标识重名：${dupNames.join("、")}。请修改 FASTA 标题后重试（第一个空格前的内容作为基因名称）`;
+                geneList = [];
+                geneSeqMap.clear();
             }
             resetResult();
         }
@@ -297,14 +328,16 @@
             const allCodonList = Object.keys(currentCodonTable);
             allCodonList.forEach(c => count[c] = 0);
 
+            let skipped = 0;
             const fullLen = Math.floor(rnaSeq.length / 3) * 3;
             for(let i=0; i<fullLen; i+=3){
                 const codon = rnaSeq.substr(i,3);
+                if(!/^[ACGU]{3}$/.test(codon)){ skipped++; continue; }  // 含简并碱基：整码跳过，读框不移动
                 if(count.hasOwnProperty(codon)){
                     count[codon]++;
                 }
             }
-            return count;
+            return {count, skipped, tail: rnaSeq.length - fullLen, len: rnaSeq.length};
         }
 
         function calcRSCU(targetGene){
@@ -312,14 +345,21 @@
             const allCodon = Object.keys(currentCodonTable);
             allCodon.forEach(c=>totalCount[c] = 0);
 
+            let skippedTotal = 0, tailTotal = 0, lenTotal = 0;
             if(targetGene === "Total"){
                 for(const g of geneList){
-                    const cnt = getCodonCount(geneSeqMap.get(g));
-                    allCodon.forEach(c=> totalCount[c] += cnt[c]||0);
+                    const r = getCodonCount(geneSeqMap.get(g));
+                    skippedTotal += r.skipped;
+                    tailTotal += r.tail;
+                    lenTotal += r.len;
+                    allCodon.forEach(c=> totalCount[c] += r.count[c]||0);
                 }
             }else{
-                const cnt = getCodonCount(geneSeqMap.get(targetGene));
-                allCodon.forEach(c=> totalCount[c] = cnt[c]||0);
+                const r = getCodonCount(geneSeqMap.get(targetGene));
+                skippedTotal = r.skipped;
+                tailTotal = r.tail;
+                lenTotal = r.len;
+                allCodon.forEach(c=> totalCount[c] = r.count[c]||0);
             }
 
             const aaGroup = {};
@@ -370,7 +410,17 @@
                     rscu: rscu.toFixed(4)
                 });
             }
-            html += `</table></div>`;
+            html += `</table>`;
+            if(skippedTotal > 0){
+                html += `<div class="tip-text warn">⚠ 含简并碱基（N/R/Y/S/W/K/M/B/D/H/V）的密码子 ${skippedTotal} 个已整码跳过，读框未受影响</div>`;
+            }
+            if(tailTotal > 0){
+                const tailMsg = (targetGene === "Total")
+                    ? `部分序列长度不是 3 的倍数，各序列末尾共 ${tailTotal} 个碱基未参与计算`
+                    : `序列长度 ${lenTotal} 不是 3 的倍数，末尾 ${tailTotal} 个碱基未参与计算`;
+                html += `<div class="tip-text warn">⚠ ${tailMsg}</div>`;
+            }
+            html += `</div>`;
             return {html, data};
         }
 
@@ -400,6 +450,12 @@
                 return;
             }
             parseFasta(rawFasta);
+            if(parseError){
+                msgTip.innerHTML = `<span class="error">❌ ${parseError}</span>`;
+                resultBox.innerHTML = `<span class="error">❌ ${parseError}</span>`;
+                return;
+            }
+            if(msgTip.querySelector(".error")) msgTip.innerHTML = "";
             if(geneList.length === 0){
                 resultBox.innerHTML = '<span class="error">❌ 未解析到有效基因</span>';
                 return;
