@@ -1997,6 +1997,7 @@ function syncRangesControls(container) {
     el.addEventListener(evt, handler);
   };
   setVal('#rangeCoverSelect', R.rangeCover || 'label');
+  setVal('#rangeLabelFitSelect', R.rangeLabelFit || 'uniform');
   setChk('#rangeColorBranchesChk', !!R.rangeColorBranches);
   setChk('#rangeColorLabelsChk', !!R.rangeColorLabels);
   setVal('#rpBorder', R.rangeBorder);
@@ -2038,6 +2039,7 @@ function syncRangesControls(container) {
   bindOnce(container.querySelector('#rangeLabelTrackOpacity'), 'input', e => { R.rangeLabelTrackOpacity = Math.max(0, Math.min(1, Number(e.target.value))); global.TreeRenderer.draw(); });
   bindOnce(container.querySelector('#rangeLabelTrackTextOrientation'), 'change', e => { R.rangeLabelTrackTextOrientation = e.target.value; global.TreeRenderer.draw(); });
   bindOnce(container.querySelector('#rangeShowLabelsSelect'), 'change', e => { R.rangeShowLabels = e.target.checked; global.TreeRenderer.draw(); });
+  bindOnce(container.querySelector('#rangeLabelFitSelect'), 'change', e => { R.rangeLabelFit = e.target.value; global.TreeRenderer.draw(); });
   bindOnce(container.querySelector('#rangeColorBranchesChk'), 'change', e => { R.rangeColorBranches = e.target.checked; global.TreeRenderer.draw(); });
   bindOnce(container.querySelector('#rangeColorLabelsChk'), 'change', e => { R.rangeColorLabels = e.target.checked; global.TreeRenderer.draw(); });
 }
@@ -2153,9 +2155,15 @@ function renderDatasetsPanel(container) {
           <select id="rangeCoverSelect">
             <option value="label">${I.t('rangeCoverOptLabel')}</option>
             <option value="clade">${I.t('rangeCoverOptClade')}</option>
-            <option value="full">${I.t('rangeCoverOptFull')}</option>
-            <option value="none">${I.t('rangeCoverOptNone')}</option>
+            <option value="root">${I.t('rangeCoverOptRoot')}</option>
+            <option value="axis">${I.t('rangeCoverOptAxis')}</option>
             <option value="off">${I.t('rangeCoverOptOff')}</option>
+          </select></div>
+        <div class="param-item"><label>${I.t('rangeLabelFitLabel')}</label>
+          <select id="rangeLabelFitSelect">
+            <option value="uniform">${I.t('rangeLabelFitUniform')}</option>
+            <option value="perGroup">${I.t('rangeLabelFitPerGroup')}</option>
+            <option value="perLeaf">${I.t('rangeLabelFitPerLeaf')}</option>
           </select></div>
         <div class="param-item"><label class="mini-check"><input type="checkbox" id="rangeColorBranchesChk"> ${I.t('rangeColorBranches')}</label></div>
         <div class="param-item"><label class="mini-check"><input type="checkbox" id="rangeColorLabelsChk"> ${I.t('rangeColorLabels')}</label></div>

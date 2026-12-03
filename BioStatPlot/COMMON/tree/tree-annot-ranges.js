@@ -58,6 +58,8 @@ let rangeSeq = 0;
 // 分组色带图例的手动位置（与轨道图例同样可拖动/双击单独移动，可随快照保存）
 let rangeLegendX = null, rangeLegendY = null, rangeLegendCol = null;
 let rangeCover = "label";
+// 标签模式下的色条宽度：uniform=全组对齐到最长标签，perGroup=按各组最长标签
+let rangeLabelFit = "uniform";
 let rangeColorBranches = false;
 let rangeColorLabels = false;
 let rangeBorder = 0;
@@ -123,24 +125,28 @@ function rectangularRangeSegments(leaves, ranges, fallbackHeight) {
     if (!owner) { current = null; return; }
     const row = bounds.get(leaf);
     if (!current || current.id !== owner.rangeId) {
-      current = { id: owner.rangeId, node: owner, leaves: [], x0: owner.x, top: row.top, bottom: row.bottom };
+      current = { id: owner.rangeId, node: owner, leaves: [], x0: owner.x, top: row.top, bottom: row.bottom, leafRows: new Map() };
       segments.push(current);
     }
     current.leaves.push(leaf);
+    current.leafRows.set(leaf.id, row);
     current.x0 = Math.min(current.x0, owner.x);
     current.bottom = row.bottom;
   });
   return segments;
 }
 
-function rangePaint(range, key, radial, inner, outer, invert) {
+// dir：矩形色带的渐变方向。'root' = 由根（固定端）向标签渐显，'label' = 由标签向根渐显。
+// 反转时树根在右、标签在左，原来写死的 x1/x2 会让渐变方向整体反过来，所以改成按方向生成。
+function rangePaint(range, key, radial, inner, outer, invert, dir) {
   inner = inner || 0; outer = outer || 1;
   if (!C.state.rangeGradient) return range.color;
   const id = `range-gradient-${range.id}-${key}${invert ? '-inv' : ''}`;
   const defs = C.getSvg().querySelector("defs") || C.el("defs");
+  const leftToRight = dir === 'label' ? invert : !invert;
   const gradient = radial
     ? C.el("radialGradient", { id, gradientUnits: "userSpaceOnUse", cx: 470, cy: 380, r: outer }, defs)
-    : C.el("linearGradient", { id, x1: invert ? "100%" : "0%", y1: "0%", x2: invert ? "0%" : "100%", y2: "0%" }, defs);
+    : C.el("linearGradient", { id, x1: leftToRight ? "0%" : "100%", y1: "0%", x2: leftToRight ? "100%" : "0%", y2: "0%" }, defs);
   if (radial) {
     const innerPct = Math.min(99, inner / Math.max(1, outer) * 100);
     if (invert) {
@@ -152,16 +158,42 @@ function rangePaint(range, key, radial, inner, outer, invert) {
       C.el("stop", { offset: "100%", "stop-color": range.color, "stop-opacity": 1 }, gradient);
     }
   } else {
-    const innerOp = invert ? 1 : 0.02;
-    const outerOp = invert ? 0.02 : 1;
-    C.el("stop", { offset: "0%", "stop-color": range.color, "stop-opacity": innerOp }, gradient);
-    C.el("stop", { offset: "100%", "stop-color": range.color, "stop-opacity": outerOp }, gradient);
+    // 0% 端为固定端（根 / 分支 / 轴线），100% 端为标签端
+    C.el("stop", { offset: "0%", "stop-color": range.color, "stop-opacity": 0.02 }, gradient);
+    C.el("stop", { offset: "100%", "stop-color": range.color, "stop-opacity": 1 }, gradient);
   }
   return `url(#${id})`;
 }
 
+// 旧存档值兼容：full 归入对齐轴，none 归入关闭
+function normalizeCover() {
+  if (rangeCover === "full") rangeCover = "axis";
+  else if (rangeCover === "none") rangeCover = "off";
+}
+
+// 单叶标签的外缘（反转取最左，常规取最右）
+function leafLabelEdge(leaf, isInv, fallback) {
+  const lbl = C.getSvg().querySelector('.leaf-label[data-id="' + leaf.id + '"]');
+  if (lbl) {
+    try {
+      const b = lbl.getBBox();
+      if (isFinite(b.x) && isFinite(b.width)) {
+        return isInv ? b.x - 6 : b.x + b.width + 6;
+      }
+    } catch (_) {}
+  }
+  return fallback;
+}
+// 一组叶子标签的外缘：按组取最长/最左
+function groupLabelEdge(leaves, isInv, fallback) {
+  let edge = isInv ? Infinity : -Infinity;
+  leaves.forEach(l => { edge = isInv ? Math.min(edge, leafLabelEdge(l, isInv, edge)) : Math.max(edge, leafLabelEdge(l, isInv, edge)); });
+  return isFinite(edge) ? edge : fallback;
+}
+
 function drawRectangularRanges() {
-  if (rangeCover === "off" || rangeCover === "none") return;
+  normalizeCover();
+  if (rangeCover === "off") return;
   const leaves = T.visibleLeaves(C.getRoot());
   const st = C.state;
   const isInv = C.isTrue(st.invert);
@@ -222,43 +254,46 @@ function drawRectangularRanges() {
   }
   const bg = C.el("g", { class: "range-backgrounds" });
   C.getSvg().insertBefore(bg, C.getSvg().firstChild);
-  const vb = C.getViewBox();
   segments.forEach((segment, index) => {
     const range = rangeById(segment.id);
     if (!range) return;
-    let x0, width;
-    if (isInv) {
-      const alignedX = C.alignedLabelX();
-      if (rangeCover === "full") {
-        x0 = Math.min(labelEdge, axisMinX - 10);
-        const rightEdge = Math.max(vb.x + vb.w - 20, axisMaxX + 10);
-        width = Math.max(3, rightEdge - x0);
-      } else if (rangeCover === "clade" && rangeColorLabels) {
-        x0 = Math.min(labelEdge, alignedX + 2);
-        width = Math.max(3, segment.x0 - x0);
-      } else if (rangeCover === "clade") { x0 = labelEdge; width = Math.max(3, segment.x0 - labelEdge); }
-      else { x0 = labelEdge; width = Math.max(3, alignedX - labelEdge); }
-    } else {
-      x0 = rangeCover === "full" ? Math.min(40, axisMinX - 10)
-        : rangeCover === "clade" ? segment.x0
-        : (st.labelPosition === "aligned" && st.lineShape !== "slanted") ? C.alignedLabelX()
-        : Math.min(...segment.leaves.map(l => l.x));
-      let rightEnd;
-      if (rangeCover === "full") rightEnd = Math.max(labelEdge, axisMaxX + 10);
-      else if (rangeCover === "clade" && rangeColorLabels) rightEnd = Math.min(labelEdge, C.alignedLabelX() - 2);
-      else rightEnd = labelEdge;
-      width = Math.max(3, rightEnd - x0);
+    // 固定端（远离标签一侧），由覆盖范围决定；标签端由标签背景范围决定
+    let fixed;
+    const alignedMode = st.labelPosition === "aligned" && st.lineShape !== "slanted";
+    if (rangeCover === "root") fixed = rootPos;
+    else if (rangeCover === "axis") fixed = isInv ? axisMaxX : axisMinX;
+    else if (rangeCover === "clade") fixed = segment.x0;
+    else {
+      // 覆盖范围=标签：固定端取标签内缘（贴着文字、朝树的那一侧）
+      fixed = alignedMode
+        ? C.alignedLabelX()
+        : (isInv
+          ? Math.max(...segment.leaves.map(l => l.x - 8))   // 反转：标签向左生长，取最靠右的叶尖
+          : Math.min(...segment.leaves.map(l => l.x + 8))); // 正向：取最靠左的叶尖
     }
-    const attrs = {
-      x: x0, y: segment.top, width,
-      height: segment.bottom - segment.top,
-      fill: rangePaint(range, index, false, 0, 1, isInv),
-      opacity: st.rangeOpacity,
-      "data-range": range.id, "data-id": segment.node.id,
-      class: "range-background clickable"
-    };
-    if (rangeBorder > 0) { attrs.stroke = rangeBorderColor; attrs["stroke-width"] = rangeBorder; }
-    C.el("rect", attrs, bg);
+    // 标签端：uniform=全局最长，perGroup=组最长，perLeaf=逐叶
+    let edges;
+    if (rangeLabelFit === "uniform") edges = [{ x: labelEdge, top: segment.top, bottom: segment.bottom }];
+    else if (rangeLabelFit === "perGroup") edges = [{ x: groupLabelEdge(segment.leaves, isInv, labelEdge), top: segment.top, bottom: segment.bottom }];
+    else edges = segment.leaves.map(l => {
+      const row = segment.leafRows && segment.leafRows.get(l.id);
+      return { x: leafLabelEdge(l, isInv, labelEdge), top: row ? row.top : segment.top, bottom: row ? row.bottom : segment.bottom };
+    });
+    edges.forEach(seg => {
+      const edge = seg.x;
+      const x0 = isInv ? Math.min(edge, fixed) : Math.min(fixed, edge);
+      const width = Math.max(3, Math.abs(fixed - edge));
+      const attrs = {
+        x: x0, y: seg.top, width,
+        height: seg.bottom - seg.top,
+        fill: rangePaint(range, index, false, 0, 1, isInv, 'root'),
+        opacity: st.rangeOpacity,
+        "data-range": range.id, "data-id": segment.node.id,
+        class: "range-background clickable"
+      };
+      if (rangeBorder > 0) { attrs.stroke = rangeBorderColor; attrs["stroke-width"] = rangeBorder; }
+      C.el("rect", attrs, bg);
+    });
   });
 }
 function circularSpan(angles, halfStep) {
@@ -276,9 +311,31 @@ function circularSpan(angles, halfStep) {
   const end = (gi === a.length - 1) ? a[gi] : a[gi] + 360;
   return { a0: start - halfStep, a1: end + halfStep };
 }
+
+// 环形标签的径向锚点：与 tree-draw-node 完全一致（对齐布局用 getRadialLabelR，
+// 末端布局用叶尖 ±8，再叠加反转与 labelShift）。返回值与节点坐标同一坐标系。
+function radialLabelAnchor(leaf, st, inv, alignedLabels) {
+  const shift = Number(st.labelShift || 0) || 0;
+  if (alignedLabels) return C.getRadialLabelR() + (inv ? -shift : shift);
+  const tipR = leaf.r || 0;
+  return Math.max(4, tipR + (inv ? -8 : 8) + (inv ? -shift : shift));
+}
+
+// 环形下单叶标签在径向上的 [小半径, 大半径]。
+// 反转布局下标签锚点比叶尖更靠近圆心，文字继续朝圆心方向延伸，所以按半径算实际是
+// [锚点 - 字宽, 锚点]；正向布局才是 [锚点, 锚点 + 字宽]。
+function radialLabelSpan(leaf, st, inv, alignedLabels) {
+  const anchor = radialLabelAnchor(leaf, st, inv, alignedLabels);
+  let w = Math.max(4, T.labelOf(leaf).length * st.fontSize * (leaf.labelSizeFactor || 1) * 0.6);
+  const lbl = C.getSvg().querySelector('.leaf-label[data-id="' + leaf.id + '"]');
+  if (lbl) { try { const b = lbl.getBBox(); if (b.width > 0) w = b.width; } catch (_) {} }
+  return inv ? [Math.max(0, anchor - w), anchor] : [anchor, anchor + w];
+}
+
 function drawColoredRanges(radial) {
   if (C.state.mode === 'unrooted') return;
-  if (rangeCover === "off" || rangeCover === "none") return;
+  normalizeCover();
+  if (rangeCover === "off") return;
   if (!radial) { drawRectangularRanges(); return; }
   const st = C.state;
   const inv = C.isTrue(st.invert);
@@ -286,62 +343,92 @@ function drawColoredRanges(radial) {
   const maxD = Math.max(T.maxDepth(root, 0), 0.01);
   const maxR = C.radialMaxR(st);
   const innerBase = L.getRadialInnerBase ? L.getRadialInnerBase() : 0;
-  const extEnd = Math.max(0, Number(st.axisExtendEnd) || 0);
-  const extEndPx = extEnd;
+  const extEndPx = Math.max(0, Number(st.axisExtendEnd) || 0);
   const vl = T.visibleLeaves(root);
   const gl = vl.map(l => l.angle).filter(a => a != null).sort((a, b) => a - b);
   const gStep = gl.length > 1 ? (gl[gl.length - 1] - gl[0]) / (gl.length - 1) : 6;
-  const gTipR = Math.max(...vl.map(l => l.r || 0), 260);
-  const lout = vl.map(l => {
-    const lbl = C.getSvg().querySelector('.leaf-label[data-id="' + l.id + '"]');
-    let w = T.labelOf(l).length * st.fontSize * (l.labelSizeFactor || 1) * 0.6;
-    if (lbl) { try { w = lbl.getBBox().width; } catch (_) {} }
-    return inv ? (C.getRadialLabelR() - w) : (C.getRadialLabelR() + w);
-  });
-  const gLabIn = inv ? (C.getRadialLabelR() + 6) : (C.getRadialLabelR() - 6);
-  const gLabOut = inv ? (Math.min(...lout) - 10) : (Math.max(...lout) + 10);
+  const alignedLabels = st.labelPosition === 'aligned' && st.lineShape !== 'slanted';
+  const cx = 470, cy = 380;
+
+  // 轴线起点与树根的径向坐标，与轴线绘制（tree-draw-ticks）保持一致
+  const ar = C.getAxisRange(maxD);
+  const isRev = C.isTrue(st.axisReverse);
+  const vToT = v => isRev ? (maxD - v) : v;
+  const tToR = t => inv ? innerBase + maxR * (maxD - t) / maxD : innerBase + maxR * t / maxD;
+  const tLo = Math.min(0, vToT(ar.vLo), vToT(ar.vHi));
+  const tHi = Math.max(maxD, vToT(ar.vLo), vToT(ar.vHi));
+  const rAxisStart = Math.max(0, Math.min(
+    tToR(tLo - Math.max(0, Number(st.axisExtendStart) || 0) * maxD / maxR),
+    tToR(tHi + extEndPx * maxD / maxR)
+  ));
+  const rRoot = inv ? innerBase + maxR : innerBase;
+
+  // 所有叶的标签径向跨度，uniform 模式共用一个：正向取最靠外的外缘，反转取最靠内的内缘
+  const allSpans = vl.map(l => radialLabelSpan(l, st, inv, alignedLabels));
+  const uniformEdge = inv
+    ? allSpans.reduce((best, sp) => Math.min(best, sp[0]), Infinity)
+    : allSpans.reduce((best, sp) => Math.max(best, sp[1]), 0);
+  if (!isFinite(uniformEdge)) uniformEdge = 0;
+
   colorRanges.forEach(rg => {
     const _ms = rangeMembers(rg.id);
     if (!_ms.length) return;
     _ms.forEach(n => {
-      const lv = T.leavesUnder(n);
+      const lv = T.leavesUnder(n).filter(l => !l.collapsed && !l.deleted);
       if (!lv.length) return;
       const angs = lv.map(l => l.angle).filter(a => a !== undefined && a !== null);
       if (!angs.length) return;
-const pad = gStep / 2;
-const sp = circularSpan(angs, pad);
-const a0 = sp.a0, a1 = sp.a1;
-      const cx = 470, cy = 380;
-      const ar = C.getAxisRange(maxD);
-      const tMaxUsed = Math.max(maxD, ar.vHi);
-      const rOutMax = inv ? innerBase : (innerBase + maxR * tMaxUsed / maxD);
-      let rIn, rOut;
-      if (rangeCover === "clade") {
-        if (inv) {
-          rIn = (rangeColorLabels ? (C.getRadialLabelR() + 2) : innerBase);
-          rOut = Math.max(innerBase, n.r || 0);
-        } else {
-          rIn = Math.max(0, n.r || 0);
-          rOut = (rangeColorLabels ? (C.getRadialLabelR() - 2) : (gTipR + 2)) + extEndPx;
-        }
-      } else if (rangeCover === "full") {
-        if (inv) { rIn = gLabOut; rOut = innerBase + maxR * tMaxUsed / maxD; }
-        else { rIn = 0; rOut = Math.max(gLabOut, rOutMax) + extEndPx; }
+      const pad = gStep / 2;
+      const sp = circularSpan(angs, pad);
+
+      // 每片叶的标签径向跨度：正向 [锚点, 锚点+字宽]，反转 [锚点-字宽, 锚点]
+      const spans = lv.map(l => radialLabelSpan(l, st, inv, alignedLabels));
+      // 分支模式的固定端取"靠标签那一侧的叶尖"
+      const tipNear = inv
+        ? Math.min(...lv.map(l => l.r || 0))
+        : Math.max(...lv.map(l => l.r || 0));
+      const fixed = rangeCover === "root" ? rRoot
+        : rangeCover === "axis" ? rAxisStart
+        : rangeCover === "clade" ? tipNear
+        : (alignedLabels ? C.getRadialLabelR()
+          : (inv ? Math.min(...spans.map(x => x[1])) : Math.max(...spans.map(x => x[0]))));
+
+      let arcs;
+      if (rangeLabelFit === "uniform") {
+        arcs = [{ a0: sp.a0, a1: sp.a1, inner: fixed, edge: uniformEdge }];
+      } else if (rangeLabelFit === "perGroup") {
+        const groupEdge = inv
+          ? spans.reduce((best, x) => Math.min(best, x[0]), Infinity)
+          : spans.reduce((best, x) => Math.max(best, x[1]), 0);
+        arcs = [{ a0: sp.a0, a1: sp.a1, inner: fixed, edge: isFinite(groupEdge) ? groupEdge : fixed }];
       } else {
-        if (inv) { rIn = gLabOut; rOut = innerBase; }
-        else { rIn = gLabIn; rOut = Math.max(gLabOut, rOutMax) + extEndPx; }
+        arcs = lv.map((l, i) => {
+          const lo = Math.min(spans[i][0], spans[i][1]);
+          const hi = Math.max(spans[i][0], spans[i][1]);
+          return {
+            a0: (l.angle || 0) - pad, a1: (l.angle || 0) + pad,
+            // 从固定端一直覆盖到标签外缘，保证整段文字都被盖住
+            inner: Math.min(fixed, lo), edge: hi
+          };
+        });
       }
-      if (rIn > rOut) { const _t = rIn; rIn = rOut; rOut = _t; }
-      const p0i = L.polar(cx, cy, rIn, a0), p0o = L.polar(cx, cy, rOut, a0);
-      const p1o = L.polar(cx, cy, rOut, a1), p1i = L.polar(cx, cy, rIn, a1);
-      const large = (a1 - a0) > 180 ? 1 : 0;
-      const d = `M ${p0i.x} ${p0i.y} L ${p0o.x} ${p0o.y} A ${rOut} ${rOut} 0 ${large} 1 ${p1o.x} ${p1o.y} L ${p1i.x} ${p1i.y} A ${rIn} ${rIn} 0 ${large} 0 ${p0i.x} ${p0i.y} Z`;
-      const attrs = { d, fill: rangePaint(rg, n.id, true, rIn, rOut, inv), opacity: st.rangeOpacity, "data-id": n.id, class: "range-background clickable" };
-      if (rangeBorder > 0) { attrs.stroke = rangeBorderColor; attrs["stroke-width"] = rangeBorder; }
-      C.getSvg().insertBefore(C.el("path", attrs), C.getSvg().firstChild);
+
+      arcs.forEach(arc => {
+        let rIn = Math.max(0, Math.min(arc.inner, arc.edge));
+        let rOut = Math.max(arc.inner, arc.edge);
+        if (rOut - rIn < 1) return;
+        const p0i = L.polar(cx, cy, rIn, arc.a0), p0o = L.polar(cx, cy, rOut, arc.a0);
+        const p1o = L.polar(cx, cy, rOut, arc.a1), p1i = L.polar(cx, cy, rIn, arc.a1);
+        const large = (arc.a1 - arc.a0) > 180 ? 1 : 0;
+        const d = `M ${p0i.x} ${p0i.y} L ${p0o.x} ${p0o.y} A ${rOut} ${rOut} 0 ${large} 1 ${p1o.x} ${p1o.y} L ${p1i.x} ${p1i.y} A ${rIn} ${rIn} 0 ${large} 0 ${p0i.x} ${p0i.y} Z`;
+        const attrs = { d, fill: rangePaint(rg, n.id, true, rIn, rOut, inv), opacity: st.rangeOpacity, "data-id": n.id, class: "range-background clickable" };
+        if (rangeBorder > 0) { attrs.stroke = rangeBorderColor; attrs["stroke-width"] = rangeBorder; }
+        C.getSvg().insertBefore(C.el("path", attrs), C.getSvg().firstChild);
+      });
     });
   });
 }
+
 
 function drawRectangularRangeLabelTrack(xBase, leaves, isInv, opts) {
   const st = C.state;
@@ -761,7 +848,7 @@ function resetLeafLabelStyles() {
 
 C.registerSnapshot('ranges', () => ({
   colorRanges: JSON.parse(JSON.stringify(colorRanges)),
-  rangeCover, rangeBorder, rangeBorderColor,
+  rangeCover, rangeLabelFit, rangeBorder, rangeBorderColor,
   rangeColorBranches, rangeColorLabels,
   rangeShowLabels, rangeLabelSize, rangeLabelColor, rangeLabelBold, rangeLabelItalic, rangeLabelFont,
   rangeLabelTrackShow, rangeLabelTrackWidth, rangeLabelTrackAutoWidth, rangeLabelTrackOffset,
@@ -773,7 +860,12 @@ C.registerSnapshot('ranges', () => ({
   if (Array.isArray(s.colorRanges)) colorRanges = s.colorRanges;
   if (typeof s.rangeSeq === "number") rangeSeq = s.rangeSeq;
   if (typeof s.ringPalette === "string") ringPalette = s.ringPalette;
-  if (typeof s.rangeCover === "string") rangeCover = s.rangeCover;
+  if (typeof s.rangeCover === "string") {
+    rangeCover = s.rangeCover;
+    if (rangeCover === "none") rangeCover = "off";
+    else if (rangeCover === "full") rangeCover = "axis";
+  }
+  if (s.rangeLabelFit === "uniform" || s.rangeLabelFit === "perGroup" || s.rangeLabelFit === "perLeaf") rangeLabelFit = s.rangeLabelFit;
   if (typeof s.rangeColorBranches === "boolean") rangeColorBranches = s.rangeColorBranches;
   if (typeof s.rangeColorLabels === "boolean") rangeColorLabels = s.rangeColorLabels;
   if (typeof s.rangeBorder === "number") rangeBorder = s.rangeBorder;
@@ -808,6 +900,7 @@ Object.defineProperties(global.TreeRanges, {
   rangeLegendY: { get() { return rangeLegendY; }, set(v) { rangeLegendY = (v == null || v === '') ? null : Number(v); }, configurable: true },
   rangeLegendCol: { get() { return rangeLegendCol; }, set(v) { rangeLegendCol = (v == null || v === '') ? null : Number(v); }, configurable: true },
   rangeCover: { get() { return rangeCover; }, set(v) { rangeCover = v; }, configurable: true },
+  rangeLabelFit: { get() { return rangeLabelFit; }, set(v) { rangeLabelFit = v; }, configurable: true },
   rangeBorder: { get() { return rangeBorder; }, set(v) { rangeBorder = v; }, configurable: true },
   rangeBorderColor: { get() { return rangeBorderColor; }, set(v) { rangeBorderColor = v; }, configurable: true },
   rangeColorBranches: { get() { return rangeColorBranches; }, set(v) { rangeColorBranches = v; }, configurable: true },
