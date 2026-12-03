@@ -684,7 +684,7 @@
             const reader = new FileReader();
             reader.onload = function (e) {
                 pendingContent = e.target.result;
-                showMsg('✅ Loaded: ' + file.name + ', please click "Import and Parse".', 'success');
+                showMsg('✅ Loaded: ' + file.name + ', please click "Import & Parse".', 'success');
                 window.showToast && window.showToast('✅ Loaded ' + file.name);
             };
             reader.onerror = function () {
@@ -708,7 +708,7 @@
             window.loadExampleFile(filename).then(function (text) {
                 resultText.value = text;
                 pendingContent = text;
-                showMsg('✅ Example loaded: ' + filename + ', please click "Import and Parse".', 'success');
+                showMsg('✅ Example loaded: ' + filename + ', please click "Import & Parse".', 'success');
                 window.showToast && window.showToast('✅ Loaded ' + filename);
             }).catch(function (err) {
                 showMsg('❌ Example loading failed: ' + (err && err.message ? err.message : filename), 'error');

@@ -260,24 +260,33 @@
         let plotReadyData = [];
         let currentSvg = null;
 
+        // Column auto-detection: match header keywords first (bilingual), fall back to position
+        function pickColumn(headers, patterns) {
+            for (const p of patterns) {
+                const hit = headers.find(h => p.test(h));
+                if (hit) return hit;
+            }
+            return "";
+        }
+
         function autoSelectColumns(headers) {
             const len = headers.length;
-            if (len >= 5) {
-                const codonCol = headers[len-5];
-                if (codonCol && [...colCodon.options].some(opt => opt.value === codonCol)) colCodon.value = codonCol;
-            }
-            if (len >= 3) {
-                const aaCol = headers[len-3];
-                if (aaCol && [...colAA.options].some(opt => opt.value === aaCol)) colAA.value = aaCol;
-            }
-            if (len >= 2) {
-                const rscuCol = headers[len-1];
-                if (rscuCol && [...colRscu.options].some(opt => opt.value === rscuCol)) colRscu.value = rscuCol;
-            }
-            if (len >= 1) {
-                const firstCol = headers[0];
-                if (firstCol && [...groupCol.options].some(opt => opt.value === firstCol)) groupCol.value = firstCol;
-            }
+            const apply = (sel, val) => {
+                if (!val) return false;
+                if (![...sel.options].some(opt => opt.value === val)) return false;
+                sel.value = val;
+                return true;
+            };
+            const byKeyword = {
+                codon: apply(colCodon, pickColumn(headers, [/密码子/i, /codon/i])),
+                aa: apply(colAA, pickColumn(headers, [/三字母|three.?letter|3.?letter/i, /氨基酸|amino/i])),
+                rscu: apply(colRscu, pickColumn(headers, [/rscu/i])),
+                group: apply(groupCol, pickColumn(headers, [/物种|基因|species|gene/i]))
+            };
+            if (!byKeyword.codon && len >= 5) apply(colCodon, headers[len-5]);
+            if (!byKeyword.aa && len >= 3) apply(colAA, headers[len-3]);
+            if (!byKeyword.rscu && len >= 2) apply(colRscu, headers[len-1]);
+            if (!byKeyword.group && len >= 1) apply(groupCol, headers[0]);
         }
 
         function updateGroupColDisabled() {
@@ -343,8 +352,11 @@
             if (!content) return null;
             const lines = content.split(/\r?\n/).filter(line => line.trim());
             if (lines.length < 2) return null;
+            // Separator: if the block contains tabs, split on tabs only, otherwise multi-word
+            // headers such as "Amino acid" would be split into two columns.
             let separator = /\t|\s+/;
-            if (lines[0].includes(",")) separator = ",";
+            if (lines.some(line => line.includes("\t"))) separator = "\t";
+            else if (lines[0].includes(",")) separator = ",";
             const rows = lines.map(line => line.trim().split(separator));
             const headers = rows[0].map(h => h.trim());
             tableHeaders = headers;

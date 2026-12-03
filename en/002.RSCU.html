@@ -285,11 +285,11 @@
         });
 
         // Sequence normalization: unify case and T/U; digits, gaps, punctuation and whitespace are dropped as before,
-        // degenerate/unknown bases are kept so that codons can be judged as a whole
+        // degenerate/unknown bases (including X) are kept so that codons can be judged as a whole
         function normalizeSeq(raw){
             return raw.toUpperCase()
                       .replace(/T/g, "U")
-                      .replace(/[^ACGURYSWKMBDHVN]/g, "");
+                      .replace(/[^ACGURYSWKMBDHVNX]/g, "");
         }
 
         function parseFasta(str){
@@ -297,8 +297,10 @@
             geneSeqMap.clear();
             parseError = "";
             const lines = str.split(/\r?\n/).filter(line=>line.trim());
-            let name = "", seq = "";
+            let name = "", seq = "", seenHeader = false;
             const dupNames = [];
+            const emptySeqNames = [];
+            let emptyNameCount = 0;
             const addGene = (n, s) => {
                 if(geneSeqMap.has(n)){
                     if(!dupNames.includes(n)) dupNames.push(n);
@@ -307,18 +309,30 @@
                 geneList.push(n);
                 geneSeqMap.set(n, normalizeSeq(s));
             };
+            // Closing out one record: an empty header or an empty sequence must be reported, not dropped silently
+            const flush = () => {
+                if(!seenHeader) return;
+                if(!name){ emptyNameCount++; return; }
+                if(!seq){ emptySeqNames.push(name); return; }
+                addGene(name, seq);
+            };
             for(const line of lines){
                 if(line.startsWith(">")){
-                    if(name && seq) addGene(name, seq);
+                    flush();
                     name = line.replace(/^>\s*/,"").trim().split(/\s+/)[0];
                     seq = "";
+                    seenHeader = true;
                 }else{
                     seq += line;
                 }
             }
-            if(name && seq) addGene(name, seq);
-            if(dupNames.length){
-                parseError = `Duplicate sequence identifiers: ${dupNames.join(", ")}. Please rename them in the FASTA headers (the text before the first space is used as the gene name)`;
+            flush();
+            const problems = [];
+            if(dupNames.length) problems.push(`Duplicate sequence identifiers: ${dupNames.join(", ")}`);
+            if(emptyNameCount) problems.push(`${emptyNameCount} sequence header(s) have no name (nothing after ">")`);
+            if(emptySeqNames.length) problems.push(`${emptySeqNames.length} sequence(s) contain no bases: ${emptySeqNames.join(", ")}`);
+            if(problems.length){
+                parseError = problems.join("; ") + ". Please fix the FASTA and try again (the text before the first space is used as the gene name)";
                 geneList = [];
                 geneSeqMap.clear();
             }

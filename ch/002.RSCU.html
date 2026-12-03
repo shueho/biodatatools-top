@@ -286,11 +286,11 @@
             reader.readAsText(file);
         });
 
-        // 序列标准化：统一大小写与 T/U；数字、间隙、标点、空白等非核酸字符按原逻辑跳过，简并/未知碱基保留用于整码判定
+        // 序列标准化：统一大小写与 T/U；数字、间隙、标点、空白等非核酸字符按原逻辑跳过，简并/未知碱基（含 X）保留用于整码判定
         function normalizeSeq(raw){
             return raw.toUpperCase()
                       .replace(/T/g, "U")
-                      .replace(/[^ACGURYSWKMBDHVN]/g, "");
+                      .replace(/[^ACGURYSWKMBDHVNX]/g, "");
         }
 
         function parseFasta(str){
@@ -298,8 +298,10 @@
             geneSeqMap.clear();
             parseError = "";
             const lines = str.split(/\r?\n/).filter(line=>line.trim());
-            let name = "", seq = "";
+            let name = "", seq = "", seenHeader = false;
             const dupNames = [];
+            const emptySeqNames = [];
+            let emptyNameCount = 0;
             const addGene = (n, s) => {
                 if(geneSeqMap.has(n)){
                     if(!dupNames.includes(n)) dupNames.push(n);
@@ -308,18 +310,30 @@
                 geneList.push(n);
                 geneSeqMap.set(n, normalizeSeq(s));
             };
+            // 每条记录的收尾处理：空标题、空序列都要报出来，不能静默丢弃
+            const flush = () => {
+                if(!seenHeader) return;
+                if(!name){ emptyNameCount++; return; }
+                if(!seq){ emptySeqNames.push(name); return; }
+                addGene(name, seq);
+            };
             for(const line of lines){
                 if(line.startsWith(">")){
-                    if(name && seq) addGene(name, seq);
+                    flush();
                     name = line.replace(/^>\s*/,"").trim().split(/\s+/)[0];
                     seq = "";
+                    seenHeader = true;
                 }else{
                     seq += line;
                 }
             }
-            if(name && seq) addGene(name, seq);
-            if(dupNames.length){
-                parseError = `序列标识重名：${dupNames.join("、")}。请修改 FASTA 标题后重试（第一个空格前的内容作为基因名称）`;
+            flush();
+            const problems = [];
+            if(dupNames.length) problems.push(`序列标识重名：${dupNames.join("、")}`);
+            if(emptyNameCount) problems.push(`有 ${emptyNameCount} 条序列标题为空（“>”后没有名称）`);
+            if(emptySeqNames.length) problems.push(`有 ${emptySeqNames.length} 条序列没有碱基内容：${emptySeqNames.join("、")}`);
+            if(problems.length){
+                parseError = problems.join("；") + "。请修改 FASTA 后重试（第一个空格前的内容作为基因名称）";
                 geneList = [];
                 geneSeqMap.clear();
             }
