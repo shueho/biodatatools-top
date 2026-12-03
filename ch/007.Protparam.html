@@ -55,6 +55,7 @@
             <div id="msgTip" class="tip-text"></div>
             <div style="margin-top:15px;">
                 <button id="loadAndComputeBtn" class="btn">导入并计算</button>
+                <button id="exampleBtn" class="btn">加载示例</button>
             </div>
         </div>
 
@@ -569,6 +570,18 @@
             a.download = 'aa_matrix.csv';
             a.click();
             URL.revokeObjectURL(a.href);
+        });
+
+        const EXAMPLE_FASTA = `>COX1_Anas_plateyrhynchos
+MACPTECTVVRQSGGYAMNAFYKFLQPTNLFLLRRRKTPHGPQECISRVGLVITISDSRWMDSRK
+>COX2_Anas_plateyrhynchos
+MACPTECTVVRQSGGYAMNAFYKFLQPTNLFLLRRRKTPHGPQECISRV`;
+
+        document.getElementById('exampleBtn').addEventListener('click', function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            fastaTextarea.value = EXAMPLE_FASTA;
+            loadBtn.click();
         });
 
         switchInput();

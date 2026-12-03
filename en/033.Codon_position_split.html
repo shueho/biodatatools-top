@@ -44,7 +44,7 @@
                 <strong>Note:</strong> Each sequence is processed independently. The three position sequences from the same original sequence will have equal length.
             </div>
             <div style="margin-top:12px; display:flex; gap:10px;">
-                <button class="btn" id="loadBtn">Load Sequences</button>
+                <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
@@ -191,6 +191,19 @@
                 const parsed = parseFasta(text);
                 if (parsed.length === 0) {
                     showMsg(msgTip, 'No valid FASTA sequences found.', 'error');
+                    return false;
+                }
+                const dupIds = [];
+                const seenIds = new Set();
+                parsed.forEach(s => {
+                    if (seenIds.has(s.id)) { if (dupIds.indexOf(s.id) < 0) dupIds.push(s.id); }
+                    else { seenIds.add(s.id); }
+                });
+                if (dupIds.length) {
+                    sequences = [];
+                    splitBtn.disabled = true;
+                    clearResults();
+                    showMsg(msgTip, `Duplicate sequence identifiers: ${dupIds.join(', ')}. Please rename them in the FASTA headers (the text before the first space is used as the sequence name).`, 'error');
                     return false;
                 }
                 sequences = parsed;

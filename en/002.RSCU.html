@@ -44,6 +44,10 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="Paste standard FASTA content (Note: content before the first space in sequence ID will be used as gene name, rename duplicates in advance!)" disabled></textarea>
             </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="loadSeqBtn">Import Sequences</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
+            </div>
             <div class="info-box">
                 <strong>Instructions:</strong> Paste the CDS sequences of protein-coding genes (can be extracted using the GenBank Feature Extractor tool), then select the correct codon table. <strong>No warning will be given for incorrect codon table selection.</strong><br>
                 <strong>Note:</strong> For better data presentation, the content before the first space in sequence ID will be used as gene name. Please rename duplicates in advance!<br>
@@ -280,12 +284,12 @@
             reader.readAsText(file);
         });
 
-        // Sequence normalization: no character is deleted; anything illegal becomes N so the length is preserved (frame stays intact)
+        // Sequence normalization: unify case and T/U; digits, gaps, punctuation and whitespace are dropped as before,
+        // degenerate/unknown bases are kept so that codons can be judged as a whole
         function normalizeSeq(raw){
             return raw.toUpperCase()
-                      .replace(/U/g, "T")                    // unify RNA to DNA first, so U is not treated as an illegal character
-                      .replace(/[^ACGTRYSWKMBDHVN]/g, "N")   // keep degenerate bases; spaces/digits/gaps/stop marks -> N
-                      .replace(/T/g, "U");
+                      .replace(/T/g, "U")
+                      .replace(/[^ACGURYSWKMBDHVN]/g, "");
         }
 
         function parseFasta(str){
@@ -410,7 +414,7 @@
             }
             html += `</table>`;
             if(skippedTotal > 0){
-                html += `<div class="tip-text warn">⚠ ${skippedTotal} codon(s) containing degenerate bases (N/R/Y/S/W/K/M/B/D/H/V) were skipped as whole codons; the reading frame is unaffected</div>`;
+                html += `<div class="tip-text warn">⚠ ${skippedTotal} codon(s) containing degenerate/unknown/rare bases (non-ATGCU) were skipped as whole codons; other characters were skipped; the reading frame is unaffected</div>`;
             }
             if(tailTotal > 0){
                 const tailMsg = (targetGene === "Total")
@@ -439,23 +443,51 @@
             resetResult();
         }
 
-        function runAnalysis(){
+        // Step 1: load sequences (parse results and errors are displayed in this step)
+        function loadSequences(){
             if(document.querySelector('input[name="inputMode"][value="text"]:checked')){
                 rawFasta = fastaText.value;
             }
-            if(!rawFasta){
-                resultBox.innerHTML = '<span class="error">❌ No valid sequences</span>';
-                return;
+            if(!rawFasta || !rawFasta.trim()){
+                geneList = [];
+                geneSeqMap.clear();
+                resetResult();
+                msgTip.innerHTML = '<span class="error">❌ Please upload a FASTA file or paste FASTA content first</span>';
+                return false;
             }
             parseFasta(rawFasta);
             if(parseError){
                 msgTip.innerHTML = `<span class="error">❌ ${parseError}</span>`;
-                resultBox.innerHTML = `<span class="error">❌ ${parseError}</span>`;
-                return;
+                return false;
             }
-            if(msgTip.querySelector(".error")) msgTip.innerHTML = "";
             if(geneList.length === 0){
-                resultBox.innerHTML = '<span class="error">❌ No valid genes parsed</span>';
+                msgTip.innerHTML = '<span class="error">❌ No valid genes parsed</span>';
+                return false;
+            }
+            msgTip.innerHTML = `<span class="success">✅ ${geneList.length} sequence(s) loaded</span>`;
+            return true;
+        }
+
+        const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCTAA`;
+
+        document.getElementById("loadSeqBtn").addEventListener("click", loadSequences);
+        document.getElementById("exampleBtn").addEventListener("click", function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            fastaText.value = EXAMPLE_FASTA;
+            loadSequences();
+        });
+
+        function runAnalysis(){
+            if(!loadSequences()){
+                resultBox.innerHTML = msgTip.innerHTML;
                 return;
             }
 

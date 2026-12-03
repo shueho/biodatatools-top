@@ -63,7 +63,8 @@
             </div>
             <div id="msgTip" class="tip-text"></div>
             <div style="margin-top:15px;">
-                <button id="loadBtn" class="btn">加载序列</button>
+                <button id="loadBtn" class="btn">导入序列</button>
+                <button id="exampleBtn" class="btn">加载示例</button>
             </div>
             <div id="seqListWrap" class="hide">
                 <h4 style="margin:15px 0 8px;">已加载序列（调整顺序、设置反向互补）</h4>
@@ -661,6 +662,23 @@
             codonTableSel.addEventListener('change', updateStopCodonByTable);
             document.querySelectorAll('input[name="seqType"]').forEach(radio => radio.addEventListener('change', onSeqTypeChange));
         }
+
+        const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGGTAATCGCGACCTCCGGCGAGAAATGTTTCTATCCAAGAGGACACATTGGTAAT
+CTGATCAGCTTAGAACCCGGTAAGCAAATGGGGCCGTTGCTACATCAGCTTAATAACTAA
+>gene2 COX2
+ATGCCGTACTTCGCAGACATGGTAGCGCTTAATACGCGAGAACTTTTCCAGAAAGTTCAC
+TTATTTAGCTATATTGGGGCGCCGGGCCACTATATGCGCACTCAACTTAAGCTCACATAA
+>gene3 COX3
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA`;
+
+        document.getElementById("exampleBtn").addEventListener("click", function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            fastaText.value = EXAMPLE_FASTA;
+            loadBtn.click();
+        });
 
         document.addEventListener('DOMContentLoaded', function() {
             initCodonTableSelect();

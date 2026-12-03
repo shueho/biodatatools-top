@@ -123,7 +123,8 @@
             </div>
             <div id="msgTip" class="tip-text"></div>
             <div style="margin-top:12px;">
-                <button class="btn" id="loadBtn">加载序列</button>
+                <button class="btn" id="loadBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="seqPreviewWrap" style="display:none;margin-top:12px;">
                 <span style="font-size:0.9rem;color:#555;">已加载 <span id="seqCount">0</span> 条序列</span>
@@ -860,6 +861,21 @@
                     e.preventDefault();
                     loadSequences();
                 }
+            });
+
+            const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA`;
+
+            document.getElementById('exampleBtn').addEventListener('click', function(){
+                document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+                switchInput();
+                fastaText.value = EXAMPLE_FASTA;
+                loadBtn.click();
             });
 
             loadBtn.addEventListener('click', loadSequences);

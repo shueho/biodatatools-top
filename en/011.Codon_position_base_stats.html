@@ -122,7 +122,8 @@
             </div>
             <div id="msgTip" class="tip-text"></div>
             <div style="margin-top:12px;">
-                <button class="btn" id="loadBtn">Load Sequences</button>
+                <button class="btn" id="loadBtn">Import Sequences</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="seqPreviewWrap" style="display:none;margin-top:12px;">
                 <span style="font-size:0.9rem;color:#555;">Loaded <span id="seqCount">0</span> sequence(s)</span>
@@ -859,6 +860,21 @@
                     e.preventDefault();
                     loadSequences();
                 }
+            });
+
+            const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA`;
+
+            document.getElementById('exampleBtn').addEventListener('click', function(){
+                document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+                switchInput();
+                fastaText.value = EXAMPLE_FASTA;
+                loadBtn.click();
             });
 
             loadBtn.addEventListener('click', loadSequences);

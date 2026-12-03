@@ -40,6 +40,10 @@
             <div class="text-input">
                 <textarea id="gbText" placeholder="Paste the complete GenBank format content here..." disabled></textarea>
             </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="importBtn">Import GenBank</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
+            </div>
             <div class="info-box">
                 <strong>Instructions:</strong> After uploading or pasting a <strong>complete</strong> GenBank file/text, select the features you wish to extract in Step 2. If the feature you need is not listed, please contact the author.
             </div>
@@ -271,6 +275,38 @@
             }
             return { html:outHtml, fasta:outFasta };
         }
+
+        const EXAMPLE_GB = `LOCUS       EXAMPLE001                108 bp    DNA     linear   INV 03-DEC-2026
+DEFINITION  Example record for BioDataTools GenBank feature extraction.
+ACCESSION   EXAMPLE001
+FEATURES             Location/Qualifiers
+     gene            1..108
+                     /gene="cox1"
+     CDS             1..108
+                     /gene="cox1"
+                     /product="cytochrome c oxidase subunit I"
+ORIGIN
+        1 atggcgtgtc caacagaatg cactgtggtt cgtcaatcag ggggctatgc catgaacgcg
+       61 ttttataagt tccttcaacc cacgaatcta ttccttctgc gccgctaa
+//`;
+
+        document.getElementById('importBtn').addEventListener('click', function(){
+            const isText = document.querySelector('input[name="inputMode"][value="text"]:checked');
+            const content = isText ? gbText.value : rawGBContent;
+            if(!content || !content.trim()){
+                msgTip.innerHTML = '<span class="error">❌ Please upload a GenBank file or paste GenBank content first</span>';
+                return;
+            }
+            const recCount = (content.match(/LOCUS\s/g) || []).length || 1;
+            msgTip.innerHTML = `<span class="success">✅ ${recCount} GenBank record(s) imported. Select features in Step 2 and click "Start Extraction"</span>`;
+        });
+
+        document.getElementById('exampleBtn').addEventListener('click', function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            gbText.value = EXAMPLE_GB;
+            msgTip.innerHTML = '<span class="success">✅ Example loaded (gene + CDS). Select features in Step 2 and click "Start Extraction"</span>';
+        });
 
         function parseGB() {
             resultBox.innerHTML = "";

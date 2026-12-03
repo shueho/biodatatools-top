@@ -40,6 +40,10 @@
             <div class="text-input">
                 <textarea id="gbText" placeholder="请粘贴完整GenBank格式内容..." disabled></textarea>
             </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="importBtn">导入GenBank</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+            </div>
             <div class="info-box">
                 <strong>使用说明：</strong> 在上传或者粘贴<strong>完整的</strong>GenBank文本/文件之后，在第二步勾选需要提取的特征，如果没有想要的特征可以联系作者。
             </div>
@@ -272,6 +276,38 @@
             }
             return { html:outHtml, fasta:outFasta };
         }
+
+        const EXAMPLE_GB = `LOCUS       EXAMPLE001                108 bp    DNA     linear   INV 03-DEC-2026
+DEFINITION  Example record for BioDataTools GenBank feature extraction.
+ACCESSION   EXAMPLE001
+FEATURES             Location/Qualifiers
+     gene            1..108
+                     /gene="cox1"
+     CDS             1..108
+                     /gene="cox1"
+                     /product="cytochrome c oxidase subunit I"
+ORIGIN
+        1 atggcgtgtc caacagaatg cactgtggtt cgtcaatcag ggggctatgc catgaacgcg
+       61 ttttataagt tccttcaacc cacgaatcta ttccttctgc gccgctaa
+//`;
+
+        document.getElementById('importBtn').addEventListener('click', function(){
+            const isText = document.querySelector('input[name="inputMode"][value="text"]:checked');
+            const content = isText ? gbText.value : rawGBContent;
+            if(!content || !content.trim()){
+                msgTip.innerHTML = '<span class="error">❌ 请先上传GenBank文件或粘贴GenBank文本</span>';
+                return;
+            }
+            const recCount = (content.match(/LOCUS\s/g) || []).length || 1;
+            msgTip.innerHTML = `<span class="success">✅ 已导入 GenBank 记录 ${recCount} 条，请在第二步勾选特征后点击“开始解析提取”</span>`;
+        });
+
+        document.getElementById('exampleBtn').addEventListener('click', function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            gbText.value = EXAMPLE_GB;
+            msgTip.innerHTML = '<span class="success">✅ 示例已载入（gene + CDS），请在第二步勾选特征后点击“开始解析提取”</span>';
+        });
 
         function parseGB() {
             resultBox.innerHTML = "";

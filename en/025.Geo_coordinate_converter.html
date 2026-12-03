@@ -58,7 +58,6 @@
             <div class="inline-controls">
                 <label><input type="radio" name="direction" value="dms2dec" checked onchange="updateExampleHint()">DMS → Decimal</label>
                 <label><input type="radio" name="direction" value="dec2dms" onchange="updateExampleHint()">Decimal → DMS</label>
-                <button class="btn" id="loadExampleBtn">Load Example</button>
             </div>
             <div class="info-box" id="modeHint">
                 <strong>Current mode:</strong> DMS to Decimal.<br>
@@ -84,6 +83,8 @@
 
             <div id="msgTip" class="tip-text"></div>
 
+            <button class="btn" id="importBtn" style="margin-top:12px;">Import Data</button>
+            <button class="btn" id="loadExampleBtn" style="margin-top:12px;">Load Example</button>
             <button class="btn" id="convertBtn" style="margin-top:12px;">Convert</button>
             <div id="directionMsg" class="tip-text"></div>
         </div>
@@ -474,7 +475,13 @@
                 this.value = '';
             });
 
-            convertBtn.addEventListener('click', performConversion);
+            document.getElementById('importBtn').addEventListener('click', function(){
+            const lines = (inputText.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            if(!lines.length){ showMsg(msgTip, 'Please enter or paste coordinate data first', 'error'); return; }
+            showMsg(msgTip, `${lines.length} row(s) imported. Click "Convert" to start`, 'success');
+        });
+
+        convertBtn.addEventListener('click', performConversion);
             loadExampleBtn.addEventListener('click', loadExample);
             copyResultBtn.addEventListener('click', copyResult);
             exportCsvBtn.addEventListener('click', exportCsv);

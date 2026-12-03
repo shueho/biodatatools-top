@@ -44,8 +44,12 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="粘贴标准FASTA内容（注意：序列标识第一个空格前的内容将作为基因名称，如有重名请提前修改！）" disabled></textarea>
             </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="loadSeqBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+            </div>
             <div class="info-box">
-                <strong>使用说明：</strong> 粘贴需要分析的蛋白编码基因的CDS序列（可以使用本网页的GenBank特征序列提取工具完成），随后选择正确的密码子表。<strong>密码子使用错误本网页不会进行提醒</strong>。<br>
+                <strong>使用说明：</strong> 粘贴需要分析的蛋白编码基因的CDS序列（可以使用本网页的GenBank特征序列提取工具完成），随后选择正确的密码子表。<strong>密码子表使用错误本网页不会进行提醒</strong>。<br>
                 <strong>注意：</strong> 为了更好的展示数据序列标识第一个空格前的内容将作为基因名称，如有重名请提前修改！<br>
                 可以选择合并所有序列进行RSCU计算或对每一个序列进行分别计算。
             </div>
@@ -282,12 +286,11 @@
             reader.readAsText(file);
         });
 
-        // 序列标准化：不删除任何字符，非法字符一律占位为 N，保证长度守恒（读框不偏移）
+        // 序列标准化：统一大小写与 T/U；数字、间隙、标点、空白等非核酸字符按原逻辑跳过，简并/未知碱基保留用于整码判定
         function normalizeSeq(raw){
             return raw.toUpperCase()
-                      .replace(/U/g, "T")                    // 先把 RNA 统一成 DNA，避免 U 被当成非法字符删掉
-                      .replace(/[^ACGTRYSWKMBDHVN]/g, "N")   // 简并碱基保留，空格/数字/间隙/终止符 → N 占位
-                      .replace(/T/g, "U");
+                      .replace(/T/g, "U")
+                      .replace(/[^ACGURYSWKMBDHVN]/g, "");
         }
 
         function parseFasta(str){
@@ -332,7 +335,7 @@
             const fullLen = Math.floor(rnaSeq.length / 3) * 3;
             for(let i=0; i<fullLen; i+=3){
                 const codon = rnaSeq.substr(i,3);
-                if(!/^[ACGU]{3}$/.test(codon)){ skipped++; continue; }  // 含简并碱基：整码跳过，读框不移动
+                if(!/^[ACGU]{3}$/.test(codon)){ skipped++; continue; }  // 含简并/未知/稀有碱基：整码跳过，读框不移动
                 if(count.hasOwnProperty(codon)){
                     count[codon]++;
                 }
@@ -412,7 +415,7 @@
             }
             html += `</table>`;
             if(skippedTotal > 0){
-                html += `<div class="tip-text warn">⚠ 含简并碱基（N/R/Y/S/W/K/M/B/D/H/V）的密码子 ${skippedTotal} 个已整码跳过，读框未受影响</div>`;
+                html += `<div class="tip-text warn">⚠ 含简并/未知/稀有碱基（非ATGCU）的密码子 ${skippedTotal} 个已整码跳过，其他字符跳过，读框未受影响</div>`;
             }
             if(tailTotal > 0){
                 const tailMsg = (targetGene === "Total")
@@ -441,23 +444,51 @@
             resetResult();
         }
 
-        function runAnalysis(){
+        // 第一步：导入序列（解析结果与错误直接在该步骤回显）
+        function loadSequences(){
             if(document.querySelector('input[name="inputMode"][value="text"]:checked')){
                 rawFasta = fastaText.value;
             }
-            if(!rawFasta){
-                resultBox.innerHTML = '<span class="error">❌ 无有效序列</span>';
-                return;
+            if(!rawFasta || !rawFasta.trim()){
+                geneList = [];
+                geneSeqMap.clear();
+                resetResult();
+                msgTip.innerHTML = '<span class="error">❌ 请先上传FASTA文件或粘贴FASTA内容</span>';
+                return false;
             }
             parseFasta(rawFasta);
             if(parseError){
                 msgTip.innerHTML = `<span class="error">❌ ${parseError}</span>`;
-                resultBox.innerHTML = `<span class="error">❌ ${parseError}</span>`;
-                return;
+                return false;
             }
-            if(msgTip.querySelector(".error")) msgTip.innerHTML = "";
             if(geneList.length === 0){
-                resultBox.innerHTML = '<span class="error">❌ 未解析到有效基因</span>';
+                msgTip.innerHTML = '<span class="error">❌ 未解析到有效基因</span>';
+                return false;
+            }
+            msgTip.innerHTML = `<span class="success">✅ 已导入 ${geneList.length} 条序列</span>`;
+            return true;
+        }
+
+        const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCTAA`;
+
+        document.getElementById("loadSeqBtn").addEventListener("click", loadSequences);
+        document.getElementById("exampleBtn").addEventListener("click", function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            fastaText.value = EXAMPLE_FASTA;
+            loadSequences();
+        });
+
+        function runAnalysis(){
+            if(!loadSequences()){
+                resultBox.innerHTML = msgTip.innerHTML;
                 return;
             }
 

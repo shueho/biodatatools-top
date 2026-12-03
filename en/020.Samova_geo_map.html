@@ -65,8 +65,10 @@
             <div id="msgTip" class="tip-text"></div>
 
             <div class="action-bar">
-                <button class="btn" id="parseBtn">Convert & Export</button>
+                <button class="btn" id="importBtn">Import Data</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
+                <button class="btn" id="parseBtn">Convert & Export</button>
+
             </div>
         </div>
 
@@ -337,7 +339,14 @@
             coordOrder.addEventListener('change', function() {
                 if (textInput.value.trim()) doConvert();
             });
-            parseBtn.addEventListener('click', doConvert);
+            document.getElementById('importBtn').addEventListener('click', function(){
+            const raw = (textInput.value || '').trim();
+            if(!raw){ showMsg(msgTip, 'Please upload the HTML file exported by SAMOVA first', 'error'); return; }
+            const n = (raw.match(/google\.maps\.Marker\s*\(/g) || []).length;
+            showMsg(msgTip, `${raw.length} character(s) imported` + (n ? `, ${n} marker(s) detected` : '') + '. Click "Convert & Export" to start', 'success');
+        });
+
+        parseBtn.addEventListener('click', doConvert);
             exportBtn.addEventListener('click', exportMap);
 
             textInput.addEventListener('keydown', function(e) {

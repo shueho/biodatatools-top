@@ -62,6 +62,11 @@
                 <div class="input-hint">每条序列以 > 开头，序列内容可跨行</div>
             </div>
 
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="importBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+            </div>
+
             <div id="msgTip" class="tip-text"></div>
 
             <div id="fileListWrap" style="display:none; margin-top:12px;">
@@ -245,6 +250,40 @@
                 convertBtn.disabled = false;
                 msgTip.innerHTML = '';
             }
+
+            const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA
+>gene3 COX3
+ATGCCGTACTTCGCAGACATGGTAGCGCTTAATACGCGAGAACTTTTCCAGAAAGTTCAC
+TTATTTAGCTATATTGGGGCGCCGGGCCACTATATGCGCACTCAACTTAAGCTCACATAA`;
+
+            document.getElementById('importBtn').addEventListener('click', function(){
+                const mode = (document.querySelector('input[name="importMode"]:checked') || {}).value;
+                if (mode === 'text') {
+                    const seqs = parseFasta(textInput.value);
+                    msgTip.innerHTML = seqs.length
+                        ? `<span class="success">✅ 已导入 ${seqs.length} 条序列，可在第二步开始转换</span>`
+                        : '<span class="error">❌ 未解析到有效FASTA序列</span>';
+                } else {
+                    const n = ((mode === 'folder' ? folderInput.files : fileInput.files) || []).length;
+                    msgTip.innerHTML = n
+                        ? `<span class="success">✅ 已选择 ${n} 个文件，可在第二步开始转换</span>`
+                        : '<span class="error">❌ 请先选择要转换的文件</span>';
+                }
+            });
+
+            document.getElementById('exampleBtn').addEventListener('click', function(){
+                document.querySelector('input[name="importMode"][value="text"]').checked = true;
+                switchMode();
+                textInput.value = EXAMPLE_FASTA;
+                textInput.dispatchEvent(new Event('input'));
+                msgTip.innerHTML = '<span class="success">✅ 示例已载入 3 条序列，可在第二步直接开始转换</span>';
+            });
 
             textInput.addEventListener('input', function() {
                 checkTextInput();

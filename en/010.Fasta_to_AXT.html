@@ -61,6 +61,11 @@
                 <div class="input-hint">Each sequence starts with >, sequence content can span multiple lines</div>
             </div>
 
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="importBtn">Import Sequences</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
+            </div>
+
             <div id="msgTip" class="tip-text"></div>
 
             <div id="fileListWrap" style="display:none; margin-top:12px;">
@@ -244,6 +249,40 @@
                 convertBtn.disabled = false;
                 msgTip.innerHTML = '';
             }
+
+            const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA
+>gene3 COX3
+ATGCCGTACTTCGCAGACATGGTAGCGCTTAATACGCGAGAACTTTTCCAGAAAGTTCAC
+TTATTTAGCTATATTGGGGCGCCGGGCCACTATATGCGCACTCAACTTAAGCTCACATAA`;
+
+            document.getElementById('importBtn').addEventListener('click', function(){
+                const mode = (document.querySelector('input[name="importMode"]:checked') || {}).value;
+                if (mode === 'text') {
+                    const seqs = parseFasta(textInput.value);
+                    msgTip.innerHTML = seqs.length
+                        ? `<span class="success">✅ ${seqs.length} sequence(s) imported. Start conversion in Step 2</span>`
+                        : '<span class="error">❌ No valid FASTA sequences parsed</span>';
+                } else {
+                    const n = ((mode === 'folder' ? folderInput.files : fileInput.files) || []).length;
+                    msgTip.innerHTML = n
+                        ? `<span class="success">✅ ${n} file(s) selected. Start conversion in Step 2</span>`
+                        : '<span class="error">❌ Please select the file(s) to convert first</span>';
+                }
+            });
+
+            document.getElementById('exampleBtn').addEventListener('click', function(){
+                document.querySelector('input[name="importMode"][value="text"]').checked = true;
+                switchMode();
+                textInput.value = EXAMPLE_FASTA;
+                textInput.dispatchEvent(new Event('input'));
+                msgTip.innerHTML = '<span class="success">✅ Example loaded (3 sequences). Start conversion in Step 2</span>';
+            });
 
             textInput.addEventListener('input', function() {
                 checkTextInput();

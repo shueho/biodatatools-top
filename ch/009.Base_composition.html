@@ -49,7 +49,8 @@
             </div>
             <div id="msgTip" class="tip-text"></div>
             <div style="margin-top:12px;">
-                <button class="btn" id="loadBtn">加载并统计</button>
+                <button class="btn" id="loadBtn">导入并统计</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
             </div>
         </div>
 
@@ -377,7 +378,22 @@
                 toast('✅ CSV已导出');
             }
 
-            loadBtn.addEventListener('click', doStat);
+            const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA`;
+
+        document.getElementById('exampleBtn').addEventListener('click', function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+                        fastaText.value = EXAMPLE_FASTA;
+            loadBtn.click();
+        });
+
+        loadBtn.addEventListener('click', doStat);
 
             fastaText.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

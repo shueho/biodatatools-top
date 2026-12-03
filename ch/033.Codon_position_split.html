@@ -193,6 +193,19 @@
                     showMsg(msgTip, '未解析到有效FASTA序列', 'error');
                     return false;
                 }
+                const dupIds = [];
+                const seenIds = new Set();
+                parsed.forEach(s => {
+                    if (seenIds.has(s.id)) { if (dupIds.indexOf(s.id) < 0) dupIds.push(s.id); }
+                    else { seenIds.add(s.id); }
+                });
+                if (dupIds.length) {
+                    sequences = [];
+                    splitBtn.disabled = true;
+                    clearResults();
+                    showMsg(msgTip, `序列标识重名：${dupIds.join('、')}。请修改 FASTA 标题后重试（第一个空格前的内容作为序列名称）`, 'error');
+                    return false;
+                }
                 sequences = parsed;
                 showMsg(msgTip, `成功加载 ${sequences.length} 条序列`, 'success');
                 toast(`已加载 ${sequences.length} 条序列`);

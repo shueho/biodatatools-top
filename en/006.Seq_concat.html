@@ -63,7 +63,8 @@
             </div>
             <div id="msgTip" class="tip-text"></div>
             <div style="margin-top:15px;">
-                <button id="loadBtn" class="btn">Load Sequences</button>
+                <button id="loadBtn" class="btn">Import Sequences</button>
+                <button id="exampleBtn" class="btn">Load Example</button>
             </div>
             <div id="seqListWrap" class="hide">
                 <h4 style="margin:15px 0 8px;">Loaded Sequences (reorder, set reverse complement)</h4>
@@ -650,7 +651,24 @@
         }
 
         function bindEvents() {
-            loadBtn.addEventListener('click', loadSeq);
+            const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGGTAATCGCGACCTCCGGCGAGAAATGTTTCTATCCAAGAGGACACATTGGTAAT
+CTGATCAGCTTAGAACCCGGTAAGCAAATGGGGCCGTTGCTACATCAGCTTAATAACTAA
+>gene2 COX2
+ATGCCGTACTTCGCAGACATGGTAGCGCTTAATACGCGAGAACTTTTCCAGAAAGTTCAC
+TTATTTAGCTATATTGGGGCGCCGGGCCACTATATGCGCACTCAACTTAAGCTCACATAA
+>gene3 COX3
+ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
+CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA`;
+
+        document.getElementById("exampleBtn").addEventListener("click", function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            fastaText.value = EXAMPLE_FASTA;
+            loadBtn.click();
+        });
+
+        loadBtn.addEventListener('click', loadSeq);
             concatBtn.addEventListener('click', doConcat);
             copySeqBtn.addEventListener('click', copySeq);
             exportSeqBtn.addEventListener('click', exportSeq);

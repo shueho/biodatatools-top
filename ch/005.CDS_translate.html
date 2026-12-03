@@ -47,6 +47,10 @@
             </div>
             <div class="file-input"><input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.txt"></div>
             <div class="text-input"><textarea id="fastaText" placeholder="粘贴标准FASTA CDS序列（支持IUPAC简并碱基）" disabled></textarea></div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" id="importBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+            </div>
             <div class="info-box">
                 <strong>使用说明：</strong> 粘贴标准的FASTA格式的CDS序列即可，注意设置正确的密码子表。
             </div>
@@ -326,7 +330,7 @@
                 if (line.startsWith(">")) {
                     if (name && seq) {
                         let cleanSeq = seq.toUpperCase().replace(/T/g, 'U');
-                        cleanSeq = cleanSeq.replace(/[^AUCGRYKMSWHBVDN]/g, '');
+                        cleanSeq = cleanSeq.replace(/[^AUCGRYKMSWHBVDNX]/g, '');
                         geneList.push(name);
                         geneSeqMap.set(name, cleanSeq);
                     }
@@ -340,7 +344,7 @@
             }
             if (name && seq) {
                 let cleanSeq = seq.toUpperCase().replace(/T/g, 'U');
-                cleanSeq = cleanSeq.replace(/[^AUCGRYKMSWHBVDN]/g, '');
+                cleanSeq = cleanSeq.replace(/[^AUCGRYKMSWHBVDNX]/g, '');
                 geneList.push(name);
                 geneSeqMap.set(name, cleanSeq);
             }
@@ -485,6 +489,37 @@
         copyProteinBtn.addEventListener("click", copyAllProtein);
         exportFastaBtn.addEventListener("click", exportToFasta);
         exportCsvBtn.addEventListener("click", exportToCSV);
+
+        const EXAMPLE_FASTA = `>gene1 COX1
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
+>gene2 COX2
+ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
+AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
+TGTATTTCGCGAGTCTAA`;
+
+        document.getElementById("importBtn").addEventListener("click", function(){
+            if(document.querySelector('input[name="inputMode"][value="text"]:checked')){
+                rawFasta = fastaText.value;
+            }
+            if(!rawFasta || !rawFasta.trim()){
+                msgTip.innerHTML = '<span class="error">❌ 请先上传FASTA文件或粘贴FASTA内容</span>';
+                return;
+            }
+            parseFasta(rawFasta);
+            msgTip.innerHTML = geneList.length
+                ? `<span class="success">✅ 已导入 ${geneList.length} 条序列，请点击第二步的“开始翻译”</span>`
+                : '<span class="error">❌ 未解析到有效序列</span>';
+        });
+
+        document.getElementById("exampleBtn").addEventListener("click", function(){
+            document.querySelector('input[name="inputMode"][value="text"]').checked = true;
+            switchInput();
+            fastaText.value = EXAMPLE_FASTA;
+            rawFasta = EXAMPLE_FASTA;
+            document.getElementById("importBtn").click();
+        });
 
         window.onload = initCodonSelect;
     </script>

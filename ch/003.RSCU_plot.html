@@ -53,6 +53,7 @@
             </div>
             <div style="margin-top:15px;">
                 <button class="btn" id="importBtn">导入并预览原始数据</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip1" class="tip-text"></div>
             <div id="originTableWrap" style="display:none;">
@@ -665,6 +666,27 @@
             toolbarTip.innerHTML = '<span class="success">✅ SVG文件导出成功</span>';
             window.showToast('✅ SVG文件已导出');
         }
+
+        const EXAMPLE_TABLE = [
+            ["物种/基因", "氨基酸", "密码子", "RSCU值"],
+            ["gene1_COX1", "Phe", "UUU", "1.3611"],
+            ["gene1_COX1", "Phe", "UUC", "0.6389"],
+            ["gene1_COX1", "Leu", "UUA", "0.7241"],
+            ["gene1_COX1", "Leu", "UUG", "1.6207"],
+            ["gene1_COX1", "Leu", "CUU", "1.1034"],
+            ["gene1_COX1", "Leu", "CUC", "0.8276"],
+            ["gene2_COX2", "Phe", "UUU", "0.7273"],
+            ["gene2_COX2", "Phe", "UUC", "1.2727"],
+            ["gene2_COX2", "Leu", "UUA", "1.4118"],
+            ["gene2_COX2", "Leu", "UUG", "0.7059"],
+            ["gene2_COX2", "Leu", "CUU", "0.9412"],
+            ["gene2_COX2", "Leu", "CUC", "0.9412"]
+        ].map(r => r.join("\t")).join("\n");
+
+        document.getElementById("exampleBtn").addEventListener("click", function () {
+            tableInput.value = EXAMPLE_TABLE;
+            importBtn.click();
+        });
 
         importBtn.addEventListener("click", function () {
             const res = parseTable(tableInput.value);

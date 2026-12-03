@@ -65,8 +65,10 @@
             <div id="msgTip" class="tip-text"></div>
 
             <div class="action-bar">
-                <button class="btn" id="parseBtn">转换并导出</button>
+                <button class="btn" id="importBtn">导入数据</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
+                <button class="btn" id="parseBtn">转换并导出</button>
+
             </div>
         </div>
 
@@ -337,7 +339,14 @@
             coordOrder.addEventListener('change', function() {
                 if (textInput.value.trim()) doConvert();
             });
-            parseBtn.addEventListener('click', doConvert);
+            document.getElementById('importBtn').addEventListener('click', function(){
+            const raw = (textInput.value || '').trim();
+            if(!raw){ showMsg(msgTip, '请先上传 SAMOVA 导出的 HTML 文件', 'error'); return; }
+            const n = (raw.match(/google\.maps\.Marker\s*\(/g) || []).length;
+            showMsg(msgTip, `已导入 ${raw.length} 个字符` + (n ? `，检测到 ${n} 个标记点` : '') + '，点击“转换并导出”开始转换', 'success');
+        });
+
+        parseBtn.addEventListener('click', doConvert);
             exportBtn.addEventListener('click', exportMap);
 
             textInput.addEventListener('keydown', function(e) {

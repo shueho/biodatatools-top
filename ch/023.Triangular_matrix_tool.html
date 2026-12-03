@@ -138,7 +138,6 @@
                 <label style="font-weight:500;">模式：</label>
                 <label><input type="radio" name="mode" value="split" checked onchange="onModeChange()"> 拆分方形矩阵</label>
                 <label><input type="radio" name="mode" value="merge" onchange="onModeChange()"> 合并三角矩阵</label>
-                <button class="btn" id="exampleBtn">加载示例</button>
             </div>
 
             <div id="splitPanel">
@@ -159,6 +158,7 @@
                 <div id="splitMsg" class="tip-text"></div>
                 <div class="import-actions">
                     <button class="btn" id="splitLoadBtn">导入数据</button>
+                    <button class="btn" id="exampleBtn">加载示例</button>
                 </div>
                 <div id="splitPreviewArea" style="display:none; margin-top:10px;">
                     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;">
@@ -219,6 +219,10 @@
                         <div class="table-container matrix-table-wrap" style="max-height:180px;"><table id="mergeRightPreviewTable"><tbody></tbody></table></div>
                     </div>
                     <div id="mergeRightEmptyPreview" class="empty-hint" style="padding:6px 0;">请导入三角矩阵B</div>
+                </div>
+
+                <div class="import-actions">
+                    <button class="btn" id="exampleBtnMerge">加载示例</button>
                 </div>
 
                 <div id="mergeMsg" class="tip-text" style="margin-top:6px;"></div>
@@ -542,6 +546,9 @@
                 }
                 clearResults();
             };
+
+            const exampleBtnMerge = document.getElementById('exampleBtnMerge');
+            if (exampleBtnMerge) exampleBtnMerge.addEventListener('click', function () { exampleBtn.click(); });
 
             exampleBtn.addEventListener('click', function() {
                 const mode = document.querySelector('input[name="mode"]:checked').value;
