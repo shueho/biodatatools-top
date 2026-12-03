@@ -166,6 +166,8 @@
         let parseError = "";
         let geneList = [];
         let geneSeqMap = new Map();
+        // Per-sequence cleaning record: how many non-nucleotide characters were dropped, and which ones
+        let geneCleanStat = new Map();
         let currentCodonTable = {};
         let exportData = [];
 
@@ -295,6 +297,7 @@
         function parseFasta(str){
             geneList = [];
             geneSeqMap.clear();
+            geneCleanStat.clear();
             parseError = "";
             const lines = str.split(/\r?\n/).filter(line=>line.trim());
             let name = "", seq = "", seenHeader = false;
@@ -306,8 +309,12 @@
                     if(!dupNames.includes(n)) dupNames.push(n);
                     return;
                 }
+                const cleaned = normalizeSeq(s);
                 geneList.push(n);
-                geneSeqMap.set(n, normalizeSeq(s));
+                geneSeqMap.set(n, cleaned);
+                // Dropped-character detail: upper-case, strip IUPAC nucleotides, what is left was discarded
+                const droppedChars = [...new Set(s.toUpperCase().replace(/[ACGURYSWKMBDHVNXT]/g, "").split(""))];
+                geneCleanStat.set(n, {removed: s.length - cleaned.length, chars: droppedChars});
             };
             // Closing out one record: an empty header or an empty sequence must be reported, not dropped silently
             const flush = () => {
@@ -335,6 +342,7 @@
                 parseError = problems.join("; ") + ". Please fix the FASTA and try again (the text before the first space is used as the gene name)";
                 geneList = [];
                 geneSeqMap.clear();
+                geneCleanStat.clear();
             }
             resetResult();
         }
@@ -362,12 +370,21 @@
             allCodon.forEach(c=>totalCount[c] = 0);
 
             let skippedTotal = 0, tailTotal = 0, lenTotal = 0;
+            let removedTotal = 0;
+            const removedCharSet = new Set();
+            const collectClean = (g) => {
+                const st = geneCleanStat.get(g);
+                if(!st) return;
+                removedTotal += st.removed;
+                st.chars.forEach(c => removedCharSet.add(c));
+            };
             if(targetGene === "Total"){
                 for(const g of geneList){
                     const r = getCodonCount(geneSeqMap.get(g));
                     skippedTotal += r.skipped;
                     tailTotal += r.tail;
                     lenTotal += r.len;
+                    collectClean(g);
                     allCodon.forEach(c=> totalCount[c] += r.count[c]||0);
                 }
             }else{
@@ -375,8 +392,10 @@
                 skippedTotal = r.skipped;
                 tailTotal = r.tail;
                 lenTotal = r.len;
+                collectClean(targetGene);
                 allCodon.forEach(c=> totalCount[c] = r.count[c]||0);
             }
+            const usedTotal = allCodon.reduce((s,c)=> s + (totalCount[c]||0), 0);
 
             const aaGroup = {};
             for(const c of allCodon){
@@ -427,6 +446,14 @@
                 });
             }
             html += `</table>`;
+            // With no complete codon the all-zero table is not a real result and must be labelled as such
+            if(usedTotal === 0){
+                html += `<div class="tip-text warn">⚠ ${targetGene === "Total" ? "None of the sequences contains a complete codon" : "This sequence contains no complete codon"} (shorter than 3 nt, or made up entirely of degenerate/unknown bases); every count and RSCU below is 0 and does not reflect real usage bias</div>`;
+            }
+            if(removedTotal > 0){
+                const shownChars = [...removedCharSet].slice(0, 8).map(c => c === " " ? "space" : c).join(", ");
+                html += `<div class="tip-text warn">⚠ ${removedTotal} non-nucleotide character(s) were removed (${shownChars}${removedCharSet.size > 8 ? ", ..." : ""}); the reading frame is computed on the cleaned sequence</div>`;
+            }
             if(skippedTotal > 0){
                 html += `<div class="tip-text warn">⚠ ${skippedTotal} codon(s) containing degenerate/unknown/rare bases (non-ATGCU) were skipped as whole codons; other characters were skipped; the reading frame is unaffected</div>`;
             }
