@@ -204,6 +204,12 @@ input[type="color"] {
     line-height: 1.7;
 }
 .info-box strong { color: var(--primary-dark); }
+.info-box a {
+    color: var(--primary-dark);
+    font-weight: 700;
+    text-decoration: underline;
+}
+.info-box a:hover { color: var(--primary); }
 
 .tip-text {
     margin-top: 10px;

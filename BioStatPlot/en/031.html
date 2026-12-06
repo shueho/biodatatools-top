@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiple Sequence Alignment Plot - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>Multiple Sequence Alignment Plot</h2>
+            <p>Display aligned sequences as colored residue blocks, with a reference sequence, threshold coloring and wrapped lines.</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Specify Data Columns and Classification</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Data Columns</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Sequence ID column (optional)</label>
+                        <select id="seqIdColSel" disabled><option value="">None (auto-number)</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Sequence column</label>
+                        <select id="seqColSel" disabled><option value="">— Import data first —</option></select>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="param-panel">
+                <div class="param-panel-title">Classification Method</div>
+<div class="param-subsection">Sequence Type and Groups</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>Sequence type</label>
+                        <select id="seqType" data-redraw>
+                            <option value="dna">DNA/RNA</option>
+                            <option value="protein">Protein</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label><input type="radio" name="colorMode" value="builtin" checked> Built-in groups</label>
+                    <label><input type="radio" name="colorMode" value="custom"> Custom groups</label>
+                    <label><input type="radio" name="colorMode" value="none"> No groups</label>
+                </div>
+                <div id="builtinSchemeWrap">
+                    <label style="font-size:14px;color:#000;">Built-in scheme:
+                        <select id="builtinSchemeSel"></select>
+                    </label>
+                    <div id="builtinGroupHint" class="info-box" style="margin-top:8px;"></div>
+                </div>
+                <div id="customGroupWrap" style="display:none;">
+                    <label style="font-size:14px;color:#000;">Custom groups (one group per line, or semicolon separated; letters in a group are space separated. Example: <code>Group name: A V L I M</code>)</label>
+                    <textarea id="customGroupText" rows="5" placeholder="e.g.&#10;Purine: A G&#10;Pyrimidine: C T" style="margin-top:6px;"></textarea>
+                    <div class="param-inline" style="margin-top:8px;">
+                        <label>Import group file (.txt / .csv / .tsv)
+                            <input type="file" id="customGroupFile" accept=".txt,.csv,.tsv,.text" style="margin-left:6px;">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: Palette and Colors</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Palette</div>
+                <div id="paletteDropdownContainer"></div>
+                <div class="param-inline" style="margin-top:8px;">
+                    <label><input type="checkbox" id="reversePalette"> Reverse palette order</label>
+                    <label><input type="checkbox" id="cycleColors"> Cycle palette colors</label>
+                </div>
+                <div id="colorAssignContainer" style="margin-top:10px;"></div>
+            </div>
+        </div>
+        <div class="step-card">
+            <div class="step-title">Step 4: Plot Settings</div>
+
+            <div id="globalSettingsPanel"></div>
+            <div id="legendSettingsPanel"></div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Alignment Plot Settings</div>
+                <div class="info-box">Reference is the most frequent residue per column; coloring follows the threshold and category checkboxes; long alignments wrap by residues per line with non-gap counts at line ends.</div>
+
+                <div class="param-subsection">Reference Sequence</div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label><input type="radio" id="consensusModeAuto" name="consensusMode" value="auto" checked> Auto (most frequent per column)</label>
+                    <label><input type="radio" id="consensusModeName" name="consensusMode" value="name"> By sequence name</label>
+                    <label><input type="radio" id="consensusModeManual" name="consensusMode" value="manual"> Manual input</label>
+                </div>
+
+                <div id="consensusAutoWrap">
+                    <div class="param-inline" style="margin-bottom:8px;">
+                        <label><input type="checkbox" id="consensusIgnoreGaps" checked> Ignore gaps when counting</label>
+                    </div>
+                    <div class="param-grid cols-4" style="margin-bottom:8px;">
+                        <div class="param-item">
+                            <label title="0 = always use the most frequent character">Minimum frequency (0-1)</label>
+                            <input type="number" id="consensusThreshold" value="0" min="0" max="1" step="0.05">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="consensusNameWrap" style="display:none;">
+                    <div class="param-item">
+                        <label>Sequence name (choose from imported names)</label>
+                        <input type="text" id="consensusNameInput" list="consensusNameList" value="" style="width:100%;" placeholder="e.g. Sequence 1">
+                        <datalist id="consensusNameList"></datalist>
+                    </div>
+                </div>
+
+                <div id="consensusManualWrap" style="display:none;">
+                    <div class="param-item">
+                        <label>Manual reference sequence (same length as the alignment; use - for gaps)</label>
+                        <textarea id="consensusManualText" rows="2" placeholder="e.g. ACGTACGTAGTCAAGTTCGGATATGTAC" style="min-height:60px;"></textarea>
+                    </div>
+                </div>
+
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>Reference label</label>
+                        <input type="text" id="consensusLabel" value="Reference" style="width:100%;">
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="showConsensus" checked data-redraw> Show reference sequence</label>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Coloring Mode and Threshold</div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label><input type="radio" name="colorTarget" id="colorTargetText" value="text"> Colored letters, uniform background</label>
+                    <label><input type="radio" name="colorTarget" id="colorTargetBg" value="background" checked> Uniform letters, colored background</label>
+                </div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label class="mini-check"><input type="checkbox" id="colorSame" checked data-redraw> Color same as reference</label>
+                    <label class="mini-check"><input type="checkbox" id="colorDiff" checked data-redraw> Color different from reference</label>
+                    <label class="mini-check"><input type="checkbox" id="colorGap" data-redraw> Color gaps</label>
+                    <label>Gap color <input type="color" id="gapColor" value="#d9d9d9" data-redraw></label>
+                </div>
+                <div class="param-grid cols-4" style="margin-bottom:8px;">
+                    <div class="param-item">
+                        <label title="Judged per character: a letter is colored only when its share in that column reaches the threshold (e.g. column AAT at 60%: A is colored, T is not)">Identity threshold (%)</label>
+                        <input type="number" id="colorThreshold" value="0" min="0" max="100" step="5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Uniform background</label>
+                        <input type="color" id="uniformBgColor" value="#ffffff" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Below-threshold background</label>
+                        <input type="color" id="uncoloredBgColor" value="#f2f2f2" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Below-threshold letters</label>
+                        <input type="color" id="uncoloredTextColor" value="#888888" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Uniform text color</label>
+                        <input type="color" id="msaLetterColor" value="#182320" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Line Wrapping and Position Labels</div>
+                <div class="param-grid cols-4" style="margin-bottom:8px;">
+                    <div class="param-item">
+                        <label>Residues per line</label>
+                        <input type="number" id="msaCharsPerLine" value="80" min="5" max="1000" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Wrapped line position</label>
+                        <select id="msaPosDisplay" data-redraw>
+                            <option value="none">Do not show</option>
+                            <option value="end" selected>Show at end of line</option>
+                            <option value="align">Aligned column</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaWrapGap" checked data-redraw> Space between line blocks</label>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Letter Display Rules</div>
+                <div class="param-grid cols-4" style="margin-bottom:8px;">
+                    <div class="param-item">
+                        <label>Letter case</label>
+                        <select id="msaLetterCase" data-redraw>
+                            <option value="origin" selected>Keep original</option>
+                            <option value="upper">All uppercase</option>
+                            <option value="lower">All lowercase</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Same as reference</label>
+                        <select id="msaSameMode" data-redraw>
+                            <option value="origin" selected>Original letter</option>
+                            <option value="custom">Custom character</option>
+                        </select>
+                        <input type="text" id="msaSameChar" value="." maxlength="4" style="width:100%;margin-top:4px;" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Different from reference</label>
+                        <select id="msaDiffMode" data-redraw>
+                            <option value="origin" selected>Original letter</option>
+                            <option value="custom">Custom character</option>
+                        </select>
+                        <input type="text" id="msaDiffChar" value="" maxlength="4" style="width:100%;margin-top:4px;" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Gap character</label>
+                        <input type="text" id="msaGapChar" value="-" maxlength="4" style="width:100%;margin-top:4px;" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Plot Layout</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>Minimum column width</label>
+                        <input type="number" id="msaMinBand" value="6" min="4" max="60" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Column spacing</label>
+                        <input type="number" id="msaColGap" value="0" min="0" max="20" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Minimum row height</label>
+                        <input type="number" id="msaMinRowH" value="20" min="10" max="80" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Row spacing</label>
+                        <input type="number" id="msaRowGap" value="2" min="0" max="30" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Spacing between line blocks</label>
+                        <input type="number" id="msaBlockGap" value="10" min="0" max="60" step="1" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Letter Style</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>Letter font</label>
+                        <select id="msaLetterFont"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Font size</label>
+                        <input type="number" id="msaLetterFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowLetters" checked data-redraw> Show letters</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaLetterBold" checked data-redraw> Bold</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaLetterItalic" data-redraw> Italic</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaBlockBorder" data-redraw> Show block borders</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Border color <input type="color" id="msaBlockBorderColor" value="#ffffff" data-redraw></label>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Sequence Name Style</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowNames" checked data-redraw> Show names</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Font size</label>
+                        <input type="number" id="msaNameFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Color</label>
+                        <input type="color" id="msaNameColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaNameBold" data-redraw> Bold</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Name area width</label>
+                        <input type="number" id="msaNameWidth" value="0" min="0" max="300" step="1" title="0 = auto" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Reference Sequence Style</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>Position</label>
+                        <select id="msaConsPos" data-redraw>
+                            <option value="bottom" selected>Bottom</option>
+                            <option value="top">Top</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Gap from alignment</label>
+                        <input type="number" id="msaConsGap" value="10" min="0" max="60" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Label font size</label>
+                        <input type="number" id="msaConsLabelFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Label color</label>
+                        <input type="color" id="msaConsLabelColor" value="#1f4068" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaConsDivider" checked data-redraw> Show divider</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Axis Settings</div>
+
+                <div class="param-subsection">Position Axis</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowXAxis" checked data-redraw> Show axis line</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowXTickLabels" checked data-redraw> Show tick labels</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Tick interval</label>
+                        <input type="number" id="msaXTickInterval" value="1" min="0" max="1000" step="1" title="0 = auto; 1 = every position" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">General</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>Tick font size</label>
+                        <input type="number" id="msaTickFontSize" value="11" min="6" max="24" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaTickBold" data-redraw> Bold ticks</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaTickItalic" data-redraw> Italic ticks</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Axis / text color</label>
+                        <input type="color" id="msaAxisColor" value="#333333" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">Axis Line &amp; Ticks</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Axis line width</label>
+                        <input type="number" id="msaAxisWidth" value="1" min="0" max="5" step="0.5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Tick length</label>
+                        <input type="number" id="msaTickLength" value="4" min="0" max="10" step="1" data-redraw>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" id="drawBtn">Draw Chart</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 5: Preview and Export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportSvgBtn" disabled>Export SVG</button>
+                <button class="btn" id="exportPngBtn" disabled>Export PNG</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="chart-preview" id="chartPreview">
+                <div class="placeholder">Import data and finish settings, then click "Draw Chart" to preview</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-page.js" data-page="031"></script>
+</body>
+</html>

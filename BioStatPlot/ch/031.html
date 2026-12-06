@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多序列比对图 - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>多序列比对图</h2>
+            <p>以彩色残基块展示多序列比对结果，支持参考序列、阈值上色与多行截断显示。</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：指定数据列与分类方法</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">数据列</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>序列ID列（可选）</label>
+                        <select id="seqIdColSel" disabled><option value="">无（自动编号）</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>序列列</label>
+                        <select id="seqColSel" disabled><option value="">— 请先导入数据 —</option></select>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="param-panel">
+                <div class="param-panel-title">分类方法</div>
+<div class="param-subsection">序列类型与分组方案</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>序列类型</label>
+                        <select id="seqType" data-redraw>
+                            <option value="dna">DNA/RNA</option>
+                            <option value="protein">蛋白质</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label><input type="radio" name="colorMode" value="builtin" checked> 内置分组</label>
+                    <label><input type="radio" name="colorMode" value="custom"> 自定义分组</label>
+                    <label><input type="radio" name="colorMode" value="none"> 无分组</label>
+                </div>
+                <div id="builtinSchemeWrap">
+                    <label style="font-size:14px;color:#000;">内置方案：
+                        <select id="builtinSchemeSel"></select>
+                    </label>
+                    <div id="builtinGroupHint" class="info-box" style="margin-top:8px;"></div>
+                </div>
+                <div id="customGroupWrap" style="display:none;">
+                    <label style="font-size:14px;color:#000;">自定义分组（每行一组，或分号分隔；同组字母用空格连接。可写成 <code>组名: A V L I M</code>）</label>
+                    <textarea id="customGroupText" rows="5" placeholder="例如：&#10;Purine: A G&#10;Pyrimidine: C T" style="margin-top:6px;"></textarea>
+                    <div class="param-inline" style="margin-top:8px;">
+                        <label>导入分组文件（.txt / .csv / .tsv）
+                            <input type="file" id="customGroupFile" accept=".txt,.csv,.tsv,.text" style="margin-left:6px;">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：选择色板与颜色</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">色板</div>
+                <div id="paletteDropdownContainer"></div>
+                <div class="param-inline" style="margin-top:8px;">
+                    <label><input type="checkbox" id="reversePalette">反转色板顺序</label>
+                    <label><input type="checkbox" id="cycleColors">色板颜色循环</label>
+                </div>
+                <div id="colorAssignContainer" style="margin-top:10px;"></div>
+            </div>
+        </div>
+        <div class="step-card">
+            <div class="step-title">第四步：设置绘图参数</div>
+
+            <div id="globalSettingsPanel"></div>
+            <div id="legendSettingsPanel"></div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">多序列比对图设置</div>
+                <div class="info-box">参考序列逐列取最多字符；按阈值与类别复选框上色；长序列按每行个数截断，行末数字为非空缺累计数。</div>
+
+                <div class="param-subsection">参考序列</div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label><input type="radio" id="consensusModeAuto" name="consensusMode" value="auto" checked> 自动生成（每列出现最多）</label>
+                    <label><input type="radio" id="consensusModeName" name="consensusMode" value="name"> 指定序列名称</label>
+                    <label><input type="radio" id="consensusModeManual" name="consensusMode" value="manual"> 手动输入</label>
+                </div>
+
+                <div id="consensusAutoWrap">
+                    <div class="param-inline" style="margin-bottom:8px;">
+                        <label><input type="checkbox" id="consensusIgnoreGaps" checked> 统计时忽略空缺</label>
+                    </div>
+                    <div class="param-grid cols-4" style="margin-bottom:8px;">
+                        <div class="param-item">
+                            <label title="0 表示始终取出现最多的字符">最低频率阈值 (0-1)</label>
+                            <input type="number" id="consensusThreshold" value="0" min="0" max="1" step="0.05">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="consensusNameWrap" style="display:none;">
+                    <div class="param-item">
+                        <label>序列名称（可从已导入的名称中选择）</label>
+                        <input type="text" id="consensusNameInput" list="consensusNameList" value="" style="width:100%;" placeholder="例如：Sequence 1">
+                        <datalist id="consensusNameList"></datalist>
+                    </div>
+                </div>
+
+                <div id="consensusManualWrap" style="display:none;">
+                    <div class="param-item">
+                        <label>手动指定参考序列（须与比对序列等长，空缺用 - 表示）</label>
+                        <textarea id="consensusManualText" rows="2" placeholder="例如：ACGTACGTAGTCAAGTTCGGATATGTAC" style="min-height:60px;"></textarea>
+                    </div>
+                </div>
+
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>参考序列标签</label>
+                        <input type="text" id="consensusLabel" value="Reference" style="width:100%;">
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="showConsensus" checked data-redraw> 显示参考序列</label>
+                    </div>
+                </div>
+
+                <div class="param-subsection">上色模式与阈值</div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label><input type="radio" name="colorTarget" id="colorTargetText" value="text"> 文字上色，背景统一</label>
+                    <label><input type="radio" name="colorTarget" id="colorTargetBg" value="background" checked> 文字统一，背景上色</label>
+                </div>
+                <div class="param-inline" style="margin-bottom:10px;">
+                    <label class="mini-check"><input type="checkbox" id="colorSame" checked data-redraw> 与参考相同上色</label>
+                    <label class="mini-check"><input type="checkbox" id="colorDiff" checked data-redraw> 与参考不相同上色</label>
+                    <label class="mini-check"><input type="checkbox" id="colorGap" data-redraw> gap 上色</label>
+                    <label>gap 颜色 <input type="color" id="gapColor" value="#d9d9d9" data-redraw></label>
+                </div>
+                <div class="param-grid cols-4" style="margin-bottom:8px;">
+                    <div class="param-item">
+                        <label title="按字符判断：同一字符在本列的占比达到阈值才上色（例如一列 AAT、阈值 60%，只有 A 上色，T 不上色）">相同比率阈值 (%)</label>
+                        <input type="number" id="colorThreshold" value="0" min="0" max="100" step="5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>统一背景色</label>
+                        <input type="color" id="uniformBgColor" value="#ffffff" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>未达标背景色（背景上色时）</label>
+                        <input type="color" id="uncoloredBgColor" value="#f2f2f2" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>未达标文字色（文字上色时）</label>
+                        <input type="color" id="uncoloredTextColor" value="#888888" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>文字统一色</label>
+                        <input type="color" id="msaLetterColor" value="#182320" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">多行截断与位置显示</div>
+                <div class="param-grid cols-4" style="margin-bottom:8px;">
+                    <div class="param-item">
+                        <label>每行显示个数</label>
+                        <input type="number" id="msaCharsPerLine" value="80" min="5" max="1000" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>序列长度（截断）显示</label>
+                        <select id="msaPosDisplay" data-redraw>
+                            <option value="none">不显示</option>
+                            <option value="end" selected>显示到行结束位置</option>
+                            <option value="align">对齐</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaWrapGap" checked data-redraw> 行间留空</label>
+                    </div>
+                </div>
+
+                <div class="param-subsection">字母显示规则</div>
+                <div class="param-grid cols-4" style="margin-bottom:8px;">
+                    <div class="param-item">
+                        <label>字母大小写</label>
+                        <select id="msaLetterCase" data-redraw>
+                            <option value="origin" selected>保持原样</option>
+                            <option value="upper">全部大写</option>
+                            <option value="lower">全部小写</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>与参考相同</label>
+                        <select id="msaSameMode" data-redraw>
+                            <option value="origin" selected>原字母</option>
+                            <option value="custom">自定义字符</option>
+                        </select>
+                        <input type="text" id="msaSameChar" value="." maxlength="4" style="width:100%;margin-top:4px;" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>与参考不同</label>
+                        <select id="msaDiffMode" data-redraw>
+                            <option value="origin" selected>原字母</option>
+                            <option value="custom">自定义字符</option>
+                        </select>
+                        <input type="text" id="msaDiffChar" value="" maxlength="4" style="width:100%;margin-top:4px;" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>空缺字符</label>
+                        <input type="text" id="msaGapChar" value="-" maxlength="4" style="width:100%;margin-top:4px;" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">比对图布局</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>每列最小宽度</label>
+                        <input type="number" id="msaMinBand" value="6" min="4" max="60" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>列间距</label>
+                        <input type="number" id="msaColGap" value="0" min="0" max="20" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>最小行高</label>
+                        <input type="number" id="msaMinRowH" value="20" min="10" max="80" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>行间距</label>
+                        <input type="number" id="msaRowGap" value="2" min="0" max="30" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>行块间距</label>
+                        <input type="number" id="msaBlockGap" value="10" min="0" max="60" step="1" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">字母样式</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>字母字体</label>
+                        <select id="msaLetterFont"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>字号</label>
+                        <input type="number" id="msaLetterFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowLetters" checked data-redraw> 显示字母</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaLetterBold" checked data-redraw> 加粗</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaLetterItalic" data-redraw> 斜体</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaBlockBorder" data-redraw> 显示色块边框</label>
+                    </div>
+                    <div class="param-item">
+                        <label>边框色 <input type="color" id="msaBlockBorderColor" value="#ffffff" data-redraw></label>
+                    </div>
+                </div>
+
+                <div class="param-subsection">序列名称样式</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowNames" checked data-redraw> 显示名称</label>
+                    </div>
+                    <div class="param-item">
+                        <label>字号</label>
+                        <input type="number" id="msaNameFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>颜色</label>
+                        <input type="color" id="msaNameColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaNameBold" data-redraw> 加粗</label>
+                    </div>
+                    <div class="param-item">
+                        <label>名称区宽度</label>
+                        <input type="number" id="msaNameWidth" value="0" min="0" max="300" step="1" title="0 = 自动" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">参考序列样式</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>位置</label>
+                        <select id="msaConsPos" data-redraw>
+                            <option value="bottom" selected>下方</option>
+                            <option value="top">上方</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>与比对区间距</label>
+                        <input type="number" id="msaConsGap" value="10" min="0" max="60" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>标签字号</label>
+                        <input type="number" id="msaConsLabelFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>标签颜色</label>
+                        <input type="color" id="msaConsLabelColor" value="#1f4068" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaConsDivider" checked data-redraw> 显示分隔线</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">坐标轴设置</div>
+
+                <div class="param-subsection">位置轴</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowXAxis" checked data-redraw> 显示轴线</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaShowXTickLabels" checked data-redraw> 显示刻度值</label>
+                    </div>
+                    <div class="param-item">
+                        <label>刻度间隔</label>
+                        <input type="number" id="msaXTickInterval" value="1" min="0" max="1000" step="1" title="0 = 自动；1 = 每个位置" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">通用设置</div>
+                <div class="param-grid cols-4" style="margin-bottom:10px;">
+                    <div class="param-item">
+                        <label>刻度字号</label>
+                        <input type="number" id="msaTickFontSize" value="11" min="6" max="24" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaTickBold" data-redraw> 刻度加粗</label>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="msaTickItalic" data-redraw> 刻度斜体</label>
+                    </div>
+                    <div class="param-item">
+                        <label>轴线/文字颜色</label>
+                        <input type="color" id="msaAxisColor" value="#333333" data-redraw>
+                    </div>
+                </div>
+
+                <div class="param-subsection">轴线与刻度线</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>轴线粗细</label>
+                        <input type="number" id="msaAxisWidth" value="1" min="0" max="5" step="0.5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>刻度线长度</label>
+                        <input type="number" id="msaTickLength" value="4" min="0" max="10" step="1" data-redraw>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" id="drawBtn">绘制图表</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第五步：预览与导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportSvgBtn" disabled>导出SVG</button>
+                <button class="btn" id="exportPngBtn" disabled>导出PNG</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="chart-preview" id="chartPreview">
+                <div class="placeholder">导入数据并完成设置后，点击“绘制图表”查看结果</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-page.js" data-page="031"></script>
+</body>
+</html>

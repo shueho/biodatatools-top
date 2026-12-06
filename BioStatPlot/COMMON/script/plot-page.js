@@ -104,7 +104,8 @@
         '027': ['core'],
         '028': ['axis', 'core'],
         '029': ['axis', 'errorbar', 'bar', 'core'],
-        '030': ['axis', 'core']
+        '030': ['axis', 'core'],
+        '031': ['core']
     };
 
     function resolve(page) {
