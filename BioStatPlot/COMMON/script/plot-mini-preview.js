@@ -254,6 +254,7 @@
     let hintEl = null;
     let resizeHandle = null;
     let observer = null;
+    let svgObserver = null;
     let refreshTimer = null;
     let collapsed = false;
 
@@ -284,24 +285,6 @@
         if (!bodyEl.querySelector('svg')) {
             bodyEl.innerHTML = '<div class="mini-preview-empty">' + t.empty + '</div>';
         }
-    }
-
-    function readSvgViewBox() {
-        if (!bodyEl) return null;
-        const svgEl = bodyEl.querySelector('svg');
-        if (!svgEl) return null;
-        try {
-            const vb = svgEl.viewBox && svgEl.viewBox.baseVal;
-            if (vb && vb.width > 0 && vb.height > 0) {
-                return { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
-            }
-        } catch (_) {}
-        const w = parseFloat(svgEl.getAttribute('width'));
-        const h = parseFloat(svgEl.getAttribute('height'));
-        if (isFinite(w) && isFinite(h) && w > 0 && h > 0) {
-            return { x: 0, y: 0, w: w, h: h };
-        }
-        return null;
     }
 
     function applyViewBox() {
@@ -454,6 +437,23 @@
         handle.addEventListener('pointercancel', endResize);
     }
 
+    function computeBaseView(canvasW, canvasH) {
+        return { x: 0, y: 0, w: canvasW, h: canvasH };
+    }
+
+    function watchSourceSvg(sourceSvg) {
+        if (svgObserver) {
+            svgObserver.disconnect();
+            svgObserver = null;
+        }
+        if (!sourceSvg || typeof MutationObserver !== 'function') return;
+        svgObserver = new MutationObserver(scheduleRefresh);
+        svgObserver.observe(sourceSvg, {
+            attributes: true,
+            attributeFilter: ['width', 'height', 'viewBox']
+        });
+    }
+
     function doRefresh() {
         if (!bodyEl) return;
 
@@ -477,8 +477,11 @@
             bodyEl.innerHTML = '<div class="mini-preview-empty">' + T().empty + '</div>';
             originalVB = null;
             currentVB = null;
+            watchSourceSvg(null);
             return;
         }
+
+        watchSourceSvg(sourceSvg);
 
         let clone;
         try {
@@ -491,13 +494,13 @@
         }
 
         clone.querySelectorAll('.canvas-border').forEach(function (n) { n.remove(); });
+        clone.querySelectorAll('.viewport').forEach(function (g) {
+            g.setAttribute('transform', 'translate(0,0) scale(1)');
+        });
 
         const w = parseFloat(sourceSvg.getAttribute('width')) || sourceSvg.clientWidth || 700;
         const h = parseFloat(sourceSvg.getAttribute('height')) || sourceSvg.clientHeight || 600;
 
-        if (!clone.getAttribute('viewBox')) {
-            clone.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-        }
         clone.removeAttribute('width');
         clone.removeAttribute('height');
         clone.setAttribute('width', '100%');
@@ -513,29 +516,25 @@
 
         bodyEl.innerHTML = '';
         bodyEl.appendChild(clone);
-        applyStrokeThreshold(bodyEl.querySelector('svg'));
 
-        const newOriginal = readSvgViewBox();
-        if (!newOriginal) {
-            originalVB = null;
-            currentVB = null;
-            return;
-        }
+        const baseView = computeBaseView(w, h);
+        clone.setAttribute('viewBox', baseView.x + ' ' + baseView.y + ' ' + baseView.w + ' ' + baseView.h);
+        applyStrokeThreshold(clone);
 
-        originalVB = newOriginal;
+        originalVB = baseView;
 
         if (hadModified) {
-            const newW = newOriginal.w * zoomRatio;
-            const newH = newW * (newOriginal.h / newOriginal.w);
+            const newW = baseView.w * zoomRatio;
+            const newH = newW * (baseView.h / baseView.w);
             currentVB = {
-                x: newOriginal.x + relCenterX * newOriginal.w - newW / 2,
-                y: newOriginal.y + relCenterY * newOriginal.h - newH / 2,
+                x: baseView.x + relCenterX * baseView.w - newW / 2,
+                y: baseView.y + relCenterY * baseView.h - newH / 2,
                 w: newW,
                 h: newH
             };
             applyViewBox();
         } else {
-            currentVB = { x: newOriginal.x, y: newOriginal.y, w: newOriginal.w, h: newOriginal.h };
+            currentVB = { x: baseView.x, y: baseView.y, w: baseView.w, h: baseView.h };
         }
     }
 

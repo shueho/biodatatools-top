@@ -25,6 +25,13 @@
     var PH = '\u0000';
     var PH_RE = /\u0000(\d+)\u0000/g;
 
+    var CDN_BASE = 'https://cdn.jsdelivr.net/gh/shueho/biodatatools-top@main/blog/';
+
+    function isExternalUrl(s) {
+        var v = String(s == null ? '' : s);
+        return /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(v) || /^data:/i.test(v) || v.charAt(0) === '#';
+    }
+
     /* ============================== 基础工具 ============================== */
 
     var ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -144,9 +151,19 @@
         return resolved;
     }
 
+    var IMG_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
     function buildImage(alt, src, title, ctx) {
-        var url = resolveAsset(src, ctx);
-        var img = '<img class="md-img" src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt || '') +
+        var local = resolveAsset(src, ctx);
+        var external = isExternalUrl(src) || isExternalUrl(local) || String(local).charAt(0) === '/';
+        var url = local;
+        var fallback = '';
+        if (!external && CDN_BASE) {
+            url = CDN_BASE + String(local).replace(/^\/+/, '');
+            fallback = ' data-fallback="' + escapeHtml(local) + '"';
+        }
+        var img = '<img class="md-img" data-src="' + escapeHtml(url) + '"' + fallback +
+            ' src="' + IMG_PLACEHOLDER + '" alt="' + escapeHtml(alt || '') +
             '" loading="lazy" decoding="async"';
         if (title) img += ' title="' + escapeHtml(title) + '"';
         img += '>';

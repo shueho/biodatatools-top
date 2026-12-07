@@ -906,18 +906,35 @@
 
         const fixedRight = 24;
         const outerMargin = 20;
-        const targetCanvasW = PC.num(app, 'chartWidth', 800);
+        const autoSized = !s.canvasInited;
+        const plotWIn = autoSized ? 0 : PC.num(app, 'plotWidth', 0);
+        const plotHIn = autoSized ? 0 : PC.num(app, 'plotHeight', 0);
+        const targetCanvasW = plotWIn || PC.num(app, 'chartWidth', 800);
 
         const totalGap = Math.max(0, nPosMax - 1) * p.positionGap;
 
         let bandW = (targetCanvasW - leftPad - fixedRight - 2 * outerMargin - totalGap) / nPosMax;
         if (!isFinite(bandW) || bandW <= 0) bandW = 26;
 
-        bandW = Math.max(p.minBand, Math.min(60, bandW));
+        bandW = plotWIn > 0
+            ? Math.max(4, Math.min(400, bandW))
+            : Math.max(p.minBand, Math.min(60, bandW));
 
         const plotWMax = bandW * nPosMax + Math.max(0, nPosMax - 1) * p.positionGap;
         const width = leftPad + plotWMax + fixedRight + 2 * outerMargin;
-        const height = Math.max(50, PC.num(app, 'chartHeight', 600));
+        const height = Math.max(50, plotHIn > 0 ? plotHIn : PC.num(app, 'chartHeight', 600));
+
+        let canvasW = PC.num(app, 'chartWidth', 0) || Math.round(width);
+        let canvasH = PC.num(app, 'chartHeight', 0) || Math.round(height);
+        if (!s.canvasInited) {
+            canvasW = Math.max(canvasW, Math.round(width));
+            canvasH = Math.max(canvasH, Math.round(height));
+            s.canvasInited = true;
+            const cwEl = app.$('chartWidth');
+            const chEl = app.$('chartHeight');
+            if (cwEl) cwEl.value = String(canvasW);
+            if (chEl) chEl.value = String(canvasH);
+        }
 
         const K = getAlphabetSize(seqType);
         const maxBits = Math.log2(K);
@@ -933,6 +950,10 @@
         const canvas = PlotCanvas.create(app.chartPreview, {
             width: width,
             height: height,
+            canvasWidth: canvasW,
+            canvasHeight: canvasH,
+            plotX: PC.num(app, 'plotX', 0),
+            plotY: PC.num(app, 'plotY', 0),
             fontFamily: p.fontFamily,
             border: p.showCanvasBorder
         });

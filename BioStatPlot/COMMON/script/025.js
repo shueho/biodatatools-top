@@ -1277,8 +1277,8 @@
             return;
         }
 
-        const userW = PC.numById('chartWidth', 0);
-        const userH = PC.numById('chartHeight', 0);
+        const userW = PC.numById('plotWidth', 0) || PC.numById('chartWidth', 0);
+        const userH = PC.numById('plotHeight', 0) || PC.numById('chartHeight', 0);
         if (userW > 0 && userH > 0 && state._lastCanvasW > 0 && state._lastCanvasH > 0) {
             if (userW !== state._lastCanvasW || userH !== state._lastCanvasH) {
                 applyResizeToLayout(userW, userH, model);
@@ -1298,6 +1298,10 @@
         const canvas = PlotCanvas.create(container, {
             width: canvasW,
             height: canvasH,
+            canvasWidth: PC.numById('chartWidth', 0) || canvasW,
+            canvasHeight: PC.numById('chartHeight', 0) || canvasH,
+            plotX: PC.numById('plotX', 0),
+            plotY: PC.numById('plotY', 0),
             fontFamily: fontFamily,
             border: showBorder
         });
@@ -2297,7 +2301,7 @@
         document.getElementById('exportPngBtn').addEventListener('click', function () {
             const svg = PlotCanvas.getSvgWithoutBorder(state.currentSvg);
             if (!svg) return;
-            PC.downloadPNG(svg, 'chromosome-view.png', PC.dpiToScale(PC.MIN_EXPORT_DPI), '#ffffff')
+            PC.downloadPNG(svg, 'chromosome-view.png', PC.dpiToScale(PC.getExportDpi ? PC.getExportDpi() : 300), '#ffffff')
                 .catch(function () { alert(t('err.png')); });
         });
 

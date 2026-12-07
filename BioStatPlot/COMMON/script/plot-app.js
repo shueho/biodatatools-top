@@ -343,7 +343,7 @@
             exportPngBtn.addEventListener('click', () => {
                 const svg = getSvgWithoutBorder();
                 if (!svg) return;
-                PlotCommon.downloadPNG(svg, (cfg.exportName || 'chart') + '.png', PlotCommon.dpiToScale(PlotCommon.MIN_EXPORT_DPI), '#ffffff')
+                PlotCommon.downloadPNG(svg, (cfg.exportName || 'chart') + '.png', PlotCommon.dpiToScale(PlotCommon.getExportDpi ? PlotCommon.getExportDpi() : 300), '#ffffff')
                 .then(() => { if (toolbarTip) toolbarTip.innerHTML = '<span class="success">' + PlotI18N.t('pngOk') + '</span>'; })
                 .catch(() => { if (toolbarTip) toolbarTip.innerHTML = '<span class="error">' + PlotI18N.t('pngFail') + '</span>'; });
             });
@@ -363,6 +363,10 @@
             const canvas = PlotCanvas.create(chartPreview, {
                 width: p.width,
                 height: p.height,
+                canvasWidth: p.canvasWidth,
+                canvasHeight: p.canvasHeight,
+                plotX: p.plotX,
+                plotY: p.plotY,
                 fontFamily: p.fontFamily,
                 border: p.showCanvasBorder
             });

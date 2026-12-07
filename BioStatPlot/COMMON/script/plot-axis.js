@@ -84,6 +84,12 @@
             lineShow: '显示',
             lineWidth: '线宽',
             lineColor: '颜色',
+            arrowLabel: '箭头',
+            arrowNone: '不显示',
+            arrowEnd: '仅终点',
+            arrowStart: '仅起点',
+            arrowBoth: '双向',
+            arrowSize: '箭头大小',
 
             crossGroup: '轴线位置',
             crossMode: '位置模式',
@@ -177,6 +183,12 @@
             lineShow: 'Show',
             lineWidth: 'Width',
             lineColor: 'Color',
+            arrowLabel: 'Arrow',
+            arrowNone: 'None',
+            arrowEnd: 'End only',
+            arrowStart: 'Start only',
+            arrowBoth: 'Both',
+            arrowSize: 'Arrow size',
 
             crossGroup: 'Axis Position',
             crossMode: 'Mode',
@@ -238,6 +250,8 @@
             lineShow: true,
             lineWidth: 1,
             lineColor: '#333333',
+            arrow: 'none',
+            arrowSize: 9,
             crossMode: 'auto',
             crossValue: 0,
             refLines: '',
@@ -628,6 +642,19 @@
                     <input type="color" class="ax-${key}-line-color" value="${cfg.lineColor}">
                 </label>
             </div>
+            <div class="font-row">
+                <label>${t.arrowLabel}
+                    <select class="ax-${key}-arrow">
+                        <option value="none" ${(!cfg.arrow || cfg.arrow === 'none') ? 'selected' : ''}>${t.arrowNone}</option>
+                        <option value="end" ${cfg.arrow === 'end' ? 'selected' : ''}>${t.arrowEnd}</option>
+                        <option value="start" ${cfg.arrow === 'start' ? 'selected' : ''}>${t.arrowStart}</option>
+                        <option value="both" ${cfg.arrow === 'both' ? 'selected' : ''}>${t.arrowBoth}</option>
+                    </select>
+                </label>
+                <label>${t.arrowSize}
+                    <input type="number" class="ax-${key}-arrow-size" value="${cfg.arrowSize != null ? cfg.arrowSize : 9}" min="3" max="40" step="1" style="width:60px;">
+                </label>
+            </div>
         `;
 
         if (feat.cross) {
@@ -721,6 +748,9 @@
             const lw = num(g, 'line-w', 1);
             if (lw !== undefined) cfg.lineWidth = Math.max(0, lw);
             setIf(cfg, 'lineColor', val(g, 'line-color'));
+            setIf(cfg, 'arrow', val(g, 'arrow'));
+            const as = num(g, 'arrow-size', 9);
+            if (as !== undefined) cfg.arrowSize = Math.max(3, as);
 
             setIf(cfg, 'crossMode', val(g, 'cross-mode'));
             setIf(cfg, 'crossValue', num(g, 'cross-value', 0));
@@ -1085,6 +1115,64 @@
                     .attr('stroke', cfg.lineColor).attr('stroke-width', strokeW).attr('stroke-linecap', 'round');
             }
         }
+
+        drawAxisArrow(axisG, cfg, orientation);
+    }
+
+    function arrowHeadPath(tipX, tipY, ux, uy, size) {
+        const bx = tipX - ux * size;
+        const by = tipY - uy * size;
+        const half = size * 0.4;
+        const px = -uy * half;
+        const py = ux * half;
+        return 'M' + tipX + ',' + tipY +
+            'L' + (bx + px) + ',' + (by + py) +
+            'L' + (bx - px) + ',' + (by - py) + 'Z';
+    }
+
+    function drawAxisArrow(axisG, cfg, orientation) {
+        axisG.selectAll('.axis-arrow').remove();
+        const mode = cfg.arrow || 'none';
+        if (mode === 'none' || !cfg.lineShow) return;
+
+        const node = axisG.select('.domain').node();
+        if (!node || typeof node.getTotalLength !== 'function') return;
+
+        let total = 0;
+        try { total = node.getTotalLength(); } catch (e) { return; }
+        if (!isFinite(total) || total <= 1) return;
+
+        const size = Math.max(3, cfg.arrowSize != null ? cfg.arrowSize : 9);
+        const p0 = node.getPointAtLength(0);
+        const p1 = node.getPointAtLength(total);
+
+        const horiz2 = (orientation === 'bottom' || orientation === 'top');
+        let endPt, startPt, endAngle, startAngle;
+
+        if (horiz2) {
+            const rightIsP1 = p1.x >= p0.x;
+            endPt = rightIsP1 ? p1 : p0;
+            startPt = rightIsP1 ? p0 : p1;
+            endAngle = 0;
+            startAngle = Math.PI;
+        } else {
+            const topIsP1 = p1.y <= p0.y;
+            endPt = topIsP1 ? p1 : p0;
+            startPt = topIsP1 ? p0 : p1;
+            endAngle = -Math.PI / 2;
+            startAngle = Math.PI / 2;
+        }
+
+        function head(x, y, angle) {
+            axisG.append('path')
+                .attr('class', 'axis-arrow')
+                .attr('d', arrowHeadPath(x, y, Math.cos(angle), Math.sin(angle), size))
+                .attr('fill', cfg.lineColor)
+                .attr('stroke', 'none');
+        }
+
+        if (mode === 'end' || mode === 'both') head(endPt.x, endPt.y, endAngle);
+        if (mode === 'start' || mode === 'both') head(startPt.x, startPt.y, startAngle);
     }
 
     function resolveDomain(cfg, dataExtent) {

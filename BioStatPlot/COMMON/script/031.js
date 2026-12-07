@@ -661,6 +661,10 @@
         let canvas = PlotCanvas.create(app.chartPreview, {
             width: width,
             height: height,
+            canvasWidth: Math.max(width, PC.num(app, 'chartWidth', 0)),
+            canvasHeight: Math.max(height, PC.num(app, 'chartHeight', 0)),
+            plotX: p.plotX,
+            plotY: p.plotY,
             fontFamily: p.fontFamily,
             border: p.showCanvasBorder
         });

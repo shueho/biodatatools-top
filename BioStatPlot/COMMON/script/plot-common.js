@@ -338,6 +338,21 @@ function fontOptionsHTML(selectedValue) {
         const v = parseInt(el.value, 10);
         return isFinite(v) ? v : fallback;
     }
+
+    function getExportUnit() {
+        const el = document.getElementById('plotUnit');
+        return (el && el.value === 'mm') ? 'mm' : 'px';
+    }
+
+    function pxToMm(px) {
+        return Number(px) * 25.4 / 96;
+    }
+
+    function getExportDpi() {
+        const el = document.getElementById('exportDpi');
+        const v = el ? parseFloat(el.value) : NaN;
+        return (isFinite(v) && v >= 72 ? v : 300);
+    }
     function estTextWidth(str, fontSize) {
         let w = 0;
         for (const ch of String(str)) {
@@ -922,6 +937,15 @@ function fontOptionsHTML(selectedValue) {
         if (!svgEl) { showToast(L().noSvg, 'error'); return; }
 
         const clone = cleanSvgForExport(svgEl);
+        if (getExportUnit() === 'mm') {
+            const w = parseFloat(clone.getAttribute('width'));
+            const h = parseFloat(clone.getAttribute('height'));
+            if (isFinite(w) && isFinite(h) && w > 0 && h > 0) {
+                clone.setAttribute('width', pxToMm(w).toFixed(2) + 'mm');
+                clone.setAttribute('height', pxToMm(h).toFixed(2) + 'mm');
+                clone.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+            }
+        }
         const xml = new XMLSerializer();
         let source = xml.serializeToString(clone);
 
@@ -1038,10 +1062,15 @@ function fontOptionsHTML(selectedValue) {
 
     function readCanvasParams(app, defW, defH) {
         const $ = app.$;
+        const box = readPlotBoxParams(app, defW, defH);
         return {
-            width: Math.max(300, num(app, 'chartWidth', defW || 760)),
-            height: Math.max(300, num(app, 'chartHeight', defH || 600)),
-            showCanvasBorder: $('showCanvasBorder') ? $('showCanvasBorder').checked : false
+            width: box.width,
+            height: box.height,
+            canvasWidth: box.canvasWidth,
+            canvasHeight: box.canvasHeight,
+            plotX: box.plotX,
+            plotY: box.plotY,
+            showCanvasBorder: $('showCanvasBorder') ? $('showCanvasBorder').checked : true
         };
     }
 
@@ -1373,6 +1402,64 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         });
     }
 
+    function readPlotBoxParams(app, defW, defH) {
+        const $ = app.$ || (id => document.getElementById(id));
+        const canvasW = Math.max(60, num(app, 'chartWidth', defW || 700));
+        const canvasH = Math.max(60, num(app, 'chartHeight', defH || 600));
+        const pwEl = $('plotWidth');
+        const phEl = $('plotHeight');
+        const pxEl = $('plotX');
+        const pyEl = $('plotY');
+
+        const plotW = Math.max(40, num(app, 'plotWidth', canvasW));
+        const plotH = Math.max(40, num(app, 'plotHeight', canvasH));
+        const plotX = Math.round(num(app, 'plotX', 0)) || 0;
+        const plotY = Math.round(num(app, 'plotY', 0)) || 0;
+
+        if (pwEl && String(pwEl.value).trim() === '') pwEl.value = Math.round(plotW);
+        if (phEl && String(phEl.value).trim() === '') phEl.value = Math.round(plotH);
+        if (pxEl && String(pxEl.value).trim() === '') pxEl.value = plotX;
+        if (pyEl && String(pyEl.value).trim() === '') pyEl.value = plotY;
+
+        return {
+            width: plotW,
+            height: plotH,
+            canvasWidth: canvasW,
+            canvasHeight: canvasH,
+            plotX: plotX,
+            plotY: plotY
+        };
+    }
+
+    function applyPlotBoxPreset(mode) {
+        const canvasW = Math.max(60, numById('chartWidth', 700));
+        const canvasH = Math.max(60, numById('chartHeight', 600));
+        const app = global.PlotApp && global.PlotApp.current;
+        let plotW = Math.max(40, numById('plotWidth', canvasW));
+        let plotH = Math.max(40, numById('plotHeight', canvasH));
+        let plotX = 0;
+        let plotY = 0;
+
+        if (mode === 'fit') {
+            plotW = Math.round(canvasW);
+            plotH = Math.round(canvasH);
+        } else {
+            plotX = Math.round((canvasW - plotW) / 2);
+            plotY = Math.round((canvasH - plotH) / 2);
+        }
+
+        const setVal = (id, v) => {
+            const el = document.getElementById(id);
+            if (el) el.value = v;
+        };
+        setVal('plotWidth', plotW);
+        setVal('plotHeight', plotH);
+        setVal('plotX', plotX);
+        setVal('plotY', plotY);
+
+        if (app && typeof app.drawChart === 'function') app.drawChart();
+    }
+
     function renderGlobalSettings(containerOrId) {
         const container = typeof containerOrId === 'string'
             ? document.getElementById(containerOrId) : containerOrId;
@@ -1380,37 +1467,83 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         const isEn = getLang() === 'en';
         const S = {
             title:       isEn ? 'Global Settings' : '全局设置',
-            width:       isEn ? 'Width (px)'  : '宽度(px)',
-            height:      isEn ? 'Height (px)' : '高度(px)',
-            showBorder:  isEn ? 'Show canvas border' : '显示画布边框',
-            fontLabel:   isEn ? 'Font' : '字体'
+            width:       isEn ? 'Canvas W'  : '画布宽',
+            height:      isEn ? 'Canvas H' : '画布高',
+            plotWidth:   isEn ? 'Chart W' : '图形宽',
+            plotHeight:  isEn ? 'Chart H' : '图形高',
+            plotX:       isEn ? 'Chart X' : '图形X',
+            plotY:       isEn ? 'Chart Y' : '图形Y',
+            auto:        isEn ? 'auto' : '自动',
+            fontLabel:   isEn ? 'Font' : '字体',
+            unit:        isEn ? 'Export unit' : '导出单位',
+            unitPx:      isEn ? 'Pixel (px)' : '像素 px',
+            unitMm:      isEn ? 'Millimeter (mm)' : '毫米 mm',
+            dpi:         isEn ? 'Pixels (dpi)' : '像素(dpi)'
         };
 
         container.innerHTML = `
-            <div class="param-panel">
+            <div class="param-panel global-settings-panel">
+                <style>.global-settings-panel .param-item>label{min-width:88px;}</style>
                 <div class="param-panel-title">${S.title}</div>
-                <div class="param-grid cols-4">
+                <div class="param-grid cols-4" style="grid-template-columns:repeat(4,minmax(0,1fr));">
                     <div class="param-item">
                         <label>${S.width}</label>
-                        <input type="number" id="chartWidth" value="700" min="300" data-redraw>
+                        <input type="number" id="chartWidth" value="700" min="60" data-redraw>
                     </div>
                     <div class="param-item">
                         <label>${S.height}</label>
-                        <input type="number" id="chartHeight" value="600" min="300" data-redraw>
+                        <input type="number" id="chartHeight" value="600" min="60" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>${S.plotWidth}</label>
+                        <input type="number" id="plotWidth" value="" min="40" placeholder="${S.auto}" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>${S.plotHeight}</label>
+                        <input type="number" id="plotHeight" value="" min="40" placeholder="${S.auto}" data-redraw>
                     </div>
                 </div>
-                <div class="param-inline" style="margin-top:8px;">
-                    <label><input type="checkbox" id="showCanvasBorder" checked data-redraw>${S.showBorder}</label>
+                <div class="param-grid cols-4" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr));">
+                    <div class="param-item">
+                        <label>${S.plotX}</label>
+                        <input type="number" id="plotX" value="" placeholder="0" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>${S.plotY}</label>
+                        <input type="number" id="plotY" value="" placeholder="0" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>${S.fontLabel}</label>
+                        <select id="fontFamily" data-redraw>
+                            ${fontOptionsHTML('Times New Roman')}
+                        </select>
+                    </div>
                 </div>
-<div class="param-inline" style="margin-top:8px;">
-    <label>${S.fontLabel}
-        <select id="fontFamily" data-redraw>
-            ${fontOptionsHTML('Times New Roman')}
-        </select>
-    </label>
-</div>
+                <div class="param-grid cols-4" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr));">
+                    <div class="param-item">
+                        <label>${S.unit}</label>
+                        <select id="plotUnit">
+                            <option value="px">${S.unitPx}</option>
+                            <option value="mm">${S.unitMm}</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>${S.dpi}</label>
+                        <input type="number" id="exportDpi" value="300" min="72" max="1200" step="1">
+                    </div>
+                </div>
             </div>
         `;
+
+        ['plotWidth', 'plotHeight', 'plotX', 'plotY'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el._redrawBound = true;
+            el.addEventListener('change', () => {
+                const app = global.PlotApp && global.PlotApp.current;
+                if (app && typeof app.drawChart === 'function') app.drawChart();
+            });
+        });
     }
 
     function renderLegendSettings(containerOrId) {
@@ -1490,10 +1623,13 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
     FONT_OPTIONS,
     fontOptionsHTML,
         num, numById, intById,
+        getExportUnit, pxToMm, getExportDpi,
         estTextWidth, fmtNum, textColorOn,
         polarXY, buildValueText,
 
         readCanvasParams,
+        readPlotBoxParams,
+        applyPlotBoxPreset,
         readTitleLegendParams,
         readCommonParams,
         validateBasic,

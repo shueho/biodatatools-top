@@ -1255,13 +1255,23 @@
         const cellPx = display.cell.baseSize;
         const autoWidth = padLeft + n * cellPx + padRight;
         const autoHeight = padTop + n * cellPx + padBottom;
-        const userW = parseFloat(app.$('chartWidth') ? app.$('chartWidth').value : 0) || 0;
-        const userH = parseFloat(app.$('chartHeight') ? app.$('chartHeight').value : 0) || 0;
-        const width = Math.max(autoWidth, userW);
-        const height = Math.max(autoHeight, userH);
+        const canvasW = parseFloat(app.$('chartWidth') ? app.$('chartWidth').value : 0) || 0;
+        const canvasH = parseFloat(app.$('chartHeight') ? app.$('chartHeight').value : 0) || 0;
+        const plotW = parseFloat(app.$('plotWidth') ? app.$('plotWidth').value : 0) || 0;
+        const plotH = parseFloat(app.$('plotHeight') ? app.$('plotHeight').value : 0) || 0;
+        const width = Math.max(autoWidth, plotW);
+        const height = Math.max(autoHeight, plotH);
 
         const canvas = global.PlotCanvas.create(app.$('chartPreview'), {
-            width: width, height: height, fontFamily: fontFamily, border: showCanvasBorder
+            width: width,
+            height: height,
+            minPlotW: autoWidth,
+            minPlotH: autoHeight,
+            canvasWidth: Math.max(width, canvasW),
+            canvasHeight: Math.max(height, canvasH),
+            plotX: parseFloat(app.$('plotX') ? app.$('plotX').value : 0),
+            plotY: parseFloat(app.$('plotY') ? app.$('plotY').value : 0),
+            fontFamily: fontFamily, border: showCanvasBorder
         });
         const svg = canvas.root;
         app.state.currentSvg = canvas.node;
