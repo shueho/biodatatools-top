@@ -82,7 +82,8 @@ const TRACK_TYPE_LABEL_KEYS = {
   bar: 'trackTypeBar', text: 'trackTypeText', multisymbol: 'trackTypeMultisymbol',
   stackedbar: 'trackTypeStackedbar', pie: 'trackTypePie', groupedbar: 'trackTypeGroupedbar',
   multiheatmap: 'trackTypeMultiheatmap', legend: 'trackTypeLegend', connect: 'trackTypeConnect',
-  feature: 'trackTypeFeature', gene: 'trackTypeGene', bubble: 'trackTypeBubble'
+  feature: 'trackTypeFeature', gene: 'trackTypeGene', bubble: 'trackTypeBubble',
+  msa: 'trackTypeMsa'
 };
 
 function trackAxisOnTop() { return trackCommon.axisSide === 'top' || trackCommon.axisSide === 'right'; }
@@ -98,6 +99,11 @@ function trackAxisY(yTop, yBottom) {
   return trackAxisOnTop() ? (yTop - gap) : (yBottom + gap);
 }
 function trackAxisTickDir() { return trackAxisOnTop() ? -1 : 1; }
+function trackAxisTickLen(fs) {
+  const v = Number(fs);
+  const size = (Number.isFinite(v) && v > 0) ? v : trackAxisFont(null);
+  return Math.max(2, Math.round(size * 0.3));
+}
 function trackAxisFont(track) {
   const common = Number(trackCommon.axisFontSize);
   const base = (Number.isFinite(common) && common > 0) ? common : 20;
@@ -205,6 +211,18 @@ function newTrackDefaults(type) {
     geneOutlineMode: 'uniform', geneOutlineColor: '#333333', geneOutlineWidth: 0.4,
     geneExclColor: '#0000cc', geneExclLineLength: 0, geneExclFontSize: 0,
     geneTypes: null, geneTypeMap: {},
+    msaInputMode: 'text', msaColumn: '', msaRaw: '', msaSeqType: 'dna', msaColorMode: 'builtin',
+    msaScheme: 'dna_base', msaCustomGroups: '', msaColorSource: 'scheme', msaPalette: 'tableau10',
+    msaLetterFont: 'Consolas', msaFontSize: 9, msaFontBold: true, msaShowLetters: true,
+    msaLetterColor: '#182320', msaLetterCase: 'origin', msaSameMode: 'origin', msaSameChar: '',
+    msaDiffMode: 'origin', msaDiffChar: '', msaGapChar: '-',
+    msaRefMode: 'none', msaRefName: '', msaRefText: '', msaRefIgnoreGaps: true, msaRefThreshold: 0,
+    msaColorTarget: 'background', msaColorThreshold: 0, msaColorSame: true, msaColorDiff: true,
+    msaColorGap: false, msaGapColor: '#d9d9d9', msaUniformBgColor: '#ffffff',
+    msaUncoloredColor: '#f2f2f2', msaUncoloredTextColor: '#888888',
+    msaHeight: 14, msaCellWidth: 8, msaCellGap: 0, msaFillOpacity: 1,
+    msaAxisTickInterval: 0,
+    msaBorderColor: '#ffffff', msaBorderWidth: 0,
     featureInputMode: 'string',
     featureTableRows: [], featureTableRaw: '',
     featureSpecialEnable: false,
@@ -247,9 +265,9 @@ function newTrackDefaults(type) {
 function getLeafData() { return global.TreeAppData && global.TreeAppData.leafData; }
 function datasetValue(ds, leaf) {
   if (!ds || !ds.data) return null;
-  const v = ds.data[T.labelOf(leaf)];
+  const v = ds.data[leaf.name];
   if (v != null) return v;
-  return ds.data[leaf.name];
+  return ds.data[T.labelOf(leaf)];
 }
 function getLeafColumnValue(leaf, column) {
   const ld = getLeafData();
@@ -401,6 +419,12 @@ function refreshTrackData(t) {
     t.data = data;
     return;
   }
+  if (t.type === 'msa') {
+    t.data = {};
+    msaRowsOf(t).forEach(r => { t.data[r.leaf] = r.seq; });
+    t._msaColorCache = null;
+    return;
+  }
   if (t.type === 'connect') {
     const rawRows = Array.isArray(t._connectRawRows) ? t._connectRawRows : [];
     t._connectRawRows = rawRows;
@@ -451,10 +475,15 @@ function updateCustomTrack(id, patch) {
   const nameFollowsColumn = !t.name || t.name === t.column;
   Object.assign(t, patch);
   if ('column' in patch && !('name' in patch) && nameFollowsColumn) t.name = patch.column || '';
-  if (['column', 'columns', 'shapeColumn', 'colorColumn', 'featureColumn', 'featureLengthColumn', 'geneColumn', 'geneInputMode'].some(k => k in patch)) {
+  if (['column', 'columns', 'shapeColumn', 'colorColumn', 'featureColumn', 'featureLengthColumn', 'geneColumn', 'geneInputMode', 'msaColumn', 'msaInputMode'].some(k => k in patch)) {
     refreshTrackData(t);
     if (titleWasDefault) t.legendTitle = defaultLegendTitle(t);
   }
+  if (['msaColorMode', 'msaScheme', 'msaCustomGroups', 'msaColorSource', 'msaPalette', 'customColors'].some(k => k in patch)) {
+    t._msaColorCache = null;
+    refreshTrackData(t);
+  }
+  if (msaDataFields.some(k => k in patch)) refreshTrackData(t);
   if (patch.palette || patch.customColors) t._colorCache = null;
   if (patch.palette || patch.customColors || patch.barColorColumn || patch.barColorMode || patch.barColor) t._barColorMap = null;
   if (['barColorMode','barColorColumn','barColor','palette','customColors'].some(k => k in patch)) t._barColorCache = null;
@@ -532,6 +561,7 @@ function computeTrackWidth(track, opts) {
   opts = opts || {};
   if (track.type === 'legend') return 0;
   if (opts.radial && track.type === 'gene') return 0;
+  if (opts.radial && track.type === 'msa') return 0;
   if (!opts.radial && track.type === 'colorstrip' && track.textAutoWidth && track.showText) {
     const ld = getLeafData();
     const ts = trackTextStyle(track);
@@ -568,6 +598,7 @@ function defaultTrackWidth(type, opts, track) {
     case 'connect': return 200;
     case 'feature': return 350;
     case 'gene': return radial ? 0 : Math.max(24, geneNaturalWidth(track || {}) + 2);
+    case 'msa': return radial ? 0 : Math.max(40, msaNaturalWidth(track || {}) + 2);
     case 'pie': return 30;
     case 'groupedbar': return 200;
     case 'multiheatmap': {
@@ -598,6 +629,446 @@ function radialTrackWidthWeighted(baseW, rMid, refR) {
   if (!weight) return baseW;
   const k = Math.pow(Math.max(1, rMid) / Math.max(1, refR), weight);
   return Math.max(4, baseW * Math.max(0.25, Math.min(4, k)));
+}
+const msaDataFields = ['msaSeqType', 'msaRefMode', 'msaRefName', 'msaRefText', 'msaRefIgnoreGaps', 'msaRefThreshold'];
+const MSA_SCHEMES = {
+  dna_base: { seqType: 'dna', labelKey: 'msaSchemeDnaBase', groups: [
+    { name: 'A', letters: ['A'], defaultColor: '#109648' },
+    { name: 'C', letters: ['C'], defaultColor: '#255C99' },
+    { name: 'G', letters: ['G'], defaultColor: '#F7B32B' },
+    { name: 'T/U', letters: ['T', 'U'], defaultColor: '#D62839' }
+  ] },
+  dna_purine: { seqType: 'dna', labelKey: 'msaSchemeDnaPurine', groups: [
+    { name: 'Purine', letters: ['A', 'G'], defaultColor: '#D62839' },
+    { name: 'Pyrimidine', letters: ['C', 'T', 'U'], defaultColor: '#255C99' }
+  ] },
+  dna_hbond: { seqType: 'dna', labelKey: 'msaSchemeDnaHbond', groups: [
+    { name: 'Strong', letters: ['G', 'C'], defaultColor: '#D62839' },
+    { name: 'Weak', letters: ['A', 'T', 'U'], defaultColor: '#109648' }
+  ] },
+  dna_aminoketo: { seqType: 'dna', labelKey: 'msaSchemeDnaAminoketo', groups: [
+    { name: 'Amino', letters: ['A', 'C'], defaultColor: '#255C99' },
+    { name: 'Keto', letters: ['G', 'T', 'U'], defaultColor: '#F7B32B' }
+  ] },
+  protein_meme8: { seqType: 'protein', labelKey: 'msaSchemeProteinMeme8', groups: [
+    { name: 'Hydrophobic', letters: ['A', 'C', 'F', 'I', 'L', 'M', 'V', 'W'], defaultColor: '#0000CC' },
+    { name: 'Acidic', letters: ['D', 'E'], defaultColor: '#FF00FF' },
+    { name: 'Basic', letters: ['K', 'R'], defaultColor: '#CC0000' },
+    { name: 'Histidine', letters: ['H'], defaultColor: '#FFCCCC' },
+    { name: 'Polar', letters: ['N', 'Q', 'S', 'T'], defaultColor: '#008000' },
+    { name: 'Tyrosine', letters: ['Y'], defaultColor: '#33E6CC' },
+    { name: 'Glycine', letters: ['G'], defaultColor: '#FFB300' },
+    { name: 'Proline', letters: ['P'], defaultColor: '#FFFF00' }
+  ] },
+  protein_murphy5: { seqType: 'protein', labelKey: 'msaSchemeProteinMurphy5', groups: [
+    { name: 'Hydrophobic', letters: ['A', 'C', 'F', 'I', 'L', 'M', 'V', 'W'], defaultColor: '#1F2937' },
+    { name: 'Acidic', letters: ['D', 'E'], defaultColor: '#DC2626' },
+    { name: 'Basic', letters: ['H', 'K', 'R'], defaultColor: '#2563EB' },
+    { name: 'Polar', letters: ['N', 'Q', 'S', 'T', 'Y'], defaultColor: '#2E8B57' },
+    { name: 'Special', letters: ['G', 'P'], defaultColor: '#6B7280' }
+  ] },
+  protein_gavli7: { seqType: 'protein', labelKey: 'msaSchemeProteinGavli7', groups: [
+    { name: 'GAVLI', letters: ['G', 'A', 'V', 'L', 'I'], defaultColor: '#1F2937' },
+    { name: 'Aromatic', letters: ['F', 'Y', 'W'], defaultColor: '#92400E' },
+    { name: 'Sulfur', letters: ['C', 'M'], defaultColor: '#B45309' },
+    { name: 'Small Polar', letters: ['S', 'T'], defaultColor: '#2E8B57' },
+    { name: 'Basic', letters: ['K', 'R', 'H'], defaultColor: '#DC2626' },
+    { name: 'Acidic / Amide', letters: ['D', 'E', 'N', 'Q'], defaultColor: '#7C3AED' },
+    { name: 'Proline', letters: ['P'], defaultColor: '#6B7280' }
+  ] },
+  protein_dayhoff6: { seqType: 'protein', labelKey: 'msaSchemeProteinDayhoff6', groups: [
+    { name: 'C', letters: ['C'], defaultColor: '#EAB308' },
+    { name: 'STPAG', letters: ['S', 'T', 'P', 'A', 'G'], defaultColor: '#2E8B57' },
+    { name: 'NDEQ', letters: ['N', 'D', 'E', 'Q'], defaultColor: '#7C3AED' },
+    { name: 'HRK', letters: ['H', 'R', 'K'], defaultColor: '#2563EB' },
+    { name: 'MILV', letters: ['M', 'I', 'L', 'V'], defaultColor: '#1F2937' },
+    { name: 'FYW', letters: ['F', 'Y', 'W'], defaultColor: '#92400E' }
+  ] },
+  protein_tri3: { seqType: 'protein', labelKey: 'msaSchemeProteinTri3', groups: [
+    { name: 'Hydrophobic', letters: ['A', 'C', 'F', 'I', 'L', 'M', 'V', 'W', 'P', 'G'], defaultColor: '#1F2937' },
+    { name: 'Polar', letters: ['N', 'Q', 'S', 'T', 'Y'], defaultColor: '#2E8B57' },
+    { name: 'Charged', letters: ['D', 'E', 'K', 'R', 'H'], defaultColor: '#DC2626' }
+  ] },
+  protein_chemistry: { seqType: 'protein', labelKey: 'msaSchemeProteinChemistry', groups: [
+    { name: 'Polar', letters: ['G', 'S', 'T', 'Y', 'C'], defaultColor: '#2E8B57' },
+    { name: 'Neutral', letters: ['Q', 'N'], defaultColor: '#8B5CF6' },
+    { name: 'Basic', letters: ['K', 'R', 'H'], defaultColor: '#2563EB' },
+    { name: 'Acidic', letters: ['D', 'E'], defaultColor: '#DC2626' },
+    { name: 'Hydrophobic', letters: ['A', 'V', 'L', 'I', 'P', 'W', 'F', 'M'], defaultColor: '#1F2937' }
+  ] },
+  protein_clustal: { seqType: 'protein', labelKey: 'msaSchemeProteinClustal', groups: [
+    { name: 'Acidic', letters: ['D', 'E'], defaultColor: '#DC2626' },
+    { name: 'Basic', letters: ['K', 'R'], defaultColor: '#2563EB' },
+    { name: 'Polar', letters: ['S', 'T', 'N', 'Q'], defaultColor: '#2E8B57' },
+    { name: 'Hydrophobic', letters: ['A', 'V', 'L', 'I', 'M'], defaultColor: '#1F2937' },
+    { name: 'Aromatic', letters: ['F', 'W', 'Y'], defaultColor: '#92400E' },
+    { name: 'Special', letters: ['G', 'P', 'C'], defaultColor: '#6B7280' },
+    { name: 'Histidine', letters: ['H'], defaultColor: '#0EA5E9' }
+  ] },
+  protein_charges: { seqType: 'protein', labelKey: 'msaSchemeProteinCharges', groups: [
+    { name: 'Positive', letters: ['K', 'R', 'H'], defaultColor: '#2563EB' },
+    { name: 'Negative', letters: ['D', 'E'], defaultColor: '#DC2626' },
+    { name: 'Polar', letters: ['S', 'T', 'N', 'Q', 'C', 'Y'], defaultColor: '#2E8B57' },
+    { name: 'Hydrophobic', letters: ['A', 'V', 'L', 'I', 'M', 'F', 'W', 'P'], defaultColor: '#1F2937' },
+    { name: 'Special', letters: ['G'], defaultColor: '#6B7280' }
+  ] }
+};
+const MSA_PALETTES = {
+  classic: ['#109648', '#255C99', '#F7B32B', '#D62839', '#8E44AD', '#16A0A0', '#E67E22', '#7F8C8D'],
+  clustal: ['#DC2626', '#2563EB', '#2E8B57', '#1F2937', '#92400E', '#FFB300', '#FFFF00', '#0EA5E9'],
+  taylor: ['#1F2937', '#DC2626', '#2563EB', '#2E8B57', '#7C3AED', '#EAB308', '#0EA5E9', '#DB2777'],
+  pastel: ['#8FD3A0', '#8FB8E8', '#F6D08A', '#F2A6A6', '#C9B2E8', '#8FD6D6', '#F3B98F', '#CFCFCF'],
+  mono: ['#4B5563', '#6B7280', '#9CA3AF', '#D1D5DB', '#374151', '#111827', '#E5E7EB', '#F3F4F6']
+};
+function msaSchemes(seqType) {
+  if (!seqType) return MSA_SCHEMES;
+  const out = {};
+  Object.keys(MSA_SCHEMES).forEach(k => { if (MSA_SCHEMES[k].seqType === seqType) out[k] = MSA_SCHEMES[k]; });
+  return out;
+}
+function msaPalettes() { return MSA_PALETTES; }
+function msaSeqTypeOf(track) {
+  return (track && track.msaSeqType === 'protein') ? 'protein' : 'dna';
+}
+function msaParseCustomGroups(text) {
+  const raw = String(text == null ? '' : text);
+  if (!raw.trim()) return [];
+  const parts = raw.indexOf('\n') >= 0 ? raw.split(/\r?\n/) : raw.split(/[;；]/);
+  const out = [];
+  parts.forEach((part, idx) => {
+    const line = part.trim();
+    if (!line) return;
+    let name = 'Group ' + (idx + 1);
+    let lettersPart = line;
+    const m = line.match(/^([^:：]+)[:：](.+)$/);
+    if (m) { name = m[1].trim(); lettersPart = m[2]; }
+    const letters = lettersPart.replace(/[^A-Za-z]/g, '').toUpperCase().split('');
+    if (!letters.length) return;
+    out.push({ name, letters, defaultColor: null });
+  });
+  return out;
+}
+function msaGroupsOf(track) {
+  const seqType = msaSeqTypeOf(track);
+  const mode = (track && track.msaColorMode) || 'builtin';
+  let scheme;
+  if (mode === 'custom') {
+    scheme = { seqType, labelKey: 'msaSchemeCustom', groups: msaParseCustomGroups(track.msaCustomGroups) };
+  } else if (mode === 'none') {
+    const letters = seqType === 'protein' ? 'ACDEFGHIKLMNPQRSTVWY'.split('') : 'ACGTU'.split('');
+    scheme = { seqType, labelKey: 'msaSchemeNone', groups: letters.map(L => ({ name: L, letters: [L], defaultColor: null })) };
+  } else {
+    const fallback = seqType === 'protein' ? 'protein_meme8' : 'dna_base';
+    const key = (track && track.msaScheme) || fallback;
+    scheme = MSA_SCHEMES[key] || MSA_SCHEMES[fallback];
+  }
+  const groups = scheme.groups.map(g => ({ name: g.name, letters: g.letters.slice(), defaultColor: g.defaultColor || null }));
+  const actual = new Set();
+  msaRowsOf(track).forEach(r => {
+    const ms = String(r.seq).match(/[A-Za-z]/g);
+    if (ms) ms.forEach(L => actual.add(L.toUpperCase()));
+  });
+  if (actual.size) {
+    const defined = new Set();
+    groups.forEach(g => g.letters.forEach(L => defined.add(L)));
+    const other = [];
+    actual.forEach(L => { if (!defined.has(L)) other.push(L); });
+    if (other.length) {
+      other.sort();
+      const og = groups.find(g => g.name.toLowerCase() === 'other');
+      if (og) other.forEach(L => { if (og.letters.indexOf(L) < 0) og.letters.push(L); });
+      else groups.push({ name: 'Other', letters: other, defaultColor: '#9CA3AF' });
+    }
+  }
+  return { seqType, labelKey: scheme.labelKey, groups };
+}
+function msaGroupColors(track) {
+  if (track && track._msaColorCache) return track._msaColorCache;
+  const groups = msaGroupsOf(track).groups;
+  const name = (track && track.msaPalette) || 'tableau10';
+  let pal = MSA_PALETTES[name];
+  if (!pal && global.TreePalette && global.TreePalette.getCategoricalScheme) {
+    try { pal = global.TreePalette.getCategoricalScheme(name); } catch (_) { pal = null; }
+  }
+  if (!pal || !pal.length) pal = MSA_PALETTES.classic;
+  const source = (track && track.msaColorSource) || 'scheme';
+  const map = {};
+  groups.forEach((g, i) => {
+    const custom = track && track.customColors && track.customColors[g.name];
+    map[g.name] = custom || (source === 'scheme' && g.defaultColor) || pal[i % pal.length] || g.defaultColor || '#cccccc';
+  });
+  if (track) track._msaColorCache = map;
+  return map;
+}
+function msaLetterGroup(track, ch) {
+  const up = String(ch == null ? '' : ch).toUpperCase();
+  const groups = msaGroupsOf(track).groups;
+  for (let i = 0; i < groups.length; i++) {
+    if (groups[i].letters.indexOf(up) >= 0) return groups[i];
+  }
+  return null;
+}
+function msaColorOf(track, ch) {
+  const g = msaLetterGroup(track, ch);
+  return g ? msaGroupColors(track)[g.name] : null;
+}
+function msaIsGap(ch) { return ch === '-' || ch === '*' || ch === '.'; }
+function msaNormalizeSeq(raw) { return String(raw == null ? '' : raw).trim().toUpperCase().replace(/[.\s_*]/g, '-'); }
+function parseMsaFasta(raw) {
+  const out = [];
+  let cur = null;
+  String(raw == null ? '' : raw).split(/\r?\n/).forEach(line => {
+    const s = String(line).trim();
+    if (!s) return;
+    if (s.charAt(0) === '>') {
+      if (cur) out.push(cur);
+      cur = { id: s.slice(1).trim().split(/\s+/)[0] || '', seq: '' };
+    } else if (cur) {
+      cur.seq += s.replace(/\s+/g, '').toUpperCase();
+    }
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+function msaRowsOf(track) {
+  const out = [];
+  if (!track) return out;
+  if (track.msaInputMode === 'column' && track.msaColumn) {
+    const ld = getLeafData();
+    if (ld && ld.rows) ld.rows.forEach(r => {
+      const k = String(r.Leaf || '').trim();
+      if (!k) return;
+      const v = r[track.msaColumn];
+      if (v == null || v === '') return;
+      out.push({ leaf: k, seq: msaNormalizeSeq(v) });
+    });
+  } else {
+    parseMsaFasta(track.msaRaw).forEach(o => {
+      if (!o.id || !o.seq) return;
+      out.push({ leaf: o.id, seq: msaNormalizeSeq(o.seq) });
+    });
+  }
+  return out;
+}
+function applyMsaText(track, text) {
+  if (!track) return 0;
+  track.msaRaw = text == null ? '' : String(text);
+  track._msaColorCache = null;
+  refreshTrackData(track);
+  return msaRowsOf(track).length;
+}
+function generateMsaExample(track) {
+  const seqType = msaSeqTypeOf(track);
+  const alphabet = seqType === 'protein' ? 'ACDEFGHIKLMNPQRSTVWY' : 'ACGT';
+  const leaves = T.visibleLeaves(C.getRoot());
+  const n = Math.max(1, Math.min(10, leaves.length || 8));
+  const L = 48;
+  const base = [];
+  for (let j = 0; j < L; j++) base.push(alphabet.charAt(Math.floor(Math.random() * alphabet.length)));
+  const pool = leaves.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  const lines = [];
+  for (let i = 0; i < n; i++) {
+    const leaf = pool[i] ? (pool[i].name || T.labelOf(pool[i])) : ('Seq_' + (i + 1));
+    const seq = base.map(ch => (Math.random() < 0.12 ? alphabet.charAt(Math.floor(Math.random() * alphabet.length)) : ch)).join('');
+    lines.push('>' + leaf + '\n' + seq);
+  }
+  return lines.join('\n');
+}
+function msaNaturalWidth(track) {
+  let maxLen = 1;
+  msaRowsOf(track).forEach(r => { if (r.seq.length > maxLen) maxLen = r.seq.length; });
+  const cw = Number(track && track.msaCellWidth) > 0 ? Number(track.msaCellWidth) : 8;
+  return Math.max(40, Math.min(1600, maxLen * cw));
+}
+function msaReferenceOf(track, rows, L) {
+  const mode = (track && track.msaRefMode) || 'none';
+  if (mode === 'none') return null;
+  if (mode === 'name') {
+    const row = rows.find(r => r.leaf === track.msaRefName) || rows[0];
+    return row ? row.seq : null;
+  }
+  if (mode === 'manual') {
+    const seq = msaNormalizeSeq(track.msaRefText);
+    if (!seq) return null;
+    return seq.length === L ? seq : seq.slice(0, L).padEnd(L, '-');
+  }
+  const ignoreGaps = track.msaRefIgnoreGaps !== false;
+  const threshold = Math.max(0, Math.min(1, Number(track.msaRefThreshold) || 0));
+  const out = [];
+  for (let j = 0; j < L; j++) {
+    const counts = {};
+    let total = 0;
+    rows.forEach(r => {
+      const ch = r.seq.charAt(j) || '-';
+      if (ignoreGaps && msaIsGap(ch)) return;
+      counts[ch] = (counts[ch] || 0) + 1;
+      total++;
+    });
+    let best = '-', bestCount = 0;
+    Object.keys(counts).forEach(ch => {
+      if (counts[ch] > bestCount || (counts[ch] === bestCount && ch < best)) { best = ch; bestCount = counts[ch]; }
+    });
+    if (bestCount === 0 || (total > 0 && bestCount / total < threshold)) best = msaSeqTypeOf(track) === 'protein' ? 'X' : 'N';
+    out.push(best);
+  }
+  return out.join('');
+}
+function msaColumnRatios(rows, L) {
+  const total = rows.length || 1;
+  const ratios = new Array(L);
+  for (let j = 0; j < L; j++) {
+    const counts = {};
+    rows.forEach(r => {
+      const ch = r.seq.charAt(j);
+      if (!ch || msaIsGap(ch)) return;
+      counts[ch] = (counts[ch] || 0) + 1;
+    });
+    const map = {};
+    Object.keys(counts).forEach(ch => { map[ch] = counts[ch] / total; });
+    ratios[j] = map;
+  }
+  return ratios;
+}
+function msaApplyCase(ch, mode) {
+  if (!ch) return '';
+  if (mode === 'upper') return ch.toUpperCase();
+  if (mode === 'lower') return ch.toLowerCase();
+  return ch;
+}
+function msaDisplayLetter(track, ch, refCh) {
+  if (msaIsGap(ch)) return track.msaGapChar != null ? String(track.msaGapChar) : '-';
+  let mode = 'origin', custom = '';
+  if (refCh != null && ch === refCh) {
+    mode = (track && track.msaSameMode) || 'origin';
+    custom = (track && track.msaSameChar) || '';
+  } else {
+    mode = (track && track.msaDiffMode) || 'origin';
+    custom = (track && track.msaDiffChar) || '';
+  }
+  return mode === 'custom' ? custom : msaApplyCase(ch, (track && track.msaLetterCase) || 'origin');
+}
+function msaDefaultSchemeColors(track) {
+  const scheme = MSA_SCHEMES[(track && track.msaScheme) || (msaSeqTypeOf(track) === 'protein' ? 'protein_meme8' : 'dna_base')];
+  if (!scheme) return;
+  track.customColors = track.customColors || {};
+  scheme.groups.forEach(g => { if (g.defaultColor) track.customColors[g.name] = g.defaultColor; });
+}
+function drawMsaTrackRect(track, x, w, leaves, rowOf) {
+  const rows = msaRowsOf(track);
+  if (!rows.length) return;
+  const byLeaf = {};
+  let maxLen = 1;
+  rows.forEach(r => {
+    byLeaf[r.leaf] = r.seq;
+    if (r.seq.length > maxLen) maxLen = r.seq.length;
+  });
+  const ref = msaReferenceOf(track, rows, maxLen);
+  const ratios = msaColumnRatios(rows, maxLen);
+  const cellW = w / maxLen;
+  if (!(cellW > 0)) return;
+  const H = Math.max(4, Math.min(60, Number(track.msaHeight) || 14));
+  const gapPx = Math.max(0, Math.min(cellW * 0.6, Number(track.msaCellGap) || 0));
+  const showLetters = track.msaShowLetters !== false;
+  const font = track.msaLetterFont || 'Consolas';
+  const fs = Math.max(4, Number(track.msaFontSize) || 9);
+  const bold = track.msaFontBold !== false;
+  const colorTarget = track.msaColorTarget === 'text' ? 'text' : 'background';
+  const uniformBg = track.msaUniformBgColor || '#ffffff';
+  const uncoloredBg = track.msaUncoloredColor || '#f2f2f2';
+  const uncoloredText = track.msaUncoloredTextColor || '#888888';
+  const letterColor = track.msaLetterColor || '#182320';
+  const opa = Math.max(0, Math.min(1, track.msaFillOpacity != null ? Number(track.msaFillOpacity) : 1));
+  const threshold = Math.max(0, Math.min(1, Number(track.msaColorThreshold) || 0));
+  const colorSame = track.msaColorSame !== false;
+  const colorDiff = track.msaColorDiff !== false;
+  const colorGap = !!track.msaColorGap;
+  const gapColor = track.msaGapColor || '#d9d9d9';
+  const border = track.msaBorderColor || null;
+  const bw = Math.max(0, Number(track.msaBorderWidth) || 0);
+  leaves.forEach(l => {
+    const key = l.name || T.labelOf(l);
+    const seq = byLeaf[key] || byLeaf[T.labelOf(l)] || '';
+    if (!seq) return;
+    const row = rowOf(l);
+    const cy = (row.top + row.bottom) / 2;
+    const y = cy - H / 2;
+    for (let j = 0; j < seq.length; j++) {
+      const ch = seq.charAt(j);
+      const cx = x + j * cellW;
+      const isGap = msaIsGap(ch);
+      const refCh = ref ? ref.charAt(j) : null;
+      const same = !!(ref && refCh && ch === refCh);
+      let colored = false;
+      let fillColor = uncoloredBg;
+      if (isGap) {
+        colored = colorGap;
+        fillColor = gapColor;
+      } else {
+        const enabled = same ? colorSame : colorDiff;
+        const share = ratios[j] ? (ratios[j][ch] || 0) : 0;
+        colored = enabled && share >= threshold;
+        fillColor = msaColorOf(track, ch) || uncoloredBg;
+      }
+      let rectFill, textFill, rectOpacity = 1, textOpacity = 1;
+      if (colorTarget === 'text') {
+        rectFill = uniformBg;
+        textFill = colored ? fillColor : uncoloredText;
+        if (colored) textOpacity = opa;
+      } else {
+        rectFill = colored ? fillColor : uncoloredBg;
+        textFill = letterColor;
+        if (colored) rectOpacity = opa;
+      }
+      const attrs = {
+        x: cx, y, width: Math.max(0.5, cellW - gapPx), height: H,
+        fill: rectFill, 'fill-opacity': rectOpacity, 'pointer-events': 'none'
+      };
+      if (border && bw > 0) { attrs.stroke = border; attrs['stroke-width'] = bw; }
+      C.el('rect', attrs);
+      if (showLetters) {
+        const disp = msaDisplayLetter(track, ch, refCh);
+        if (disp) {
+          const st = TT.fromParts({ font, size: Math.min(fs, cellW * 1.05, H * 0.95), bold, italic: false, color: textFill });
+          TT.draw(null, cx + cellW / 2, cy, disp, st, {
+            'text-anchor': 'middle', 'dominant-baseline': 'central',
+            'fill-opacity': textOpacity, 'pointer-events': 'none'
+          });
+        }
+      }
+    }
+  });
+  {
+    let yTop = Infinity, yBot = -Infinity;
+    leaves.forEach(l => {
+      const r = rowOf(l);
+      if (r.top < yTop) yTop = r.top;
+      if (r.bottom > yBot) yBot = r.bottom;
+    });
+    const lineY = trackAxisY(yTop, yBot);
+    const dir = trackAxisTickDir();
+    const axisColor = trackAxisColor();
+    const axisWidth = trackAxisWidth();
+    const aFontSize = trackAxisFont(track);
+    const tickLen = trackAxisTickLen(aFontSize);
+    const stepRaw = Math.max(0, Math.round(Number(track.msaAxisTickInterval) || 0));
+    const step = stepRaw > 0 ? stepRaw : Math.max(1, Math.ceil(maxLen / 20));
+    if (axisWidth > 0) {
+      C.el('line', { x1: x, x2: x + w, y1: lineY, y2: lineY, stroke: axisColor, 'stroke-width': axisWidth, 'pointer-events': 'none' });
+    }
+    const ts = trackAxisStyle(fontFam(), aFontSize);
+    for (let j = 0; j < maxLen; j++) {
+      if (j % step !== 0 && j !== maxLen - 1) continue;
+      const tx = x + (j + 0.5) * cellW;
+      C.el('line', { x1: tx, x2: tx, y1: lineY, y2: lineY + tickLen * dir, stroke: axisColor, 'stroke-width': axisWidth, 'pointer-events': 'none' });
+      TT.draw(null, tx, trackAxisLabelY(lineY, aFontSize), String(j + 1), ts, {
+        'text-anchor': 'middle', 'pointer-events': 'none'
+      });
+    }
+  }
 }
 /* ---------- 基因排列（gene order）轨道 ---------- */
 function geneDefaultTypes() {
@@ -796,7 +1267,7 @@ function generateGeneExample() {
     ['cox1', 'L2', 'cox2', ':K', 'D', 'atp8', 'atp6', 'cox3', 'G', 'R', 'nad3', 'A', '-nad1', '-L1', 'N', 'rrnS', ':-W', ':I', '-S1', '-//', '-E', '!CR', '-cob', '-T']
   ];
   const leaves = T.visibleLeaves(C.getRoot());
-  return leaves.map(l => T.labelOf(l) + '\t' + EX[Math.floor(Math.random() * EX.length)].join('\t')).join('\n');
+  return leaves.map(l => (l.name || T.labelOf(l)) + '\t' + EX[Math.floor(Math.random() * EX.length)].join('\t')).join('\n');
 }
 
 function fitGeneFs(text, maxLen, fsBase) {
@@ -1250,6 +1721,8 @@ function drawOneTrack(track, x, w, leaves, rowH, rowBounds, invert) {
     drawFeatureTrackRect(track, x, w, leaves, rowOf, invert);
   } else if (track.type === 'gene') {
     drawGeneTrackRect(track, x, w, leaves, rowOf);
+  } else if (track.type === 'msa') {
+    drawMsaTrackRect(track, x, w, leaves, rowOf);
   }
 
   const _yTop = Math.min(...leaves.map(l => rowOf(l).top));
@@ -1571,7 +2044,7 @@ function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
   const col = o.lineColor || trackAxisColor();
   const lw = (o.lineWidth != null) ? o.lineWidth : trackAxisWidth();
   const fs = Math.max(5, Number(o.fontSize) || 10);
-  const tickLen = Math.max(2.4, fs * 0.22);
+  const tickLen = trackAxisTickLen(fs);
   // 刻度数字整块排在轴线外侧：先让出刻度线长度，再按字号留出文字高度，
   // 字号调大后数字不会压在轴线上。
   const labelOff = tickLen + fs * 0.62 + 2;
@@ -1704,7 +2177,7 @@ function drawStackedBarAdvanced(track, x, w, leaves, rowOf, invert) {
     const tickStyle = trackAxisStyle(ff, fs);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + trackAxisTickLen(fs) * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
       TT.draw(null, px, trackAxisLabelY(yAxis, fs), track.percentMode ? v.toFixed(0) + '%' : Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
@@ -1759,7 +2232,7 @@ function drawBarTrackAdvanced(track, x, w, leaves, rowOf, invert) {
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + trackAxisTickLen(tickFs) * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
       TT.draw(null, px, trackAxisLabelY(yAxis, tickFs), Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
@@ -1826,7 +2299,7 @@ function drawGroupedBarAdvanced(track, x, w, leaves, rowOf, invert) {
     for (let v = start; v <= mx + 1e-9; v += interval) ticks.push(v);
     ticks.forEach(v => {
       const px = pos(v);
-      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
+      C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + trackAxisTickLen(tickFs) * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
       TT.draw(null, px, trackAxisLabelY(yAxis, tickFs), Number(v.toFixed(2)), tickStyle, { 'text-anchor': 'middle' });
     });
   }
@@ -2371,7 +2844,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
   ticks.forEach(v => {
     if (v < axMin - 1e-9 || v > axMax + 1e-9) return;
     const px = pos(v);
-    C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + 3 * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
+    C.el('line', { x1: px, y1: yAxis, x2: px, y2: yAxis + trackAxisTickLen(tfs) * trackAxisTickDir(), stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
     TT.draw(null, px, trackAxisLabelY(yAxis, tfs), fmtTick(v), tickStyle, { 'text-anchor': 'middle' });
   });
 }
@@ -2509,6 +2982,16 @@ function drawTrackLegend(track, x, y, colorMap) {
       if (seen.has(key)) return;
       seen.add(key);
       items.push({ label, color });
+    });
+  } else if (track.type === 'msa') {
+    const groups = msaGroupsOf(track).groups;
+    const cmap = msaGroupColors(track);
+    const seen = new Set();
+    groups.forEach(g => {
+      const key = g.name + '\u0000' + cmap[g.name];
+      if (seen.has(key)) return;
+      seen.add(key);
+      items.push({ label: g.name, color: cmap[g.name] });
     });
   } else if (track.type === 'binary') {
     items = [{ label: 'True', color: track.binaryTrueColor }, { label: 'False', color: track.binaryFalseColor }];
@@ -3060,6 +3543,7 @@ function renderCustomTracks(radial) {
         return;
       }
       if (track.type === 'gene') return;
+      if (track.type === 'msa') return;
       const baseW = Math.max(6, computeTrackWidth(track, { radial: true }));
       const colorMap = getTrackColorMap(track);
       const trackOffset = Number(track.offset) || 0;
@@ -3866,6 +4350,52 @@ C.registerSnapshot('customTracks', () => ({
         });
         if (!t.legendTitle || t.legendTitle === I.t('trackTypeGene')) t.legendTitle = 'Gene order';
       }
+      if (t.type === 'msa') {
+        if (t.msaInputMode !== 'column') t.msaInputMode = 'text';
+        if (t.msaColumn == null) t.msaColumn = '';
+        if (t.msaRaw == null) t.msaRaw = '';
+        if (t.msaSeqType !== 'protein') t.msaSeqType = 'dna';
+        if (!['builtin', 'custom', 'none'].includes(t.msaColorMode)) t.msaColorMode = 'builtin';
+        if (!t.msaScheme) t.msaScheme = t.msaSeqType === 'protein' ? 'protein_meme8' : 'dna_base';
+        if (t.msaCustomGroups == null) t.msaCustomGroups = '';
+        if (!['scheme', 'palette'].includes(t.msaColorSource)) t.msaColorSource = 'scheme';
+        if (!t.msaPalette) t.msaPalette = 'tableau10';
+        if (!t.msaLetterFont) t.msaLetterFont = 'Consolas';
+        if (t.msaFontSize == null) t.msaFontSize = 9;
+        if (t.msaFontBold == null) t.msaFontBold = true;
+        if (t.msaShowLetters == null) t.msaShowLetters = true;
+        if (t.msaLetterColor == null) t.msaLetterColor = '#182320';
+        if (!t.msaLetterCase) t.msaLetterCase = 'origin';
+        if (!t.msaSameMode) t.msaSameMode = 'origin';
+        if (t.msaSameChar == null) t.msaSameChar = '';
+        if (!t.msaDiffMode) t.msaDiffMode = 'origin';
+        if (t.msaDiffChar == null) t.msaDiffChar = '';
+        if (t.msaGapChar == null) t.msaGapChar = '-';
+        if (!t.msaRefMode) t.msaRefMode = 'none';
+        if (t.msaRefName == null) t.msaRefName = '';
+        if (t.msaRefText == null) t.msaRefText = '';
+        if (t.msaRefIgnoreGaps == null) t.msaRefIgnoreGaps = true;
+        if (t.msaRefThreshold == null) t.msaRefThreshold = 0;
+        if (t.msaColorTarget !== 'text') t.msaColorTarget = 'background';
+        if (t.msaColorThreshold == null) t.msaColorThreshold = 0;
+        if (t.msaColorSame == null) t.msaColorSame = true;
+        if (t.msaColorDiff == null) t.msaColorDiff = true;
+        if (t.msaShowGap != null && t.msaColorGap == null) { t.msaColorGap = !!t.msaShowGap; delete t.msaShowGap; }
+        if (t.msaColorGap == null) t.msaColorGap = false;
+        if (t.msaGapColor == null) t.msaGapColor = '#d9d9d9';
+        if (t.msaUniformBgColor == null) t.msaUniformBgColor = '#ffffff';
+        if (t.msaUncoloredColor == null) t.msaUncoloredColor = '#f2f2f2';
+        if (t.msaUncoloredTextColor == null) t.msaUncoloredTextColor = '#888888';
+        if (t.msaHeight == null) t.msaHeight = 14;
+        if (t.msaCellWidth == null) t.msaCellWidth = 8;
+        if (t.msaCellGap == null) t.msaCellGap = 0;
+        if (t.msaFillOpacity == null) t.msaFillOpacity = 1;
+        if (t.msaAxisTickInterval == null) t.msaAxisTickInterval = 0;
+        if (t.msaBorderColor == null) t.msaBorderColor = '#ffffff';
+        if (t.msaBorderWidth == null) t.msaBorderWidth = 0;
+        if (!t.legendTitle || t.legendTitle === I.t('trackTypeMsa')) t.legendTitle = I.t('msaLegendDefault');
+        t._msaColorCache = null;
+      }
       if (t.type === 'feature') {
         if (!t.featureInputMode) t.featureInputMode = 'string';
         if (!Array.isArray(t.featureTableRows)) t.featureTableRows = [];
@@ -3914,6 +4444,11 @@ global.TreeTracks = {
   buildTrackData, buildMultiTrackData, refreshTrackData,
   parseFeatureTableText, applyFeatureTable, generateRandomFeatureTable,
   geneTypesOf, geneRuleType, geneUniqueNames, geneRowPitch, applyGeneText, generateGeneExample, geneFillLeaves,
+  msaSchemes, msaPalettes, msaGroupsOf, msaGroupColors, msaColorOf, msaRowsOf,
+  applyMsaText, generateMsaExample, msaNaturalWidth,
+  msaSeqTypeOf, msaParseCustomGroups, msaReferenceOf, msaColumnRatios,
+  msaDisplayLetter, msaApplyCase, msaDefaultSchemeColors, msaIsGap, msaNormalizeSeq,
+  drawMsaTrackRect,
   getTrackColorMap, collectUniqueValues, renderCustomTracks,
   computeTrackWidth, defaultTrackWidth, trackWidthForInput, radialTrackWidthWeighted,
   featureNamesOf: collectUniqueValues,

@@ -568,6 +568,7 @@
         p.uniformBgColor = val(app, 'uniformBgColor', '#ffffff');
         p.uncoloredBgColor = val(app, 'uncoloredBgColor', '#f2f2f2');
         p.uncoloredTextColor = val(app, 'uncoloredTextColor', '#888888');
+        p.fillOpacity = Math.max(0, Math.min(100, PC.num(app, 'msaFillOpacity', 100))) / 100;
 
         p.charsPerLine = Math.max(5, Math.min(1000, Math.round(PC.num(app, 'msaCharsPerLine', 80))));
         p.posDisplay = val(app, 'msaPosDisplay', 'end');
@@ -761,11 +762,15 @@
                     rectFill = isColored ? fillColor : p.uncoloredBgColor;
                     textFill = p.letterColor;
                 }
+                // 透明度只作用于真正上色的部分；未上色的底色/字色保持不透明
+                const rectOpacity = (p.colorTarget !== 'text' && isColored) ? p.fillOpacity : 1;
+                const textOpacity = (p.colorTarget === 'text' && isColored) ? p.fillOpacity : 1;
                 g.append('rect')
                     .attr('class', 'msa-block')
                     .attr('x', blockX(k)).attr('y', y)
                     .attr('width', bandW).attr('height', blockH)
                     .attr('fill', rectFill)
+                    .attr('fill-opacity', rectOpacity)
                     .attr('stroke', p.blockBorder ? p.blockBorderColor : 'none')
                     .attr('stroke-width', p.blockBorder ? 0.6 : 0);
                 const disp = displayLetter(raw, ref.seq[j], p, isReference);
@@ -780,6 +785,7 @@
                         .attr('font-weight', p.letterBold ? 'bold' : 'normal')
                         .attr('font-style', p.letterItalic ? 'italic' : 'normal')
                         .attr('fill', textFill)
+                        .attr('fill-opacity', textOpacity)
                         .text(disp);
                 }
             }
@@ -1142,6 +1148,7 @@
             setC('msaLetterBold', true);
             setC('msaLetterItalic', false);
             setV('msaLetterColor', '#182320');
+            setV('msaFillOpacity', 100);
             setC('msaBlockBorder', false);
             setV('msaBlockBorderColor', '#ffffff');
             setC('msaShowNames', true);

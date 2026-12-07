@@ -9,6 +9,10 @@ function esc(s) { return S.escapeHtml(s); }
 function escA(s) { return S.escapeAttr(s); }
 function subTitle(t) { return `<div class="sub-section-title">${t}</div>`; }
 function styleBoxTitle(key) { return `<div class="style-box-title">${I.t(key)}</div>`; }
+const MSA_FONT_OPTIONS = ['Consolas', 'Courier New', 'Arial', 'Helvetica', 'Verdana', 'Tahoma', 'Times New Roman', 'Monaco', 'DejaVu Sans Mono'];
+function msaFontOptions(sel) {
+  return MSA_FONT_OPTIONS.map(f => `<option value="${escA(f)}" ${f === sel ? 'selected' : ''}>${esc(f)}</option>`).join('');
+}
 // 轨道名位置的两个选项：矩形是“上方/下方”（条带的上/下），
 // 环形是“左边缘/右边缘”两条边缘——与轴线所在的边缘互相独立，
 // 名字在左边缘时朝顺时针方向让开，在右边缘时朝逆时针方向让开。
@@ -99,11 +103,14 @@ function organizeTrackPanels(box) {
   const ORDERS = ['基础设置', '数据导入', '色板与渐变', '轨道特有参数', '数值与坐标', '图例'];
   const BASIC = new Set(['name', 'offset', 'width']);
   const LEGEND_P = new Set(['legendTitle','showLegend','legendMode','legendOrientation','legendTickInterval','legendTickCount','legendTickDecimals','legendBarLength','legendBarWidth','bubbleLegendTicks']);
-  const DATA_P = new Set(['column','featureInputMode','featureLengthColumn','featureColumn','geneInputMode','connectSourceColumn','connectTargetColumn','connectColorColumn']);
+  const MSA_PALETTE_P = new Set(['msaColorMode','msaScheme','msaCustomGroups','msaColorTarget']);
+  const MSA_REF_P = new Set(['msaRefMode','msaRefName','msaRefText','msaRefIgnoreGaps','msaRefThreshold']);
+  const MSA_REF_A = new Set(['data-msa-ref-view']);
+  const DATA_P = new Set(['column','featureInputMode','featureLengthColumn','featureColumn','geneInputMode','msaInputMode','msaColumn','msaSeqType','connectSourceColumn','connectTargetColumn','connectColorColumn']);
   const PALETTE_P = new Set(['gradientMin','gradientMax','gradientReverse']);
   const NUM_P = new Set(['featureMin','featureMax','featureTickInterval','axisMin','axisMax','axisInterval','barAxisValue','showAxisNumbers','percentMode','heatNormalize','heatNormStd','heatNormDirection']);
-  const PALETTE_A = new Set(['data-palette-continuous','data-track-palette-host','data-cw-palette','data-bar-palette-host','data-customgrad','data-tmode','data-tgrad','data-tcustom']);
-  const DATA_A = new Set(['data-feature-apply','data-feature-file','data-feature-random','data-feature-table-textarea','data-feature-table-wrap','data-feature-upload','data-feature-hint','data-gene-apply','data-gene-upload','data-gene-sample','data-gene-autoassign','data-gene-file','data-gene-textarea','data-connect-apply','data-connect-upload','data-connect-genrandom','data-connect-textarea','data-tcol','data-cname','data-gene-assign','data-gt-add','data-gt-del']);
+  const PALETTE_A = new Set(['data-palette-continuous','data-track-palette-host','data-cw-palette','data-bar-palette-host','data-msa-palette-host','data-customgrad','data-tmode','data-tgrad','data-tcustom']);
+  const DATA_A = new Set(['data-feature-apply','data-feature-file','data-feature-random','data-feature-table-textarea','data-feature-table-wrap','data-feature-upload','data-feature-hint','data-gene-apply','data-gene-upload','data-gene-sample','data-gene-autoassign','data-gene-file','data-gene-textarea','data-connect-apply','data-connect-upload','data-connect-genrandom','data-connect-textarea','data-tcol','data-cname','data-gene-assign','data-gt-add','data-gt-del','data-msa-apply','data-msa-upload','data-msa-sample','data-msa-file','data-msa-textarea','data-msa-reset-colors']);
   const LEGEND_A = new Set(['data-lgfield','data-add-legend-item','data-del-legend-item','data-lgtid','data-lgidx','data-legend-text-host','data-legend-title-host']);
   const NUM_A = new Set(['data-add-refline','data-rlprop','data-rlidx','data-del-refline']);
   const HEAD = ['sub-section-title', 'style-box-title'];
@@ -128,7 +135,8 @@ function organizeTrackPanels(box) {
     const ctl = !!el.querySelector('button,input,select,textarea') || /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
     if (!props.length && !attrs.length && !ctl) return null;
     if (hit(LEGEND_P, props) || hit(LEGEND_A, attrs)) return '图例';
-    if (hit(PALETTE_A, attrs)) return '色板与渐变';
+    if (hit(PALETTE_A, attrs) || hit(MSA_PALETTE_P, props)) return '色板与渐变';
+    if (hit(MSA_REF_P, props) || hit(MSA_REF_A, attrs)) return '轨道特有参数';
     if (props.length && props.every(p => BASIC.has(p))) return '基础设置';
     if (hit(DATA_P, props) || hit(DATA_A, attrs)) return '数据导入';
     if (hit(PALETTE_P, props)) return '色板与渐变';
@@ -180,6 +188,13 @@ function organizeTrackPanels(box) {
     const dg = groups['数据导入'];
     const ti = dg.findIndex(e => (e.el.matches && e.el.matches('textarea[data-connect-textarea]')) || (e.el.querySelector && e.el.querySelector('textarea[data-connect-textarea]')));
     if (ti > 0) dg.unshift(dg.splice(ti, 1)[0]);
+    const tg = groups['轨道特有参数'];
+    const isRefEntry = e => hit(MSA_REF_P, propsOf(e.el)) || hit(MSA_REF_A, Array.from(attrsOf(e.el)));
+    if (tg.some(isRefEntry)) {
+      const refs = tg.filter(isRefEntry);
+      const rest = tg.filter(e => !isRefEntry(e));
+      groups['轨道特有参数'] = refs.concat(rest);
+    }
     const frag = document.createDocumentFragment();
     ORDERS.forEach(name => {
       const els = groups[name].slice();
@@ -646,6 +661,180 @@ function refreshTrackList(container) {
               <input type="number" data-tprop="geneExclFontSize" data-tid="${t.id}" value="${t.geneExclFontSize != null ? t.geneExclFontSize : 0}" min="0" max="60" step="1"></div>
           </div>
           <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('geneExclHint')}</div>
+        </div>
+        ${legendBlock(t)}`;
+    }
+    if (t.type === 'msa') {
+      const T = global.TreeTracks;
+      const seqType = T.msaSeqTypeOf(t);
+      const schemes = T.msaSchemes(seqType);
+      const schemeOpts = Object.keys(schemes).map(k =>
+        `<option value="${escA(k)}" ${k === t.msaScheme ? 'selected' : ''}>${esc(I.t(schemes[k].labelKey))}</option>`).join('');
+      const isTextMode = (t.msaInputMode || 'text') !== 'column';
+      const msaText = t.msaRaw || '';
+      const refMode = t.msaRefMode || 'none';
+      const refRows = T.msaRowsOf(t);
+      if (refMode === 'name' && refRows.length && !refRows.some(r => r.leaf === t.msaRefName)) {
+        t.msaRefName = refRows[0].leaf;
+      }
+      const refNameOpts = refRows.map(r =>
+        `<option value="${escA(r.leaf)}" ${r.leaf === t.msaRefName ? 'selected' : ''}>${esc(r.leaf)}</option>`).join('');
+      const refMaxLen = refRows.reduce((m, r) => Math.max(m, r.seq.length), 1);
+      const refSeqNow = T.msaReferenceOf(t, refRows, refMaxLen) || '';
+      const letterCase = t.msaLetterCase || 'origin';
+      const sameMode = t.msaSameMode || 'origin';
+      const diffMode = t.msaDiffMode || 'origin';
+      const colorTarget = t.msaColorTarget || 'background';
+      const colorMode = t.msaColorMode || 'builtin';
+      const optOrigin = `<option value="origin" ${'origin' === letterCase ? 'selected' : ''}>${I.t('msaCaseOrigin')}</option>`
+        + `<option value="upper" ${'upper' === letterCase ? 'selected' : ''}>${I.t('msaCaseUpper')}</option>`
+        + `<option value="lower" ${'lower' === letterCase ? 'selected' : ''}>${I.t('msaCaseLower')}</option>`;
+      body = `
+        <div class="param-grid cols-4">
+          <div class="param-item"><label>${I.t('trackNameLabel')}</label>
+            <input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
+          <div class="param-item"><label>${I.t('trackOffsetLabel')}</label>
+            <input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
+          <div class="param-item"><label>${I.t('trackTrackLength')}</label>
+            <input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="40" max="1600" step="10"></div>
+          <div class="param-item"><label>${I.t('msaHeight')}</label>
+            <input type="number" data-tprop="msaHeight" data-tid="${t.id}" value="${t.msaHeight != null ? t.msaHeight : 14}" min="4" max="60" step="1"></div>
+          <div class="param-item"><label>${I.t('msaCellWidth')}</label>
+            <input type="number" data-tprop="msaCellWidth" data-tid="${t.id}" value="${t.msaCellWidth != null ? t.msaCellWidth : 8}" min="1" max="40" step="1"></div>
+          <div class="param-item"><label>${I.t('msaCellGap')}</label>
+            <input type="number" data-tprop="msaCellGap" data-tid="${t.id}" value="${t.msaCellGap != null ? t.msaCellGap : 0}" min="0" max="10" step="0.5"></div>
+        </div>
+        ${(C.state.mode !== 'rectangular') ? `<div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.6;color:#a33;">${I.t('msaOnlyRectHint')}</div>` : ''}
+        <div class="style-box" style="margin-top:8px;">
+          <div class="style-box-title">${I.t('msaDataTitle')}</div>
+          <div class="param-grid cols-4">
+            <div class="param-item"><label>${I.t('msaInputMode')}</label>
+              <select data-tprop="msaInputMode" data-tid="${t.id}">
+                <option value="text" ${isTextMode ? 'selected' : ''}>${I.t('msaInputModeFasta')}</option>
+                <option value="column" ${!isTextMode ? 'selected' : ''}>${I.t('msaInputModeColumn')}</option>
+              </select></div>
+            <div class="param-item"><label>${I.t('msaSeqType')}</label>
+              <select data-tprop="msaSeqType" data-tid="${t.id}">
+                <option value="dna" ${seqType === 'dna' ? 'selected' : ''}>${I.t('msaSeqTypeDna')}</option>
+                <option value="protein" ${seqType === 'protein' ? 'selected' : ''}>${I.t('msaSeqTypeProtein')}</option>
+              </select></div>
+            ${!isTextMode ? `<div class="param-item" style="grid-column: span 2;"><label>${I.t('msaColumn')}</label>
+              <select data-tprop="msaColumn" data-tid="${t.id}">${colOpts(t.msaColumn)}</select></div>` : ''}
+          </div>
+          ${isTextMode ? `
+          <textarea data-msa-textarea="${t.id}" rows="5" class="import-text" spellcheck="false" placeholder="${escA(I.t('msaTextPlaceholder'))}" style="width:100%;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box;">${escA(msaText)}</textarea>
+          <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('msaDataHint')}</div>
+          <div class="btn-group" style="margin-top:6px;">
+            <button class="btn" data-msa-apply="${t.id}" type="button">${I.t('msaApply')}</button>
+            <button class="btn" data-msa-sample="${t.id}" type="button">${I.t('msaSample')}</button>
+            <button class="btn btn-outline" data-msa-upload="${t.id}" type="button">${I.t('msaUpload')}</button>
+            <input type="file" data-msa-file="${t.id}" accept=".fa,.fasta,.fna,.fas,.txt" style="display:none;">
+          </div>` : `<div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('msaColumnHint')}</div>`}
+        </div>
+        <div class="style-box" style="margin-top:8px;">
+          <div class="style-box-title">${I.t('msaRefTitle')}</div>
+          <div class="param-grid cols-4">
+            <div class="param-item"><label>${I.t('msaRefMode')}</label>
+              <select data-tprop="msaRefMode" data-tid="${t.id}">
+                <option value="none" ${refMode === 'none' ? 'selected' : ''}>${I.t('msaRefNone')}</option>
+                <option value="auto" ${refMode === 'auto' ? 'selected' : ''}>${I.t('msaRefAuto')}</option>
+                <option value="name" ${refMode === 'name' ? 'selected' : ''}>${I.t('msaRefName')}</option>
+                <option value="manual" ${refMode === 'manual' ? 'selected' : ''}>${I.t('msaRefManual')}</option>
+              </select></div>
+            ${refMode === 'name' ? `<div class="param-item" style="grid-column: span 2;"><label>${I.t('msaRefSelect')}</label>
+              <select data-tprop="msaRefName" data-tid="${t.id}">${refNameOpts}</select></div>` : ''}
+            ${refMode === 'auto' ? `
+              <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="msaRefIgnoreGaps" data-tid="${t.id}" ${t.msaRefIgnoreGaps !== false ? 'checked' : ''}> ${I.t('msaRefIgnoreGaps')}</label></div>
+              <div class="param-item"><label>${I.t('msaRefThreshold')}</label>
+                <input type="number" data-tprop="msaRefThreshold" data-tid="${t.id}" value="${t.msaRefThreshold != null ? t.msaRefThreshold : 0}" min="0" max="1" step="0.05"></div>` : ''}
+          </div>
+          <div class="param-grid cols-4" style="margin-top:6px;">
+            <div class="param-item" style="grid-column: span 4;"><label>${I.t('msaRefCurrent')}</label>
+              ${refMode === 'manual'
+                ? `<textarea data-tprop="msaRefText" data-tid="${t.id}" rows="1" class="import-text" spellcheck="false" style="width:100%;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box;">${escA(t.msaRefText || '')}</textarea>`
+                : `<textarea data-msa-ref-view="${t.id}" rows="1" readonly class="import-text" spellcheck="false" style="width:100%;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box;background:#f5f5f5;color:#333;cursor:text;">${escA(refSeqNow)}</textarea>`}
+            </div>
+          </div>
+          <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('msaRefHint')}</div>
+        </div>
+        <div class="style-box" style="margin-top:8px;">
+          <div class="style-box-title">${I.t('msaColorTitle')}</div>
+          <div class="param-grid cols-4">
+            <div class="param-item"><label>${I.t('msaColorMode')}</label>
+              <select data-tprop="msaColorMode" data-tid="${t.id}">
+                <option value="builtin" ${colorMode === 'builtin' ? 'selected' : ''}>${I.t('msaColorModeBuiltin')}</option>
+                <option value="custom" ${colorMode === 'custom' ? 'selected' : ''}>${I.t('msaColorModeCustom')}</option>
+                <option value="none" ${colorMode === 'none' ? 'selected' : ''}>${I.t('msaColorModeNone')}</option>
+              </select></div>
+            ${colorMode === 'builtin' ? `<div class="param-item" style="grid-column: span 2;"><label>${I.t('msaScheme')}</label>
+              <select data-tprop="msaScheme" data-tid="${t.id}">${schemeOpts}</select></div>` : ''}
+            ${colorMode === 'custom' ? `<div class="param-item" style="grid-column: span 3;"><label>${I.t('msaCustomGroups')}</label>
+              <textarea data-tprop="msaCustomGroups" data-tid="${t.id}" rows="3" class="import-text" spellcheck="false" style="width:100%;font-family:Consolas,monospace;font-size:12px;box-sizing:border-box;">${escA(t.msaCustomGroups || '')}</textarea></div>` : ''}
+            <div class="param-item"><label>${I.t('msaColorTarget')}</label>
+              <select data-tprop="msaColorTarget" data-tid="${t.id}">
+                <option value="background" ${colorTarget === 'background' ? 'selected' : ''}>${I.t('msaTargetBg')}</option>
+                <option value="text" ${colorTarget === 'text' ? 'selected' : ''}>${I.t('msaTargetText')}</option>
+              </select></div>
+          </div>
+          ${styleBoxTitle('groupPaletteLabel')}<div data-msa-palette-host></div>
+          <div class="param-grid cols-4">
+            <div class="param-item"><label>${I.t('msaColorThreshold')}</label>
+              <input type="number" data-tprop="msaColorThreshold" data-tid="${t.id}" value="${t.msaColorThreshold != null ? t.msaColorThreshold : 0}" min="0" max="1" step="0.05"></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="msaColorSame" data-tid="${t.id}" ${t.msaColorSame !== false ? 'checked' : ''}> ${I.t('msaColorSame')}</label></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="msaColorDiff" data-tid="${t.id}" ${t.msaColorDiff !== false ? 'checked' : ''}> ${I.t('msaColorDiff')}</label></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="msaColorGap" data-tid="${t.id}" ${t.msaColorGap ? 'checked' : ''}> ${I.t('msaShowGap')}</label></div>
+            <div class="param-item"><label>${I.t('msaGapColor')}</label>
+              <input type="color" data-tprop="msaGapColor" data-tid="${t.id}" value="${t.msaGapColor || '#d9d9d9'}"></div>
+            <div class="param-item"><label>${I.t('msaUniformBgColor')}</label>
+              <input type="color" data-tprop="msaUniformBgColor" data-tid="${t.id}" value="${t.msaUniformBgColor || '#ffffff'}"></div>
+            <div class="param-item"><label>${I.t('msaUncoloredColor')}</label>
+              <input type="color" data-tprop="msaUncoloredColor" data-tid="${t.id}" value="${t.msaUncoloredColor || '#f2f2f2'}"></div>
+            <div class="param-item"><label>${I.t('msaUncoloredTextColor')}</label>
+              <input type="color" data-tprop="msaUncoloredTextColor" data-tid="${t.id}" value="${t.msaUncoloredTextColor || '#888888'}"></div>
+            <div class="param-item"><label>${I.t('msaFillOpacity')}</label>
+              <input type="number" data-tprop="msaFillOpacity" data-tid="${t.id}" value="${t.msaFillOpacity != null ? t.msaFillOpacity : 1}" min="0" max="1" step="0.05"></div>
+          </div>
+        </div>
+        <div class="style-box" style="margin-top:8px;">
+          <div class="style-box-title">${I.t('msaLetterTitle')}</div>
+          <div class="param-grid cols-4">
+            <div class="param-item"><label>${I.t('msaLetterFont')}</label>
+              <select data-tprop="msaLetterFont" data-tid="${t.id}">${msaFontOptions(t.msaLetterFont || 'Consolas')}</select></div>
+            <div class="param-item"><label>${I.t('msaFontSize')}</label>
+              <input type="number" data-tprop="msaFontSize" data-tid="${t.id}" value="${t.msaFontSize != null ? t.msaFontSize : 9}" min="4" max="30" step="1"></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="msaFontBold" data-tid="${t.id}" ${t.msaFontBold !== false ? 'checked' : ''}> ${I.t('msaFontBold')}</label></div>
+            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="msaShowLetters" data-tid="${t.id}" ${t.msaShowLetters !== false ? 'checked' : ''}> ${I.t('msaShowLetters')}</label></div>
+            <div class="param-item"><label>${I.t('msaLetterColor')}</label>
+              <input type="color" data-tprop="msaLetterColor" data-tid="${t.id}" value="${t.msaLetterColor || '#182320'}"></div>
+            <div class="param-item"><label>${I.t('msaLetterCase')}</label>
+              <select data-tprop="msaLetterCase" data-tid="${t.id}">${optOrigin}</select></div>
+            <div class="param-item"><label>${I.t('msaSameMode')}</label>
+              <div style="display:flex;gap:4px;">
+                <select data-tprop="msaSameMode" data-tid="${t.id}" style="flex:1;">
+                  <option value="origin" ${sameMode === 'origin' ? 'selected' : ''}>${I.t('msaModeOrigin')}</option>
+                  <option value="custom" ${sameMode === 'custom' ? 'selected' : ''}>${I.t('msaModeCustom')}</option>
+                </select>
+                <input type="text" data-tprop="msaSameChar" data-tid="${t.id}" value="${escA(t.msaSameChar || '')}" maxlength="2" style="width:38px;">
+              </div></div>
+            <div class="param-item"><label>${I.t('msaDiffMode')}</label>
+              <div style="display:flex;gap:4px;">
+                <select data-tprop="msaDiffMode" data-tid="${t.id}" style="flex:1;">
+                  <option value="origin" ${diffMode === 'origin' ? 'selected' : ''}>${I.t('msaModeOrigin')}</option>
+                  <option value="custom" ${diffMode === 'custom' ? 'selected' : ''}>${I.t('msaModeCustom')}</option>
+                </select>
+                <input type="text" data-tprop="msaDiffChar" data-tid="${t.id}" value="${escA(t.msaDiffChar || '')}" maxlength="2" style="width:38px;">
+              </div></div>
+            <div class="param-item"><label>${I.t('msaGapChar')}</label>
+              <input type="text" data-tprop="msaGapChar" data-tid="${t.id}" value="${escA(t.msaGapChar != null ? t.msaGapChar : '-')}" maxlength="2" style="width:60px;"></div>
+          </div>
+        </div>
+        <div class="style-box" style="margin-top:8px;">
+          <div class="style-box-title">${I.t('msaAxisTitle')}</div>
+          <div class="param-grid cols-4">
+            <div class="param-item"><label>${I.t('msaAxisTickInterval')}</label>
+              <input type="number" data-tprop="msaAxisTickInterval" data-tid="${t.id}" value="${t.msaAxisTickInterval != null ? t.msaAxisTickInterval : 0}" min="0" max="1000" step="1"></div>
+          </div>
+          <div class="info-box" style="margin-top:6px;font-size:12px;line-height:1.65;">${I.t('msaAxisHint')}</div>
         </div>
         ${legendBlock(t)}`;
     }
@@ -1189,7 +1378,8 @@ ${gradientEditor(t, stops)}
           || prop === 'featureInputMode' || prop === 'featureBaselineRect'
           || prop === 'featureArrow'
           || prop === 'featureLinkEnable' || prop === 'featureLinkColorMode'
-          || prop === 'geneInputMode' || prop === 'geneOutlineMode' || prop === 'geneColumn') {
+          || prop === 'geneInputMode' || prop === 'geneOutlineMode' || prop === 'geneColumn'
+          || prop === 'msaInputMode' || prop === 'msaColumn' || prop === 'msaSeqType' || prop === 'msaColorMode' || prop === 'msaColorSource' || prop === 'msaScheme' || prop === 'msaRefMode' || prop === 'msaRefName' || prop === 'msaRefIgnoreGaps' || prop === 'msaRefThreshold' || prop === 'msaPalette') {
         setTimeout(() => refreshTrackList(container), 0);
       }
     });
@@ -1562,6 +1752,62 @@ ${gradientEditor(t, stops)}
     });
   });
 
+  box.querySelectorAll('textarea[data-msa-textarea]').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const t = TT.tracks.find(x => x.id === Number(ta.dataset.msaTextarea));
+      if (t) t.msaRaw = ta.value;
+    });
+  });
+  const msaApply = (id, text) => {
+    const t = TT.tracks.find(x => x.id === id);
+    if (!t) return;
+    TT.applyMsaText(t, text);
+    global.TreeRenderer.draw();
+    refreshTrackList(container);
+  };
+  box.querySelectorAll('[data-msa-apply]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.msaApply);
+      const t = TT.tracks.find(x => x.id === id);
+      if (!t) return;
+      const ta = box.querySelector(`textarea[data-msa-textarea="${id}"]`);
+      msaApply(id, ta ? ta.value : t.msaRaw);
+    });
+  });
+  box.querySelectorAll('[data-msa-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.msaSample);
+      const t = TT.tracks.find(x => x.id === id);
+      if (!t) return;
+      const text = TT.generateMsaExample(t);
+      const ta = box.querySelector(`textarea[data-msa-textarea="${id}"]`);
+      if (ta) ta.value = text;
+      msaApply(id, text);
+    });
+  });
+  box.querySelectorAll('[data-msa-upload]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.msaUpload);
+      const inp = box.querySelector(`input[type="file"][data-msa-file="${id}"]`);
+      if (inp) inp.click();
+    });
+  });
+  box.querySelectorAll('input[type="file"][data-msa-file]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const id = Number(inp.dataset.msaFile);
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = String(ev.target.result || '');
+        const ta = box.querySelector(`textarea[data-msa-textarea="${id}"]`);
+        if (ta) ta.value = text;
+        msaApply(id, text);
+      };
+      reader.readAsText(f);
+      inp.value = '';
+    });
+  });
   function mountTrackStylePanels() {
     box.querySelectorAll('.track-item').forEach(item => {
       const id = Number(item.dataset.trackId);
@@ -1603,6 +1849,53 @@ ${gradientEditor(t, stops)}
             global.TreeRenderer.draw();
           }
         });
+      }
+      const msaPalHost = item.querySelector('[data-msa-palette-host]');
+      if (msaPalHost && t.type === 'msa') {
+        const groups = TT.msaGroupsOf(t).groups;
+        const cmap = TT.msaGroupColors(t);
+        const names = groups.map(g => g.name);
+        const colors = {};
+        names.forEach(n => { colors[n] = cmap[n] || '#cccccc'; });
+        const selSlot = document.createElement('div');
+        msaPalHost.appendChild(selSlot);
+        S.renderGroupPaletteDropdown(selSlot, {
+          selected: t.msaPalette || 'tableau10',
+          previewColors: names.map(n => colors[n]),
+          onSelect: name => {
+            TT.updateCustomTrack(id, { msaPalette: name, msaColorSource: 'palette', customColors: {}, _msaColorCache: null });
+            global.TreeRenderer.draw();
+            refreshTrackList(container);
+          }
+        });
+        const list = document.createElement('div');
+        list.className = 'custom-color-list';
+        list.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;';
+        groups.forEach(g => {
+          const lab = document.createElement('label');
+          lab.style.cssText = 'display:flex;align-items:center;gap:4px;font-size:12px;';
+          lab.innerHTML = `<input type="color" value="${S.escapeAttr(colors[g.name] || '#cccccc')}" style="width:30px;height:22px;padding:0;border:1px solid #ccc;border-radius:3px;cursor:pointer;"><span>${S.escapeHtml(g.name)}</span>`;
+          const inp = lab.querySelector('input');
+          inp.addEventListener('input', e => {
+            t.customColors = t.customColors || {};
+            t.customColors[g.name] = e.target.value;
+            t._msaColorCache = null;
+            global.TreeRenderer.draw();
+          });
+          list.appendChild(lab);
+        });
+        msaPalHost.appendChild(list);
+        const reset = document.createElement('button');
+        reset.className = 'btn btn-outline';
+        reset.type = 'button';
+        reset.textContent = I.t('msaColorReset');
+        reset.style.cssText = 'margin-top:6px;';
+        reset.addEventListener('click', () => {
+          TT.updateCustomTrack(id, { msaColorSource: 'scheme', msaPalette: 'tableau10', customColors: {}, _msaColorCache: null });
+          global.TreeRenderer.draw();
+          refreshTrackList(container);
+        });
+        msaPalHost.appendChild(reset);
       }
       const palHost = item.querySelector('[data-track-palette-host]');
       if (palHost) {
@@ -2208,6 +2501,7 @@ function renderDatasetsPanel(container) {
             <option value="legend">${I.t('optLegend')}</option>
             <option value="feature">${I.t('optFeature')}</option>
             <option value="gene">${I.t('optGene')}</option>
+            <option value="msa">${I.t('optMsa')}</option>
             <option value="connect">${I.t('optConnect')}</option>
             <option value="colorstrip">${I.t('optColorstrip')}</option>
             <option value="binary">${I.t('optBinary')}</option>
