@@ -13,10 +13,10 @@
 .plot-resize-handle{position:absolute;pointer-events:auto;background:transparent;
     transition:background .15s;}
 .plot-resize-handle:hover{background:rgba(31,64,104,.18);}
-.plot-resize-handle-e{right:-4px;top:0;width:8px;height:100%;cursor:ew-resize;}
-.plot-resize-handle-w{left:-4px;top:0;width:8px;height:100%;cursor:ew-resize;}
-.plot-resize-handle-n{left:0;top:-4px;height:8px;width:100%;cursor:ns-resize;}
-.plot-resize-handle-s{bottom:-4px;left:0;height:8px;width:100%;cursor:ns-resize;}
+.plot-resize-handle-e{right:0;top:0;width:9px;height:100%;cursor:ew-resize;}
+.plot-resize-handle-w{left:0;top:0;width:9px;height:100%;cursor:ew-resize;}
+.plot-resize-handle-n{left:0;top:0;height:9px;width:100%;cursor:ns-resize;}
+.plot-resize-handle-s{bottom:0;left:0;height:9px;width:100%;cursor:ns-resize;}
 .plot-resize-handle-se{right:-6px;bottom:-6px;width:12px;height:12px;
     cursor:nwse-resize;background:rgba(31,64,104,.55);
     border:1px solid #fff;border-radius:2px;
@@ -101,8 +101,8 @@
             : window.location.pathname.indexOf('/en/') >= 0;
 
         const text = isEn
-            ? '<strong>Tip:</strong> The dashed frame marks the export area. <strong>Drag the top / bottom / left / right edge</strong> to resize the canvas only — the chart stays unchanged (the top / left edge stops at the preview boundary so it stays visible). <strong>Double-click or right-click the bottom-left / bottom-right square</strong> to show or hide the chart frame, center the chart or fill the canvas; then drag its handles or its label to adjust the chart size and position separately. Use the <strong>mouse wheel to zoom</strong>, drag on the blank area to pan, and drag / wheel over the legend to move / scale it.'
-            : '<strong>提示：</strong>虚线框内为图片导出范围，<strong>拖拽上/下/左/右边界</strong>只改变画布尺寸，图形本身不会变动（上/左边界拖到预览区边缘即停，以保证边界线可见）；<strong>双击或右键左下/右下角的方块</strong>可显示或隐藏图形框、图形居中、图形铺满，再拖动图形框的手柄或标签即可单独调整图形的大小与位置；<strong>鼠标滚轮可调节缩放比例</strong>；在空白处按住鼠标拖动可平移画面；若图表含图例，可<strong>拖动图例调整位置</strong>，将鼠标悬停在图例上<strong>滚动滚轮可缩放图例</strong>。';
+            ? '<strong>Tip:</strong> The dashed frame marks the export area — the exported SVG / PNG is exactly the area inside it. <strong>Drag the top / bottom / left / right edge</strong> to resize the canvas freely — the chart stays where it is, and anything outside the frame is simply not exported (the top / left edge stops at the preview boundary so the edge line stays visible). <strong>Double-click or right-click the bottom-left / bottom-right square</strong> to show or hide the chart frame, center the chart or fill the canvas; then drag its handles or its label to adjust the chart size and position separately. Use the <strong>mouse wheel to zoom</strong>, drag on the blank area to pan, and drag / wheel over the legend to move / scale it.'
+            : '<strong>提示：</strong>虚线框内为图片导出范围，导出的 SVG / PNG 与虚线框内的画面完全一致。<strong>拖拽上/下/左/右边界</strong>可自由调整画布尺寸，图形位置保持不变，框外部分不会出现在导出图片中（上/左边界拖到预览区边缘即停，以保证边界线可见）；<strong>双击或右键左下/右下角的方块</strong>可显示或隐藏图形框、图形居中、图形铺满，再拖动图形框的手柄或标签即可单独调整图形的大小与位置；<strong>鼠标滚轮可调节缩放比例</strong>（双击画布空白处恢复 100%，缩放后的画面即为导出画面）；在空白处按住鼠标拖动可平移画面；若图表含图例，可<strong>拖动图例调整位置</strong>，将鼠标悬停在图例上<strong>滚动滚轮可缩放图例</strong>。';
 
         const box = document.createElement('div');
         box.id = 'canvasInfoBox';
@@ -281,6 +281,11 @@
                 - (parseFloat(cs.paddingRight) || 0);
             if (avail > 0 && canvasW > avail + 1) {
                 container.classList.add('plot-canvas-resizing');
+                if (container.style.paddingRight !== '15px') container.style.paddingRight = '15px';
+                if (container.style.paddingBottom !== '16px') container.style.paddingBottom = '16px';
+            } else {
+                if (container.style.paddingRight) container.style.paddingRight = '';
+                if (container.style.paddingBottom) container.style.paddingBottom = '';
             }
         }
 
@@ -349,9 +354,10 @@
                 canvasFrame.style.top = o.baseT + 'px';
                 canvasFrame.style.width = o.sr.width + 'px';
                 canvasFrame.style.height = o.sr.height + 'px';
-                canvasBadge.textContent = sizeText(canvasW, canvasH);
-
                 const k = view.k;
+                canvasBadge.textContent = sizeText(canvasW, canvasH) +
+                    (Math.abs(k - 1) > 0.001 ? ' · ' + Math.round(k * 100) + '%' : '');
+
                 plotFrame.style.left = (o.baseL + (view.x + plotX * k) * o.scale) + 'px';
                 plotFrame.style.top = (o.baseT + (view.y + plotY * k) * o.scale) + 'px';
                 plotFrame.style.width = Math.max(1, plotW * k * o.scale) + 'px';
@@ -434,23 +440,25 @@
                 let offY = 0;
 
                 if (pos === 'w') {
-                    w = Math.max(40, dragCanvas.w - dx);
+                    w = Math.round(Math.max(40, dragCanvas.w - dx));
                     offX = dragCanvas.w - w;
                     const minOff = Math.min(0, dragCanvas.scrollLeft - dragCanvas.padL + 6 - dragCanvas.ox);
                     if (offX < minOff) {
-                        offX = minOff;
+                        offX = Math.round(minOff);
                         w = dragCanvas.w - offX;
                     }
                 }
                 if (pos === 'n') {
-                    h = Math.max(40, dragCanvas.h - dy);
+                    h = Math.round(Math.max(40, dragCanvas.h - dy));
                     offY = dragCanvas.h - h;
                     const minOff = Math.min(0, dragCanvas.scrollTop - dragCanvas.padT + 6 - dragCanvas.oy);
                     if (offY < minOff) {
-                        offY = minOff;
+                        offY = Math.round(minOff);
                         h = dragCanvas.h - offY;
                     }
                 }
+                if (pos === 'e' || pos === 'se') w = Math.round(Math.max(40, w));
+                if (pos === 's' || pos === 'se') h = Math.round(Math.max(40, h));
 
                 dragCanvas.offX = offX;
                 dragCanvas.offY = offY;
@@ -481,8 +489,14 @@
                 canvasFrame.classList.remove('dragging');
                 document.body.style.cursor = '';
 
-                setInput('chartWidth', Math.round(canvasW));
-                setInput('chartHeight', Math.round(canvasH));
+                const snapW = Math.round(canvasW);
+                const snapH = Math.round(canvasH);
+                if (snapW !== canvasW || snapH !== canvasH) {
+                    setCanvasSize(snapW, snapH);
+                }
+
+                setInput('chartWidth', snapW);
+                setInput('chartHeight', snapH);
 
                 if (pos === 'w' && offX) {
                     plotX = Math.round(plotX - offX);
@@ -731,9 +745,6 @@
         if (!node) return null;
         const clone = node.cloneNode(true);
         clone.querySelectorAll('.canvas-border').forEach(el => el.remove());
-        clone.querySelectorAll('.viewport').forEach(function (g) {
-            g.setAttribute('transform', 'translate(0,0) scale(1)');
-        });
         clone.style.marginLeft = '';
         clone.style.marginTop = '';
         clone.style.transform = '';

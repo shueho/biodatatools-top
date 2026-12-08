@@ -494,9 +494,6 @@
         }
 
         clone.querySelectorAll('.canvas-border').forEach(function (n) { n.remove(); });
-        clone.querySelectorAll('.viewport').forEach(function (g) {
-            g.setAttribute('transform', 'translate(0,0) scale(1)');
-        });
 
         const w = parseFloat(sourceSvg.getAttribute('width')) || sourceSvg.clientWidth || 700;
         const h = parseFloat(sourceSvg.getAttribute('height')) || sourceSvg.clientHeight || 600;
