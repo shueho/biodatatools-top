@@ -229,6 +229,7 @@
         const legendBoldEl = app.$('sizeLegendBold');
         const legendItalicEl = app.$('sizeLegendItalic');
         const legendColorEl = app.$('sizeLegendColor');
+        const legendStrokeColorEl = app.$('sizeLegendStrokeColor');
         const readValues = function (el) {
             if (!el) return [];
             return String(el.value || '').split(/[\s,;，、]+/)
@@ -249,6 +250,8 @@
             legendBold: legendBoldEl ? !!legendBoldEl.checked : false,
             legendItalic: legendItalicEl ? !!legendItalicEl.checked : false,
             legendColor: legendColorEl ? legendColorEl.value : '#8c9196',
+            legendStrokeColor: legendStrokeColorEl ? legendStrokeColorEl.value : '#333333',
+            legendStrokeWidth: num('sizeLegendStrokeWidth', 0, 0, 8),
             legendFontSize: num('sizeLegendFontSize', 13, 6, 36)
         };
     }
@@ -335,7 +338,9 @@
             cursor = cy + r + gap;
             g.append('circle')
                 .attr('cx', cx).attr('cy', cy).attr('r', Math.max(0.8, r))
-                .attr('fill', opts.color).attr('stroke', 'none');
+                .attr('fill', opts.color)
+                .attr('stroke', opts.strokeWidth > 0 ? opts.strokeColor : 'none')
+                .attr('stroke-width', opts.strokeWidth);
             g.append('text')
                 .attr('x', valueX).attr('y', cy + fs * 0.35)
                 .attr('font-size', fs)
@@ -404,9 +409,7 @@
             if (lv) lv.value = PC.fmtNum(model.zMin, 2) + ', ' + PC.fmtNum(model.zMax, 2);
         }
         if (autoFilled && legendValues[0] === legendValues[1]) legendValues = [legendValues[0]];
-        const legendMin = d3.min(legendValues);
-        const legendMax = d3.max(legendValues);
-        const legendDomain = [legendMin, legendMax > legendMin ? legendMax : legendMin + 1];
+        const legendDomain = [model.zMin, model.zMax > model.zMin ? model.zMax : model.zMin + 1];
 
         const radius = (b.scaleType === 'linear' ? d3.scaleLinear() : d3.scaleSqrt())
             .domain(legendDomain)
@@ -430,7 +433,7 @@
             });
         }
         const legendW = b.showLegend
-            ? Math.max(textW(b.legendTitle, b.legendFontSize + 2) + 8, maxR * 2 + maxValW + 26)
+            ? Math.max(textW(b.legendTitle, b.legendFontSize + 2) + 8, maxR * 2 + maxValW + 26) + b.legendStrokeWidth
             : 0;
 
         const margin = 20;
@@ -544,6 +547,8 @@
                 fontSize: b.legendFontSize,
                 title: b.legendTitle,
                 color: b.legendColor,
+                strokeColor: b.legendStrokeColor,
+                strokeWidth: b.legendStrokeWidth,
                 bold: b.legendBold,
                 italic: b.legendItalic,
                 offset: s.sizeLegendOffset || { dx: 0, dy: 0 },

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bubble Plot - BioDataTools</title>
+    <title>Bubble Matrix Plot - BioDataTools</title>
     <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/plot-common.css">
 </head>
@@ -13,7 +13,7 @@
 
     <div class="main">
         <div class="page-intro">
-            <h2>Bubble Plot</h2>
+            <h2>Bubble Matrix Plot</h2>
             <p>Pick one column as the category label, then select multiple numeric columns to draw a bubble matrix sized by value; switch arrangement direction and color basis.</p>
         </div>
 
@@ -97,11 +97,11 @@
                 </div>
                 <div class="param-grid cols-4" style="margin-top:10px;">
                     <div class="param-item">
-                        <label>Stroke color</label>
+                        <label>Outline color</label>
                         <input type="color" id="bubbleStrokeColor" value="#333333" data-redraw>
                     </div>
                     <div class="param-item">
-                        <label>Stroke width</label>
+                        <label>Outline width</label>
                         <input type="number" id="bubbleStrokeWidth" value="0" min="0" max="8" step="0.5" data-redraw>
                     </div>
                 </div>
@@ -133,11 +133,22 @@
                 <div class="param-inline" style="margin-top:10px;">
                     <label class="mini-check"><input type="checkbox" id="sizeLegendBold" data-redraw>Bold</label>
                     <label class="mini-check"><input type="checkbox" id="sizeLegendItalic" data-redraw>Italic</label>
-                    <label>Legend circle color
-                        <input type="color" id="sizeLegendColor" value="#8c9196" data-redraw>
-                    </label>
                 </div>
-                <div class="info-box">Values appear in the order you enter them, with equal spacing between bubbles; empty fills in the data min and max. Drag to reposition.</div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>Legend fill color</label>
+                        <input type="color" id="sizeLegendColor" value="#8c9196" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Legend outline color</label>
+                        <input type="color" id="sizeLegendStrokeColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Legend outline width</label>
+                        <input type="number" id="sizeLegendStrokeWidth" value="0" min="0" max="8" step="0.5" data-redraw>
+                    </div>
+                </div>
+                <div class="info-box">Bubble sizes map from the data range: the data minimum takes the minimum diameter and the maximum takes the maximum diameter. Legend values are labels only — each circle is drawn at the size that value has in the chart, using the end size when outside the data range. Drag to reposition.</div>
             </div>
 
             <div class="btn-group">

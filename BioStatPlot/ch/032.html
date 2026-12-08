@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>气泡图 - BioDataTools</title>
+    <title>气泡矩阵图 - BioDataTools</title>
     <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/plot-common.css">
 </head>
@@ -13,8 +13,8 @@
 
     <div class="main">
         <div class="page-intro">
-            <h2>气泡图</h2>
-            <p>选择一列作为分类标签，再选择多列数值，按数值大小绘制气泡矩阵；可切换排列方向与着色依据。</p>
+            <h2>气泡矩阵图</h2>
+            <p>选择一列作为分类标签，再选择多列数值，按数值大小绘制气泡矩阵图；可切换排列方向与着色依据。</p>
         </div>
 
         <div id="importPanel"></div>
@@ -97,11 +97,11 @@
                 </div>
                 <div class="param-grid cols-4" style="margin-top:10px;">
                     <div class="param-item">
-                        <label>描边颜色</label>
+                        <label>轮廓颜色</label>
                         <input type="color" id="bubbleStrokeColor" value="#333333" data-redraw>
                     </div>
                     <div class="param-item">
-                        <label>描边宽度</label>
+                        <label>轮廓粗细</label>
                         <input type="number" id="bubbleStrokeWidth" value="0" min="0" max="8" step="0.5" data-redraw>
                     </div>
                 </div>
@@ -133,11 +133,22 @@
                 <div class="param-inline" style="margin-top:10px;">
                     <label class="mini-check"><input type="checkbox" id="sizeLegendBold" data-redraw>加粗</label>
                     <label class="mini-check"><input type="checkbox" id="sizeLegendItalic" data-redraw>斜体</label>
-                    <label>图例圆颜色
-                        <input type="color" id="sizeLegendColor" value="#8c9196" data-redraw>
-                    </label>
                 </div>
-                <div class="info-box">图例按输入顺序显示，相邻气泡间距固定；留空则自动取数据最小值与最大值。可拖动摆位。</div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>图例填充色</label>
+                        <input type="color" id="sizeLegendColor" value="#8c9196" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>图例轮廓色</label>
+                        <input type="color" id="sizeLegendStrokeColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>图例轮廓粗细</label>
+                        <input type="number" id="sizeLegendStrokeWidth" value="0" min="0" max="8" step="0.5" data-redraw>
+                    </div>
+                </div>
+                <div class="info-box">气泡大小按数据范围映射：数据最小值对应“最小气泡直径”，最大值对应“最大气泡直径”。图例数值只是标注，每个圆按该数值在图中对应的大小绘制，超出数据范围时取端点尺寸。可拖动摆位。</div>
             </div>
 
             <div class="btn-group">

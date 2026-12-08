@@ -47,7 +47,7 @@
                 tools: [
                     { id: '017', zh: '分组拟合散点图', en: 'Grouped Fit Scatter Plot' },
                     { id: '021', zh: '带误差棒的散点图', en: 'Scatter Plot with Error Bars' },
-                    { id: '032', zh: '气泡图', en: 'Bubble Plot' },
+                    { id: '032', zh: '气泡矩阵图', en: 'Bubble Matrix Plot' },
 
                 ]
             },
