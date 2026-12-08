@@ -931,6 +931,12 @@ function fontOptionsHTML(selectedValue) {
     function cleanSvgForExport(svgEl) {
         const clone = svgEl.cloneNode(true);
         clone.querySelectorAll('.legend-hit, .node-hotspot, .palette-hit, [fill="transparent"][pointer-events="all"]').forEach(el => el.remove());
+        clone.querySelectorAll('.viewport').forEach(function (g) {
+            g.setAttribute('transform', 'translate(0,0) scale(1)');
+        });
+        clone.style.marginLeft = '';
+        clone.style.marginTop = '';
+        clone.style.transform = '';
         return clone;
     }
     function downloadSVG(svgEl, filename) {

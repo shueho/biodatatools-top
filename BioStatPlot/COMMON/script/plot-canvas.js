@@ -731,6 +731,13 @@
         if (!node) return null;
         const clone = node.cloneNode(true);
         clone.querySelectorAll('.canvas-border').forEach(el => el.remove());
+        clone.querySelectorAll('.viewport').forEach(function (g) {
+            g.setAttribute('transform', 'translate(0,0) scale(1)');
+        });
+        clone.style.marginLeft = '';
+        clone.style.marginTop = '';
+        clone.style.transform = '';
+        clone.style.cursor = '';
         return clone;
     }
 
