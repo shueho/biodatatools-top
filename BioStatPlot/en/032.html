@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Plot - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>Bubble Plot</h2>
+            <p>Pick one column as the category label, then select multiple numeric columns to draw a bubble matrix sized by value; switch arrangement direction and color basis.</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Specify Data Columns</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Category Column</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Category column (row labels)</label>
+                        <select id="xColSel" disabled><option value="">— Import data first —</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Numeric Columns (multi-select)</div>
+                <div id="yColsBox" class="param-inline" style="gap:10px 24px;">
+                    <span style="color:#999;">Selectable after importing data</span>
+                </div>
+                <div class="info-box">Each checked numeric column becomes one bubble column; switch arrangement in the axis panel below.</div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: Palette and Colors</div>
+            <div class="param-panel">
+                <div class="param-panel-title">Category Palette</div>
+                <div id="paletteDropdownContainer"></div>
+                <div class="param-inline" style="margin-top:8px;">
+                    <label>Color by
+                        <select id="colorBySel">
+                            <option value="category">Category column (one color per row)</option>
+                            <option value="value">Numeric column (one color per column)</option>
+                            <option value="single">Single color (all bubbles)</option>
+                        </select>
+                    </label>
+                    <label id="singleColorWrap" class="hide">Single color
+                        <input type="color" id="bubbleSingleColor" value="#4e79a7" data-redraw>
+                    </label>
+                    <label><input type="checkbox" id="reversePalette">Reverse palette order</label>
+                    <label><input type="checkbox" id="cycleColors">Cycle palette colors</label>
+                </div>
+                <div class="info-box">No color legend is drawn; row or column labels identify the colors.</div>
+            </div>
+            <div id="colorAssignContainer"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 4: Plot Settings</div>
+
+            <div id="globalSettingsPanel"></div>
+
+            <div id="axisPanelContainer"></div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Bubble Settings</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Min bubble diameter</label>
+                        <input type="number" id="bubbleMinSize" value="6" min="2" max="120" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Max bubble diameter</label>
+                        <input type="number" id="bubbleMaxSize" value="40" min="2" max="160" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Opacity</label>
+                        <input type="number" id="bubbleAlpha" value="1" min="0.05" max="1" step="0.05" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Size mapping</label>
+                        <select id="sizeScale" data-redraw>
+                            <option value="sqrt">Area proportional to value</option>
+                            <option value="linear">Diameter proportional to value</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>Stroke color</label>
+                        <input type="color" id="bubbleStrokeColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Stroke width</label>
+                        <input type="number" id="bubbleStrokeWidth" value="0" min="0" max="8" step="0.5" data-redraw>
+                    </div>
+                </div>
+                <div class="info-box">Area proportional gives softer size differences; diameter proportional gives stronger ones.</div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Size Legend</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Show size legend</label>
+                        <input type="checkbox" id="showSizeLegend" checked data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Legend font size</label>
+                        <input type="number" id="sizeLegendFontSize" value="13" min="6" max="36" step="1" data-redraw>
+                    </div>
+                </div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item" style="grid-column:span 2;">
+                        <label>Legend title (empty = hidden)</label>
+                        <input type="text" id="sizeLegendTitle" value="" placeholder="Leave empty to hide the title" data-redraw>
+                    </div>
+                    <div class="param-item" style="grid-column:span 2;">
+                        <label>Legend values (comma or space separated; empty = data min/max)</label>
+                        <input type="text" id="sizeLegendValues" value="" placeholder="e.g. 0, 10, 20, 30" data-redraw>
+                    </div>
+                </div>
+                <div class="param-inline" style="margin-top:10px;">
+                    <label class="mini-check"><input type="checkbox" id="sizeLegendBold" data-redraw>Bold</label>
+                    <label class="mini-check"><input type="checkbox" id="sizeLegendItalic" data-redraw>Italic</label>
+                    <label>Legend circle color
+                        <input type="color" id="sizeLegendColor" value="#8c9196" data-redraw>
+                    </label>
+                </div>
+                <div class="info-box">Values appear in the order you enter them, with equal spacing between bubbles; empty fills in the data min and max. Drag to reposition.</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="drawBtn">Draw Chart</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 5: Preview and Export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportSvgBtn" disabled>Export SVG</button>
+                <button class="btn" id="exportPngBtn" disabled>Export PNG</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="chart-preview" id="chartPreview">
+                <div class="placeholder">Import data and finish settings, then click "Draw Chart" to preview</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-page.js" data-page="032"></script>
+</body>
+</html>
