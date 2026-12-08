@@ -61,18 +61,49 @@
     justify-items:start!important;align-content:start!important;
     text-align:left!important;
 }
-.plot-box-menu{position:fixed;z-index:9100;min-width:184px;background:#f8f8f8;
-    border:1px solid #d4d4d4;border-radius:4px;
-    box-shadow:0 20px 45px rgba(8,41,45,.16);
-    display:none;font-size:13px;padding:4px 0;text-align:left;}
-.plot-box-menu-title{padding:6px 12px;font-weight:700;font-size:12.5px;color:#1f4068;
-    border-bottom:1px solid #ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.plot-box-menu-item{display:block;width:100%;text-align:left;border:0;background:none;
-    padding:7px 14px;cursor:pointer;font:inherit;color:#000;line-height:1.4;}
-.plot-box-menu-item:hover{background:#cfcac6;}
-.plot-box-menu-close{border-top:1px solid #ddd;text-align:center;margin-top:4px;}
+.plot-tool-sidebar{position:absolute;left:6px;top:6px;
+    display:flex;flex-direction:column;gap:6px;z-index:30;}
+.plot-tool-btn{display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:28px;padding:0;margin:0;
+    border:1px solid #c8d0d8;border-radius:4px;background:#fff;
+    color:#1f4068;cursor:pointer;font-size:15px;line-height:1;
+    font-family:inherit;vertical-align:middle;}
+.plot-tool-btn:hover{background:#eef3f8;border-color:#1f4068;}
+.plot-tool-btn.active{background:#1f4068;color:#fff;border-color:#1f4068;}
+.plot-bg-panel{position:fixed;z-index:9200;width:214px;background:#fff;
+    border:1px solid #c8d0d8;border-radius:6px;
+    box-shadow:0 10px 30px rgba(8,41,45,.18);
+    padding:10px 12px;font:13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;}
+.plot-bg-panel-title{font-weight:700;color:#1f4068;margin-bottom:8px;font-size:12.5px;}
+.plot-bg-row{display:flex;align-items:center;gap:8px;margin:7px 0;}
+.plot-bg-row label{flex:0 0 52px;color:#444;}
+.plot-bg-row input[type=color]{width:38px;height:26px;padding:0;cursor:pointer;
+    border:1px solid #c8d0d8;border-radius:3px;background:#fff;}
+.plot-bg-row input[type=range]{flex:1;min-width:0;accent-color:#1f4068;}
+.plot-bg-val{flex:0 0 38px;text-align:right;font-family:monospace;color:#444;}
+.plot-bg-actions{display:flex;gap:6px;margin-top:10px;}
+.plot-bg-actions button{flex:1;padding:5px 0;border:1px solid #c8d0d8;
+    border-radius:4px;background:#fff;cursor:pointer;font:inherit;color:#1f4068;}
+.plot-bg-actions button:hover{background:#eef3f8;border-color:#1f4068;}
 `;
         document.head.appendChild(s);
+    }
+
+    function hexToRgba(hex, alpha) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+        if (!m) return null;
+        const n = parseInt(m[1], 16);
+        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        if (alpha >= 1) return 'rgb(' + r + ',' + g + ',' + b + ')';
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + (Math.round(alpha * 100) / 100) + ')';
+    }
+
+    function getCanvasBackground(app) {
+        const s = (app && app.state && app.state.canvasBackground) || null;
+        return {
+            color: (s && s.color) || '#ffffff',
+            alpha: s && typeof s.alpha === 'number' ? s.alpha : 1
+        };
     }
 
     function numById(id, fb) {
@@ -101,8 +132,8 @@
             : window.location.pathname.indexOf('/en/') >= 0;
 
         const text = isEn
-            ? '<strong>Tip:</strong> The dashed frame marks the export area — the exported SVG / PNG is exactly the area inside it. <strong>Drag the top / bottom / left / right edge</strong> to resize the canvas freely — the chart stays where it is, and anything outside the frame is simply not exported (the top / left edge stops at the preview boundary so the edge line stays visible). <strong>Double-click or right-click the bottom-left / bottom-right square</strong> to show or hide the chart frame, center the chart or fill the canvas; then drag its handles or its label to adjust the chart size and position separately. Use the <strong>mouse wheel to zoom</strong>, drag on the blank area to pan, and drag / wheel over the legend to move / scale it.'
-            : '<strong>提示：</strong>虚线框内为图片导出范围，导出的 SVG / PNG 与虚线框内的画面完全一致。<strong>拖拽上/下/左/右边界</strong>可自由调整画布尺寸，图形位置保持不变，框外部分不会出现在导出图片中（上/左边界拖到预览区边缘即停，以保证边界线可见）；<strong>双击或右键左下/右下角的方块</strong>可显示或隐藏图形框、图形居中、图形铺满，再拖动图形框的手柄或标签即可单独调整图形的大小与位置；<strong>鼠标滚轮可调节缩放比例</strong>（双击画布空白处恢复 100%，缩放后的画面即为导出画面）；在空白处按住鼠标拖动可平移画面；若图表含图例，可<strong>拖动图例调整位置</strong>，将鼠标悬停在图例上<strong>滚动滚轮可缩放图例</strong>。';
+            ? '<strong>Tip:</strong> The dashed frame is the export area — exported SVG / PNG matches it exactly. <strong>Drag any edge</strong> to resize the canvas (the chart stays put). Use the <strong>buttons on the left of the preview</strong>: <em>frame</em> to show / hide the chart frame, <em>center</em> to center the chart, <em>fill</em> to fill the canvas, <em>board</em> to set background color &amp; opacity; then drag its handles to resize or reposition it. <strong>Scroll to zoom</strong>, drag blank space to pan. <strong>Drag the legend</strong> to move it, <strong>scroll over it</strong> to resize it.'
+            : '<strong>提示：</strong>虚线框内即导出范围，导出的 SVG / PNG 与框内画面完全一致。<strong>拖动上/下/左/右边界</strong>可调整画布大小，图形位置不变；用<strong>预览框左侧的方块按钮</strong>可显示/隐藏图形框、图形居中、图形铺满、设置画板背景颜色与透明度，再拖动手柄调整图形大小与位置；<strong>滚轮缩放</strong>，空白处拖动平移；若图表含图例，可<strong>拖动图例</strong>调整位置，在图例上<strong>滚动滚轮</strong>可缩放图例。';
 
         const box = document.createElement('div');
         box.id = 'canvasInfoBox';
@@ -132,7 +163,8 @@
         let canvasH = Math.max(40, Number(opts.canvasHeight) || numById('chartHeight', plotH));
 
         const fontFamily = opts.fontFamily || 'Times New Roman';
-        const background = opts.background || '#ffffff';
+        const bgInit = getCanvasBackground(app);
+        const background = hexToRgba(bgInit.color, bgInit.alpha) || opts.background || '#ffffff';
         const showBorder = opts.border !== false;
 
         if (container.classList) container.classList.remove('plot-canvas-resizing');
@@ -291,8 +323,6 @@
 
         function setupOverlay() {
             injectStyle();
-            const stale = document.getElementById('plotBoxMenu');
-            if (stale) stale.remove();
             if (getComputedStyle(container).position === 'static') {
                 container.style.position = 'relative';
             }
@@ -334,6 +364,150 @@
                 if (app && app.state) app.state.plotFrameVisible = plotVisible;
                 plotFrame.classList.toggle('hidden', !plotVisible);
                 syncOverlay();
+                syncToolbarButtons();
+            }
+
+            function applyBackground(color, alpha) {
+                const css = hexToRgba(color, alpha) || '#ffffff';
+                svgNode.style.background = css;
+                if (app && app.state) {
+                    app.state.canvasBackground = { color: color, alpha: alpha };
+                }
+            }
+
+            function openBgPanel(anchor) {
+                let panel = document.getElementById('plotBgPanel');
+                if (!panel) {
+                    panel = document.createElement('div');
+                    panel.id = 'plotBgPanel';
+                    panel.className = 'plot-bg-panel';
+                    document.body.appendChild(panel);
+                }
+                const en = isEn();
+                const bg = getCanvasBackground(app);
+                panel.innerHTML =
+                    '<div class="plot-bg-panel-title">' + (en ? 'Canvas background' : '画板背景') + '</div>' +
+                    '<div class="plot-bg-row"><label>' + (en ? 'Color' : '颜色') + '</label>' +
+                        '<input type="color" class="plot-bg-color" value="' + bg.color + '"></div>' +
+                    '<div class="plot-bg-row"><label>' + (en ? 'Opacity' : '透明度') + '</label>' +
+                        '<input type="range" class="plot-bg-alpha" min="0" max="100" value="' + Math.round(bg.alpha * 100) + '">' +
+                        '<span class="plot-bg-val">' + Math.round(bg.alpha * 100) + '%</span></div>' +
+                    '<div class="plot-bg-actions">' +
+                        '<button type="button" data-act="reset">' + (en ? 'Reset' : '重置') + '</button>' +
+                        '<button type="button" data-act="close">' + (en ? 'Close' : '关闭') + '</button></div>';
+
+                panel.style.display = 'block';
+                const ar = anchor.getBoundingClientRect();
+                const pw = panel.offsetWidth || 214;
+                const ph = panel.offsetHeight || 150;
+                panel.style.left = Math.max(4, Math.min(ar.right + 8, window.innerWidth - pw - 8)) + 'px';
+                panel.style.top = Math.max(4, Math.min(ar.top, window.innerHeight - ph - 8)) + 'px';
+
+                const colorEl = panel.querySelector('.plot-bg-color');
+                const alphaEl = panel.querySelector('.plot-bg-alpha');
+                const valEl = panel.querySelector('.plot-bg-val');
+                const update = function () {
+                    valEl.textContent = alphaEl.value + '%';
+                    applyBackground(colorEl.value, Number(alphaEl.value) / 100);
+                };
+                colorEl.addEventListener('input', update);
+                alphaEl.addEventListener('input', update);
+
+                const closePanel = function () {
+                    panel.style.display = 'none';
+                    document.removeEventListener('pointerdown', onOutside, true);
+                    document.removeEventListener('keydown', onKey, true);
+                };
+                const onOutside = function (ev) {
+                    if (panel.contains(ev.target) || anchor.contains(ev.target)) return;
+                    closePanel();
+                };
+                const onKey = function (ev) {
+                    if (ev.key === 'Escape') closePanel();
+                };
+                panel.querySelectorAll('button[data-act]').forEach(function (btn) {
+                    btn.onclick = function () {
+                        if (btn.dataset.act === 'reset') {
+                            colorEl.value = '#ffffff';
+                            alphaEl.value = 100;
+                            update();
+                        } else {
+                            closePanel();
+                        }
+                    };
+                });
+                setTimeout(function () {
+                    document.addEventListener('pointerdown', onOutside, true);
+                    document.addEventListener('keydown', onKey, true);
+                }, 0);
+            }
+
+            function syncToolbarButtons() {
+                let bar = container.querySelector ? container.querySelector('.plot-tool-sidebar') : null;
+                if (!bar) {
+                    bar = document.createElement('div');
+                    bar.className = 'plot-tool-sidebar';
+                    container.appendChild(bar);
+                }
+                if (container.classList && container.classList.contains('chart-preview')) {
+                    if (container.style.paddingLeft !== '44px') {
+                        container.style.paddingLeft = '44px';
+                    }
+                }
+                const en = isEn();
+                const svg = function (inner) {
+                    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" ' +
+                        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
+                        'stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+                };
+                const frameOn = svg('<rect x="4" y="4" width="16" height="16" rx="1.5"/>' +
+                    '<path d="M9 4v16M15 4v16M4 9h16M4 15h16" stroke-width="1"/>');
+                const frameOff = svg('<rect x="4" y="4" width="16" height="16" rx="1.5" stroke-dasharray="3 2.5"/>' +
+                    '<path d="M5 19L19 5" stroke-width="1.6"/>');
+                const defs = [
+                    { act: 'toggle', on: plotVisible,
+                      title: en ? 'Show / hide chart frame' : '显示 / 隐藏图形框',
+                      icon: plotVisible ? frameOn : frameOff },
+                    { act: 'center', on: false,
+                      title: en ? 'Center chart' : '图形居中',
+                      icon: svg('<rect x="5" y="5" width="14" height="14" rx="1.5"/>' +
+                        '<path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/>') },
+                    { act: 'fit', on: false,
+                      title: en ? 'Fill canvas' : '图形铺满',
+                      icon: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="1.5" stroke-dasharray="3 2"/>' +
+                        '<rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none"/>') },
+                    { act: 'bg', on: false,
+                      title: en ? 'Canvas background color & opacity' : '画板背景颜色与透明度',
+                      icon: svg('<path d="M12 2.5c-5.2 0-9.5 4.3-9.5 9.5s4.3 9.5 9.5 9.5c1.1 0 1.9-.9 1.9-1.9 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-1.9 1.9-1.9h1.9c3.1 0 5.6-2.5 5.6-5.6 0-5.2-4.3-9.5-9.5-9.5z"/>' +
+                        '<circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/>' +
+                        '<circle cx="10.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"/>' +
+                        '<circle cx="15" cy="8.5" r="1.1" fill="currentColor" stroke="none"/>') }
+                ];
+                bar.innerHTML = '';
+                defs.forEach(function (d) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'plot-tool-btn' + (d.on ? ' active' : '');
+                    b.setAttribute('data-act', d.act);
+                    b.title = d.title;
+                    b.setAttribute('aria-label', d.title);
+                    b.innerHTML = d.icon;
+                    b.onclick = function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (d.act === 'toggle') {
+                            setPlotVisible(!plotVisible);
+                        } else if (d.act === 'bg') {
+                            openBgPanel(b);
+                        } else {
+                            const PC = global.PlotCommon;
+                            if (PC && typeof PC.applyPlotBoxPreset === 'function') {
+                                PC.applyPlotBoxPreset(d.act);
+                            }
+                        }
+                    };
+                    bar.appendChild(b);
+                });
             }
 
             setPlotVisible(plotVisible);
@@ -409,8 +583,16 @@
                     lockX: ox - curMx,
                     lockY: oy - curMy,
                     offX: 0,
-                    offY: 0
+                    offY: 0,
+                    leftLimit: -Infinity
                 };
+
+                const sidebarEl = container.querySelector ? container.querySelector('.plot-tool-sidebar') : null;
+                if (sidebarEl && sidebarEl.getBoundingClientRect) {
+                    const sbr = sidebarEl.getBoundingClientRect();
+                    const btnRight = sbr.right - o.cr.left + container.scrollLeft;
+                    dragCanvas.leftLimit = btnRight + 6 - o.baseL;
+                }
 
                 container.classList.add('plot-canvas-resizing');
                 svgNode.style.transform =
@@ -443,8 +625,9 @@
                     w = Math.round(Math.max(40, dragCanvas.w - dx));
                     offX = dragCanvas.w - w;
                     const minOff = Math.min(0, dragCanvas.scrollLeft - dragCanvas.padL + 6 - dragCanvas.ox);
-                    if (offX < minOff) {
-                        offX = Math.round(minOff);
+                    const limit = Math.max(minOff, dragCanvas.leftLimit);
+                    if (offX < limit) {
+                        offX = Math.round(limit);
                         w = dragCanvas.w - offX;
                     }
                 }
@@ -512,97 +695,6 @@
                 svgNode.style.transform = 'none';
                 syncOverlay();
             }
-
-            function showPlotMenu(clientX, clientY) {
-                let menu = document.getElementById('plotBoxMenu');
-                if (!menu) {
-                    menu = document.createElement('div');
-                    menu.id = 'plotBoxMenu';
-                    menu.className = 'plot-box-menu';
-                    document.body.appendChild(menu);
-                }
-
-                const isEnMenu = isEn();
-                menu.innerHTML =
-                    '<div class="plot-box-menu-title">' + (isEnMenu ? 'Chart frame' : '图形框') + '</div>' +
-                    '<button type="button" class="plot-box-menu-item" data-act="toggle">' +
-                        (plotVisible ? (isEnMenu ? 'Hide chart frame' : '关闭图形框')
-                                     : (isEnMenu ? 'Show chart frame' : '显示图形框')) + '</button>' +
-                    '<button type="button" class="plot-box-menu-item" data-act="center">' +
-                        (isEnMenu ? 'Center chart' : '图形居中') + '</button>' +
-                    '<button type="button" class="plot-box-menu-item" data-act="fit">' +
-                        (isEnMenu ? 'Fill canvas' : '图形铺满') + '</button>' +
-                    '<button type="button" class="plot-box-menu-item plot-box-menu-close" data-act="close">' +
-                        (isEnMenu ? 'Close' : '关闭') + '</button>';
-
-                menu.style.display = 'block';
-                const w = menu.offsetWidth || 184;
-                const h = menu.offsetHeight || 140;
-                menu.style.left = Math.max(4, Math.min(clientX, window.innerWidth - w - 8)) + 'px';
-                menu.style.top = Math.max(4, Math.min(clientY, window.innerHeight - h - 8)) + 'px';
-
-                const closeMenu = function () {
-                    menu.style.display = 'none';
-                    document.removeEventListener('pointerdown', onOutside, true);
-                    document.removeEventListener('contextmenu', onOutside, true);
-                    document.removeEventListener('keydown', onKey, true);
-                    window.removeEventListener('resize', closeMenu);
-                    window.removeEventListener('scroll', closeMenu, true);
-                };
-
-                const onOutside = function (ev) {
-                    if (menu.contains(ev.target)) return;
-                    closeMenu();
-                };
-
-                const onKey = function (ev) {
-                    if (ev.key === 'Escape') closeMenu();
-                };
-
-                menu.querySelectorAll('.plot-box-menu-item').forEach(function (btn) {
-                    btn.onclick = function () {
-                        const act = btn.dataset.act;
-                        closeMenu();
-                        if (act === 'toggle') {
-                            setPlotVisible(!plotVisible);
-                        } else if (act === 'center' || act === 'fit') {
-                            const PC = global.PlotCommon;
-                            if (PC && typeof PC.applyPlotBoxPreset === 'function') PC.applyPlotBoxPreset(act);
-                        }
-                    };
-                });
-
-                setTimeout(function () {
-                    document.addEventListener('pointerdown', onOutside, true);
-                    document.addEventListener('contextmenu', onOutside, true);
-                    document.addEventListener('keydown', onKey, true);
-                    window.addEventListener('resize', closeMenu);
-                    window.addEventListener('scroll', closeMenu, true);
-                }, 0);
-            }
-
-            canvasFrame.addEventListener('contextmenu', function (e) {
-                const handle = e.target.closest ? e.target.closest('.plot-resize-handle') : null;
-                if (!handle) return;
-                e.preventDefault();
-                e.stopPropagation();
-                showPlotMenu(e.clientX, e.clientY);
-            });
-
-            const boxHandles = [
-                canvasFrame.querySelector('.plot-resize-handle-se'),
-                canvasFrame.querySelector('.plot-resize-handle-sw')
-            ];
-            boxHandles.forEach(function (h) {
-                h.title = isEn()
-                    ? 'Double-click to show / hide the chart frame, right-click for the menu'
-                    : '双击显示 / 隐藏图形框，右键弹出菜单';
-                h.addEventListener('dblclick', function (ev) {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    setPlotVisible(!plotVisible);
-                });
-            });
 
             chip.addEventListener('dblclick', function (ev) {
                 ev.preventDefault();

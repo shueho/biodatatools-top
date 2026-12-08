@@ -936,6 +936,35 @@ function fontOptionsHTML(selectedValue) {
         clone.style.transform = '';
         return clone;
     }
+    function materializeSvgBackground(clone) {
+        const bg = (clone.style.background || '').trim();
+        if (!bg || bg === 'transparent' || bg === 'none') return false;
+        if (/^rgba?\([^)]*,\s*0(?:\.0+)?\s*\)$/.test(bg)) {
+            clone.style.background = '';
+            return false;
+        }
+        const vbRaw = clone.getAttribute('viewBox');
+        let x = 0, y = 0, w = 0, h = 0;
+        if (vbRaw) {
+            const p = vbRaw.split(/[\s,]+/).map(Number);
+            if (p.length === 4) { x = p[0]; y = p[1]; w = p[2]; h = p[3]; }
+        }
+        if (!(w > 0 && h > 0)) {
+            w = parseFloat(clone.getAttribute('width')) || 0;
+            h = parseFloat(clone.getAttribute('height')) || 0;
+        }
+        if (!(w > 0 && h > 0)) return false;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', String(w));
+        rect.setAttribute('height', String(h));
+        rect.setAttribute('fill', bg);
+        rect.setAttribute('pointer-events', 'none');
+        clone.insertBefore(rect, clone.firstChild);
+        clone.style.background = '';
+        return true;
+    }
     function downloadSVG(svgEl, filename) {
         if (!svgEl) { showToast(L().noSvg, 'error'); return; }
 
@@ -949,6 +978,7 @@ function fontOptionsHTML(selectedValue) {
                 clone.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
             }
         }
+        materializeSvgBackground(clone);
         const xml = new XMLSerializer();
         let source = xml.serializeToString(clone);
 
@@ -1021,6 +1051,7 @@ function fontOptionsHTML(selectedValue) {
             bg = bg === undefined ? '#ffffff' : bg;
 
             const clone = cleanSvgForExport(svgEl);
+            const hasBgRect = materializeSvgBackground(clone);
             const xml = new XMLSerializer();
             let source = xml.serializeToString(clone);
 
@@ -1047,7 +1078,7 @@ function fontOptionsHTML(selectedValue) {
                 canvas.width = Math.max(1, Math.round(w * scale));
                 canvas.height = Math.max(1, Math.round(h * scale));
                 const ctx = canvas.getContext('2d');
-                if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+                if (bg && !hasBgRect) { ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height); }
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 URL.revokeObjectURL(url);
                 canvas.toBlob(blob => {
@@ -1459,6 +1490,11 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         setVal('plotHeight', plotH);
         setVal('plotX', plotX);
         setVal('plotY', plotY);
+
+        if (app && app.state) {
+            app.state.canvasView = { x: 0, y: 0, k: 1 };
+            app.state.canvasOffset = null;
+        }
 
         if (app && typeof app.drawChart === 'function') app.drawChart();
     }

@@ -8,8 +8,8 @@
             collapse: '折叠',
             expand: '展开',
             refresh: '刷新',
-            resetTitle: '恢复视角',
-            hint: '本预览框仅供查看效果，支持拖动平移与滚轮缩放；为避免误触，如需拖拽图例等组件位置，请到最后一步完成。右上角 ⟳ 刷新、↺ 恢复视角，拖动左上角可调整窗口大小。'
+            resetTitle: '恢复视角（画面居中）',
+            hint: '本预览框仅供查看效果，窗口中心始终对准画布中心，显示范围包含虚线框外被裁掉的内容；支持拖动平移与滚轮缩放。右上角 ⟳ 刷新、↺ 恢复居中，拖动左上角可调整窗口大小。'
         },
         en: {
             title: 'Preview (for preview only — please export the image in the final step)',
@@ -17,8 +17,8 @@
             collapse: 'Collapse',
             expand: 'Expand',
             refresh: 'Refresh',
-            resetTitle: 'Reset view',
-            hint: 'This preview is for reference only. Drag to pan and scroll to zoom. To avoid accidental edits, please adjust component positions (such as legends) in the final step. Use ⟳ to refresh and ↺ to reset the view; drag the top-left corner to resize the window.'
+            resetTitle: 'Reset view (center canvas)',
+            hint: 'The window center always tracks the canvas center, and content outside the dashed frame is visible too. Drag to pan and scroll to zoom. Use ⟳ to refresh and ↺ to recenter; drag the top-left corner to resize the window.'
         }
     };
 
@@ -113,7 +113,7 @@
 .mini-preview-body {
     flex: 1 1 auto;
     min-height: 0;
-    background: #f7fafd;
+    background: #ffffff;
     padding: 8px;
     box-sizing: border-box;
     overflow: hidden;
@@ -260,6 +260,8 @@
 
     let originalVB = null;
     let currentVB = null;
+    let lastContentBox = null;
+    let centeredView = false;
     let panDragging = false;
     let panStartX = 0, panStartY = 0;
     let panVBStartX = 0, panVBStartY = 0;
@@ -296,7 +298,8 @@
 
     function resetView() {
         if (!originalVB) return;
-        currentVB = { x: originalVB.x, y: originalVB.y, w: originalVB.w, h: originalVB.h };
+        centeredView = true;
+        currentVB = centeredBox(originalVB);
         applyViewBox();
     }
 
@@ -314,6 +317,7 @@
             if (!currentVB || !originalVB) return;
             if (!bodyEl.querySelector('svg')) return;
             e.preventDefault();
+            centeredView = false;
             const rect = bodyEl.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
             const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -340,6 +344,7 @@
             if (e.button !== 0) return;
             if (!bodyEl.querySelector('svg')) return;
             panDragging = true;
+            centeredView = false;
             panStartX = e.clientX;
             panStartY = e.clientY;
             panVBStartX = currentVB.x;
@@ -437,8 +442,57 @@
         handle.addEventListener('pointercancel', endResize);
     }
 
-    function computeBaseView(canvasW, canvasH) {
-        return { x: 0, y: 0, w: canvasW, h: canvasH };
+    function parseTransformValue(value) {
+        const out = { x: 0, y: 0, k: 1 };
+        if (!value) return out;
+        let m = /translate\(\s*([-\d.eE]+)[ ,]+([-\d.eE]+)\s*\)/.exec(value);
+        if (m) {
+            out.x = parseFloat(m[1]) || 0;
+            out.y = parseFloat(m[2]) || 0;
+        } else {
+            m = /translate\(\s*([-\d.eE]+)\s*\)/.exec(value);
+            if (m) out.x = parseFloat(m[1]) || 0;
+        }
+        m = /scale\(\s*([-\d.eE]+)\s*\)/.exec(value);
+        if (m) out.k = parseFloat(m[1]) || 1;
+        return out;
+    }
+
+    function contentBox(sourceSvg) {
+        const stage = sourceSvg && sourceSvg.querySelector('.plot-stage');
+        if (!stage) return null;
+        let bb;
+        try { bb = stage.getBBox(); } catch (e) { return null; }
+        if (!bb || !(bb.width > 0.5) || !(bb.height > 0.5)) return null;
+        const st = parseTransformValue(stage.getAttribute('transform'));
+        const vpNode = sourceSvg.querySelector('.viewport');
+        const vp = parseTransformValue(vpNode && vpNode.getAttribute('transform'));
+        return {
+            x: vp.x + (st.x + bb.x) * vp.k,
+            y: vp.y + (st.y + bb.y) * vp.k,
+            w: bb.width * vp.k,
+            h: bb.height * vp.k
+        };
+    }
+
+    function centeredBox(baseView) {
+        return { x: baseView.x, y: baseView.y, w: baseView.w, h: baseView.h };
+    }
+
+    function computeBaseView(canvasW, canvasH, cb) {
+        const cx = canvasW / 2;
+        const cy = canvasH / 2;
+        let minX = 0, minY = 0, maxX = canvasW, maxY = canvasH;
+        if (cb) {
+            minX = Math.min(minX, cb.x);
+            minY = Math.min(minY, cb.y);
+            maxX = Math.max(maxX, cb.x + cb.w);
+            maxY = Math.max(maxY, cb.y + cb.h);
+        }
+        const pad = 8;
+        const hw = Math.max(cx - minX, maxX - cx, canvasW / 2, 1) + pad;
+        const hh = Math.max(cy - minY, maxY - cy, canvasH / 2, 1) + pad;
+        return { x: cx - hw, y: cy - hh, w: hw * 2, h: hh * 2 };
     }
 
     function watchSourceSvg(sourceSvg) {
@@ -450,7 +504,8 @@
         svgObserver = new MutationObserver(scheduleRefresh);
         svgObserver.observe(sourceSvg, {
             attributes: true,
-            attributeFilter: ['width', 'height', 'viewBox']
+            attributeFilter: ['width', 'height', 'viewBox', 'transform'],
+            subtree: true
         });
     }
 
@@ -494,6 +549,7 @@
         }
 
         clone.querySelectorAll('.canvas-border').forEach(function (n) { n.remove(); });
+        lastContentBox = contentBox(sourceSvg);
 
         const w = parseFloat(sourceSvg.getAttribute('width')) || sourceSvg.clientWidth || 700;
         const h = parseFloat(sourceSvg.getAttribute('height')) || sourceSvg.clientHeight || 600;
@@ -508,19 +564,31 @@
         clone.setAttribute('pointer-events', 'none');
         clone.style.width = '100%';
         clone.style.height = '100%';
+        clone.style.marginLeft = '';
+        clone.style.marginTop = '';
+        clone.style.marginRight = '';
+        clone.style.marginBottom = '';
+        clone.style.transform = '';
         clone.style.background = '#ffffff';
         clone.style.pointerEvents = 'none';
 
         bodyEl.innerHTML = '';
         bodyEl.appendChild(clone);
 
-        const baseView = computeBaseView(w, h);
+        const baseView = computeBaseView(w, h, lastContentBox);
         clone.setAttribute('viewBox', baseView.x + ' ' + baseView.y + ' ' + baseView.w + ' ' + baseView.h);
         applyStrokeThreshold(clone);
 
         originalVB = baseView;
 
-        if (hadModified) {
+        const cb = lastContentBox;
+        const hasOutside = !!cb && (cb.x < -0.5 || cb.y < -0.5 ||
+            cb.x + cb.w > w + 0.5 || cb.y + cb.h > h + 0.5);
+
+        if (centeredView) {
+            currentVB = centeredBox(baseView);
+            applyViewBox();
+        } else if (hadModified && !hasOutside) {
             const newW = baseView.w * zoomRatio;
             const newH = newW * (baseView.h / baseView.w);
             currentVB = {
@@ -532,6 +600,7 @@
             applyViewBox();
         } else {
             currentVB = { x: baseView.x, y: baseView.y, w: baseView.w, h: baseView.h };
+            applyViewBox();
         }
     }
 

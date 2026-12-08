@@ -343,7 +343,16 @@
             exportPngBtn.addEventListener('click', () => {
                 const svg = getSvgWithoutBorder();
                 if (!svg) return;
-                PlotCommon.downloadPNG(svg, (cfg.exportName || 'chart') + '.png', PlotCommon.dpiToScale(PlotCommon.getExportDpi ? PlotCommon.getExportDpi() : 300), '#ffffff')
+                const bg = state.canvasBackground;
+                let pngBg = '#ffffff';
+                if (bg && /^#[0-9a-f]{6}$/i.test(bg.color) && typeof bg.alpha === 'number') {
+                    const n = parseInt(bg.color.slice(1), 16);
+                    const a = Math.max(0, Math.min(1, bg.alpha));
+                    pngBg = a >= 1
+                        ? 'rgb(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'
+                        : 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+                }
+                PlotCommon.downloadPNG(svg, (cfg.exportName || 'chart') + '.png', PlotCommon.dpiToScale(PlotCommon.getExportDpi ? PlotCommon.getExportDpi() : 300), pngBg)
                 .then(() => { if (toolbarTip) toolbarTip.innerHTML = '<span class="success">' + PlotI18N.t('pngOk') + '</span>'; })
                 .catch(() => { if (toolbarTip) toolbarTip.innerHTML = '<span class="error">' + PlotI18N.t('pngFail') + '</span>'; });
             });
