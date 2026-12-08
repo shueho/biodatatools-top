@@ -97,6 +97,10 @@
                 </div>
                 <div class="param-grid cols-4" style="margin-top:10px;">
                     <div class="param-item">
+                        <label>Marker shape</label>
+                        <select id="bubbleShape" data-redraw></select>
+                    </div>
+                    <div class="param-item">
                         <label>Outline color</label>
                         <input type="color" id="bubbleStrokeColor" value="#333333" data-redraw>
                     </div>
@@ -112,8 +116,7 @@
                 <div class="param-panel-title">Size Legend</div>
                 <div class="param-grid cols-4">
                     <div class="param-item">
-                        <label>Show size legend</label>
-                        <input type="checkbox" id="showSizeLegend" checked data-redraw>
+                        <label class="mini-check"><input type="checkbox" id="showSizeLegend" checked data-redraw>Show legend</label>
                     </div>
                     <div class="param-item">
                         <label>Legend font size</label>

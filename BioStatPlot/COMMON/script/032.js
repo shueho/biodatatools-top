@@ -3,6 +3,7 @@
 
     const PC = window.PlotCommon;
     const EN = PlotI18N.lang() === 'en';
+    const PS = window.PlotShapes || null;
 
     const T = {
         noData: EN ? '❌ Please import data first' : '❌ 请先导入数据',
@@ -222,6 +223,7 @@
             return Math.max(min, Math.min(max, v));
         };
         const colorEl = app.$('bubbleStrokeColor');
+        const shapeEl = app.$('bubbleShape');
         const scaleEl = app.$('sizeScale');
         const legendChk = app.$('showSizeLegend');
         const legendTitleEl = app.$('sizeLegendTitle');
@@ -238,6 +240,7 @@
                 .slice(0, 12);
         };
         return {
+            shape: shapeEl ? shapeEl.value : 'circle',
             minSize: num('bubbleMinSize', 6, 2, 120),
             maxSize: num('bubbleMaxSize', 40, 2, 160),
             alpha: num('bubbleAlpha', 1, 0.05, 1),
@@ -256,6 +259,65 @@
         };
     }
 
+    function appendMarker(parent, opts) {
+        const shapeId = opts.shape || 'circle';
+        const hollow = !!(PS && PS.isHollow(shapeId));
+        const usePath = shapeId !== 'circle' && PS && PS.buildSymbolPath;
+        const r = Math.max(0.2, opts.r);
+        let el;
+        let baseScale = 1;
+        if (usePath) {
+            el = parent.append('path')
+                .attr('d', PS.buildSymbolPath(shapeId, r * 2))
+                .attr('data-cx', opts.x)
+                .attr('data-cy', opts.y);
+            baseScale = markerScale(el.node(), r);
+            el.attr('data-base-scale', baseScale)
+                .attr('transform', 'translate(' + opts.x + ',' + opts.y + ') scale(' + baseScale + ')');
+        } else {
+            el = parent.append('circle')
+                .attr('cx', opts.x)
+                .attr('cy', opts.y)
+                .attr('r', r);
+        }
+        el.attr('data-base-r', r);
+        const sw = (opts.strokeWidth || 0) / baseScale;
+        if (hollow) {
+            el.attr('fill', 'none')
+                .attr('stroke', opts.strokeWidth > 0 ? opts.strokeColor : opts.color)
+                .attr('stroke-width', Math.max(1.2, sw))
+                .attr('stroke-opacity', opts.alpha == null ? 1 : opts.alpha);
+        } else {
+            el.attr('fill', opts.color)
+                .attr('fill-opacity', opts.alpha == null ? 1 : opts.alpha)
+                .attr('stroke', opts.strokeWidth > 0 ? opts.strokeColor : 'none')
+                .attr('stroke-width', sw);
+        }
+        return el;
+    }
+
+    function markerScale(node, r) {
+        if (!node || !node.getBBox) return 1;
+        let bb;
+        try { bb = node.getBBox(); } catch (e) { return 1; }
+        if (!bb || (!bb.width && !bb.height)) return 1;
+        const ext = Math.max(
+            Math.abs(bb.x), Math.abs(bb.y),
+            Math.abs(bb.x + bb.width), Math.abs(bb.y + bb.height)
+        );
+        return ext > 0 ? r / ext : 1;
+    }
+
+    function fillShapeSelect() {
+        const sel = document.getElementById('bubbleShape');
+        if (!sel || !PS || !PS.SHAPES || sel.options.length) return;
+        const lang = EN ? 'en' : 'zh';
+        sel.innerHTML = PS.SHAPES.map(function (sp) {
+            return '<option value="' + sp.id + '">' + (sp[lang] || sp.zh) + '</option>';
+        }).join('');
+        sel.value = 'circle';
+    }
+
     function installFixedSizeZoom(canvas, bubblesG) {
         const node = canvas.node;
         d3.select(node).on('wheel.zoom', null);
@@ -269,8 +331,13 @@
             canvas.zoomAt(px, py, factor);
             const k = canvas.view.k;
             if (k === before) return;
-            bubblesG.selectAll('circle').attr('r', function () {
+            bubblesG.selectAll('circle[data-base-r]').attr('r', function () {
                 return parseFloat(this.getAttribute('data-base-r')) / k;
+            });
+            bubblesG.selectAll('path[data-base-r]').attr('transform', function () {
+                const s = parseFloat(this.getAttribute('data-base-scale')) || 1;
+                return 'translate(' + this.getAttribute('data-cx') + ',' +
+                    this.getAttribute('data-cy') + ') scale(' + (s / k) + ')';
             });
         }, { passive: false });
     }
@@ -336,11 +403,14 @@
             const r = rs[i];
             const cy = cursor + r;
             cursor = cy + r + gap;
-            g.append('circle')
-                .attr('cx', cx).attr('cy', cy).attr('r', Math.max(0.8, r))
-                .attr('fill', opts.color)
-                .attr('stroke', opts.strokeWidth > 0 ? opts.strokeColor : 'none')
-                .attr('stroke-width', opts.strokeWidth);
+            appendMarker(g, {
+                shape: opts.shape,
+                x: cx, y: cy, r: Math.max(0.8, r),
+                color: opts.color,
+                alpha: 1,
+                strokeColor: opts.strokeColor,
+                strokeWidth: opts.strokeWidth
+            });
             g.append('text')
                 .attr('x', valueX).attr('y', cy + fs * 0.35)
                 .attr('font-size', fs)
@@ -493,13 +563,14 @@
             if (!isFinite(cx) || !isFinite(cy)) return;
             const r = radius(d.value);
             const key = s.roles.colorBy === 'value' ? d.column : d.category;
-            const el = bubblesG.append('circle')
-                .attr('cx', cx).attr('cy', cy).attr('r', r)
-                .attr('data-base-r', r)
-                .attr('fill', colorOf(key))
-                .attr('fill-opacity', b.alpha)
-                .attr('stroke', b.strokeWidth > 0 ? b.strokeColor : 'none')
-                .attr('stroke-width', b.strokeWidth);
+            const el = appendMarker(bubblesG, {
+                shape: b.shape,
+                x: cx, y: cy, r: r,
+                color: colorOf(key),
+                alpha: b.alpha,
+                strokeColor: b.strokeColor,
+                strokeWidth: b.strokeWidth
+            });
             el.append('title').text(
                 (s.roles.category || T.category) + ': ' + d.category + '\n' +
                 d.column + ': ' + d.value
@@ -549,6 +620,7 @@
                 color: b.legendColor,
                 strokeColor: b.legendStrokeColor,
                 strokeWidth: b.legendStrokeWidth,
+                shape: b.shape,
                 bold: b.legendBold,
                 italic: b.legendItalic,
                 offset: s.sizeLegendOffset || { dx: 0, dy: 0 },
@@ -583,6 +655,7 @@
 
         setup: function (app) {
             const s = app.state;
+            fillShapeSelect();
             ensureRoles(s);
             syncAxisTitles(app);
             refreshAxisPanel(app);
