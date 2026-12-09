@@ -26,6 +26,7 @@
                     { id: '011', zh: '显著性柱状图', en: 'Significance Bar Chart' },
                     { id: '016', zh: '直方图', en: 'Histogram' },
                     { id: '029', zh: '双向条形图', en: 'Bidirectional Bar Chart' },
+                    { id: '033', zh: 'RSCU密码子堆叠图', en: 'RSCU Codon Stacked Plot' },
 
                 ]
             },

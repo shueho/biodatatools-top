@@ -106,7 +106,8 @@
         '029': ['axis', 'errorbar', 'bar', 'core'],
         '030': ['axis', 'core'],
         '031': ['core'],
-        '032': ['shapes', 'axis', 'bar', 'core']
+        '032': ['shapes', 'axis', 'bar', 'core'],
+        '033': ['axis', 'core']
     };
 
     function resolve(page) {

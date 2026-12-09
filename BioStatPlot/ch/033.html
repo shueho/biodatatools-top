@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSCU密码子堆叠图 - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>RSCU密码子堆叠图</h2>
+            <p>按氨基酸分组、把同义密码子的 RSCU 值堆叠成柱，柱下直接标注密码子；单序列与多基因自动识别。</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：指定数据列</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">数据列</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>物种/基因列（可选）</label>
+                        <select id="groupColSel" disabled><option value="">— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>氨基酸列</label>
+                        <select id="aaColSel" disabled><option value="">— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>密码子列</label>
+                        <select id="codonColSel" disabled><option value="">— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>RSCU值列</label>
+                        <select id="rscuColSel" disabled><option value="">— 请先导入数据 —</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">可视化基因</div>
+                <div id="genePickBox" class="param-inline" style="gap:10px 24px;">
+                    <span style="color:#999;">导入数据后可勾选</span>
+                </div>
+                <div class="info-box">勾选要展示的基因；1个基因按单序列绘制，多个基因自动改为组内并排堆叠。</div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">分组规则</div>
+                <div class="param-grid cols-3">
+                    <div class="param-item">
+                        <label title="属于终止密码子的氨基酸名，逗号或空格分隔，可留空">终止氨基酸</label>
+                        <input type="text" id="stopAminoInput" value="TER,Stop,*" placeholder="如 TER,Stop,*">
+                    </div>
+                    <div class="param-item">
+                        <label>氨基酸顺序</label>
+                        <input type="text" id="aminoOrderInput" placeholder="留空按字母顺序，如 Leu,Ser,Arg,Phe">
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check" title="按密码子前两位拆分子组"><input type="checkbox" id="enableGroup" checked>按密码子前两位分组</label>
+                    </div>
+                </div>
+                <div class="info-box">勾选后 Leu、Ser 等六重简并氨基酸会拆成 Leu1、Leu2 这类子组，RSCU 逐组归一，与 RSCU 密码子图一致。</div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：选择色板与颜色</div>
+            <div class="param-panel">
+                <div class="param-panel-title">色板</div>
+                <div id="paletteDropdownContainer"></div>
+                <div class="param-inline" style="margin-top:8px;">
+                    <label><input type="checkbox" id="reversePalette">反转色板顺序</label>
+                    <label><input type="checkbox" id="cycleColors">色板颜色循环</label>
+                </div>
+                <div id="colorAssignContainer" style="margin-top:10px;"></div>
+                <div class="info-box">颜色按同义密码子位次分配，柱下的密码子方框使用同一套颜色；勾选对齐时改为按行配色。</div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第四步：设置绘图参数</div>
+
+            <div id="globalSettingsPanel"></div>
+
+            <div id="axisPanelContainer"></div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">柱形设置</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label title="分组之间的间距占柱宽的比例">柱/簇间距</label>
+                        <input type="number" id="barPadding" value="0.3" min="0.05" max="0.8" step="0.05" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label title="多基因模式下相邻簇之间的距离">簇间间距</label>
+                        <input type="number" id="innerPadding" value="0.08" min="0" max="0.4" step="0.02" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label title="簇内各基因柱之间的距离">簇内柱间距</label>
+                        <input type="number" id="clusterGap" value="0.06" min="0" max="0.5" step="0.02" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>柱形边框色</label>
+                        <input type="color" id="barStrokeColor" value="#ffffff" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>边框粗细（0为无边框）</label>
+                        <input type="number" id="barStrokeWidth" value="0.6" min="0" max="4" step="0.2" data-redraw>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">密码子方框</div>
+                <div class="param-inline">
+                    <label class="mini-check"><input type="checkbox" id="showCodonBoxes" checked data-redraw>显示方框</label>
+                    <label class="mini-check"><input type="checkbox" id="showBoxText" checked data-redraw>方框内显示密码子</label>
+                    <label class="mini-check" title="不勾选时第一个密码子在最上面"><input type="checkbox" id="boxReverse" data-redraw>方框反向</label>
+                    <label class="mini-check"><input type="checkbox" id="alignThird" data-redraw>第三位碱基对齐</label>
+                </div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>方框宽度</label>
+                        <input type="number" id="boxWidth" value="46" min="16" max="120" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>方框高度</label>
+                        <input type="number" id="boxHeight" value="20" min="10" max="60" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>方框间距</label>
+                        <input type="number" id="boxGap" value="6" min="0" max="30" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>密码子字号</label>
+                        <input type="number" id="boxFontSize" value="15" min="6" max="28" step="1" data-redraw>
+                    </div>
+                </div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>文字颜色</label>
+                        <input type="color" id="boxTextColor" value="#1b1b1b" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>边框颜色</label>
+                        <input type="color" id="boxStrokeColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>圆角</label>
+                        <input type="number" id="boxRadius" value="3" min="0" max="12" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>与坐标轴间距</label>
+                        <input type="number" id="boxLabelGap" value="14" min="0" max="60" step="1" data-redraw>
+                    </div>
+                </div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item" style="grid-column:span 4;">
+                        <label title="勾选第三位碱基对齐后生效，T 与 U 等价">第三位碱基顺序</label>
+                        <input type="text" id="thirdBaseOrder" value="UCAG" placeholder="如 UCAG" disabled>
+                    </div>
+                </div>
+                <div class="info-box">第三位碱基对齐：把每个簇的密码子按第三位碱基排到固定行，默认第一行都是第三位为 U 的密码子、第二行 C、第三行 A、第四行 G，某一行没有密码子就留空，颜色也按行分配；不勾选时按密码子出现顺序自上而下铺满。方框反向：把行的先后倒过来，不勾选对齐时第一个密码子落到最下面一行、再逐行往上填，勾选对齐时 U 那行排到最下面。方框宽度、高度、间距、字号、圆角与离坐标轴的距离都在上面直接调。</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="drawBtn">绘制图表</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第五步：预览与导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportSvgBtn" disabled>导出SVG</button>
+                <button class="btn" id="exportPngBtn" disabled>导出PNG</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="chart-preview" id="chartPreview">
+                <div class="placeholder">导入数据并完成设置后，点击“绘制图表”查看结果</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-page.js" data-page="033"></script>
+</body>
+</html>
