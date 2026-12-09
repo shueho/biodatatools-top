@@ -157,7 +157,8 @@
             <div id="panelWide2Long" class="mode-panel">
                 <div class="info-box">
                     <strong>宽表格转长表格</strong>：将多列变量折叠为两列（变量名+值），未勾选的列作为固定的标识列（如学号、姓名是不需要转换的列）。<br>
-                    示例：<code>学号 姓名 语文 数学 英语</code> → <code>学号 姓名 科目 成绩</code>
+                    示例：<code>学号 姓名 语文 数学 英语</code> → <code>学号 姓名 科目 成绩</code><br>
+                    如果所有列都被勾选，会自动用行号（1、2、3…）作为标识列。
                 </div>
                 <div style="margin:8px 0 4px; font-weight:500;">选择要转换的列（未选中的列将作为固定的标识列保留）：</div>
                 <div id="colCheckList" class="col-check-grid">
@@ -440,12 +441,14 @@
                 if (!rawData || rawData.length < 2) return null;
                 const dataRows = rawData.slice(1);
                 const head = rawData[0];
-                const idNames = idIndices.map(i => head[i]);
+                const useRowId = idIndices.length === 0;
+                const idNames = useRowId ? ['行号'] : idIndices.map(i => head[i]);
                 const resultHead = [...idNames, '变量名', '值'];
                 const resultRows = [];
-                for (const row of dataRows) {
+                for (let r = 0; r < dataRows.length; r++) {
+                    const row = dataRows[r];
                     for (const vi of valueIndices) {
-                        const idVals = idIndices.map(i => (i < row.length) ? row[i] : '');
+                        const idVals = useRowId ? [String(r + 1)] : idIndices.map(i => (i < row.length) ? row[i] : '');
                         const val = (vi < row.length) ? row[vi] : '';
                         resultRows.push([...idVals, head[vi], val]);
                     }
@@ -501,12 +504,14 @@
                 });
                 const idIndices = [];
                 for (const idx of allIndices) if (!valueIndices.includes(idx)) idIndices.push(idx);
-                if (idIndices.length === 0) { showMsg(w2lMsg, '❌ 至少需要保留一列作为标识列', 'error'); return; }
+                const useRowId = idIndices.length === 0;
                 const result = wide2Long(idIndices, valueIndices);
                 if (!result) { showMsg(w2lMsg, '❌ 转换失败', 'error'); return; }
                 currentResult = result;
                 renderResult(result);
-                showMsg(w2lMsg, `✅ 宽转长完成！${result.length - 1} 行 × ${result[0].length} 列`, 'success');
+                showMsg(w2lMsg, useRowId
+                    ? `✅ 宽转长完成！所有列都参与转换，已用行号作为标识列，${result.length - 1} 行 × ${result[0].length} 列`
+                    : `✅ 宽转长完成！${result.length - 1} 行 × ${result[0].length} 列`, 'success');
                 toast('宽转长完成');
             }
 

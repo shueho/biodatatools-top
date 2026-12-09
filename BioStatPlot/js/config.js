@@ -18,6 +18,14 @@
                     { id: 't001', zh: '进化树可视化', en: 'Phylogenetic Tree Visualization', ext: 'png' },
                     { id: 't002', zh: '进化树对比图（纠缠图）', en: 'Tree Comparison (Tanglegram Plot)' }
                 ]
+            },
+            {
+                zh: '火山图',
+                en: 'Volcano Plot',
+                tools: [
+                    { id: '024', zh: '火山图', en: 'Volcano Plot' },
+                    { id: '028', zh: '火山图（按分组着色）', en: 'Volcano Plot (Grouped Coloring)' }
+                ]
             }
         ]
     },
@@ -60,6 +68,7 @@
                     { id: '013', zh: '显著性小提琴图', en: 'Significance Violin Plot' },
                     { id: '014', zh: '分裂小提琴图', en: 'Split Violin Plot' },
                     { id: '015', zh: '分面箱线图/小提琴图', en: 'Faceted Box / Violin Plot' },
+                    { id: '035', zh: '云雨图', en: 'Raincloud Plot' },
 
                 ]
             },
@@ -111,15 +120,6 @@
                 tools: [
                     { id: '027', zh: '椭圆韦恩图（1-5集合）', en: 'Ellipse Venn Diagram (1-5 Sets)'},
                     { id: '030', zh: 'UpSet图', en: 'UpSet Chart'},
-
-                ]
-            },
-            {
-                zh: '火山图',
-                en: 'Volcano Plot',
-                tools: [
-                    { id: '024', zh: '火山图', en: 'Volcano Plot' },
-                    { id: '028', zh: '火山图（按分组着色）', en: 'Volcano Plot (Grouped Coloring)' },
 
                 ]
             },

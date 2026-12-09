@@ -157,7 +157,8 @@
             <div id="panelWide2Long" class="mode-panel">
                 <div class="info-box">
                     <strong>Wide to Long (Unpivot)</strong>: Collapse multiple variable columns into two columns (variable name + value). Unchecked columns will be kept as fixed identifier columns (e.g., Student ID, Name).<br>
-                    Example: <code>ID Name Math English</code> → <code>ID Name Subject Score</code>
+                    Example: <code>ID Name Math English</code> → <code>ID Name Subject Score</code><br>
+                    If every column is selected, row numbers (1, 2, 3…) are used automatically as the identifier column.
                 </div>
                 <div style="margin:8px 0 4px; font-weight:500;">Select columns to convert (unchecked columns will be kept as fixed identifiers):</div>
                 <div id="colCheckList" class="col-check-grid">
@@ -440,12 +441,14 @@
                 if (!rawData || rawData.length < 2) return null;
                 const dataRows = rawData.slice(1);
                 const head = rawData[0];
-                const idNames = idIndices.map(i => head[i]);
+                const useRowId = idIndices.length === 0;
+                const idNames = useRowId ? ['Row'] : idIndices.map(i => head[i]);
                 const resultHead = [...idNames, 'Variable', 'Value'];
                 const resultRows = [];
-                for (const row of dataRows) {
+                for (let r = 0; r < dataRows.length; r++) {
+                    const row = dataRows[r];
                     for (const vi of valueIndices) {
-                        const idVals = idIndices.map(i => (i < row.length) ? row[i] : '');
+                        const idVals = useRowId ? [String(r + 1)] : idIndices.map(i => (i < row.length) ? row[i] : '');
                         const val = (vi < row.length) ? row[vi] : '';
                         resultRows.push([...idVals, head[vi], val]);
                     }
@@ -501,12 +504,14 @@
                 });
                 const idIndices = [];
                 for (const idx of allIndices) if (!valueIndices.includes(idx)) idIndices.push(idx);
-                if (idIndices.length === 0) { showMsg(w2lMsg, '❌ At least one identifier column must be kept', 'error'); return; }
+                const useRowId = idIndices.length === 0;
                 const result = wide2Long(idIndices, valueIndices);
                 if (!result) { showMsg(w2lMsg, '❌ Conversion failed', 'error'); return; }
                 currentResult = result;
                 renderResult(result);
-                showMsg(w2lMsg, `✅ Wide to long complete! ${result.length - 1} rows × ${result[0].length} columns`, 'success');
+                showMsg(w2lMsg, useRowId
+                    ? `✅ Wide to long complete! All columns were converted and row numbers are used as the identifier: ${result.length - 1} rows × ${result[0].length} columns`
+                    : `✅ Wide to long complete! ${result.length - 1} rows × ${result[0].length} columns`, 'success');
                 toast('Wide to long complete');
             }
 
