@@ -252,6 +252,14 @@ input[type="color"] {
     background: var(--primary);
     border-radius: 2px;
 }
+.param-sub-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 14px 0 8px;
+    padding-top: 10px;
+    border-top: 1px dashed #dbe3ee;
+}
 .param-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -780,6 +788,15 @@ input[type="color"] {
     text-align: left;
     font-weight: 400;
     color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mini-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 details.param-panel > summary {

@@ -1,5 +1,28 @@
 ﻿const toolCategories = [
     {
+        zh: '专题分析绘图',
+        en: 'Specialized Analysis Plots',
+        subcategories: [
+            {
+                zh: '密码子偏好分析',
+                en: 'Codon Usage Analysis',
+                tools: [
+                    { id: '033', zh: 'RSCU密码子堆叠图', en: 'RSCU Codon Stacked Plot' },
+                    { id: '034', zh: 'ENC-Plot（有效密码子数图）', en: 'ENC-Plot (Effective Number of Codons)' }
+                ]
+            },
+            {
+                zh: '系统发育树',
+                en: 'Phylogenetic Tree',
+                tools: [
+                    { id: 't001', zh: '进化树可视化', en: 'Phylogenetic Tree Visualization', ext: 'png' },
+                    { id: 't002', zh: '进化树对比图（纠缠图）', en: 'Tree Comparison (Tanglegram Plot)' }
+                ]
+            }
+        ]
+    },
+
+    {
         zh: '基础绘图',
         en: 'Basic Plots',
         subcategories: [
@@ -26,7 +49,6 @@
                     { id: '011', zh: '显著性柱状图', en: 'Significance Bar Chart' },
                     { id: '016', zh: '直方图', en: 'Histogram' },
                     { id: '029', zh: '双向条形图', en: 'Bidirectional Bar Chart' },
-                    { id: '033', zh: 'RSCU密码子堆叠图', en: 'RSCU Codon Stacked Plot' },
 
                 ]
             },
@@ -74,15 +96,6 @@
                 ]
             },
             {
-                zh: '系统进化树',
-                en: 'phylogenetic tree',
-                tools: [
-                    { id: 't001', zh: '进化树可视化', en: 'Phylogenetic Tree Visualization', ext: 'png' },
-                    { id: 't002', zh: '进化树对比图（纠缠图）', en: 'Tree Comparison (Tanglegram Plot)' },
-
-                ]
-            },
-            {
                 zh: '结构示意图',
                 en: 'structural scheme',
                 tools: [
@@ -117,22 +130,7 @@
         zh: '基础统计',
         en: 'Basic Statistics',
         tools: [
-            { id: 's001', zh: '统计量计算器', en: 'Statistics Calculator' },
-            { id: 'xxx', zh: '开发中', en: 'NULL',ext: 'NULL' }
-        ]
-    },
-
-    {
-        zh: '其他分析',
-        en: 'Other Analysis',
-        subcategories: [
-            {
-                zh: '开发中',
-                en: 'NULL',
-                tools: [
-                    { id: 'xxx', zh: '开发中', en: 'NULL',ext: 'NULL' }
-                ]
-            }
+            { id: 's001', zh: '统计量计算器', en: 'Statistics Calculator' }
         ]
     }
 ];

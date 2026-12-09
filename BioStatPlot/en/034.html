@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENC-Plot (Effective Number of Codons) - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>ENC-Plot (Effective Number of Codons)</h2>
+            <p>GC3s on the X axis and ENC on the Y axis, with the Wright standard curve, ΔENC reference lines and automatic labelling of the most deviating genes.</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Choose columns</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Data columns</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>GC3s column (0–1)</label>
+                        <select id="xColSel" disabled><option value="">— Please import data first —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>ENC column</label>
+                        <select id="yColSel" disabled><option value="">— Please import data first —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Group column (optional)</label>
+                        <select id="groupColSel" disabled><option value="">None</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Name column (optional)</label>
+                        <select id="nameColSel" disabled><option value="">None</option></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: Palette and colors</div>
+            <div class="param-panel">
+                <div class="param-panel-title">Palette</div>
+                <div id="paletteDropdownContainer"></div>
+                <div class="param-inline" style="margin-top:8px;">
+                    <label><input type="checkbox" id="reversePalette">Reverse palette</label>
+                    <label><input type="checkbox" id="cycleColors">Cycle colors</label>
+                </div>
+                <div id="colorAssignContainer" style="margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 4: Plot settings</div>
+
+            <div id="globalSettingsPanel"></div>
+            <div id="legendSettingsPanel"></div>
+            <div id="axisPanelContainer"></div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Points</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Shape</label>
+                        <select id="pointShape" data-redraw>
+                            <option value="circle" selected>Filled circle</option>
+                            <option value="square">Filled square</option>
+                            <option value="diamond">Filled diamond</option>
+                            <option value="triangle">Filled triangle</option>
+                            <option value="star">Filled star</option>
+                            <option value="circle-hollow">Hollow circle</option>
+                            <option value="square-hollow">Hollow square</option>
+                            <option value="diamond-hollow">Hollow diamond</option>
+                            <option value="triangle-hollow">Hollow triangle</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Point size</label>
+                        <input type="number" id="pointSize" value="6" min="1" max="30" step="0.5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Alpha</label>
+                        <input type="number" id="pointAlpha" value="0.85" min="0" max="1" step="0.05" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Stroke width (0 = none)</label>
+                        <input type="number" id="pointStrokeWidth" value="0" min="0" max="4" step="0.2" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Stroke color</label>
+                        <input type="color" id="pointStrokeColor" value="#ffffff" data-redraw>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Standard curve and formula</div>
+                <div class="param-inline" style="margin-bottom:8px;">
+                    <label class="mini-check"><input type="checkbox" id="curveShow" checked data-redraw>Show standard curve</label>
+                    <label class="mini-check"><input type="checkbox" id="formulaShow" checked data-redraw>Show formula</label>
+                </div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Curve color</label>
+                        <input type="color" id="curveColor" value="#333333" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Curve width</label>
+                        <input type="number" id="curveWidth" value="2" min="0.5" max="8" step="0.5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="curveDash" data-redraw>Dashed</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Formula font size</label>
+                        <input type="number" id="formulaFontSize" value="13" min="6" max="40" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Formula color</label>
+                        <input type="color" id="formulaColor" value="#000000" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="formulaBold" data-redraw>Bold</label>
+                        <label class="mini-check" style="margin-left:12px;"><input type="checkbox" id="formulaItalic" data-redraw>Italic</label>
+                    </div>
+                </div>
+                <div class="info-box">The standard curve follows Wright (1990): ENC = 2 + GC3s + 29 / (GC3s² + (1 − GC3s)²). The formula box can be dragged, and the mouse wheel scales it.</div>
+
+                <div class="param-sub-title">ΔENC reference lines</div>
+                <div class="param-inline" style="margin-bottom:8px;">
+                    <label class="mini-check"><input type="checkbox" id="deltaShow" checked data-redraw>Show ΔENC lines</label>
+                    <label class="mini-check"><input type="checkbox" id="deltaDash" checked data-redraw>Dashed</label>
+                </div>
+                <div class="param-grid cols-4">
+                    <div class="param-item" style="grid-column: span 2;">
+                        <label>Δ values (space or comma separated; positive above, negative below)</label>
+                        <input type="text" id="deltaValues" value="5 -5" placeholder="e.g. 5 -5" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Line color</label>
+                        <input type="color" id="deltaColor" value="#c0392b" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Line width</label>
+                        <input type="number" id="deltaWidth" value="1.4" min="0.5" max="6" step="0.1" data-redraw>
+                    </div>
+                </div>
+                <div class="param-sub-title">Reference line labels</div>
+                <div class="param-inline" style="margin-bottom:8px;">
+                    <label class="mini-check"><input type="checkbox" id="deltaLabelShow" checked data-redraw>Show labels</label>
+                    <label class="mini-check" style="margin-left:12px;"><input type="checkbox" id="deltaLabelBold" checked data-redraw>Bold</label>
+                    <label class="mini-check" style="margin-left:12px;"><input type="checkbox" id="deltaLabelItalic" data-redraw>Italic</label>
+                </div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Font size</label>
+                        <input type="number" id="deltaLabelFontSize" value="11" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Text color</label>
+                        <input type="color" id="deltaLabelColor" value="#c0392b" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Horizontal offset from Y axis</label>
+                        <input type="number" id="deltaLabelOffsetX" value="0" min="-200" max="200" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Vertical offset</label>
+                        <input type="number" id="deltaLabelOffsetY" value="0" min="-200" max="200" step="1" data-redraw>
+                    </div>
+                </div>
+                <div class="info-box">Reference line labels can be dragged together (up/down/left/right); scroll on a label to scale them all. Dragging does not move the reference lines.</div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Point labels</div>
+                <div class="param-inline" style="margin-bottom:8px;">
+                    <label class="mini-check"><input type="checkbox" id="labelShow" checked data-redraw>Show labels</label>
+                    <label class="mini-check"><input type="checkbox" id="labelLeader" checked data-redraw>Leader lines</label>
+                    <label class="mini-check"><input type="checkbox" id="labelShowBg" data-redraw>Background box</label>
+                </div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Source</label>
+                        <select id="labelMode">
+                            <option value="top" selected>Auto Top N</option>
+                            <option value="custom">Custom names</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Label side</label>
+                        <select id="labelDir" data-redraw>
+                            <option value="auto" selected>Auto</option>
+                            <option value="right">Right</option>
+                            <option value="left">Left</option>
+                            <option value="top">Above</option>
+                            <option value="bottom">Below</option>
+                        </select>
+                    </div>
+                    <div class="param-item" id="labelTopNBox">
+                        <label>Top N (ranked by |ΔENC|)</label>
+                        <input type="number" id="labelTopN" value="5" min="1" max="100" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Δ lower bound</label>
+                        <input type="text" id="labelDMin" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Δ upper bound</label>
+                        <input type="text" id="labelDMax" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="muteOut" checked data-redraw>Uniform color outside range</label>
+                        <input type="color" id="muteColor" value="#c9ced6" data-redraw style="width:44px;height:26px;padding:0;">
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="hideOut" data-redraw>Hide points outside range</label>
+                    </div>
+                </div>
+                <div class="param-grid cols-4" id="labelCustomBox" style="margin-top:10px;display:none;">
+                    <div class="param-item" style="grid-column: span 4;">
+                        <label>Custom names (one per line, must match the name column)</label>
+                        <textarea id="labelCustom" rows="4" placeholder="gene01&#10;gene07&#10;gene15" style="width:100%;resize:vertical;box-sizing:border-box;" data-redraw></textarea>
+                    </div>
+                </div>
+                <div class="param-grid cols-4" style="margin-top:10px;">
+                    <div class="param-item">
+                        <label>Font size</label>
+                        <input type="number" id="labelFontSize" value="12" min="6" max="36" step="1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label class="mini-check"><input type="checkbox" id="labelBold" checked data-redraw>Bold</label>
+                        <label class="mini-check" style="margin-left:12px;"><input type="checkbox" id="labelItalic" data-redraw>Italic</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Text color</label>
+                        <input type="color" id="labelColor" value="#1b1b1b" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Background fill</label>
+                        <input type="color" id="labelBgColor" value="#ffffff" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Background stroke color</label>
+                        <input type="color" id="labelBgStroke" value="#9aa5b1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Background stroke width</label>
+                        <input type="number" id="labelBgStrokeWidth" value="0.6" min="0" max="4" step="0.2" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Leader color</label>
+                        <input type="color" id="labelLeaderColor" value="#9aa5b1" data-redraw>
+                    </div>
+                    <div class="param-item">
+                        <label>Leader length</label>
+                        <input type="number" id="labelLeaderLen" value="18" min="0" max="60" step="1" data-redraw>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="drawBtn">Draw chart</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 5: Preview and export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportSvgBtn" disabled>Export SVG</button>
+                <button class="btn" id="exportPngBtn" disabled>Export PNG</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="chart-preview" id="chartPreview">
+                <div class="placeholder">Import data and finish the settings, then click "Draw chart".</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-page.js" data-page="034"></script>
+</body>
+</html>

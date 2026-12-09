@@ -249,7 +249,7 @@
             gridDash: '3 3',
             lineShow: true,
             lineWidth: 1,
-            lineColor: '#333333',
+            lineColor: '#000000',
             arrow: 'none',
             arrowSize: 9,
             crossMode: 'auto',
@@ -262,7 +262,8 @@
     }
 
     function frameDefault() {
-        return { show: false, color: '#333333', width: 1, dash: false };
+        // 默认纯黑，线宽与坐标轴默认线宽（lineWidth / tickWidth = 1）一致
+        return { show: false, color: '#000000', width: 1, dash: false };
     }
 
     function defaultState() {
@@ -1279,13 +1280,17 @@
 
         const f = axisCfg.frame;
         if (f && f.show) {
+            // 与 d3 轴线/刻度线一致做 .5 像素对齐：d3 的四条轴线中心线落在 plotX/Y+0.5、
+            // plotX+plotW+0.5、plotY+plotH+0.5。rect 的四条边须与之一一对齐，宽高不能再减线宽，
+            // 否则右边/下边会被内缩一个线宽（看起来下边偏上、右边偏左）。
+            const fw = f.width || 1;
             svg.append('rect')
                 .attr('class', 'axis-frame')
-                .attr('x', plotX).attr('y', plotY)
+                .attr('x', plotX + 0.5).attr('y', plotY + 0.5)
                 .attr('width', plotW).attr('height', plotH)
                 .attr('fill', 'none')
-                .attr('stroke', f.color || '#333333')
-                .attr('stroke-width', f.width || 1)
+                .attr('stroke', f.color || '#000000')
+                .attr('stroke-width', fw)
                 .attr('stroke-dasharray', f.dash ? '5 3' : null)
                 .attr('pointer-events', 'none');
         }
@@ -1305,8 +1310,11 @@
             const g = svg.append('g').attr('class', 'axis-ref-lines axis-ref-lines-' + key);
             values.forEach(v => {
                 if (isLog && v <= 0) return;
-                const pos = Math.round(scale(v)) + 0.5;
-                if (!isFinite(pos)) return;
+                const rawPos = scale(v);
+                if (!isFinite(rawPos)) return;
+                const pos = opts.exact
+                    ? rawPos + 0.5
+                    : (Math.round(rawPos) + 0.5);
                 const line = g.append('line')
                     .attr('stroke', axCfg.refLineColor || '#e15759')
                     .attr('stroke-width', axCfg.refLineWidth || 1.5)

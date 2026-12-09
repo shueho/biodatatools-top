@@ -1065,8 +1065,8 @@
             plotY: margin.top,
             plotW: innerW,
             plotH: innerH,
-            xScale: x0,
-            yScale: y,
+            xScale: function (v) { return margin.left + x0(v) + (x0.bandwidth ? x0.bandwidth() / 2 : 0); },
+            yScale: function (v) { return margin.top + y(v); },
             axisCfg: axis
         });
 

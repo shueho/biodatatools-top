@@ -107,7 +107,8 @@
         '030': ['axis', 'core'],
         '031': ['core'],
         '032': ['shapes', 'axis', 'bar', 'core'],
-        '033': ['axis', 'core']
+        '033': ['axis', 'core'],
+        '034': ['shapes', 'formula', 'axis', 'core']
     };
 
     function resolve(page) {
