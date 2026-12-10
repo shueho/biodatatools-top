@@ -28,6 +28,11 @@
             background-color: #e9ecef;
             cursor: not-allowed;
         }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 {
+                grid-template-columns: repeat(4, minmax(200px, 1fr));
+            }
+        }
     </style>
 </head>
 <body>
@@ -42,16 +47,23 @@
 
         <div class="step-card">
             <div class="step-title">Step 1: Import Table Data</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> Paste Text</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="tableFile" accept=".csv,.tsv,.txt">
+            </div>
+            <div class="text-input">
+                <textarea id="tableInput" placeholder="Paste your RSCU result table here..." disabled></textarea>
+            </div>
             <div class="info-box">
                 <strong>Instructions:</strong> The input data must include at least: species/gene, amino acid, codon, and RSCU value. It must contain a header row and be separated by tabs or commas.<br>
                 <strong>Recommendation:</strong> Paste results directly from the RSCU calculation tool on this site!<br>
                 In single‑sequence mode, the species/gene column must be filled with any identical value. Refer to the tutorial video for usage.<br>
-                <strong>Recommended:</strong> the new <a href="../BioStatPlot/en/033.html" target="_blank" rel="noopener">RSCU Codon Stacked Plot</a> supports gene selection, full axis control and aligned codon boxes, and gives better results.
+                <strong>Recommended:</strong> use the other plotting tool in this toolkit, <a href="../BioStatPlot/en/033.html" target="_blank" rel="noopener" style="color:#c0392b; font-weight:bold;">RSCU Codon Stacked Plot</a>, which supports gene selection, full axis control and aligned codon boxes with better results.
             </div>
-            <div class="text-input">
-                <textarea id="tableInput" placeholder="Paste your RSCU result table here..."></textarea>
-            </div>
-            <div style="margin-top:15px;">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
                 <button class="btn" id="importBtn">Import & Preview Raw Data</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -68,31 +80,43 @@
 
         <div class="step-card">
             <div class="step-title">Step 2: Plot Data Settings</div>
-            <div class="param-group">
-                <label>Plot Mode:</label>
-                <select id="chartMode">
-                    <option value="stack">Single‑Sequence Mode</option>
-                    <option value="group">Multi‑Gene/Species Mode</option>
-                </select>
+            <div class="param-panel">
+                <div class="param-panel-title">Plot Data Parameters</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Plot Mode</label>
+                        <select id="chartMode">
+                            <option value="stack">Single‑Sequence Mode</option>
+                            <option value="group">Multi‑Gene/Species Mode</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Group Identifier Column (Species/Gene)</label>
+                        <select id="groupCol"></select>
+                        <span id="modeTip"></span>
+                    </div>
+                    <div class="param-item">
+                        <label>Amino Acid Column</label>
+                        <select id="colAA"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Codon Column</label>
+                        <select id="colCodon"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>RSCU Value Column</label>
+                        <select id="colRscu"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Stop Amino Acid(s) (space‑separated)</label>
+                        <input type="text" id="stopAminoInput" value="TER">
+                    </div>
+                    <div class="param-item" style="grid-column: span 2;">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="enableGroup" checked>Group amino acids by first two codon positions</label>
+                    </div>
+                </div>
             </div>
-            <div class="param-group" style="margin-top:12px;">
-                <label>Group Identifier Column (Species/Gene):</label>
-                <select id="groupCol"></select>
-                <span id="modeTip"></span>
-                <label>Amino Acid Column:</label>
-                <select id="colAA"></select>
-                <label>Codon Column:</label>
-                <select id="colCodon"></select>
-                <label>RSCU Value Column:</label>
-                <select id="colRscu"></select>
-            </div>
-            <div class="param-group" style="margin-top:12px;">
-                <label>Stop Amino Acid(s) (space‑separated):</label>
-                <input type="text" id="stopAminoInput" value="TER" style="width:220px;">
-                <label>Group amino acids by first two codon positions:</label>
-                <input type="checkbox" id="enableGroup" checked>
-            </div>
-            <div style="margin-top:15px;">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
                 <button class="btn" id="makePlotTableBtn">Generate Plot Table</button>
             </div>
             <div id="msgTip2" class="tip-text"></div>
@@ -109,75 +133,110 @@
         <div class="step-card">
             <div class="step-title">Step 3: Plot Parameter Settings</div>
 
-            <div class="config-group">
-                <div class="group-title">Font Settings</div>
-                <div class="param-group">
-                    <label>Global Font:</label>
-                    <select id="fontFamily" style="width:160px;">
-                        <option value="Times New Roman" selected>Times New Roman</option>
-                        <option value="Arial">Arial</option>
-                        <option value="Calibri">Calibri</option>
-                        <option value="Helvetica">Helvetica</option>
-                        <option value="Microsoft YaHei">Microsoft YaHei</option>
-                    </select>
-                    <label>X‑Axis Font Size (px):</label>
-                    <input type="number" id="xAxisFontSize" value="18" min="8" max="24" style="width:70px;">
-                    <label>Y‑Axis Font Size (px):</label>
-                    <input type="number" id="yAxisFontSize" value="18" min="8" max="24" style="width:70px;">
-                    <label>Codon Font Size (px):</label>
-                    <input type="number" id="boxFontSize" value="15" min="8" max="24" style="width:70px;">
+            <div class="param-panel">
+                <div class="param-panel-title">Font Settings</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Global Font</label>
+                        <select id="fontFamily">
+                            <option value="Times New Roman" selected>Times New Roman</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Calibri">Calibri</option>
+                            <option value="Helvetica">Helvetica</option>
+                            <option value="Microsoft YaHei">Microsoft YaHei</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>X‑Axis Font Size (px)</label>
+                        <input type="number" id="xAxisFontSize" value="18" min="8" max="24">
+                    </div>
+                    <div class="param-item">
+                        <label>Y‑Axis Font Size (px)</label>
+                        <input type="number" id="yAxisFontSize" value="18" min="8" max="24">
+                    </div>
+                    <div class="param-item">
+                        <label>Codon Font Size (px)</label>
+                        <input type="number" id="boxFontSize" value="15" min="8" max="24">
+                    </div>
                 </div>
             </div>
-
-            <div class="config-group">
-                <div class="group-title">Canvas Settings</div>
-                <div class="param-group">
-                    <label>Chart Width (px):</label>
-                    <input type="number" id="chartWidth" value="1500" min="800" style="width:80px;">
-                    <label>Chart Height (px):</label>
-                    <input type="number" id="chartHeight" value="700" min="500" style="width:80px;">
-                    <label>Bottom Padding (px):</label>
-                    <input type="number" id="bottomPadding" value="280" min="180" style="width:80px;">
-                    <label>Bar Group Spacing:</label>
-                    <input type="number" id="barPadding" value="0.35" step="0.05" min="0.1" max="0.8" style="width:70px;">
-                    <label>Inner Bar Spacing:</label>
-                    <input type="number" id="innerPadding" value="0.1" step="0.05" min="0" max="0.4" style="width:70px;">
-                </div>
-                <div class="param-group" style="margin-top:8px;">
-                    <label>Y‑Axis Label:</label>
-                    <input type="text" id="yAxisLabel" value="RSCU" style="width:120px;">
-                    <label>Y‑Axis Maximum:</label>
-                    <input type="number" id="yMaxValue" value="8" style="width:100px;" placeholder="e.g. 2.0">
-                    <label style="color:red; font-weight:bold;">Gene/Species Order (auto‑filled, editable):</label>
-                    <input type="text" id="speciesOrder" style="width:320px;">
+            <div class="param-panel">
+                <div class="param-panel-title">Canvas Settings</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Chart Width (px)</label>
+                        <input type="number" id="chartWidth" value="1500" min="800">
+                    </div>
+                    <div class="param-item">
+                        <label>Chart Height (px)</label>
+                        <input type="number" id="chartHeight" value="700" min="500">
+                    </div>
+                    <div class="param-item">
+                        <label>Bottom Padding (px)</label>
+                        <input type="number" id="bottomPadding" value="280" min="180">
+                    </div>
+                    <div class="param-item">
+                        <label>Bar Group Spacing</label>
+                        <input type="number" id="barPadding" value="0.35" step="0.05" min="0.1" max="0.8">
+                    </div>
+                    <div class="param-item">
+                        <label>Inner Bar Spacing</label>
+                        <input type="number" id="innerPadding" value="0.1" step="0.05" min="0" max="0.4">
+                    </div>
+                    <div class="param-item">
+                        <label>Y‑Axis Label</label>
+                        <input type="text" id="yAxisLabel" value="RSCU">
+                    </div>
+                    <div class="param-item">
+                        <label>Y‑Axis Maximum</label>
+                        <input type="number" id="yMaxValue" value="8" placeholder="e.g. 2.0">
+                    </div>
+                    <div class="param-item">
+                        <label style="color:red; font-weight:bold;">Gene/Species Order (auto‑filled, editable)</label>
+                        <input type="text" id="speciesOrder">
+                    </div>
                 </div>
             </div>
-
-            <div class="config-group">
-                <div class="group-title">Codon Box Style</div>
-                <div class="param-group">
-                    <label>Box Width (px):</label>
-                    <input type="number" id="boxWidth" value="50" min="40" style="width:70px;">
-                    <label>Box Height (px):</label>
-                    <input type="number" id="boxHeight" value="22" min="16" style="width:70px;">
-                    <label>Vertical Spacing (px):</label>
-                    <input type="number" id="codonGap" value="8" min="4" style="width:70px;">
+            <div class="param-panel">
+                <div class="param-panel-title">Codon Box Style</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Box Width (px)</label>
+                        <input type="number" id="boxWidth" value="50" min="40">
+                    </div>
+                    <div class="param-item">
+                        <label>Box Height (px)</label>
+                        <input type="number" id="boxHeight" value="22" min="16">
+                    </div>
+                    <div class="param-item">
+                        <label>Vertical Spacing (px)</label>
+                        <input type="number" id="codonGap" value="8" min="4">
+                    </div>
                 </div>
             </div>
-
-            <div class="config-group">
-                <div class="group-title">Color Settings</div>
-                <div class="param-group">
-                    <label>Codon Text Color:</label>
-                    <input type="text" id="codonTextColor" value="#000000" style="width:100px;">
-                    <label>Bar Stroke Color:</label>
-                    <input type="text" id="barStrokeColor" value="null" style="width:100px;">
-                    <label>Box Stroke Color:</label>
-                    <input type="text" id="boxStrokeColor" value="#333333" style="width:100px;">
-                    <label>Axis Line Color:</label>
-                    <input type="text" id="axisLineColor" value="#333333" style="width:100px;">
-                    <label>Series Colors (comma‑separated):</label>
-                    <input type="text" id="colorList" value="#C67BFE,#FE60CB,#7BAD00,#F8766C,#00A9FE,#00BEC4,#00BD67,#CD9500" style="width:380px;">
+            <div class="param-panel">
+                <div class="param-panel-title">Color Settings</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Codon Text Color</label>
+                        <input type="text" id="codonTextColor" value="#000000">
+                    </div>
+                    <div class="param-item">
+                        <label>Bar Stroke Color</label>
+                        <input type="text" id="barStrokeColor" value="null">
+                    </div>
+                    <div class="param-item">
+                        <label>Box Stroke Color</label>
+                        <input type="text" id="boxStrokeColor" value="#333333">
+                    </div>
+                    <div class="param-item">
+                        <label>Axis Line Color</label>
+                        <input type="text" id="axisLineColor" value="#333333">
+                    </div>
+                    <div class="param-item" style="grid-column: span 4;">
+                        <label>Series Colors (comma‑separated)</label>
+                        <input type="text" id="colorList" value="#C67BFE,#FE60CB,#7BAD00,#F8766C,#00A9FE,#00BEC4,#00BD67,#CD9500">
+                    </div>
                 </div>
             </div>
 
@@ -208,524 +267,7 @@
 
     <script src="https://d3js.org/d3.v7.min.js"></script>
 
-    <script>
-        const tableInput = document.getElementById("tableInput");
-        const stopAminoInput = document.getElementById("stopAminoInput");
-        const importBtn = document.getElementById("importBtn");
-        const makePlotTableBtn = document.getElementById("makePlotTableBtn");
-        const drawChartBtn = document.getElementById("drawChartBtn");
-        const exportSvgBtn = document.getElementById("exportSvgBtn");
-        const speciesOrder = document.getElementById("speciesOrder");
-        const yMaxValue = document.getElementById("yMaxValue");
-        const toolbarTip = document.getElementById("toolbarTip");
-
-        const chartMode = document.getElementById("chartMode");
-        const groupCol = document.getElementById("groupCol");
-        const colAA = document.getElementById("colAA");
-        const colCodon = document.getElementById("colCodon");
-        const colRscu = document.getElementById("colRscu");
-        const enableGroup = document.getElementById("enableGroup");
-        const modeTip = document.getElementById("modeTip");
-
-        const fontFamily = document.getElementById("fontFamily");
-        const xAxisFontSize = document.getElementById("xAxisFontSize");
-        const yAxisFontSize = document.getElementById("yAxisFontSize");
-        const boxFontSize = document.getElementById("boxFontSize");
-        const chartWidth = document.getElementById("chartWidth");
-        const chartHeight = document.getElementById("chartHeight");
-        const bottomPadding = document.getElementById("bottomPadding");
-        const barPadding = document.getElementById("barPadding");
-        const innerPadding = document.getElementById("innerPadding");
-        const boxWidth = document.getElementById("boxWidth");
-        const boxHeight = document.getElementById("boxHeight");
-        const codonGap = document.getElementById("codonGap");
-        const yAxisLabel = document.getElementById("yAxisLabel");
-        const codonTextColor = document.getElementById("codonTextColor");
-        const barStrokeColor = document.getElementById("barStrokeColor");
-        const boxStrokeColor = document.getElementById("boxStrokeColor");
-        const axisLineColor = document.getElementById("axisLineColor");
-        const colorList = document.getElementById("colorList");
-
-        const msgTip1 = document.getElementById("msgTip1");
-        const msgTip2 = document.getElementById("msgTip2");
-        const msgTip3 = document.getElementById("msgTip3");
-
-        const originTableWrap = document.getElementById("originTableWrap");
-        const originTable = document.getElementById("originTable");
-        const plotTableWrap = document.getElementById("plotTableWrap");
-        const plotTable = document.getElementById("plotTable");
-        const chartBox = document.getElementById("chartBox");
-
-        let rawData = [];
-        let tableHeaders = [];
-        let plotReadyData = [];
-        let currentSvg = null;
-
-        // Column auto-detection: match header keywords first (bilingual), fall back to position
-        function pickColumn(headers, patterns) {
-            for (const p of patterns) {
-                const hit = headers.find(h => p.test(h));
-                if (hit) return hit;
-            }
-            return "";
-        }
-
-        function autoSelectColumns(headers) {
-            const len = headers.length;
-            const apply = (sel, val) => {
-                if (!val) return false;
-                if (![...sel.options].some(opt => opt.value === val)) return false;
-                sel.value = val;
-                return true;
-            };
-            const byKeyword = {
-                codon: apply(colCodon, pickColumn(headers, [/密码子/i, /codon/i])),
-                aa: apply(colAA, pickColumn(headers, [/三字母|three.?letter|3.?letter/i, /氨基酸|amino/i])),
-                rscu: apply(colRscu, pickColumn(headers, [/rscu/i])),
-                group: apply(groupCol, pickColumn(headers, [/物种|基因|species|gene/i]))
-            };
-            if (!byKeyword.codon && len >= 5) apply(colCodon, headers[len-5]);
-            if (!byKeyword.aa && len >= 3) apply(colAA, headers[len-3]);
-            if (!byKeyword.rscu && len >= 2) apply(colRscu, headers[len-1]);
-            if (!byKeyword.group && len >= 1) apply(groupCol, headers[0]);
-        }
-
-        function updateGroupColDisabled() {
-            const isStack = chartMode.value === "stack";
-            groupCol.disabled = isStack;
-            modeTip.textContent = isStack ? "" : "";
-        }
-        chartMode.addEventListener("change", updateGroupColDisabled);
-        updateGroupColDisabled();
-
-        function clearSelect() {
-            groupCol.innerHTML = "";
-            colAA.innerHTML = "";
-            colCodon.innerHTML = "";
-            colRscu.innerHTML = "";
-        }
-
-        function fillSelect(headers) {
-            clearSelect();
-            headers.forEach(h => {
-                groupCol.add(new Option(h, h));
-                colAA.add(new Option(h, h));
-                colCodon.add(new Option(h, h));
-                colRscu.add(new Option(h, h));
-            });
-            autoSelectColumns(headers);
-        }
-
-        function renderTable(tableEl, headers, data) {
-            tableEl.innerHTML = "";
-            if (!headers || headers.length === 0 || !data || data.length === 0) {
-                tableEl.innerHTML = "<tbody><tr><td colspan='100%' style='text-align:center;color:#999;'>No data available</td></tr></tbody>";
-                return;
-            }
-            const thead = document.createElement("thead");
-            const trHead = document.createElement("tr");
-            headers.forEach(h => {
-                const th = document.createElement("th");
-                th.style.border = "1px solid #ccc";
-                th.style.padding = "6px";
-                th.innerText = h;
-                trHead.appendChild(th);
-            });
-            thead.appendChild(trHead);
-            tableEl.appendChild(thead);
-            const tbody = document.createElement("tbody");
-            data.forEach(row => {
-                const tr = document.createElement("tr");
-                headers.forEach(h => {
-                    const td = document.createElement("td");
-                    td.style.border = "1px solid #ccc";
-                    td.style.padding = "6px";
-                    td.innerText = row[h] ?? "";
-                    tr.appendChild(td);
-                });
-                tbody.appendChild(tr);
-            });
-            tableEl.appendChild(tbody);
-        }
-
-        function parseTable(text) {
-            const content = text.trim();
-            if (!content) return null;
-            const lines = content.split(/\r?\n/).filter(line => line.trim());
-            if (lines.length < 2) return null;
-            // Separator: if the block contains tabs, split on tabs only, otherwise multi-word
-            // headers such as "Amino acid" would be split into two columns.
-            let separator = /\t|\s+/;
-            if (lines.some(line => line.includes("\t"))) separator = "\t";
-            else if (lines[0].includes(",")) separator = ",";
-            const rows = lines.map(line => line.trim().split(separator));
-            const headers = rows[0].map(h => h.trim());
-            tableHeaders = headers;
-            const data = [];
-            for (let i = 1; i < rows.length; i++) {
-                const obj = {};
-                rows[i].forEach((val, idx) => {
-                    if (headers[idx]) obj[headers[idx]] = val.trim();
-                });
-                data.push(obj);
-            }
-            return { headers, data };
-        }
-
-        function groupAndRename(list, aaKey) {
-            const aaMap = new Map();
-            list.forEach(item => {
-                const aa = item[aaKey];
-                if (!aaMap.has(aa)) aaMap.set(aa, new Map());
-                const cd = item.codon || "";
-                const prefix = cd.slice(0, 2);
-                const pm = aaMap.get(aa);
-                if (!pm.has(prefix)) pm.set(prefix, []);
-                pm.get(prefix).push(item);
-            });
-            const res = [];
-            aaMap.forEach((pm, aaName) => {
-                const listP = Array.from(pm.keys());
-                const cnt = listP.length;
-                listP.forEach((p, idx) => {
-                    const items = pm.get(p);
-                    const label = cnt > 1 ? `${aaName}${idx + 1}` : aaName;
-                    items.forEach(it => {
-                        it.groupName = label;
-                        res.push(it);
-                    });
-                });
-            });
-            return res;
-        }
-
-        function getStopAminoSet() {
-            return new Set(stopAminoInput.value.trim().split(/\s+/).filter(s => s));
-        }
-
-        function getSpeciesOrder(allSpecies) {
-            const input = speciesOrder.value.trim();
-            if (!input) {
-                const order = [];
-                const seen = new Set();
-                plotReadyData.forEach(d => {
-                    if (!seen.has(d.species)) {
-                        seen.add(d.species);
-                        order.push(d.species);
-                    }
-                });
-                return order;
-            }
-            const arr = input.split(/[,，\s]+/).filter(s => s);
-            return arr.filter(name => allSpecies.includes(name));
-        }
-
-        function autoFillSpeciesOrder() {
-            if (chartMode.value === "stack") {
-                speciesOrder.value = "Sample";
-                return;
-            }
-            const order = [];
-            const seen = new Set();
-            plotReadyData.forEach(d => {
-                if (!seen.has(d.species)) {
-                    seen.add(d.species);
-                    order.push(d.species);
-                }
-            });
-            speciesOrder.value = order.join(",");
-        }
-
-        function makePlotTable() {
-            if (rawData.length === 0) {
-                msgTip2.innerHTML = '<span class="error">❌ Please import raw data first</span>';
-                plotTableWrap.style.display = "none";
-                plotReadyData = [];
-                return;
-            }
-            msgTip2.innerHTML = "";
-            const gKey = groupCol.value;
-            const aaKey = colAA.value;
-            const cdKey = colCodon.value;
-            const valKey = colRscu.value;
-            const useGroup = enableGroup.checked;
-            const stopSet = getStopAminoSet();
-            const isStackMode = chartMode.value === "stack";
-            let tempData = rawData
-                .filter(d => !stopSet.has(d[aaKey]?.trim()))
-                .map(d => ({
-                    species: isStackMode ? "Sample" : (d[gKey] ?? "Sample"),
-                    amino: d[aaKey] ?? "",
-                    codon: d[cdKey] ?? "",
-                    value: Number(d[valKey]) || 0,
-                    groupName: d[aaKey] ?? ""
-                }));
-
-            if (useGroup) {
-                tempData = groupAndRename(tempData, "amino");
-            }
-            plotReadyData = tempData;
-            autoFillSpeciesOrder();
-
-            const showHeaders = ["Species/Gene", "Amino Acid", "Group Name", "Codon", "RSCU"];
-            const showData = tempData.map(d => ({
-                "Species/Gene": d.species,
-                "Amino Acid": d.amino,
-                "Group Name": d.groupName,
-                "Codon": d.codon,
-                "RSCU": d.value
-            }));
-            renderTable(plotTable, showHeaders, showData);
-            plotTableWrap.style.display = "block";
-            msgTip2.innerHTML = '<span class="success">✅ Plot table generated successfully</span>';
-            chartBox.innerHTML = "";
-            msgTip3.innerHTML = "";
-            toolbarTip.innerHTML = "";
-            exportSvgBtn.disabled = true;
-            currentSvg = null;
-        }
-
-        function drawChart() {
-            if (plotReadyData.length === 0) {
-                msgTip3.innerHTML = '<span class="error">❌ Please generate the plot table first</span>';
-                chartBox.innerHTML = "";
-                exportSvgBtn.disabled = true;
-                return;
-            }
-            msgTip3.innerHTML = '<span class="success">✅ Chart drawn. The preview matches the exported SVG.</span>';
-            toolbarTip.innerHTML = "";
-            chartBox.innerHTML = "";
-
-            const mode = chartMode.value;
-            const fontFam = fontFamily.value || "Times New Roman";
-            const xFS = parseFloat(xAxisFontSize.value) || 18;
-            const yFS = parseFloat(yAxisFontSize.value) || 18;
-            const boxFS = parseFloat(boxFontSize.value) || 15;
-            const svgW = parseInt(chartWidth.value) || 1500;
-            const svgH = parseInt(chartHeight.value) || 700;
-            const bottomPad = parseInt(bottomPadding.value) || 280;
-            const outerPad = parseFloat(barPadding.value) || 0.35;
-            const innerPad = parseFloat(innerPadding.value) || 0.1;
-            const boxW = parseInt(boxWidth.value) || 50;
-            const boxH = parseInt(boxHeight.value) || 22;
-            const codonGapVal = parseInt(codonGap.value) || 8;
-            const yLabel = yAxisLabel.value || "RSCU";
-            const codonTextCol = codonTextColor.value.trim() || "#000000";
-            const barStrokeCol = barStrokeColor.value.trim() || "#ffffff";
-            const boxStrokeCol = boxStrokeColor.value.trim() || "#333333";
-            const axisLineCol = axisLineColor.value.trim() || "#333333";
-            const userColors = colorList.value.split(",").map(c => c.trim()).filter(c => c);
-
-            const margin = { top: 50, right: 30, bottom: bottomPad, left: 80 };
-            const innerW = svgW - margin.left - margin.right;
-            const innerH = svgH - margin.top - margin.bottom;
-
-            const aminoList = Array.from(new Set(plotReadyData.map(d => d.groupName))).sort();
-            const allSpecies = Array.from(new Set(plotReadyData.map(d => d.species)));
-            const speciesList = getSpeciesOrder(allSpecies);
-
-            const svgRoot = d3.select("#chartBox")
-                .append("svg")
-                .attr("width", svgW)
-                .attr("height", svgH);
-            currentSvg = svgRoot.node();
-            const svg = svgRoot.append("g")
-                .attr("transform", `translate(${margin.left},${margin.top})`);
-
-            let x0, x1, y;
-            let dataMaxVal = d3.max(plotReadyData, d => d.value) || 1;
-            let maxVal = yMaxValue.value.trim() !== "" ? Number(yMaxValue.value) : dataMaxVal;
-
-            y = d3.scaleLinear()
-                .domain([0, maxVal])
-                .range([innerH, 0]);
-
-            if (mode === "group") {
-                x0 = d3.scaleBand()
-                    .domain(aminoList)
-                    .range([0, innerW])
-                    .paddingOuter(outerPad)
-                    .paddingInner(innerPad);
-
-                x1 = d3.scaleBand()
-                    .domain(speciesList)
-                    .range([0, x0.bandwidth()])
-                    .padding(0);
-
-                aminoList.forEach(amino => {
-                    speciesList.forEach((sp) => {
-                        const items = plotReadyData.filter(d => d.groupName === amino && d.species === sp);
-                        let y0 = 0;
-                        items.forEach((it, cdIdx) => {
-                            const fill = userColors[cdIdx % userColors.length];
-                            svg.append("rect")
-                                .attr("x", x0(amino) + x1(sp))
-                                .attr("y", y(y0 + it.value))
-                                .attr("width", x1.bandwidth())
-                                .attr("height", y(0) - y(it.value))
-                                .attr("fill", fill)
-                                .attr("stroke", barStrokeCol);
-                            y0 += it.value;
-                        });
-                    });
-                });
-                const xAxis = svg.append("g")
-                    .attr("transform", `translate(0,${innerH})`)
-                    .call(d3.axisBottom(x0));
-                xAxis.selectAll("text")
-                    .attr("font-family", fontFam)
-                    .attr("font-size", xFS)
-                    .attr("text-anchor", "middle");
-                xAxis.selectAll("path,line").attr("stroke", axisLineCol);
-            } else {
-                x0 = d3.scaleBand()
-                    .domain(aminoList)
-                    .range([0, innerW])
-                    .padding(outerPad);
-
-                aminoList.forEach(amino => {
-                    const items = plotReadyData.filter(d => d.groupName === amino);
-                    let y0 = 0;
-                    items.forEach((it, cdIdx) => {
-                        const fill = userColors[cdIdx % userColors.length];
-                        svg.append("rect")
-                            .attr("x", x0(amino))
-                            .attr("y", y(y0 + it.value))
-                            .attr("width", x0.bandwidth())
-                            .attr("height", y(0) - y(it.value))
-                            .attr("fill", fill)
-                            .attr("stroke", barStrokeCol);
-                        y0 += it.value;
-                    });
-                });
-                const xAxis = svg.append("g")
-                    .attr("transform", `translate(0,${innerH})`)
-                    .call(d3.axisBottom(x0));
-                xAxis.selectAll("text")
-                    .attr("font-family", fontFam)
-                    .attr("font-size", xFS)
-                    .attr("text-anchor", "middle");
-                xAxis.selectAll("path,line").attr("stroke", axisLineCol);
-            }
-
-            const yAxis = svg.append("g").call(d3.axisLeft(y));
-            yAxis.selectAll("text")
-                .attr("font-family", fontFam)
-                .attr("font-size", yFS);
-            yAxis.selectAll("path,line").attr("stroke", axisLineCol);
-
-            svg.append("text")
-                .attr("x", -innerH / 2)
-                .attr("y", -50)
-                .attr("transform", "rotate(-90)")
-                .attr("text-anchor", "middle")
-                .attr("font-family", fontFam)
-                .attr("font-size", yFS + 2)
-                .attr("font-weight", "bold")
-                .text(yLabel);
-
-            aminoList.forEach(amino => {
-                const uniqueItems = [];
-                const cdSet = new Set();
-                plotReadyData.filter(d => d.groupName === amino).forEach(d => {
-                    if (!cdSet.has(d.codon)) {
-                        cdSet.add(d.codon);
-                        uniqueItems.push(d);
-                    }
-                });
-                const xCenter = x0(amino) + x0.bandwidth() / 2;
-                const baseY = innerH + 70;
-                uniqueItems.forEach((it, cdIdx) => {
-                    const boxX = xCenter - boxW / 2;
-                    const boxY = baseY + cdIdx * (boxH + codonGapVal);
-                    const boxColor = userColors[cdIdx % userColors.length];
-                    svg.append("rect")
-                        .attr("x", boxX)
-                        .attr("y", boxY)
-                        .attr("width", boxW)
-                        .attr("height", boxH)
-                        .attr("fill", boxColor)
-                        .attr("stroke", boxStrokeCol)
-                        .attr("rx", 3);
-                    const boxTextBaseline = boxY + boxH / 2 + boxFS * 0.35;
-                    svg.append("text")
-                        .attr("x", xCenter)
-                        .attr("y", boxTextBaseline)
-                        .attr("text-anchor", "middle")
-                        .attr("font-family", fontFam)
-                        .attr("font-size", boxFS)
-                        .attr("fill", codonTextCol)
-                        .text(it.codon);
-                });
-            });
-            exportSvgBtn.disabled = false;
-        }
-
-        function exportSvg() {
-            if (!currentSvg) return;
-            const serializer = new XMLSerializer();
-            let source = serializer.serializeToString(currentSvg);
-            source = '<?xml version="1.0" standalone="no"?>\r\n' + source;
-            const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "RSCU_Codon_Chart.svg";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            toolbarTip.innerHTML = '<span class="success">✅ SVG file exported successfully</span>';
-            window.showToast('✅ SVG file exported');
-        }
-
-        const EXAMPLE_TABLE = [
-            ["Species/Gene", "Amino acid", "Codon", "RSCU value"],
-            ["gene1_COX1", "Phe", "UUU", "1.3611"],
-            ["gene1_COX1", "Phe", "UUC", "0.6389"],
-            ["gene1_COX1", "Leu", "UUA", "0.7241"],
-            ["gene1_COX1", "Leu", "UUG", "1.6207"],
-            ["gene1_COX1", "Leu", "CUU", "1.1034"],
-            ["gene1_COX1", "Leu", "CUC", "0.8276"],
-            ["gene2_COX2", "Phe", "UUU", "0.7273"],
-            ["gene2_COX2", "Phe", "UUC", "1.2727"],
-            ["gene2_COX2", "Leu", "UUA", "1.4118"],
-            ["gene2_COX2", "Leu", "UUG", "0.7059"],
-            ["gene2_COX2", "Leu", "CUU", "0.9412"],
-            ["gene2_COX2", "Leu", "CUC", "0.9412"]
-        ].map(r => r.join("\t")).join("\n");
-
-        document.getElementById("exampleBtn").addEventListener("click", function () {
-            tableInput.value = EXAMPLE_TABLE;
-            importBtn.click();
-        });
-
-        importBtn.addEventListener("click", function () {
-            const res = parseTable(tableInput.value);
-            if (!res) {
-                msgTip1.innerHTML = '<span class="error">❌ Parse failed. Please check the table content.</span>';
-                originTableWrap.style.display = "none";
-                rawData = [];
-                return;
-            }
-            rawData = res.data;
-            tableHeaders = res.headers;
-            renderTable(originTable, res.headers, res.data);
-            originTableWrap.style.display = "block";
-            fillSelect(res.headers);
-            msgTip1.innerHTML = '<span class="success">✅ Raw data imported successfully</span>';
-            window.showToast('✅ Data imported successfully');
-            plotTableWrap.style.display = "none";
-            chartBox.innerHTML = "";
-            msgTip2.innerHTML = "";
-            msgTip3.innerHTML = "";
-            toolbarTip.innerHTML = "";
-            exportSvgBtn.disabled = true;
-            currentSvg = null;
-            plotReadyData = [];
-        });
-
-        makePlotTableBtn.addEventListener("click", makePlotTable);
-        drawChartBtn.addEventListener("click", drawChart);
-        exportSvgBtn.addEventListener("click", exportSvg);
-    </script>
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/003.js"></script>
 </body>
 </html>

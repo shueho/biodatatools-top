@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online RNAplot and Beautifier - BioDataTools</title>
+    <meta name="description" content="Online RNAplot and beautifier: draw tRNA secondary-structure diagrams directly from a sequence and its structure string. The layout is reproduced from the ViennaRNA RNAplot source, and you can export the original SVG or a beautified composite with anticodon highlighting. Free online bioinformatics tool, no installation.">
+
+    <link rel="canonical" href="https://www.biodatatools.top/en/057.RNAplot_trna_structure.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/057.RNAplot_trna_structure.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/057.RNAplot_trna_structure.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/057.RNAplot_trna_structure.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Online RNAplot and Beautifier - BioDataTools">
+    <meta property="og:description" content="Draw tRNA secondary-structure diagrams from a sequence and its structure string, with the layout reproduced from the ViennaRNA RNAplot source; export the raw SVG or a beautified composite.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/057.RNAplot_trna_structure.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .res-card-list { max-height: none; overflow: visible; }
+        .batch-scroll { max-height: 420px; overflow-y: auto; }
+        .batch-thumb { width: 64px; height: 64px; border: 1px solid #eef2f6; background: #fff; }
+        .comp-preview { display: block; max-width: 100%; max-height: 520px; border: 1px solid #eef2f6; background: #fff; margin-bottom: 10px; }
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>Online RNAplot and Beautifier</h2>
+            <p>Draw tRNA secondary-structure diagrams directly from a sequence and its structure string. The layout is reproduced from the ViennaRNA RNAplot source, so you can export the original RNAplot-style SVG or go straight to a beautified composite with anticodon highlighting.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 1: Import a tRNA table</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload a file</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> Paste text</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fileInput" accept=".txt,.csv,.tsv,.md">
+            </div>
+            <div class="text-input">
+                <textarea id="dataInput" rows="10" spellcheck="false" disabled
+                    placeholder="name&#9;sequence&#9;structure&#9;anticodon_start&#10;tRNA-V&#9;CAAGGCGUAGCUAUAAACCAAAGCACUCAGCUUACACCUGAAAGAUGCCUUCAAAGAUAAGGUCGCCUUGA&#9;(((((((..(((.........)))..((((.......)))).....((((.........))))))))))).&#9;33"></textarea>
+            </div>
+            <div class="info-box">
+                <strong>Format:</strong> a table whose <strong>first row must be a header</strong>; separate columns with tabs or commas.<br>
+                <strong>Three required columns:</strong> name, sequence, structure (dot-bracket). <strong>Optional fourth column:</strong> anticodon start (the first base is position 1), used to label the anticodon.<br>
+                <strong>Note:</strong> tRNAs only; the sequence and the structure string must have the same length, and the structure may contain only <span class="mono-num">. ( ) [ ] { } &lt; &gt;</span>; both orientations of the angle brackets are auto-detected.<br>
+                <strong>Algorithm:</strong> ported from <a href="https://github.com/ViennaRNA/ViennaRNA" target="_blank">github.com/ViennaRNA/ViennaRNA</a> (<span class="mono-num">naview.c</span>, <span class="mono-num">layouts.c</span>, <span class="mono-num">svg.c</span>).
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" onclick="loadTable()">Load table</button>
+                <button class="btn" onclick="loadSample()">Load example</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+            <div id="previewWrap" style="display:none">
+                <p><strong>Raw data preview:</strong></p>
+                <div class="result-item table-compact">
+                    <div class="table-scroll">
+                        <table id="originTable"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Column mapping</div>
+            <div class="param-panel">
+                <div class="param-panel-title">Column Selection</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Name</label>
+                        <select id="selName"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Sequence</label>
+                        <select id="selSeq"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Structure</label>
+                        <select id="selStruct"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Anticodon start (optional)</label>
+                        <select id="selAcStart"></select>
+                    </div>
+                </div>
+                <div class="param-item" style="margin-top:10px;">
+                    <label><input type="checkbox" id="chkSortName" checked> Sort by name (A→Z)</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: Layout and beautifying parameters</div>
+
+            <div class="config-group">
+                <div class="group-title">Layout and display</div>
+                <div class="param-wrap">
+                    <div class="param-item">
+                        <label>Layout</label>
+                        <select id="layoutSelect">
+                            <option value="naview">naview (default, -t 1)</option>
+                            <option value="simple">simple (-t 0)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="tAsU" checked> Show T in the sequence as U</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkAdj" checked> Show backbone lines</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkPair" checked> Show base-pair lines</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkCircle" checked> Show base circles</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkLetter" checked> Show base letters</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Letter colour</label>
+                        <input type="color" id="letterColor" value="#000000">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="autoFit" checked> Fit the canvas</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Top-left label size</label>
+                        <input type="number" id="nameSize" value="20" step="1" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="nameBold"> Bold label</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="nameItalic"> Italic label</label>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-bottom:0">
+                    <strong>Pick one of two ways to draw:</strong> naview is the RNAplot default (<span class="mono-num">-t 1</span>). It fixes the central loop first, then works out the radius and angle of every loop outwards, which gives the open cloverleaf seen in the MITOS example figures.<br>
+                    <strong>simple:</strong> the <span class="mono-num">-t 0</span> way, walking along the sequence step by step with a fixed turning angle. It is fast, but the shape is more compact.<br>
+                    <strong>How close:</strong> both were checked coordinate by coordinate against the 22 official MITOS tRNA examples; the largest difference from the SVG that RNAplot writes is 0.001 px, which is just the original file's three-decimal rounding.
+                </div>
+            </div>
+
+            <div class="config-group">
+                <div class="group-title">Beautifying / composite parameters</div>
+                <div class="param-wrap">
+                    <div class="param-item">
+                        <label>Scale</label>
+                        <input type="number" id="sizeWeight" value="1.4" step="0.1" min="0.1">
+                    </div>
+                    <div class="param-item">
+                        <label>Images per row</label>
+                        <input type="number" id="perRow" value="4" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label>Horizontal gap (px)</label>
+                        <input type="number" id="horGap" value="8" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>Vertical gap (px)</label>
+                        <input type="number" id="verGap" value="5" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>Base-pair line colour</label>
+                        <input type="color" id="pairColor" value="#ff0000">
+                    </div>
+                    <div class="param-item">
+                        <label>Backbone line colour</label>
+                        <input type="color" id="adjColor" value="#0000ff">
+                    </div>
+                    <div class="param-item">
+                        <label>Circle fill</label>
+                        <input type="color" id="baseFill" value="#ffffff">
+                    </div>
+                    <div class="param-item">
+                        <label>Circle stroke</label>
+                        <input type="color" id="baseStroke" value="#000000">
+                    </div>
+                    <div class="param-item">
+                        <label>A colour</label>
+                        <input type="color" id="colorA" value="#ff0000">
+                    </div>
+                    <div class="param-item">
+                        <label>U/T colour</label>
+                        <input type="color" id="colorU" value="#0000ff">
+                    </div>
+                    <div class="param-item">
+                        <label>G colour</label>
+                        <input type="color" id="colorG" value="#008000">
+                    </div>
+                    <div class="param-item">
+                        <label>C colour</label>
+                        <input type="color" id="colorC" value="#ffff00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-group">
+                <div class="group-title">Anticodon highlight</div>
+                <div class="param-wrap">
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkAc"> Highlight the anticodon</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Outline colour</label>
+                        <input type="color" id="acStroke" value="#00a0a0">
+                    </div>
+                    <div class="param-item">
+                        <label>Fill colour</label>
+                        <input type="color" id="acFill" value="#e6f7f7">
+                    </div>
+                    <div class="param-item">
+                        <label>Outline width</label>
+                        <input type="number" id="acWidth" value="1.8" step="0.1" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>Highlight radius</label>
+                        <input type="number" id="acRadius" value="7.6" step="0.1" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>Label colour</label>
+                        <input type="color" id="acText" value="#00a0a0">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkAcText" checked> Show the three-letter label</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" id="runBtn" onclick="runAll()">Plot</button>
+            <div id="runTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 4: Results</div>
+            <div id="resTip" class="tip-text"></div>
+            <div id="resultContainer" class="res-card-list">
+                <p>Results appear here after plotting</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script type="text/plain" id="sampleData">name	sequence	structure	anticodon_start
+tRNA-V	CAAGGCGUAGCUAUAAACCAAAGCACUCAGCUUACACCUGAAAGAUGCCUUCAAAGAUAAGGUCGCCUUGA	(((((((..(((.........)))..((((.......)))).....((((.........))))))))))).	33
+tRNA-L	GCUAGCGUGGCAGAGCUCGGUAAAUGCAAAAGGCUUAAGCCCUUUCCCCAGAGGUUCAAAUCCUCUCCCUAGCU	(((((.(..(((............))).(((((.......)))))....(((((.......)))))).))))).	36
+tRNA-I	GGAAGCGUGCCUGAAUAAAAGGACCACUAUGAUAAAGUGGACAUAGAGGUAAAACAAUCCUCUCGCCUCCU	(((.(((..(((.......))).(((((.......)))))....(((((.........)))))))).))).	31
+tRNA-Q	UAGAAAAUAAUAUAGAGGGAGUAUGAAGAGUUUUGAUCUCUUUUGUGUAGGUUCGAUUCCUACUUUUCUAG	(((((((..((((.......)))).(((((.......)))))....(((((.......)))))))))))).	33
+tRNA-M	AGUAGGGUCAGCUAAUCAAGCUAUUGGGCCCAUACCCCGAAAAUGAUGGUUUAACCCCUUCCCCUACUA	(((((((..((((.....)))).(((((.......)))))....((.((.......)).))))))))).	31
+tRNA-W	AGAAACUUAGGAUUAACCGCCUCAAAACCAAAGGCCUUCAAAGCCUUAAAUAAGAGUUAAACUCUCUUAGUUUCUG	(((((((..((.(............).)).(((((.......)))))....(((((.......)))))))))))).	38
+tRNA-A	AAGGUUGUAGCUUAGUUAAAGCGUUUGGUUUGCACUCAGAAGAUACAGGGUAAUGUCCUGUCAGCCUUA	(((((((..((((.....)))).(((((.......)))))....(((((.......)))))))))))).	31
+tRNA-N	UAGGCAGGAGCUAAUAGGUGCUGGCGUCUAGCUGUUAACUAGAAUAAUGUGGGAUCGAAGCCCAUCUGCCUAG	(((((((..((((........)))).(((((.......))))).....(((((.......)))))))))))).	34
+tRNA-C	GACCCUGUAGUGAAGUUCAUGAUGAGUUGCAAGCUCAUUGAUGUACACUAAGGUGUGCCGGGGUCU	(((((((..((((...)))).(((((.......)))))....(((((......)))))))))))).	29
+tRNA-Y	GGUAAGAUGGCCGAGUGUAAAGGCGUUAGGCUGUAGUCCUUUUUACAGGGGUUAAAUUCCUCUUCUUAUC	(((((((..(((.........)))...(((.......)))......(((((.......))))))))))))	33
+tRNA-S	AAGAAAGAAGCAUUAAGUGGUUUGAUGCGGUUGGCUUGAAACCAGCAUGUGAGGGUUCGAUUCCUUCCUUUCUUG	(((((((..((((...........)))).(((((.......)))))....(((((.......)))))))))))).	37
+tRNA-D	GAGACGUUAGUAAACCAAUUACAUAGACUUGUCAAGACUAAAUCACAGGUGCAAACCCUGUACAUCUCA	((((.((..((((.....)))).(((.(.......).)))....(((((.......))))))).)))).	31
+tRNA-K	CAUUAAGAAGCUAUGAACCAGCACUAGCCUUUUAAGCUAGAGAAAGGGGAUAUUUCCCCCUUAAUGA	(((((((..(((.......))).(((((.......))))).....(((((....)))))))))))).	31
+tRNA-G	GCUCUUCUAGUAUACUAAUUACGACUGACUUCCAAUCUUUAGAAUCUGGUACUAACCCAGAGAAGAGCA	(((((((..(((.......))).(..((.......))..)....(((((.......)))))))))))).	31
+tRNA-R	AGAAAGUUAGUCUAACCAAGACAGCUGGUUUCGGCCCAGCAGAUUAUAGUCAACCCCUAUAACUUUCUC	(((((((..((((.....)))).(((((.......)))))....(((((.......)))))))))))).	31
+tRNA-H	GCUAGUAUAGUUUAACCCAAACAUUAGAUUGUGAUUCUAAAAAUAGGAGUUCAAAUCUCCUUACUCGCC	((.((((..((((.....)))).(((((.......)))))....(((((.......))))))))).)).	31
+tRNA-S2	GAGGGGGGUAGCCCAAAUCAGCAAGAACUGCUAAUUCCUGCAUCCGAGCUUUAAACCUCGGCCCCCUCA	(((((((...............(.(((.......))).)....(((((........)))))))))))).	30
+tRNA-L2	ACUUUUAAAGGAUAAAAGCAAUCCACUGGUCUUAGGAGCCAUUCAUCUUGGUGCAACUCCAAGUAAAAGUA	(((((((..((((.......))))..((((.......)))).....(((((.......)))))))))))).	33
+tRNA-T	ACUCUAAUAGUUUAAUAAAAAACAUUGGUCUUGUAAACCAAAAACUGAAGACUCCACCCUUCUUAGAGUA	(((((((..((((......)))).(((((.......))))).....((((........))))))))))).	32
+tRNA-P	CAGAAAGUAGUUUAUUUUAAAACACCAGCUUUGGGAGCUGGAGAGGGGGGUUAAAGACCUCUUUUUCUGA	(((((((..((((......)))).(((((.......)))))....(((((.......)))))))))))).	32
+tRNA-E	GUUCCCGUAGUUGAGAACAACGAUGGCUUUUCAAGCCGUAGUCCUUGGAGUUUAGGCCAAGCGGGAAUA	(((((((..((((....)))).(((((.......)))))....(((((........)))))))))))).	30
+tRNA-F	GCCCACAUAGCUUAACCCAAAGCAUGACACUGAAGAUGUUAAGAUGGUACCCAUACUACCUGUGGACA	(.(((((..((((......)))).(((((.......)))))....((((.......))))))))).).	32</script>
+
+    
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: 'Bilibili Channel',
+            githubText: 'GitHub',
+            returnHomeUrl: '../index.html',
+            author: 'Original code: D.H. Mathews et al (ViennaRNA Package); modified by Di Shang Fei Zhu'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/057.js"></script>
+</body>
+</html>
+

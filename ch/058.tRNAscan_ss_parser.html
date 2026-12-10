@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tRNAScan-SE结构文件解析 - BioDataTools</title>
+    <meta name="description" content="tRNAScan-SE结构文件解析：读取tRNAscan-SE输出的.ss文件，提取每条tRNA的名称、序列、二级结构与反密码子起点，直接生成可用于RNAplot绘图的表格。BioDataTools免费在线生物信息学工具，无需安装。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/058.tRNAscan_ss_parser.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/058.tRNAscan_ss_parser.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/058.tRNAscan_ss_parser.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/058.tRNAscan_ss_parser.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="tRNAScan-SE结构文件解析 - BioDataTools">
+    <meta property="og:description" content="解析tRNAscan-SE的.ss文件，一键生成name、sequence、structure、anticodon_start四列表格。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/058.tRNAscan_ss_parser.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .ss-mono { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 12px; line-height: 1.55; word-break: break-all; }
+        .ss-table { table-layout: fixed; width: 100%; }
+        .ss-table td { vertical-align: top; }
+        .ss-table th, .ss-table td { padding: 8px 8px; box-sizing: border-box; }
+        .ss-table th:first-child, .ss-table td:first-child { width: 9%; }
+        .ss-table th:last-child, .ss-table td:last-child { width: 11%; }
+        .ss-table th { white-space: nowrap; }
+        .ss-table td.ss-mono { font-size: 12px; white-space: normal; word-break: break-all; }
+        .table-scroll { max-height: 520px; }
+        .ss-bad td { color: #c0392b; }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>tRNAScan-SE结构文件解析</h2>
+            <p>读取tRNAscan-SE输出的.ss文件，提取每条tRNA的名称、序列、二级结构与反密码子起点，直接生成可用于在线RNAplot与美化工具的表格。</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第一步：导入.ss文件</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> 粘贴文本</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fileInput" accept=".ss,.txt,.tsv,.out">
+            </div>
+            <div class="text-input">
+                <textarea id="dataInput" spellcheck="false" disabled
+                    placeholder="把tRNAscan-SE输出的.ss文件内容粘贴到这里，支持多条tRNA记录。"></textarea>
+            </div>
+            <div class="info-box">
+                <strong>输入格式：</strong>tRNAscan-SE的.ss文件，每条tRNA一组：<span class="mono-num">trnV.trna1 (1-71) Length: 71 bp</span>、<span class="mono-num">Type: Val Anticodon: TAC at 33-35</span>、<span class="mono-num">Seq:</span>、<span class="mono-num">Str:</span>。<br>
+                <strong>可识别：</strong>一个文件里的多条记录、<span class="mono-num">Note:</span>注释行、<span class="mono-num">* | *</span>刻度行；结构串<span class="mono-num">&gt; &lt;</span>与<span class="mono-num">( )</span>两种写法都能读。
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn" onclick="importFile()">导入文件</button>
+                <button class="btn" onclick="loadSample()">加载示例</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：解析设置</div>
+            <div class="param-panel">
+                <div class="param-panel-title">解析选项</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>名称格式</label>
+                        <select id="optName">
+                            <option value="letter">单字母类型（tRNA-V）</option>
+                            <option value="full">类型全称（tRNA-Val）</option>
+                            <option value="id">文件中的ID（trnV）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>序列大小写</label>
+                        <select id="optCase">
+                            <option value="upper">统一为大写</option>
+                            <option value="lower">统一为小写</option>
+                            <option value="keep">保持原样</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>碱基写法</label>
+                        <select id="optBase">
+                            <option value="rna">T替换为U</option>
+                            <option value="dna">保持T</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>结构符号</label>
+                        <select id="optParen">
+                            <option value="paren">统一为圆括号</option>
+                            <option value="keep">保持为尖括号</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="optAnticodon">名称加反密码子</label>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>输出四列：</strong>name、sequence、structure、anticodon_start（反密码子第一个碱基的位置，从1开始）。<br>
+                <strong>名称：</strong>同名tRNA自动编号（tRNA-S1、tRNA-S2）；勾选“名称加反密码子”后输出<span class="mono-num">tRNA-V(TAC)</span>的形式。<br>
+                <strong>说明：</strong>以上选项只影响输出的表格写法，不会改动原始.ss文件的内容。
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn" onclick="parseInput()">解析文件</button>
+            </div>
+            <div id="parseTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：解析结果</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" onclick="copyTable()" disabled>复制表格</button>
+                <button class="btn" id="dlBtn" onclick="downloadTsv()" disabled>导出表格</button>
+                <span id="outTip" class="tip-text" style="margin:0;"></span>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong>输出的四列表格可直接粘贴到<a href="057.RNAplot_trna_structure.html" target="_blank" rel="noopener">“在线RNAplot与美化工具”</a>的第一步文本框，列会被自动识别；也可以导出为.tsv后上传。
+            </div>
+            <div id="emptyTip" class="empty-tip">尚未解析，请先在第一步导入.ss文件，再在第二步点击“解析文件”。</div>
+            <div id="resWrap" style="display:none">
+                <div class="result-item table-compact">
+                    <div class="table-scroll">
+                        <table id="resTable" class="ss-table"></table>
+                    </div>
+                </div>
+                <p id="resSummary" style="margin-top:10px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            returnHomeUrl: '../index-ch.html',
+            author: '原作者：Todd M. Lowe et al（tRNAscan-SE）（修改：地上飞猪）'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/058.js"></script>
+</body>
+</html>

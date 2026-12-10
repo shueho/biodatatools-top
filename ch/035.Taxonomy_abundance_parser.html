@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>物种丰度表分类解析 - BioDataTools</title>
-    <meta name="description" content="将丰度表格中的分类信息（如 d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。">
+    <meta name="description" content="将丰度表格中的分类信息（如d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。">
     <link rel="canonical" href="https://www.biodatatools.cn/ch/035.Taxonomy_abundance_parser.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/035.Taxonomy_abundance_parser.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/035.Taxonomy_abundance_parser.html">
@@ -12,11 +12,18 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
     <meta property="og:title" content="物种丰度表分类解析 - BioDataTools">
-    <meta property="og:description" content="将丰度表格中的分类信息（如 d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。">
+    <meta property="og:description" content="将丰度表格中的分类信息（如d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。">
     <meta property="og:url" content="https://www.biodatatools.cn/ch/035.Taxonomy_abundance_parser.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 {
+                grid-template-columns: repeat(4, minmax(200px, 1fr));
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -25,7 +32,7 @@
     <div class="main" id="app">
         <div class="page-intro">
             <h2>物种丰度表分类解析</h2>
-            <p>将丰度表格中的分类信息（如 d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。</p>
+            <p>将丰度表格中的分类信息（如d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。</p>
         </div>
 
         <div class="step-card">
@@ -53,48 +60,53 @@
         <div class="step-card">
             <div class="step-title">第二步：解析参数设置</div>
 
-            <div class="param-group" style="gap:16px; flex-wrap:wrap;">
-                <label>
-                    第一列分隔符：
-                    <input type="text" id="rankDelimiter" value=";" style="width:50px;">
-                    <span style="font-weight:400;color:#888;font-size:0.85rem;">（分类字符串中各等级之间的分隔符）</span>
-                </label>
-                <label>前缀模式：
-                    <select id="prefixMode" style="padding:4px 8px;">
-                        <option value="keep">保留前缀</option>
-                        <option value="remove">不保留前缀</option>
-                        <option value="stamp">补全未知分类</option>
-                    </select>
-                </label>
-                <label>
-                    <input type="checkbox" id="mergeDomain">
-                    合并域到界
-                    <span style="font-weight:400;color:#888;font-size:0.85rem;margin-left:4px;">（Kingdom优先使用k__，缺失时用Domain补充）</span>
-                </label>
-                <label>
-                    <input type="checkbox" id="treatUnculturedAsUnknown" checked>
-                    将uncultured视为未知分类
-                </label>
-                <label>统计到：
-                    <select id="cutRank" style="padding:4px 8px;">
-                        <option value="none">全部</option>
-                        <option value="Domain">Domain</option>
-                        <option value="Kingdom" selected>Kingdom</option>
-                        <option value="Phylum">Phylum</option>
-                        <option value="Class">Class</option>
-                        <option value="Order">Order</option>
-                        <option value="Family">Family</option>
-                        <option value="Genus">Genus</option>
-                        <option value="Species">Species</option>
-                    </select>
-                </label>
-                <label>
-                    <input type="checkbox" id="relativeAbundance">
-                    转换为相对丰度
-                </label>
+            <div class="param-panel">
+                <div class="param-panel-title">解析参数</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>第一列分隔符</label>
+                        <input type="text" id="rankDelimiter" value=";" style="max-width:70px;">
+                    </div>
+                    <div class="param-item">
+                        <label>前缀模式</label>
+                        <select id="prefixMode">
+                            <option value="keep">保留前缀</option>
+                            <option value="remove">不保留前缀</option>
+                            <option value="stamp">补全未知分类</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>统计到</label>
+                        <select id="cutRank">
+                            <option value="none">全部</option>
+                            <option value="Domain">Domain</option>
+                            <option value="Kingdom" selected>Kingdom</option>
+                            <option value="Phylum">Phylum</option>
+                            <option value="Class">Class</option>
+                            <option value="Order">Order</option>
+                            <option value="Family">Family</option>
+                            <option value="Genus">Genus</option>
+                            <option value="Species">Species</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="relativeAbundance"> 转换为相对丰度</label>
+                    </div>
+                    <div class="param-item" style="grid-column: span 2;">
+                        <label><input type="checkbox" id="mergeDomain"> 合并域到界</label>
+                    </div>
+                    <div class="param-item" style="grid-column: span 2;">
+                        <label><input type="checkbox" id="treatUnculturedAsUnknown" checked> 将uncultured视为未知分类</label>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong><br>
+                <strong>第一列分隔符：</strong>分类字符串中各等级之间的分隔符。<br>
+                <strong>合并域到界：</strong>Kingdom优先使用k__，缺失时用Domain补充。
             </div>
 
-            <div style="margin-top:12px;">
+<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                 <button class="btn" id="processBtn" disabled>解析与合并</button>
             </div>
             <div id="processMsg" class="tip-text"></div>
@@ -133,606 +145,7 @@
 <script src="../COMMON/donate-widget.js"></script> 
 
 
-    <script>
-        (function() {
-            'use strict';
-
-            const fileInput = document.getElementById('fileInput');
-            const textInput = document.getElementById('textInput');
-            const loadBtn = document.getElementById('loadBtn');
-            const exampleBtn = document.getElementById('exampleBtn');
-            const msgTip = document.getElementById('msgTip');
-
-            const rankDelimiter = document.getElementById('rankDelimiter');
-            const prefixMode = document.getElementById('prefixMode');
-            const mergeDomain = document.getElementById('mergeDomain');
-            const treatUnculturedAsUnknown = document.getElementById('treatUnculturedAsUnknown');
-            const cutRank = document.getElementById('cutRank');
-            const relativeAbundance = document.getElementById('relativeAbundance');
-            const processBtn = document.getElementById('processBtn');
-            const processMsg = document.getElementById('processMsg');
-
-            const resultArea = document.getElementById('resultArea');
-            const emptyResult = document.getElementById('emptyResult');
-            const resultHead = document.getElementById('resultHead');
-            const resultBody = document.getElementById('resultBody');
-            const resultStats = document.getElementById('resultStats');
-            const copyResultBtn = document.getElementById('copyResultBtn');
-            const exportResultBtn = document.getElementById('exportResultBtn');
-            const resultMsg = document.getElementById('resultMsg');
-
-            const RANKS = ['Domain', 'Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus', 'Species'];
-
-            function buildRankPatterns(delim) {
-                const escDelim = delim.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                return {
-                    Domain: new RegExp('d__([^' + escDelim + ']*)'),
-                    Kingdom: new RegExp('k__([^' + escDelim + ']*)'),
-                    Phylum: new RegExp('p__([^' + escDelim + ']*)'),
-                    Class: new RegExp('c__([^' + escDelim + ']*)'),
-                    Order: new RegExp('o__([^' + escDelim + ']*)'),
-                    Family: new RegExp('f__([^' + escDelim + ']*)'),
-                    Genus: new RegExp('g__([^' + escDelim + ']*)'),
-                    Species: new RegExp('s__([^' + escDelim + ']*)')
-                };
-            }
-
-            let rawData = [];
-            let headers = [];
-            let currentResultText = '';
-
-            function showMsg(el, msg, type) {
-                el.innerHTML = `<span class="${type}">${msg}</span>`;
-                if (el === msgTip || el === processMsg || el === resultMsg) {
-                    setTimeout(() => { if (el.innerHTML === `<span class="${type}">${msg}</span>`) el.innerHTML = ''; }, 5000);
-                }
-            }
-
-            function toast(msg) {
-                if (window.showToast) window.showToast(msg);
-            }
-
-            function escapeHtml(str) {
-                if (!str) return '';
-                return String(str).replace(/[&<>"]/g, function(m) {
-                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m] || m;
-                });
-            }
-
-            function getTableDelimiter(text) {
-                const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
-                if (lines.length === 0) return '\t';
-                const first = lines[0];
-                if (first.includes('\t')) return '\t';
-                if (first.includes(',')) return ',';
-                if (first.includes(' ')) return ' ';
-                return '\t';
-            }
-
-            function parseTable(text) {
-                const delim = getTableDelimiter(text);
-                const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
-                if (lines.length < 2) return null;
-                const rows = lines.map(line => line.split(delim).map(cell => cell.trim()));
-                const maxCols = Math.max(...rows.map(r => r.length));
-                rows.forEach(r => { while (r.length < maxCols) r.push(''); });
-                return rows;
-            }
-
-            function extractRank(cell, rank, prefixModeVal, mergeDomainFlag, treatUnculturedAsUnknownFlag, patterns) {
-                if (mergeDomainFlag && rank === 'Kingdom') {
-                    let kMatch = cell.match(patterns['Kingdom']);
-                    if (kMatch && kMatch[1] && kMatch[1] !== '') {
-                        let val = kMatch[1];
-                        let isUncultured = treatUnculturedAsUnknownFlag && val.toLowerCase() === 'uncultured';
-                        if (isUncultured) {
-                            if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                                return { value: 'k__unclassified', found: false, isEmpty: true };
-                            } else {
-                                return { value: 'unclassified', found: false, isEmpty: true };
-                            }
-                        }
-                        if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                            return { value: 'k__' + val, found: true, isEmpty: false };
-                        } else {
-                            return { value: val, found: true, isEmpty: false };
-                        }
-                    } else {
-                        let dMatch = cell.match(patterns['Domain']);
-                        if (dMatch && dMatch[1] && dMatch[1] !== '') {
-                            let val = dMatch[1];
-                            let isUncultured = treatUnculturedAsUnknownFlag && val.toLowerCase() === 'uncultured';
-                            if (isUncultured) {
-                                if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                                    return { value: 'k__unclassified', found: false, isEmpty: true };
-                                } else {
-                                    return { value: 'unclassified', found: false, isEmpty: true };
-                                }
-                            }
-                            if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                                return { value: 'k__' + val, found: true, isEmpty: false };
-                            } else {
-                                return { value: val, found: true, isEmpty: false };
-                            }
-                        } else {
-                            if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                                return { value: 'k__unclassified', found: false, isEmpty: true };
-                            } else {
-                                return { value: 'unclassified', found: false, isEmpty: true };
-                            }
-                        }
-                    }
-                }
-
-                const pattern = patterns[rank];
-                if (!pattern) {
-                    if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                        return { value: rank[0].toLowerCase() + '__unclassified', found: false, isEmpty: true };
-                    } else {
-                        return { value: 'unclassified', found: false, isEmpty: true };
-                    }
-                }
-                const match = cell.match(pattern);
-                if (!match || !match[1] || match[1] === '') {
-                    if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                        return { value: rank[0].toLowerCase() + '__unclassified', found: false, isEmpty: true };
-                    } else {
-                        return { value: 'unclassified', found: false, isEmpty: true };
-                    }
-                }
-                let val = match[1];
-                let isUncultured = treatUnculturedAsUnknownFlag && val.toLowerCase() === 'uncultured';
-                if (isUncultured) {
-                    if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                        return { value: rank[0].toLowerCase() + '__unclassified', found: false, isEmpty: true };
-                    } else {
-                        return { value: 'unclassified', found: false, isEmpty: true };
-                    }
-                }
-                if (prefixModeVal === 'keep' || prefixModeVal === 'stamp') {
-                    return { value: rank[0].toLowerCase() + '__' + val, found: true, isEmpty: false };
-                } else {
-                    return { value: val, found: true, isEmpty: false };
-                }
-            }
-
-            function isPlaceholder(val, rank, prefixModeVal) {
-                if (!val) return true;
-                if (prefixModeVal === 'remove') {
-                    return val === 'unclassified';
-                } else {
-                    if (val === rank[0].toLowerCase() + '__unclassified') return true;
-                    if (prefixModeVal === 'stamp') {
-                        if (val.endsWith('_') || val.endsWith('_s') || val.endsWith('_g')) return true;
-                    }
-                    return false;
-                }
-            }
-
-            function processData(dataRows, headerRow, prefixModeVal, mergeDomainFlag, treatUnculturedAsUnknownFlag, cutRankValue, patterns) {
-                const taxCol = 0;
-                const valueCols = headerRow.slice(1);
-                const valueIndices = valueCols.map((_, idx) => idx + 1);
-
-                const parsedRows = [];
-                for (let row of dataRows) {
-                    const taxStr = row[taxCol] || '';
-                    const rankInfo = {};
-                    RANKS.forEach(r => {
-                        rankInfo[r] = extractRank(taxStr, r, prefixModeVal, mergeDomainFlag, treatUnculturedAsUnknownFlag, patterns);
-                    });
-                    const values = valueIndices.map(idx => {
-                        const v = parseFloat(row[idx]);
-                        return isNaN(v) ? 0 : v;
-                    });
-                    parsedRows.push({ rankInfo, values });
-                }
-
-                let keepRanks = [];
-                if (cutRankValue === 'none') {
-                    keepRanks = RANKS.slice();
-                } else {
-                    const cutIndex = RANKS.indexOf(cutRankValue);
-                    if (cutIndex === -1) keepRanks = RANKS.slice();
-                    else keepRanks = RANKS.slice(0, cutIndex + 1);
-                }
-
-                if (mergeDomainFlag) {
-                    keepRanks = keepRanks.filter(r => r !== 'Domain');
-                }
-
-                let groupKeyRank = null;
-                if (cutRankValue !== 'none') groupKeyRank = cutRankValue;
-                if (mergeDomainFlag && groupKeyRank === 'Domain') {
-                    groupKeyRank = 'Kingdom';
-                    if (!keepRanks.includes('Kingdom')) {
-                        keepRanks.unshift('Kingdom');
-                    }
-                }
-
-                let resultRows = [];
-                if (groupKeyRank) {
-                    const groupMap = new Map();
-                    for (let row of parsedRows) {
-                        const keyParts = keepRanks.map(r => {
-                            const info = row.rankInfo[r];
-                            return info.value;
-                        });
-                        const key = keyParts.join('|||');
-                        if (!groupMap.has(key)) {
-                            groupMap.set(key, {
-                                rankInfo: row.rankInfo,
-                                values: new Array(valueIndices.length).fill(0)
-                            });
-                        }
-                        const entry = groupMap.get(key);
-                        for (let i = 0; i < valueIndices.length; i++) {
-                            entry.values[i] += row.values[i];
-                        }
-                    }
-
-                    for (let [key, entry] of groupMap.entries()) {
-                        const rowObj = {};
-                        let prefix = '';
-                        let hasRealValue = false;
-
-                        for (let r of keepRanks) {
-                            let info = entry.rankInfo[r];
-                            let val = info.value;
-
-                            if (prefixModeVal === 'stamp') {
-                                if (isPlaceholder(val, r, prefixModeVal)) {
-                                    if (prefix === '') {
-                                        val = r[0].toLowerCase() + '__unclassified';
-                                    } else {
-                                        val = prefix + '_' + r[0].toLowerCase();
-                                    }
-                                    prefix = val;
-                                } else {
-                                    prefix = val;
-                                    hasRealValue = true;
-                                }
-                            } else {
-                                if (!isPlaceholder(val, r, prefixModeVal)) {
-                                    hasRealValue = true;
-                                }
-                            }
-                            rowObj[r] = val;
-                        }
-
-                        if (!hasRealValue) continue;
-
-                        valueCols.forEach((colName, idx) => {
-                            rowObj[colName] = entry.values[idx];
-                        });
-                        resultRows.push(rowObj);
-                    }
-                } else {
-                    for (let row of parsedRows) {
-                        const rowObj = {};
-                        let prefix = '';
-                        let hasRealValue = false;
-
-                        for (let r of keepRanks) {
-                            let info = row.rankInfo[r];
-                            let val = info.value;
-
-                            if (prefixModeVal === 'stamp') {
-                                if (isPlaceholder(val, r, prefixModeVal)) {
-                                    if (prefix === '') {
-                                        val = r[0].toLowerCase() + '__unclassified';
-                                    } else {
-                                        val = prefix + '_' + r[0].toLowerCase();
-                                    }
-                                    prefix = val;
-                                } else {
-                                    prefix = val;
-                                    hasRealValue = true;
-                                }
-                            } else {
-                                if (!isPlaceholder(val, r, prefixModeVal)) {
-                                    hasRealValue = true;
-                                }
-                            }
-                            rowObj[r] = val;
-                        }
-
-                        if (!hasRealValue) continue;
-
-                        valueCols.forEach((colName, idx) => {
-                            rowObj[colName] = row.values[idx];
-                        });
-                        resultRows.push(rowObj);
-                    }
-                }
-
-                let resultHeaders = keepRanks.slice();
-                resultHeaders = resultHeaders.concat(valueCols);
-                return { headers: resultHeaders, rows: resultRows };
-            }
-
-            function normalizeToRelative(rows, sampleCols) {
-                if (rows.length === 0 || sampleCols.length === 0) return;
-                const sums = {};
-                sampleCols.forEach(col => {
-                    sums[col] = rows.reduce((acc, row) => acc + (row[col] || 0), 0);
-                });
-                rows.forEach(row => {
-                    sampleCols.forEach(col => {
-                        const total = sums[col];
-                        row[col] = total > 0 ? row[col] / total : 0;
-                    });
-                });
-            }
-
-            function loadData(text) {
-                const rows = parseTable(text);
-                if (!rows || rows.length < 2) {
-                    showMsg(msgTip, '表格格式错误，请检查分隔符或数据', 'error');
-                    return false;
-                }
-                headers = rows[0];
-                rawData = rows.slice(1);
-                showMsg(msgTip, `成功加载 ${rawData.length} 行 × ${headers.length} 列`, 'success');
-                toast('数据加载成功');
-                processBtn.disabled = false;
-                clearResults();
-                return true;
-            }
-
-            function loadFromFile() {
-                const file = fileInput.files[0];
-                if (!file) { showMsg(msgTip, '请选择文件', 'error'); return; }
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    textInput.value = e.target.result;
-                    loadData(e.target.result);
-                };
-                reader.readAsText(file);
-            }
-
-            function loadFromText() {
-                const text = textInput.value.trim();
-                if (!text) { showMsg(msgTip, '请粘贴数据', 'error'); return; }
-                loadData(text);
-            }
-
-            function loadExample() {
-                const example = `taxonomy	Sample1	Sample2	Sample3
-d__Bacteria;k__unclassified;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Enterococcaceae;g__uncultured	10	20	30
-d__Bacteria;k__unclassified;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Enterococcaceae;g__;s__	5	15	25
-d__Bacteria;k__unclassified;p__Firmicutes;c__Bacilli;o__Turicibacterales;f__Turicibacteraceae;g__Turicibacter;s__	8	12	18
-d__Archaea;k__Archaea;p__Halobacterota;c__Halobacteria;o__Halobacterales;f__Haloferacaceae;g__Halorubrum;s__sp.	12	8	6
-d__Bacteria;k__Bacteria;p__Actinobacteriota;c__Actinobacteria;o__Actinomycetales;f__Streptomycetaceae;g__uncultured;s__sp.	3	7	11`;
-                const radio = document.querySelector('input[name="inputMode"][value="text"]');
-                if (radio) radio.checked = true;
-                switchInput();
-                textInput.value = example;
-                loadData(example);
-            }
-
-            function doProcess() {
-                if (rawData.length === 0) {
-                    showMsg(processMsg, '请先导入数据', 'error');
-                    return;
-                }
-                const prefixModeVal = prefixMode.value;
-                const mergeDomainFlag = mergeDomain.checked;
-                const treatUnculturedAsUnknownFlag = treatUnculturedAsUnknown.checked;
-                const cutRankValue = cutRank.value;
-                const relAbundance = relativeAbundance.checked;
-                const delim = rankDelimiter.value.trim() || ';';
-
-                const patterns = buildRankPatterns(delim);
-
-                const text = textInput.value;
-                const rows = parseTable(text);
-                if (!rows || rows.length < 2) {
-                    showMsg(processMsg, '数据解析失败，请检查格式', 'error');
-                    return;
-                }
-                const header = rows[0];
-                const dataRows = rows.slice(1);
-
-                let result = processData(dataRows, header, prefixModeVal, mergeDomainFlag, treatUnculturedAsUnknownFlag, cutRankValue, patterns);
-                if (!result || result.rows.length === 0) {
-                    showMsg(processMsg, '处理结果为空，请检查数据', 'warn');
-                    return;
-                }
-
-                if (relAbundance) {
-                    const sampleCols = header.slice(1);
-                    normalizeToRelative(result.rows, sampleCols);
-                }
-
-                renderResult(result.headers, result.rows);
-                showMsg(processMsg, `处理完成，共 ${result.rows.length} 行${relAbundance ? '（相对丰度）' : ''}`, 'success');
-                toast('处理完成');
-            }
-
-            function renderResult(headers, rows) {
-                let thead = '<tr>';
-                headers.forEach(h => thead += `<th>${escapeHtml(h)}</th>`);
-                thead += '</tr>';
-                resultHead.innerHTML = thead;
-
-                let tbody = '';
-                rows.forEach(row => {
-                    tbody += '<tr>';
-                    headers.forEach(h => {
-                        const val = row[h] !== undefined ? row[h] : '';
-                        let displayVal = val;
-                        if (typeof val === 'number' && !Number.isInteger(val)) {
-                            displayVal = val.toFixed(8);
-                        }
-                        tbody += `<td>${escapeHtml(String(displayVal))}</td>`;
-                    });
-                    tbody += '</tr>';
-                });
-                resultBody.innerHTML = tbody;
-
-                resultArea.style.display = 'block';
-                emptyResult.style.display = 'none';
-                resultStats.textContent = `（${rows.length} 行 × ${headers.length} 列）`;
-                copyResultBtn.disabled = false;
-                exportResultBtn.disabled = false;
-
-                const tsvRows = [headers.join('\t')];
-                rows.forEach(row => {
-                    const line = headers.map(h => {
-                        const val = row[h] !== undefined ? row[h] : '';
-                        return String(val);
-                    }).join('\t');
-                    tsvRows.push(line);
-                });
-                currentResultText = tsvRows.join('\n');
-            }
-
-            function clearResults() {
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                copyResultBtn.disabled = true;
-                exportResultBtn.disabled = true;
-                resultHead.innerHTML = '';
-                resultBody.innerHTML = '';
-                resultStats.textContent = '';
-                currentResultText = '';
-                resultMsg.innerHTML = '';
-            }
-
-            function copyResult() {
-                if (!currentResultText) {
-                    showMsg(resultMsg, '无内容可复制', 'error');
-                    return;
-                }
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(currentResultText).then(() => {
-                        showMsg(resultMsg, '已复制结果（TSV格式）', 'success');
-                        toast('已复制');
-                    }).catch(() => fallbackCopy(currentResultText));
-                } else {
-                    fallbackCopy(currentResultText);
-                }
-            }
-
-            function fallbackCopy(text) {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                try {
-                    document.execCommand('copy');
-                    showMsg(resultMsg, '已复制结果', 'success');
-                    toast('已复制');
-                } catch (e) {
-                    showMsg(resultMsg, '复制失败，请手动复制', 'error');
-                }
-                document.body.removeChild(ta);
-            }
-
-            function exportResult() {
-                if (!currentResultText) {
-                    showMsg(resultMsg, '无内容可导出', 'error');
-                    return;
-                }
-                const csv = bdtTsvToCsv(currentResultText);
-                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'taxonomy_aggregated.csv';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showMsg(resultMsg, '表格已导出', 'success');
-                toast('表格已导出');
-            }
-
-            window.switchInput = function() {
-                const mode = document.querySelector('input[name="inputMode"]:checked').value;
-                if (mode === 'file') {
-                    fileInput.disabled = false;
-                    textInput.disabled = true;
-                    textInput.value = '';
-                } else {
-                    fileInput.disabled = true;
-                    fileInput.value = '';
-                    textInput.disabled = false;
-                }
-                rawData = [];
-                headers = [];
-                processBtn.disabled = true;
-                clearResults();
-                msgTip.innerHTML = '';
-                processMsg.innerHTML = '';
-                resultMsg.innerHTML = '';
-            };
-
-            fileInput.addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = function(ev) {
-                    textInput.value = ev.target.result;
-                    loadData(ev.target.result);
-                };
-                reader.readAsText(file);
-                this.value = '';
-            });
-
-            textInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    loadFromText();
-                }
-            });
-
-            loadBtn.addEventListener('click', function() {
-                const mode = document.querySelector('input[name="inputMode"]:checked').value;
-                if (mode === 'file') {
-                    if (!fileInput.files || fileInput.files.length === 0) {
-                        if (textInput.value.trim()) loadFromText();
-                        else showMsg(msgTip, '请选择文件或粘贴数据', 'error');
-                    } else {
-                        loadFromFile();
-                    }
-                } else {
-                    loadFromText();
-                }
-            });
-
-            exampleBtn.addEventListener('click', loadExample);
-            processBtn.addEventListener('click', doProcess);
-            copyResultBtn.addEventListener('click', copyResult);
-            exportResultBtn.addEventListener('click', exportResult);
-
-            const paramInputs = [rankDelimiter, prefixMode, mergeDomain, treatUnculturedAsUnknown, cutRank, relativeAbundance];
-            paramInputs.forEach(el => {
-                el.addEventListener('change', function() {
-                    if (rawData.length > 0 && !processBtn.disabled) {
-                        doProcess();
-                    }
-                });
-                if (el.tagName === 'INPUT' && el.type !== 'checkbox') {
-                    el.addEventListener('input', function() {
-                        if (rawData.length > 0 && !processBtn.disabled) {
-                            doProcess();
-                        }
-                    });
-                }
-            });
-
-            switchInput();
-            emptyResult.style.display = 'block';
-            resultArea.style.display = 'none';
-            processBtn.disabled = true;
-            copyResultBtn.disabled = true;
-            exportResultBtn.disabled = true;
-
-        })();
-    </script>
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/035.js"></script>
 </body>
 </html>

@@ -18,6 +18,7 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
 
+
 </head>
 <body>
 
@@ -35,31 +36,28 @@
             <div class="mode-tabs">
                 <label>
                     <input type="radio" name="importMode" value="files" checked onchange="switchMode()">
-                    <span>选择文件 <span class="hint">（可多选）</span></span>
+                    <span>选择文件</span>
                 </label>
                 <label>
                     <input type="radio" name="importMode" value="folder" onchange="switchMode()">
-                    <span>选择文件夹 <span class="hint">（读取全部 FASTA）</span></span>
+                    <span>选择文件夹</span>
                 </label>
                 <label>
                     <input type="radio" name="importMode" value="text" onchange="switchMode()">
-                    <span>粘贴文本 <span class="hint">（标准 FASTA 格式）</span></span>
+                    <span>粘贴文本</span>
                 </label>
             </div>
 
-            <div class="file-input" id="fileInputWrap">
+            <div class="file-input" id="filePickWrap">
                 <input type="file" id="fileInput" multiple accept=".fasta,.fa,.fna,.ffn,.faa,.frn,.mpfa,.txt,.fas">
-                <div class="input-hint">点击选择文件（按住 Ctrl 可多选）</div>
             </div>
 
-            <div class="file-input" id="folderInputWrap" style="display:none;">
-                <input type="file" id="folderInput" webkitdirectory multiple accept=".fasta,.fa,.fna,.ffn,.faa,.frn,.mpfa,.txt,.fas">
-                <div class="input-hint">点击选择整个文件夹，自动读取其中所有 FASTA 文件</div>
+            <div class="text-input">
+                <textarea id="textInput" placeholder="也可以直接粘贴标准 FASTA 格式内容（支持多条序列）" disabled></textarea>
             </div>
 
-            <div class="text-input" id="textInputWrap" style="display:none;">
-                <textarea id="textInput" placeholder="粘贴标准 FASTA 格式内容（支持多条序列）"></textarea>
-                <div class="input-hint">每条序列以 > 开头，序列内容可跨行</div>
+            <div class="info-box" style="margin-top:12px;">
+                使用说明：支持 .fasta、.fa、.fna、.ffn、.faa、.txt 等纯文本文件，可一次选择多个文件或整个文件夹；文本模式下每条序列以 > 开头，序列内容可跨行，可粘贴多条序列。
             </div>
 
             <div style="margin-top:12px; display:flex; gap:10px;">
@@ -81,13 +79,13 @@
         <div class="step-card">
             <div class="step-title">第二步：转换参数与结果</div>
 
+            <div class="info-box">
+                记录头格式：勾选时在每个记录名后追加 |文件名（形如 seq1&seq2|filename），不勾选时仅保留记录名（形如 seq1&seq2）。
+            </div>
             <div class="filter-box">
                 <label>
                     <input type="checkbox" id="includeName" checked>
                     记录头包含文件名
-                    <span style="font-weight:400;color:#888;font-size:0.85rem;margin-left:4px;">
-                        （包含：seq1&seq2|filename；不包含：seq1&seq2）
-                    </span>
                 </label>
                 <button class="btn" id="convertBtn" disabled>开始转换</button>
             </div>
@@ -123,455 +121,7 @@
 <script src="../COMMON/donate-widget.js"></script> 
 
 
-    <script>
-        (function() {
-            'use strict';
-
-            const fileInput = document.getElementById('fileInput');
-            const folderInput = document.getElementById('folderInput');
-            const textInput = document.getElementById('textInput');
-            const msgTip = document.getElementById('msgTip');
-            const paramTip = document.getElementById('paramTip');
-            const toolbarTip = document.getElementById('toolbarTip');
-            const fileListWrap = document.getElementById('fileListWrap');
-            const fileList = document.getElementById('fileList');
-            const fileCount = document.getElementById('fileCount');
-            const clearFilesBtn = document.getElementById('clearFilesBtn');
-            const convertBtn = document.getElementById('convertBtn');
-            const includeName = document.getElementById('includeName');
-            const resultArea = document.getElementById('resultArea');
-            const emptyResult = document.getElementById('emptyResult');
-            const totalRecords = document.getElementById('totalRecords');
-            const downloadMergeBtn = document.getElementById('downloadMergeBtn');
-            const singleDownloadList = document.getElementById('singleDownloadList');
-
-            let fastaFiles = [];
-            let parsedData = [];
-            let mergeContent = '';
-            let textModeContent = '';
-
-            var VALID_EXTS = ['.fasta', '.fa', '.fna', '.ffn', '.faa', '.frn', '.mpfa', '.txt', '.fas'];
-
-            window.switchMode = function() {
-                var mode = document.querySelector('input[name="importMode"]:checked').value;
-                var fileWrap = document.getElementById('fileInputWrap');
-                var folderWrap = document.getElementById('folderInputWrap');
-                var textWrap = document.getElementById('textInputWrap');
-
-                fileWrap.style.display = 'none';
-                folderWrap.style.display = 'none';
-                textWrap.style.display = 'none';
-
-                if (mode === 'files') {
-                    fileWrap.style.display = 'block';
-                    setTimeout(function() { fileInput.click(); }, 100);
-                } else if (mode === 'folder') {
-                    folderWrap.style.display = 'block';
-                    setTimeout(function() { folderInput.click(); }, 100);
-                } else {
-                    textWrap.style.display = 'block';
-                }
-
-                fastaFiles = [];
-                parsedData = [];
-                mergeContent = '';
-                textModeContent = '';
-                fileListWrap.style.display = 'none';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                convertBtn.disabled = true;
-                msgTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                toolbarTip.innerHTML = '';
-                fileInput.value = '';
-                folderInput.value = '';
-            };
-
-            function isFastaFile(filename) {
-                var lower = filename.toLowerCase();
-                for (var i = 0; i < VALID_EXTS.length; i++) {
-                    if (lower.endsWith(VALID_EXTS[i])) return true;
-                }
-                return false;
-            }
-
-            function processFiles(files) {
-                var list = [];
-                for (var i = 0; i < files.length; i++) {
-                    if (isFastaFile(files[i].name)) {
-                        list.push(files[i]);
-                    }
-                }
-                return list;
-            }
-
-            function updateFileList() {
-                if (fastaFiles.length === 0) {
-                    fileListWrap.style.display = 'none';
-                    convertBtn.disabled = true;
-                    return;
-                }
-                fileListWrap.style.display = 'block';
-                var html = '';
-                fastaFiles.forEach(function(file) {
-                    var size = (file.size / 1024).toFixed(1);
-                    html += `
-                        <div class="file-item">
-                            <span class="name">${escapeHtml(file.name)}</span>
-                            <span class="size">${size} KB</span>
-                        </div>
-                    `;
-                });
-                fileList.innerHTML = html;
-                fileCount.textContent = '共 ' + fastaFiles.length + ' 个 FASTA 文件';
-                convertBtn.disabled = false;
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                parsedData = [];
-                mergeContent = '';
-                toolbarTip.innerHTML = '';
-                paramTip.innerHTML = '';
-            }
-
-            function checkTextInput() {
-                var mode = document.querySelector('input[name="importMode"]:checked').value;
-                if (mode !== 'text') return;
-
-                var text = textInput.value.trim();
-                if (!text) {
-                    convertBtn.disabled = true;
-                    return;
-                }
-                if (!text.includes('>')) {
-                    showMsg(msgTip, '⚠️ 未检测到FASTA格式（缺少>开头行）', 'warn');
-                    convertBtn.disabled = true;
-                    return;
-                }
-                convertBtn.disabled = false;
-                msgTip.innerHTML = '';
-            }
-
-            const EXAMPLE_FASTA = `>gene1 COX1
-ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
-AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
-TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
->gene2 COX2
-ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
-CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA
->gene3 COX3
-ATGCCGTACTTCGCAGACATGGTAGCGCTTAATACGCGAGAACTTTTCCAGAAAGTTCAC
-TTATTTAGCTATATTGGGGCGCCGGGCCACTATATGCGCACTCAACTTAAGCTCACATAA`;
-
-            document.getElementById('importBtn').addEventListener('click', function(){
-                const mode = (document.querySelector('input[name="importMode"]:checked') || {}).value;
-                if (mode === 'text') {
-                    const seqs = parseFasta(textInput.value);
-                    msgTip.innerHTML = seqs.length
-                        ? `<span class="success">✅ 已导入 ${seqs.length} 条序列，可在第二步开始转换</span>`
-                        : '<span class="error">❌ 未解析到有效FASTA序列</span>';
-                } else {
-                    const n = ((mode === 'folder' ? folderInput.files : fileInput.files) || []).length;
-                    msgTip.innerHTML = n
-                        ? `<span class="success">✅ 已选择 ${n} 个文件，可在第二步开始转换</span>`
-                        : '<span class="error">❌ 请先选择要转换的文件</span>';
-                }
-            });
-
-            document.getElementById('exampleBtn').addEventListener('click', function(){
-                document.querySelector('input[name="importMode"][value="text"]').checked = true;
-                switchMode();
-                textInput.value = EXAMPLE_FASTA;
-                textInput.dispatchEvent(new Event('input'));
-                msgTip.innerHTML = '<span class="success">✅ 示例已载入 3 条序列，可在第二步直接开始转换</span>';
-            });
-
-            textInput.addEventListener('input', function() {
-                checkTextInput();
-                parsedData = [];
-                mergeContent = '';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                toolbarTip.innerHTML = '';
-                paramTip.innerHTML = '';
-            });
-
-            function escapeHtml(s) {
-                if (!s) return '';
-                return s.replace(/[&<>"]/g, function(m) {
-                    if (m === '&') return '&amp;';
-                    if (m === '<') return '&lt;';
-                    if (m === '>') return '&gt;';
-                    if (m === '"') return '&quot;';
-                    return m;
-                });
-            }
-
-            function showMsg(el, msg, type) {
-                el.innerHTML = `<span class="${type}">${msg}</span>`;
-                if (el === msgTip || el === paramTip) setTimeout(() => el.innerHTML = '', 5000);
-            }
-
-            function toast(msg) {
-                if (window.showToast) window.showToast(msg);
-            }
-
-            fileInput.addEventListener('change', function(e) {
-                var files = e.target.files;
-                if (files.length === 0) return;
-                var valid = processFiles(files);
-                if (valid.length === 0) {
-                    showMsg(msgTip, '❌ 未找到有效的FASTA文件（支持：' + VALID_EXTS.join(', ') + '）', 'error');
-                    return;
-                }
-                fastaFiles = valid;
-                showMsg(msgTip, '✅ 已添加 ' + valid.length + ' 个文件', 'success');
-                toast('✅ 已添加 ' + valid.length + ' 个文件');
-                updateFileList();
-                fileInput.value = '';
-            });
-
-            folderInput.addEventListener('change', function(e) {
-                var files = e.target.files;
-                if (files.length === 0) return;
-                var valid = processFiles(files);
-                if (valid.length === 0) {
-                    showMsg(msgTip, '❌ 文件夹中未找到有效的FASTA文件（支持：' + VALID_EXTS.join(', ') + '）', 'error');
-                    return;
-                }
-                fastaFiles = valid;
-                showMsg(msgTip, '✅ 读取成功，共 ' + valid.length + ' 个FASTA文件', 'success');
-                toast('✅ 读取成功，共 ' + valid.length + ' 个FASTA文件');
-                updateFileList();
-                folderInput.value = '';
-            });
-
-            clearFilesBtn.addEventListener('click', function() {
-                fastaFiles = [];
-                parsedData = [];
-                mergeContent = '';
-                fileListWrap.style.display = 'none';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                convertBtn.disabled = true;
-                msgTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                toolbarTip.innerHTML = '';
-                fileInput.value = '';
-                folderInput.value = '';
-            });
-
-            function parseFasta(text) {
-                var lines = text.split(/\r?\n/);
-                var seqs = [];
-                var name = '';
-                var seq = '';
-                for (var i = 0; i < lines.length; i++) {
-                    var trimmed = lines[i].trim();
-                    if (!trimmed) continue;
-                    if (trimmed.startsWith('>')) {
-                        if (name && seq) { seqs.push({ id: name, seq: seq }); }
-                        name = trimmed.slice(1).trim();
-                        seq = '';
-                    } else {
-                        seq += trimmed;
-                    }
-                }
-                if (name && seq) { seqs.push({ id: name, seq: seq }); }
-                return seqs;
-            }
-
-            function convertToAxt(sequences, baseName, includeNameFlag) {
-                var content = '';
-                var recordCount = 0;
-                for (var i = 0; i < sequences.length; i++) {
-                    for (var j = i + 1; j < sequences.length; j++) {
-                        var header = sequences[i].id + '&' + sequences[j].id;
-                        if (includeNameFlag) {
-                            header += '|' + baseName;
-                        }
-                        content += header + '\n';
-                        content += sequences[i].seq + '\n';
-                        content += sequences[j].seq + '\n';
-                        content += '\n';
-                        recordCount++;
-                    }
-                }
-                return { content: content, recordCount: recordCount };
-            }
-
-            function readFileAsync(file) {
-                return new Promise(function(resolve, reject) {
-                    var reader = new FileReader();
-                    reader.onload = function(e) { resolve(e.target.result); };
-                    reader.onerror = function() { reject(new Error('读取失败: ' + file.name)); };
-                    reader.readAsText(file);
-                });
-            }
-
-            function getTextModeData() {
-                var text = textInput.value.trim();
-                if (!text) return null;
-                var seqs = parseFasta(text);
-                if (seqs.length < 2) return null;
-                return seqs;
-            }
-
-            async function doConvert() {
-                var mode = document.querySelector('input[name="importMode"]:checked').value;
-                var sourceFiles = [];
-                var isTextMode = (mode === 'text');
-
-                if (isTextMode) {
-                    var seqs = getTextModeData();
-                    if (!seqs) {
-                        showMsg(paramTip, '❌ 请粘贴至少包含2条序列的FASTA内容', 'error');
-                        return;
-                    }
-                    sourceFiles = [{
-                        name: 'paste_input.fasta',
-                        seqs: seqs,
-                        isText: true
-                    }];
-                } else {
-                    // 文件/文件夹模式
-                    if (fastaFiles.length === 0) {
-                        showMsg(paramTip, '❌ 请先导入FASTA文件', 'error');
-                        return;
-                    }
-                    sourceFiles = fastaFiles.map(function(f) {
-                        return { file: f, isText: false };
-                    });
-                }
-
-                convertBtn.disabled = true;
-                convertBtn.textContent = '转换中…';
-                showMsg(paramTip, '⏳ 正在处理，请稍候…', 'warn');
-
-                parsedData = [];
-                var totalRecordsCount = 0;
-                var includeNameFlag = includeName.checked;
-
-                try {
-                    for (var idx = 0; idx < sourceFiles.length; idx++) {
-                        var item = sourceFiles[idx];
-                        var seqs;
-                        var baseName;
-
-                        if (item.isText) {
-                            seqs = item.seqs;
-                            baseName = 'paste_input';
-                        } else {
-                            var text = await readFileAsync(item.file);
-                            seqs = parseFasta(text);
-                            if (seqs.length < 2) continue;
-                            baseName = item.file.name.replace(/\.[^.]+$/, '');
-                        }
-
-                        var result = convertToAxt(seqs, baseName, includeNameFlag);
-                        parsedData.push({
-                            baseName: baseName,
-                            axtContent: result.content,
-                            recordCount: result.recordCount
-                        });
-                        totalRecordsCount += result.recordCount;
-                    }
-
-                    if (parsedData.length === 0) {
-                        showMsg(paramTip, '❌ 所有文件/内容序列数均不足2条，无法生成AXT', 'error');
-                        convertBtn.disabled = false;
-                        convertBtn.textContent = '开始转换';
-                        return;
-                    }
-
-                    mergeContent = '';
-                    parsedData.forEach(function(item) {
-                        mergeContent += item.axtContent;
-                    });
-
-                    renderResults(totalRecordsCount);
-                    var sourceCount = sourceFiles.length;
-                    showMsg(paramTip, '✅ 转换完成，共 ' + parsedData.length + ' 个文件/内容，' + totalRecordsCount + ' 条记录', 'success');
-                    toast('✅ 转换完成');
-
-                } catch (err) {
-                    showMsg(paramTip, '❌ 转换出错：' + err.message, 'error');
-                    console.error(err);
-                }
-
-                convertBtn.disabled = false;
-                convertBtn.textContent = '开始转换';
-            }
-
-            function renderResults(totalRecordsCount) {
-                resultArea.style.display = 'block';
-                emptyResult.style.display = 'none';
-                totalRecords.textContent = totalRecordsCount;
-
-                var html = '';
-                parsedData.forEach(function(item, idx) {
-                    var filename = item.baseName + '.axt';
-                    html += `
-                        <div class="download-item">
-                            <span>${escapeHtml(filename)} (${item.recordCount} 条)</span>
-                            <button class="btn btn-sm" data-index="${idx}">下载</button>
-                        </div>
-                    `;
-                });
-                singleDownloadList.innerHTML = html;
-
-                document.querySelectorAll('#singleDownloadList .btn-sm').forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        var idx = parseInt(this.dataset.index);
-                        var item = parsedData[idx];
-                        downloadFile(item.axtContent, item.baseName + '.axt');
-                        showMsg(toolbarTip, '✅ 已下载 ' + item.baseName + '.axt', 'success');
-                    });
-                });
-            }
-
-            function downloadFile(content, filename) {
-                var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }
-
-            downloadMergeBtn.addEventListener('click', function() {
-                if (!mergeContent) return;
-                downloadFile(mergeContent, 'merge.axt');
-                showMsg(toolbarTip, '✅ 已下载merge.axt', 'success');
-                toast('✅ 已下载merge.axt');
-            });
-
-            includeName.addEventListener('change', function() {
-                if (parsedData.length > 0) {
-                    doConvert();
-                }
-            });
-
-            convertBtn.addEventListener('click', doConvert);
-
-            textInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    if (!convertBtn.disabled) {
-                        doConvert();
-                    }
-                }
-            });
-
-            document.getElementById('fileInputWrap').style.display = 'block';
-            document.getElementById('folderInputWrap').style.display = 'none';
-            document.getElementById('textInputWrap').style.display = 'none';
-            resultArea.style.display = 'none';
-            emptyResult.style.display = 'block';
-            convertBtn.disabled = true;
-        })();
-    </script>
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/010.js"></script>
 </body>
 </html>

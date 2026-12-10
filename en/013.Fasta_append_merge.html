@@ -43,22 +43,24 @@
             <div class="mode-tabs">
                 <label>
                     <input type="radio" name="importMode" value="files" checked onchange="switchMode()">
-                    <span>Select Files <span class="hint">(multiple select)</span></span>
+                    <span>Select Files</span>
                 </label>
                 <label>
                     <input type="radio" name="importMode" value="folder" onchange="switchMode()">
-                    <span>Select Folder <span class="hint">(read all FASTA)</span></span>
+                    <span>Select Folder</span>
                 </label>
             </div>
 
             <div class="file-input" id="fileInputWrap">
                 <input type="file" id="fileInput" multiple accept=".fasta,.fa,.fna,.ffn,.faa,.frn,.mpfa,.txt,.fas">
-                <div class="input-hint">Click to select files (hold Ctrl for multiple)</div>
             </div>
 
             <div class="file-input" id="folderInputWrap" style="display:none;">
                 <input type="file" id="folderInput" webkitdirectory multiple accept=".fasta,.fa,.fna,.ffn,.faa,.frn,.mpfa,.txt,.fas">
-                <div class="input-hint">Click to select a folder, automatically read all FASTA files within</div>
+            </div>
+
+            <div class="info-box" style="margin-top:12px;">
+                Instructions: plain-text files such as .fasta, .fa, .fna, .ffn, .faa and .txt are supported; select multiple files or a whole folder at once, and the loaded files are listed below.
             </div>
 
             <div id="msgTip" class="tip-text"></div>
@@ -75,13 +77,13 @@
         <div class="step-card">
             <div class="step-title">Step 2: Merge Parameters & Results</div>
 
+            <div class="info-box">
+                Prefix format: when checked, the source file name is prepended to each sequence ID, so &gt;gene in a.fasta becomes &gt;a-gene; the joining character can be changed in the input box after "Separator"; when unchecked the IDs stay unchanged.
+            </div>
             <div class="filter-box">
                 <label>
                     <input type="checkbox" id="addPrefix" checked>
                     Add filename prefix to sequence IDs
-                    <span style="font-weight:400;color:#888;font-size:0.85rem;margin-left:4px;">
-                        (e.g., sequence >gene in a.fasta becomes >a-gene)
-                    </span>
                 </label>
                 <label>
                     <input type="checkbox" id="separator" value="-" checked>
@@ -125,350 +127,7 @@
 <script src="../COMMON/donate-widget.js"></script> 
 
 
-    <script>
-        (function() {
-            'use strict';
-
-            const fileInput = document.getElementById('fileInput');
-            const folderInput = document.getElementById('folderInput');
-            const msgTip = document.getElementById('msgTip');
-            const paramTip = document.getElementById('paramTip');
-            const toolbarTip = document.getElementById('toolbarTip');
-            const fileListWrap = document.getElementById('fileListWrap');
-            const fileList = document.getElementById('fileList');
-            const fileCount = document.getElementById('fileCount');
-            const clearFilesBtn = document.getElementById('clearFilesBtn');
-            const mergeBtn = document.getElementById('mergeBtn');
-            const addPrefix = document.getElementById('addPrefix');
-            const sepChar = document.getElementById('sepChar');
-            const resultArea = document.getElementById('resultArea');
-            const emptyResult = document.getElementById('emptyResult');
-            const totalSeqs = document.getElementById('totalSeqs');
-            const totalFiles = document.getElementById('totalFiles');
-            const previewBox = document.getElementById('previewBox');
-            const downloadMergeBtn = document.getElementById('downloadMergeBtn');
-            const copyMergeBtn = document.getElementById('copyMergeBtn');
-
-            let fastaFiles = []; 
-            let mergedContent = ''; 
-
-            const VALID_EXTS = ['.fasta', '.fa', '.fna', '.ffn', '.faa', '.frn', '.mpfa', '.txt', '.fas'];
-
-            window.switchMode = function() {
-                const mode = document.querySelector('input[name="importMode"]:checked').value;
-                document.getElementById('fileInputWrap').style.display = (mode === 'files') ? 'block' : 'none';
-                document.getElementById('folderInputWrap').style.display = (mode === 'folder') ? 'block' : 'none';
-
-                fastaFiles = [];
-                fileListWrap.style.display = 'none';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                mergeBtn.disabled = true;
-                copyMergeBtn.disabled = true;
-                downloadMergeBtn.disabled = true;
-                msgTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                toolbarTip.innerHTML = '';
-                fileInput.value = '';
-                folderInput.value = '';
-                mergedContent = '';
-            };
-
-            function isFastaFile(filename) {
-                const lower = filename.toLowerCase();
-                for (let ext of VALID_EXTS) {
-                    if (lower.endsWith(ext)) return true;
-                }
-                return false;
-            }
-
-            function processFiles(files) {
-                const list = [];
-                for (let i = 0; i < files.length; i++) {
-                    if (isFastaFile(files[i].name)) {
-                        list.push(files[i]);
-                    }
-                }
-                return list;
-            }
-
-            function updateFileList() {
-                if (fastaFiles.length === 0) {
-                    fileListWrap.style.display = 'none';
-                    mergeBtn.disabled = true;
-                    return;
-                }
-                fileListWrap.style.display = 'block';
-                let html = '';
-                fastaFiles.forEach(file => {
-                    const size = (file.size / 1024).toFixed(1);
-                    html += `
-                        <div class="file-item">
-                            <span class="name">${escapeHtml(file.name)}</span>
-                            <span class="size">${size} KB</span>
-                        </div>
-                    `;
-                });
-                fileList.innerHTML = html;
-                fileCount.textContent = 'Total ' + fastaFiles.length + ' FASTA files';
-                mergeBtn.disabled = false;
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                mergedContent = '';
-                toolbarTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                copyMergeBtn.disabled = true;
-                downloadMergeBtn.disabled = true;
-            }
-
-            function escapeHtml(s) {
-                if (!s) return '';
-                return s.replace(/[&<>"]/g, function(m) {
-                    if (m === '&') return '&amp;';
-                    if (m === '<') return '&lt;';
-                    if (m === '>') return '&gt;';
-                    if (m === '"') return '&quot;';
-                    return m;
-                });
-            }
-
-            function showMsg(el, msg, type) {
-                el.innerHTML = `<span class="${type}">${msg}</span>`;
-                if (el === msgTip || el === paramTip) setTimeout(() => el.innerHTML = '', 5000);
-            }
-
-            function toast(msg) {
-                if (window.showToast) window.showToast(msg);
-            }
-
-            fileInput.addEventListener('change', function(e) {
-                const files = e.target.files;
-                if (files.length === 0) return;
-                const valid = processFiles(files);
-                if (valid.length === 0) {
-                    showMsg(msgTip, '❌ No valid FASTA files found (supported: ' + VALID_EXTS.join(', ') + ')', 'error');
-                    return;
-                }
-                fastaFiles = valid;
-                showMsg(msgTip, '✅ Added ' + valid.length + ' file(s)', 'success');
-                toast('✅ Added ' + valid.length + ' file(s)');
-                updateFileList();
-                fileInput.value = '';
-            });
-
-            folderInput.addEventListener('change', function(e) {
-                const files = e.target.files;
-                if (files.length === 0) return;
-                const valid = processFiles(files);
-                if (valid.length === 0) {
-                    showMsg(msgTip, '❌ No valid FASTA files found in folder (supported: ' + VALID_EXTS.join(', ') + ')', 'error');
-                    return;
-                }
-                fastaFiles = valid;
-                showMsg(msgTip, '✅ Loaded ' + valid.length + ' FASTA files from folder', 'success');
-                toast('✅ Loaded ' + valid.length + ' FASTA files from folder');
-                updateFileList();
-                folderInput.value = '';
-            });
-
-            clearFilesBtn.addEventListener('click', function() {
-                fastaFiles = [];
-                fileListWrap.style.display = 'none';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                mergeBtn.disabled = true;
-                copyMergeBtn.disabled = true;
-                downloadMergeBtn.disabled = true;
-                msgTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                toolbarTip.innerHTML = '';
-                fileInput.value = '';
-                folderInput.value = '';
-                mergedContent = '';
-            });
-
-            function parseFasta(text) {
-                const lines = text.split(/\r?\n/);
-                const seqs = [];
-                let name = '';
-                let seq = '';
-                for (let line of lines) {
-                    const trimmed = line.trim();
-                    if (!trimmed) continue;
-                    if (trimmed.startsWith('>')) {
-                        if (name && seq) {
-                            seqs.push({ id: name, seq: seq });
-                        }
-                        name = trimmed.slice(1).trim(); 
-                        seq = '';
-                    } else {
-                        seq += trimmed;
-                    }
-                }
-                if (name && seq) {
-                    seqs.push({ id: name, seq: seq });
-                }
-                return seqs;
-            }
-
-            function readFileAsync(file) {
-                return new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = (e) => resolve(e.target.result);
-                    reader.onerror = () => reject(new Error('Failed to read: ' + file.name));
-                    reader.readAsText(file);
-                });
-            }
-
-            async function doMerge() {
-                if (fastaFiles.length === 0) {
-                    showMsg(paramTip, '❌ Please import FASTA files first', 'error');
-                    return;
-                }
-
-                mergeBtn.disabled = true;
-                mergeBtn.textContent = 'Merging…';
-                showMsg(paramTip, '⏳ Processing, please wait…', 'warn');
-
-                const prefixFlag = addPrefix.checked;
-                const sep = sepChar.value || '-';
-                let allSeqs = [];
-                let fileNames = [];
-
-                try {
-                    for (let file of fastaFiles) {
-                        const content = await readFileAsync(file);
-                        const seqs = parseFasta(content);
-                        if (seqs.length === 0) continue;
-                        let baseName = file.name.replace(/\.[^.]+$/, '');
-                        baseName = baseName.replace(/[^a-zA-Z0-9_-]/g, '_');
-                        fileNames.push(baseName);
-
-                        for (let seq of seqs) {
-                            let newId = seq.id;
-                            if (prefixFlag) {
-                                newId = baseName + sep + seq.id;
-                            }
-                            allSeqs.push({ id: newId, seq: seq.seq });
-                        }
-                    }
-
-                    if (allSeqs.length === 0) {
-                        showMsg(paramTip, '❌ All files have no valid sequences, cannot merge', 'error');
-                        mergeBtn.disabled = false;
-                        mergeBtn.textContent = 'Start Merge';
-                        return;
-                    }
-
-                    let merged = '';
-                    for (let s of allSeqs) {
-                        merged += '>' + s.id + '\n' + s.seq + '\n';
-                    }
-                    mergedContent = merged;
-
-                    renderResults(allSeqs.length, fileNames.length);
-                    showMsg(paramTip, '✅ Merge complete: ' + allSeqs.length + ' sequences', 'success');
-                    toast('✅ Merge complete');
-
-                } catch (err) {
-                    showMsg(paramTip, '❌ Merge error: ' + err.message, 'error');
-                    console.error(err);
-                }
-
-                mergeBtn.disabled = false;
-                mergeBtn.textContent = 'Start Merge';
-            }
-
-            function renderResults(seqCount, fileCount) {
-                resultArea.style.display = 'block';
-                emptyResult.style.display = 'none';
-                totalSeqs.textContent = seqCount;
-                totalFiles.textContent = fileCount;
-                copyMergeBtn.disabled = false;
-                downloadMergeBtn.disabled = false;
-
-                let preview = mergedContent.slice(0, 10000);
-                if (mergedContent.length > 10000) preview += '\n... (truncated)';
-                previewBox.textContent = preview || '(empty)';
-            }
-
-            function copyMerged() {
-                if (!mergedContent) {
-                    showMsg(toolbarTip, '❌ No content to copy', 'error');
-                    return;
-                }
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(mergedContent)
-                        .then(() => {
-                            showMsg(toolbarTip, '✅ Merged content copied to clipboard', 'success');
-                            toast('✅ Copied');
-                        })
-                        .catch(() => {
-                            fallbackCopy(mergedContent);
-                        });
-                } else {
-                    fallbackCopy(mergedContent);
-                }
-            }
-
-            function fallbackCopy(text) {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                try {
-                    document.execCommand('copy');
-                    showMsg(toolbarTip, '✅ Merged content copied to clipboard', 'success');
-                    toast('✅ Copied');
-                } catch (e) {
-                    showMsg(toolbarTip, '❌ Copy failed, please copy manually', 'error');
-                }
-                document.body.removeChild(ta);
-            }
-
-            function downloadMerged() {
-                if (!mergedContent) {
-                    showMsg(toolbarTip, '❌ No content to download', 'error');
-                    return;
-                }
-                const blob = new Blob([mergedContent], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'merged.fasta';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showMsg(toolbarTip, '✅ Downloaded merged.fasta', 'success');
-                toast('✅ Downloaded merged.fasta');
-            }
-
-            mergeBtn.addEventListener('click', doMerge);
-            downloadMergeBtn.addEventListener('click', downloadMerged);
-            copyMergeBtn.addEventListener('click', copyMerged);
-
-            addPrefix.addEventListener('change', function() {
-                if (fastaFiles.length > 0) {
-                    doMerge();
-                }
-            });
-            sepChar.addEventListener('input', function() {
-                if (fastaFiles.length > 0) {
-                    doMerge();
-                }
-            });
-
-            document.getElementById('fileInputWrap').style.display = 'block';
-            document.getElementById('folderInputWrap').style.display = 'none';
-            resultArea.style.display = 'none';
-            emptyResult.style.display = 'block';
-            mergeBtn.disabled = true;
-            copyMergeBtn.disabled = true;
-            downloadMergeBtn.disabled = true;
-        })();
-    </script>
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/013.js"></script>
 </body>
 </html>

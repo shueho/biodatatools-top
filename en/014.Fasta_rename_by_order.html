@@ -17,6 +17,13 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 {
+                grid-template-columns: repeat(4, minmax(200px, 1fr));
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -50,24 +57,33 @@
         <div class="step-card">
             <div class="step-title">Step 2: Naming Rule and ID Mapping</div>
 
-            <div class="filter-box" style="gap:20px;">
-                <label>ID Prefix:
-                    <input type="text" id="prefixInput" value="seq_" style="width:140px;">
-                </label>
-                <label>Minimum Digit Width (shorter numbers are zero-padded):
-                    <input type="number" id="digitsInput" value="3" min="1" max="10" style="width:70px;">
-                </label>
-                <button class="btn btn-sm" id="regenBtn">Regenerate</button>
+            <div class="param-panel">
+                <div class="param-panel-title">Naming Parameters</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>ID Prefix</label>
+                        <input type="text" id="prefixInput" value="seq_">
+                    </div>
+                    <div class="param-item">
+                        <label>Minimum digit width (zero-padded)</label>
+                        <input type="number" id="digitsInput" value="3" min="1" max="10">
+                    </div>
+                </div>
+<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                    <button class="btn btn-sm" id="regenBtn">Regenerate</button>
+                </div>
             </div>
 
             <div id="ruleHint" class="tip-text" style="color:#1f4068; margin-top:6px;"></div>
 
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-top:12px; margin-bottom:6px;">
                 <span><strong>ID Mapping</strong> <span class="tip-text" style="display:inline; margin-left:10px;" id="idCount">0 items</span></span>
-                <span style="font-size:0.85rem; color:#888;">(Column 1: original ID; Column 2: new ID. You can copy to Excel, edit column 2, paste back, then click "Apply")</span>
             </div>
             <textarea id="idListText" placeholder="After importing sequences, the two-column mapping (old ID\tnew ID) will appear here. Edit and paste back to apply."></textarea>
 
+            <div class="info-box">
+                How to use the mapping: column 1 is the original ID and column 2 is the new ID; click "Copy Table", paste into Excel, edit column 2, paste it back here, then click "Apply".
+            </div>
             <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
                 <button class="btn" id="copyIdBtn">Copy Table</button>
                 <button class="btn" id="applyBtn" disabled>Apply</button>
@@ -81,9 +97,11 @@
             <div id="resultArea" style="display:none;">
                 <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px;">
                     <span><strong>New FASTA Preview</strong></span>
-                    <span style="font-size:0.85rem; color:#6c757d;">(Download for full content)</span>
                 </div>
                 <textarea id="resultFastaPreview" readonly style="min-height:150px; background:#f0f2f5; color:#1f4068;"></textarea>
+                <div class="info-box">
+                    The preview box is scrollable; use the buttons below to download or copy the full result.
+                </div>
 
                 <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
                     <button class="btn" id="downloadBtn">Download FASTA</button>
@@ -106,401 +124,7 @@
 <script src="../COMMON/donate-widget.js"></script> 
 
 
-    <script>
-        (function() {
-            'use strict';
-
-            const fastaFile = document.getElementById('fastaFile');
-            const fastaText = document.getElementById('fastaText');
-            const loadBtn = document.getElementById('loadBtn');
-            const exampleBtn = document.getElementById('exampleBtn');
-            const msgTip = document.getElementById('msgTip');
-
-            const prefixInput = document.getElementById('prefixInput');
-            const digitsInput = document.getElementById('digitsInput');
-            const regenBtn = document.getElementById('regenBtn');
-            const ruleHint = document.getElementById('ruleHint');
-
-            const idListText = document.getElementById('idListText');
-            const copyIdBtn = document.getElementById('copyIdBtn');
-            const applyBtn = document.getElementById('applyBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const applyTip = document.getElementById('applyTip');
-            const idCount = document.getElementById('idCount');
-
-            const resultArea = document.getElementById('resultArea');
-            const emptyResult = document.getElementById('emptyResult');
-            const resultFastaPreview = document.getElementById('resultFastaPreview');
-            const downloadBtn = document.getElementById('downloadBtn');
-            const copyResultBtn = document.getElementById('copyResultBtn');
-            const resultTip = document.getElementById('resultTip');
-
-            let rawSequences = [];
-            let newFastaContent = '';
-            let isLocked = false;
-            let userEdited = false;
-
-            function showMsg(el, msg, type) {
-                const prefix = type === 'success' ? '✅ ' : (type === 'error' ? '❌ ' : '');
-                el.innerHTML = `<span class="${type}">${prefix}${msg}</span>`;
-                if (el === msgTip || el === applyTip || el === resultTip) {
-                    setTimeout(() => { if (el.innerHTML === `<span class="${type}">${prefix}${msg}</span>`) el.innerHTML = ''; }, 5000);
-                }
-            }
-
-            function toast(msg) {
-                if (window.showToast) window.showToast(msg);
-            }
-
-            function parseFasta(text) {
-                const lines = text.split(/\r?\n/);
-                const seqs = [];
-                let header = '', seq = '';
-                for (const line of lines) {
-                    const trimmed = line.trim();
-                    if (!trimmed) continue;
-                    if (trimmed.startsWith('>')) {
-                        if (header && seq) seqs.push({ id: header, seq: seq });
-                        header = trimmed.slice(1).trim();
-                        seq = '';
-                    } else {
-                        seq += trimmed;
-                    }
-                }
-                if (header && seq) seqs.push({ id: header, seq: seq });
-                return seqs;
-            }
-
-            function getDigits() {
-                const d = parseInt(digitsInput.value, 10);
-                return (isNaN(d) || d < 1) ? 1 : d;
-            }
-
-            function makeNewId(index) {
-                const prefix = prefixInput.value;
-                const d = getDigits();
-                return prefix + String(index + 1).padStart(d, '0');
-            }
-
-            function updateRuleHint() {
-                const d = getDigits();
-                const p = prefixInput.value;
-                const s1 = p + String(1).padStart(d, '0');
-                const s2 = p + String(2).padStart(d, '0');
-                ruleHint.textContent = 'Naming example: ' + s1 + ', ' + s2 + ', ...';
-            }
-
-            function buildMappingList() {
-                if (rawSequences.length === 0) return;
-                const lines = rawSequences.map((s, i) => s.id + '\t' + makeNewId(i));
-                idListText.value = lines.join('\n');
-                userEdited = false;
-                idCount.textContent = rawSequences.length + ' items';
-            }
-
-            function extractNewIdFromLine(line) {
-                const trimmed = line.trim();
-                if (!trimmed) return null;
-                const tabParts = trimmed.split('\t');
-                if (tabParts.length >= 2) {
-                    const v = tabParts.slice(1).join('\t').trim();
-                    return v || null;
-                }
-                const tokens = trimmed.split(/\s+/);
-                return tokens[tokens.length - 1];
-            }
-
-            function rebuildFasta(newIds) {
-                if (rawSequences.length === 0) return null;
-                if (newIds.length !== rawSequences.length) {
-                    showMsg(applyTip, 'Number of new IDs (' + newIds.length + ') does not match number of sequences (' + rawSequences.length + ').', 'error');
-                    return null;
-                }
-                const lines = [];
-                for (let i = 0; i < rawSequences.length; i++) {
-                    const seq = rawSequences[i];
-                    const newId = newIds[i] || seq.id;
-                    lines.push('>' + newId);
-                    lines.push(seq.seq);
-                }
-                return lines.join('\n');
-            }
-
-            function loadSequences(text) {
-                try {
-                    const seqs = parseFasta(text);
-                    if (seqs.length === 0) {
-                        showMsg(msgTip, 'No valid FASTA sequences parsed. Please check the format.', 'error');
-                        return false;
-                    }
-                    rawSequences = seqs;
-
-                    isLocked = false;
-                    userEdited = false;
-                    idListText.disabled = false;
-                    applyBtn.disabled = false;
-
-                    buildMappingList();
-
-                    resultArea.style.display = 'none';
-                    emptyResult.style.display = 'block';
-                    newFastaContent = '';
-                    applyTip.innerHTML = '';
-                    resultTip.innerHTML = '';
-
-                    showMsg(msgTip, 'Successfully loaded ' + seqs.length + ' sequences.', 'success');
-                    toast('Loaded ' + seqs.length + ' sequences.');
-                    return true;
-                } catch (e) {
-                    showMsg(msgTip, 'Parse failed: ' + e.message, 'error');
-                    return false;
-                }
-            }
-
-            function applyNewIds() {
-                if (isLocked) {
-                    showMsg(applyTip, 'Locked. Click "Clear All" and re-import to modify.', 'warn');
-                    return;
-                }
-                const text = idListText.value.trim();
-                if (!text) {
-                    showMsg(applyTip, 'Mapping table is empty. Import sequences first.', 'error');
-                    return;
-                }
-                const lines = text.split(/\r?\n/).filter(s => s.trim() !== '');
-                if (lines.length === 0) {
-                    showMsg(applyTip, 'No valid data detected.', 'error');
-                    return;
-                }
-
-                const newIds = lines.map(line => extractNewIdFromLine(line));
-                if (newIds.some(id => id === null)) {
-                    showMsg(applyTip, 'Some lines are invalid. Each line must contain at least one ID.', 'error');
-                    return;
-                }
-
-                const rebuilt = rebuildFasta(newIds);
-                if (rebuilt === null) return;
-                newFastaContent = rebuilt;
-
-                isLocked = true;
-                idListText.disabled = true;
-                applyBtn.disabled = true;
-                idCount.textContent = newIds.length + ' items';
-
-                resultArea.style.display = 'block';
-                emptyResult.style.display = 'none';
-                resultFastaPreview.value = newFastaContent;
-
-                showMsg(applyTip, 'Applied successfully! ' + rawSequences.length + ' sequences.', 'success');
-                toast('New IDs applied.');
-            }
-
-            function copyIds() {
-                const text = idListText.value;
-                if (!text) {
-                    showMsg(applyTip, 'Nothing to copy.', 'error');
-                    return;
-                }
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(text).then(() => {
-                        showMsg(applyTip, 'Mapping table copied.', 'success');
-                        toast('Copied');
-                    }).catch(() => fallbackCopy(text, applyTip));
-                } else {
-                    fallbackCopy(text, applyTip);
-                }
-            }
-
-            function fallbackCopy(text, tipEl) {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                try {
-                    document.execCommand('copy');
-                    showMsg(tipEl, 'Mapping table copied.', 'success');
-                    toast('Copied');
-                } catch (e) {
-                    showMsg(tipEl, 'Copy failed. Please copy manually.', 'error');
-                }
-                document.body.removeChild(ta);
-            }
-
-            function clearMapping() {
-                idListText.value = '';
-                idCount.textContent = (rawSequences.length ? rawSequences.length + ' items' : '0 items');
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                newFastaContent = '';
-                isLocked = false;
-                userEdited = false;
-                idListText.disabled = false;
-                applyBtn.disabled = false;
-                applyTip.innerHTML = '';
-                resultTip.innerHTML = '';
-                toast('Mapping cleared.');
-            }
-
-            function resetAll(silent = false) {
-                rawSequences = [];
-                newFastaContent = '';
-                fastaFile.value = '';
-                fastaText.value = '';
-                idListText.value = '';
-                idCount.textContent = '0 items';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                isLocked = false;
-                userEdited = false;
-                idListText.disabled = false;
-                applyBtn.disabled = true;
-                msgTip.innerHTML = '';
-                applyTip.innerHTML = '';
-                resultTip.innerHTML = '';
-                const radio = document.querySelector('input[name="inputMode"][value="file"]');
-                if (radio) radio.checked = true;
-                switchInputMode();
-                if (!silent) toast('All data cleared.');
-            }
-
-            function copyResultFasta() {
-                if (!newFastaContent) {
-                    showMsg(resultTip, 'Please apply changes first.', 'error');
-                    return;
-                }
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(newFastaContent).then(() => {
-                        showMsg(resultTip, 'FASTA content copied.', 'success');
-                        toast('Copied');
-                    }).catch(() => fallbackCopy(newFastaContent, resultTip));
-                } else {
-                    fallbackCopy(newFastaContent, resultTip);
-                }
-            }
-
-            function downloadFasta() {
-                if (!newFastaContent) {
-                    showMsg(resultTip, 'Please apply changes first.', 'error');
-                    return;
-                }
-                const blob = new Blob([newFastaContent], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'renamed_sequences.fasta';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showMsg(resultTip, 'Downloaded renamed_sequences.fasta', 'success');
-                toast('Downloaded');
-            }
-
-            window.switchInputMode = function() {
-                const mode = document.querySelector('input[name="inputMode"]:checked').value;
-                if (mode === 'file') {
-                    fastaFile.disabled = false;
-                    fastaText.disabled = true;
-                    fastaText.value = '';
-                } else {
-                    fastaFile.disabled = true;
-                    fastaFile.value = '';
-                    fastaText.disabled = false;
-                }
-            };
-
-            loadBtn.addEventListener('click', function() {
-                const mode = document.querySelector('input[name="inputMode"]:checked').value;
-                if (mode === 'file') {
-                    const file = fastaFile.files[0];
-                    if (!file) {
-                        showMsg(msgTip, 'Please select a file.', 'error');
-                        return;
-                    }
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        fastaText.value = e.target.result;
-                        loadSequences(e.target.result);
-                    };
-                    reader.readAsText(file);
-                } else {
-                    const text = fastaText.value.trim();
-                    if (!text) {
-                        showMsg(msgTip, 'Please paste FASTA content.', 'error');
-                        return;
-                    }
-                    loadSequences(text);
-                }
-            });
-
-            exampleBtn.addEventListener('click', function() {
-                const example = `>gene1_alpha  alpha subunit
-ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG
->gene2_beta  beta subunit
-ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG
->gene3_gamma  gamma subunit
-ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG
->gene4_delta  delta subunit
-ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG`;
-                const radio = document.querySelector('input[name="inputMode"][value="text"]');
-                if (radio) radio.checked = true;
-                switchInputMode();
-                fastaText.value = example;
-                loadSequences(example);
-            });
-
-            prefixInput.addEventListener('input', function() {
-                updateRuleHint();
-                if (rawSequences.length > 0 && !userEdited && !isLocked) {
-                    buildMappingList();
-                }
-            });
-
-            digitsInput.addEventListener('input', function() {
-                updateRuleHint();
-                if (rawSequences.length > 0 && !userEdited && !isLocked) {
-                    buildMappingList();
-                }
-            });
-
-            regenBtn.addEventListener('click', function() {
-                if (rawSequences.length === 0) {
-                    showMsg(applyTip, 'Please import sequences first.', 'error');
-                    return;
-                }
-                isLocked = false;
-                idListText.disabled = false;
-                applyBtn.disabled = false;
-                buildMappingList();
-                showMsg(applyTip, 'Mapping regenerated with current prefix and digit width.', 'success');
-            });
-
-            copyIdBtn.addEventListener('click', copyIds);
-            applyBtn.addEventListener('click', applyNewIds);
-            resetBtn.addEventListener('click', clearMapping);
-            downloadBtn.addEventListener('click', downloadFasta);
-            copyResultBtn.addEventListener('click', copyResultFasta);
-
-            idListText.addEventListener('input', function() {
-                userEdited = true;
-            });
-
-            idListText.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    if (!applyBtn.disabled) applyBtn.click();
-                }
-                if (e.key === 'C' && (e.ctrlKey || e.metaKey) && e.shiftKey) {
-                    e.preventDefault();
-                    copyIds();
-                }
-            });
-
-            updateRuleHint();
-            resetAll(true);
-            switchInputMode();
-        })();
-    </script>
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/014.js"></script>
 </body>
 </html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线RNAplot与美化工具 - BioDataTools</title>
+    <meta name="description" content="在线RNAplot与美化工具：用序列与结构表达式直接绘制tRNA二级结构图，布局算法按ViennaRNA RNAplot源码复现，可导出原始SVG，也可生成美化组图与反密码子标注。BioDataTools免费在线生物信息学工具，无需安装。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/057.RNAplot_trna_structure.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/057.RNAplot_trna_structure.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/057.RNAplot_trna_structure.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/057.RNAplot_trna_structure.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="在线RNAplot与美化工具 - BioDataTools">
+    <meta property="og:description" content="用序列与结构表达式直接绘制tRNA二级结构图，布局算法按ViennaRNA RNAplot源码复现，可导出原始SVG或美化组图。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/057.RNAplot_trna_structure.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .res-card-list { max-height: none; overflow: visible; }
+        .batch-scroll { max-height: 420px; overflow-y: auto; }
+        .batch-thumb { width: 64px; height: 64px; border: 1px solid #eef2f6; background: #fff; }
+        .comp-preview { display: block; max-width: 100%; max-height: 520px; border: 1px solid #eef2f6; background: #fff; margin-bottom: 10px; }
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>在线RNAplot与美化工具</h2>
+            <p>使用序列与结构表达式直接绘制tRNA二级结构图。布局算法按ViennaRNA RNAplot源码复现，既可导出与RNAplot一致的原始SVG，也能直接生成美化组图与反密码子标注。</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第一步：导入tRNA表格</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> 粘贴文本</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fileInput" accept=".txt,.csv,.tsv,.md">
+            </div>
+            <div class="text-input">
+                <textarea id="dataInput" rows="10" spellcheck="false" disabled
+                    placeholder="name&#9;sequence&#9;structure&#9;anticodon_start&#10;tRNA-V&#9;CAAGGCGUAGCUAUAAACCAAAGCACUCAGCUUACACCUGAAAGAUGCCUUCAAAGAUAAGGUCGCCUUGA&#9;(((((((..(((.........)))..((((.......)))).....((((.........))))))))))).&#9;33"></textarea>
+            </div>
+            <div class="info-box">
+                <strong>输入格式：</strong>表格，<strong>首行必须为表头</strong>，列之间用Tab或逗号分隔。<br>
+                <strong>必需三列：</strong>基因名、序列、二级结构（点括号）；<strong>可选第四列：</strong>反密码子起点（第一个碱基位置为1，用于反密码子的标注）。<br>
+                <strong>注意：</strong>本工具只面向tRNA；序列长度必须与结构串等长，结构串只允许<span class="mono-num">. ( ) [ ] { } &lt; &gt;</span>，尖括号两种方向都能自动识别。<br>
+                <strong>算法参考：</strong><a href="https://github.com/ViennaRNA/ViennaRNA" target="_blank">github.com/ViennaRNA/ViennaRNA</a>的<span class="mono-num">naview.c</span>、<span class="mono-num">layouts.c</span>、<span class="mono-num">svg.c</span>。
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" onclick="loadTable()">加载表格</button>
+                <button class="btn" onclick="loadSample()">加载示例</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+            <div id="previewWrap" style="display:none">
+                <p><strong>原始数据预览：</strong></p>
+                <div class="result-item table-compact">
+                    <div class="table-scroll">
+                        <table id="originTable"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：字段映射</div>
+            <div class="param-panel">
+                <div class="param-panel-title">列对应</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>基因名</label>
+                        <select id="selName"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>序列</label>
+                        <select id="selSeq"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>二级结构</label>
+                        <select id="selStruct"></select>
+                    </div>
+                    <div class="param-item">
+                        <label>反密码子起点（可选）</label>
+                        <select id="selAcStart"></select>
+                    </div>
+                </div>
+                <div class="param-item" style="margin-top:10px;">
+                    <label><input type="checkbox" id="chkSortName" checked> 按名称排序（A→Z）</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：绘图与美化参数</div>
+
+            <div class="config-group">
+                <div class="group-title">布局与显示</div>
+                <div class="param-wrap">
+                    <div class="param-item">
+                        <label>布局方式</label>
+                        <select id="layoutSelect">
+                            <option value="naview">naview（默认，-t 1）</option>
+                            <option value="simple">simple（-t 0）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="tAsU" checked> 序列中的T显示为U</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkAdj" checked> 显示相邻连线</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkPair" checked> 显示配对连线</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkCircle" checked> 显示碱基圆圈</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkLetter" checked> 显示碱基字母</label>
+                    </div>
+                    <div class="param-item">
+                        <label>碱基字母颜色</label>
+                        <input type="color" id="letterColor" value="#000000">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="autoFit" checked> 自动适配画布</label>
+                    </div>
+                    <div class="param-item">
+                        <label>左上角名称字号</label>
+                        <input type="number" id="nameSize" value="20" step="1" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="nameBold"> 名称加粗</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="nameItalic"> 名称斜体</label>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-bottom:0">
+                    <strong>两种画法二选一：</strong>naview是RNAplot的默认算法（<span class="mono-num">-t 1</span>），先定下最中间的环，再一圈一圈往外算半径和角度，画出来是舒展的三叶草，MITOS那批示例图就是它画的。<br>
+                    <strong>simple：</strong>对应<span class="mono-num">-t 0</span>，像沿着序列一步一步走，拐弯角度固定，速度快但形状偏紧凑。<br>
+                    <strong>准不准：</strong>两种画法都跟MITOS官方的22个tRNA样例逐个坐标核对过，与RNAplot导出的SVG最多差0.001 px，也就是原文件保留三位小数的那点误差。
+                </div>
+            </div>
+
+            <div class="config-group">
+                <div class="group-title">美化/组图参数</div>
+                <div class="param-wrap">
+                    <div class="param-item">
+                        <label>图形缩放比例</label>
+                        <input type="number" id="sizeWeight" value="1.4" step="0.1" min="0.1">
+                    </div>
+                    <div class="param-item">
+                        <label>每行图片数量</label>
+                        <input type="number" id="perRow" value="4" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label>水平间距(px)</label>
+                        <input type="number" id="horGap" value="8" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>垂直间距(px)</label>
+                        <input type="number" id="verGap" value="5" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>配对连线颜色</label>
+                        <input type="color" id="pairColor" value="#ff0000">
+                    </div>
+                    <div class="param-item">
+                        <label>相邻连线颜色</label>
+                        <input type="color" id="adjColor" value="#0000ff">
+                    </div>
+                    <div class="param-item">
+                        <label>碱基圆圈底色</label>
+                        <input type="color" id="baseFill" value="#ffffff">
+                    </div>
+                    <div class="param-item">
+                        <label>碱基圆圈边框</label>
+                        <input type="color" id="baseStroke" value="#000000">
+                    </div>
+                    <div class="param-item">
+                        <label>A碱基颜色</label>
+                        <input type="color" id="colorA" value="#ff0000">
+                    </div>
+                    <div class="param-item">
+                        <label>U/T碱基颜色</label>
+                        <input type="color" id="colorU" value="#0000ff">
+                    </div>
+                    <div class="param-item">
+                        <label>G碱基颜色</label>
+                        <input type="color" id="colorG" value="#008000">
+                    </div>
+                    <div class="param-item">
+                        <label>C碱基颜色</label>
+                        <input type="color" id="colorC" value="#ffff00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-group">
+                <div class="group-title">反密码子标注</div>
+                <div class="param-wrap">
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkAc"> 显示反密码子</label>
+                    </div>
+                    <div class="param-item">
+                        <label>轮廓色</label>
+                        <input type="color" id="acStroke" value="#00a0a0">
+                    </div>
+                    <div class="param-item">
+                        <label>填充色</label>
+                        <input type="color" id="acFill" value="#e6f7f7">
+                    </div>
+                    <div class="param-item">
+                        <label>轮廓粗细</label>
+                        <input type="number" id="acWidth" value="1.8" step="0.1" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>标注半径</label>
+                        <input type="number" id="acRadius" value="7.6" step="0.1" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>标签颜色</label>
+                        <input type="color" id="acText" value="#00a0a0">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="chkAcText" checked> 显示三字母标签</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" id="runBtn" onclick="runAll()">开始绘图</button>
+            <div id="runTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第四步：结果下载</div>
+            <div id="resTip" class="tip-text"></div>
+            <div id="resultContainer" class="res-card-list">
+                <p>绘图完成后，结果将展示在此处</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script type="text/plain" id="sampleData">name	sequence	structure	anticodon_start
+tRNA-V	CAAGGCGUAGCUAUAAACCAAAGCACUCAGCUUACACCUGAAAGAUGCCUUCAAAGAUAAGGUCGCCUUGA	(((((((..(((.........)))..((((.......)))).....((((.........))))))))))).	33
+tRNA-L	GCUAGCGUGGCAGAGCUCGGUAAAUGCAAAAGGCUUAAGCCCUUUCCCCAGAGGUUCAAAUCCUCUCCCUAGCU	(((((.(..(((............))).(((((.......)))))....(((((.......)))))).))))).	36
+tRNA-I	GGAAGCGUGCCUGAAUAAAAGGACCACUAUGAUAAAGUGGACAUAGAGGUAAAACAAUCCUCUCGCCUCCU	(((.(((..(((.......))).(((((.......)))))....(((((.........)))))))).))).	31
+tRNA-Q	UAGAAAAUAAUAUAGAGGGAGUAUGAAGAGUUUUGAUCUCUUUUGUGUAGGUUCGAUUCCUACUUUUCUAG	(((((((..((((.......)))).(((((.......)))))....(((((.......)))))))))))).	33
+tRNA-M	AGUAGGGUCAGCUAAUCAAGCUAUUGGGCCCAUACCCCGAAAAUGAUGGUUUAACCCCUUCCCCUACUA	(((((((..((((.....)))).(((((.......)))))....((.((.......)).))))))))).	31
+tRNA-W	AGAAACUUAGGAUUAACCGCCUCAAAACCAAAGGCCUUCAAAGCCUUAAAUAAGAGUUAAACUCUCUUAGUUUCUG	(((((((..((.(............).)).(((((.......)))))....(((((.......)))))))))))).	38
+tRNA-A	AAGGUUGUAGCUUAGUUAAAGCGUUUGGUUUGCACUCAGAAGAUACAGGGUAAUGUCCUGUCAGCCUUA	(((((((..((((.....)))).(((((.......)))))....(((((.......)))))))))))).	31
+tRNA-N	UAGGCAGGAGCUAAUAGGUGCUGGCGUCUAGCUGUUAACUAGAAUAAUGUGGGAUCGAAGCCCAUCUGCCUAG	(((((((..((((........)))).(((((.......))))).....(((((.......)))))))))))).	34
+tRNA-C	GACCCUGUAGUGAAGUUCAUGAUGAGUUGCAAGCUCAUUGAUGUACACUAAGGUGUGCCGGGGUCU	(((((((..((((...)))).(((((.......)))))....(((((......)))))))))))).	29
+tRNA-Y	GGUAAGAUGGCCGAGUGUAAAGGCGUUAGGCUGUAGUCCUUUUUACAGGGGUUAAAUUCCUCUUCUUAUC	(((((((..(((.........)))...(((.......)))......(((((.......))))))))))))	33
+tRNA-S	AAGAAAGAAGCAUUAAGUGGUUUGAUGCGGUUGGCUUGAAACCAGCAUGUGAGGGUUCGAUUCCUUCCUUUCUUG	(((((((..((((...........)))).(((((.......)))))....(((((.......)))))))))))).	37
+tRNA-D	GAGACGUUAGUAAACCAAUUACAUAGACUUGUCAAGACUAAAUCACAGGUGCAAACCCUGUACAUCUCA	((((.((..((((.....)))).(((.(.......).)))....(((((.......))))))).)))).	31
+tRNA-K	CAUUAAGAAGCUAUGAACCAGCACUAGCCUUUUAAGCUAGAGAAAGGGGAUAUUUCCCCCUUAAUGA	(((((((..(((.......))).(((((.......))))).....(((((....)))))))))))).	31
+tRNA-G	GCUCUUCUAGUAUACUAAUUACGACUGACUUCCAAUCUUUAGAAUCUGGUACUAACCCAGAGAAGAGCA	(((((((..(((.......))).(..((.......))..)....(((((.......)))))))))))).	31
+tRNA-R	AGAAAGUUAGUCUAACCAAGACAGCUGGUUUCGGCCCAGCAGAUUAUAGUCAACCCCUAUAACUUUCUC	(((((((..((((.....)))).(((((.......)))))....(((((.......)))))))))))).	31
+tRNA-H	GCUAGUAUAGUUUAACCCAAACAUUAGAUUGUGAUUCUAAAAAUAGGAGUUCAAAUCUCCUUACUCGCC	((.((((..((((.....)))).(((((.......)))))....(((((.......))))))))).)).	31
+tRNA-S2	GAGGGGGGUAGCCCAAAUCAGCAAGAACUGCUAAUUCCUGCAUCCGAGCUUUAAACCUCGGCCCCCUCA	(((((((...............(.(((.......))).)....(((((........)))))))))))).	30
+tRNA-L2	ACUUUUAAAGGAUAAAAGCAAUCCACUGGUCUUAGGAGCCAUUCAUCUUGGUGCAACUCCAAGUAAAAGUA	(((((((..((((.......))))..((((.......)))).....(((((.......)))))))))))).	33
+tRNA-T	ACUCUAAUAGUUUAAUAAAAAACAUUGGUCUUGUAAACCAAAAACUGAAGACUCCACCCUUCUUAGAGUA	(((((((..((((......)))).(((((.......))))).....((((........))))))))))).	32
+tRNA-P	CAGAAAGUAGUUUAUUUUAAAACACCAGCUUUGGGAGCUGGAGAGGGGGGUUAAAGACCUCUUUUUCUGA	(((((((..((((......)))).(((((.......)))))....(((((.......)))))))))))).	32
+tRNA-E	GUUCCCGUAGUUGAGAACAACGAUGGCUUUUCAAGCCGUAGUCCUUGGAGUUUAGGCCAAGCGGGAAUA	(((((((..((((....)))).(((((.......)))))....(((((........)))))))))))).	30
+tRNA-F	GCCCACAUAGCUUAACCCAAAGCAUGACACUGAAGAUGUUAAGAUGGUACCCAUACUACCUGUGGACA	(.(((((..((((......)))).(((((.......)))))....((((.......))))))))).).	32</script>
+
+    
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            returnHomeUrl: '../index-ch.html',
+            author: '原作者：D.H. Mathews et al（ViennaRNA Package）（修改：地上飞猪）'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/057.js"></script>
+</body>
+</html>
+

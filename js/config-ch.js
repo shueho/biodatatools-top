@@ -359,6 +359,16 @@ const toolConfig = [
     toolIcon: "images/004.png",
     link: "ch/004.Trna_structure_beautifier.html"
 },
+{
+    toolName: "在线RNAplot与美化工具",
+    toolDesc: "用序列与结构表达式直接绘制tRNA二级结构图，可导出原始SVG，也可生成美化组图与反密码子标注。",
+    link: "ch/057.RNAplot_trna_structure.html"
+},
+{
+    toolName: "tRNAScan-SE结构文件解析",
+    toolDesc: "解析tRNAscan-SE输出的.ss文件，直接生成name、sequence、structure、anticodon_start四列表格，可粘贴到RNAplot绘图工具。",
+    link: "ch/058.tRNAscan_ss_parser.html"
+},
         ]
     },
     {

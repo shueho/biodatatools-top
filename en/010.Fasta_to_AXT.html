@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+
 </head>
 <body>
 
@@ -34,31 +35,28 @@
             <div class="mode-tabs">
                 <label>
                     <input type="radio" name="importMode" value="files" checked onchange="switchMode()">
-                    <span>Select Files<span class="hint">(multiple select)</span></span>
+                    <span>Select Files</span>
                 </label>
                 <label>
                     <input type="radio" name="importMode" value="folder" onchange="switchMode()">
-                    <span>Select Folder<span class="hint">(read all FASTA)</span></span>
+                    <span>Select Folder</span>
                 </label>
                 <label>
                     <input type="radio" name="importMode" value="text" onchange="switchMode()">
-                    <span>Paste Text<span class="hint">(standard FASTA format)</span></span>
+                    <span>Paste Text</span>
                 </label>
             </div>
 
-            <div class="file-input" id="fileInputWrap">
+            <div class="file-input" id="filePickWrap">
                 <input type="file" id="fileInput" multiple accept=".fasta,.fa,.fna,.ffn,.faa,.frn,.mpfa,.txt,.fas">
-                <div class="input-hint">Click to select files (hold Ctrl for multiple)</div>
             </div>
 
-            <div class="file-input" id="folderInputWrap" style="display:none;">
-                <input type="file" id="folderInput" webkitdirectory multiple accept=".fasta,.fa,.fna,.ffn,.faa,.frn,.mpfa,.txt,.fas">
-                <div class="input-hint">Click to select a folder, automatically read all FASTA files within</div>
+            <div class="text-input">
+                <textarea id="textInput" placeholder="Or paste standard FASTA content here (multiple sequences supported)" disabled></textarea>
             </div>
 
-            <div class="text-input" id="textInputWrap" style="display:none;">
-                <textarea id="textInput" placeholder="Paste standard FASTA content (multiple sequences supported)"></textarea>
-                <div class="input-hint">Each sequence starts with >, sequence content can span multiple lines</div>
+            <div class="info-box" style="margin-top:12px;">
+                Instructions: plain-text files such as .fasta, .fa, .fna, .ffn, .faa and .txt are supported; select multiple files or a whole folder at once. In text mode each sequence starts with > and may span multiple lines, and multiple sequences can be pasted.
             </div>
 
             <div style="margin-top:12px; display:flex; gap:10px;">
@@ -80,13 +78,13 @@
         <div class="step-card">
             <div class="step-title">Step 2: Conversion Parameters & Results</div>
 
+            <div class="info-box">
+                Record header: when checked, |filename is appended to each record name (seq1&seq2|filename); when unchecked, only the record name is kept (seq1&seq2).
+            </div>
             <div class="filter-box">
                 <label>
                     <input type="checkbox" id="includeName" checked>
                     Include filename in header
-                    <span style="font-weight:400;color:#888;font-size:0.85rem;margin-left:4px;">
-                        (include: seq1&seq2|filename; exclude: seq1&seq2)
-                    </span>
                 </label>
                 <button class="btn" id="convertBtn" disabled>Start Conversion</button>
             </div>
@@ -122,454 +120,7 @@
 <script src="../COMMON/donate-widget.js"></script> 
 
 
-    <script>
-        (function() {
-            'use strict';
-
-            const fileInput = document.getElementById('fileInput');
-            const folderInput = document.getElementById('folderInput');
-            const textInput = document.getElementById('textInput');
-            const msgTip = document.getElementById('msgTip');
-            const paramTip = document.getElementById('paramTip');
-            const toolbarTip = document.getElementById('toolbarTip');
-            const fileListWrap = document.getElementById('fileListWrap');
-            const fileList = document.getElementById('fileList');
-            const fileCount = document.getElementById('fileCount');
-            const clearFilesBtn = document.getElementById('clearFilesBtn');
-            const convertBtn = document.getElementById('convertBtn');
-            const includeName = document.getElementById('includeName');
-            const resultArea = document.getElementById('resultArea');
-            const emptyResult = document.getElementById('emptyResult');
-            const totalRecords = document.getElementById('totalRecords');
-            const downloadMergeBtn = document.getElementById('downloadMergeBtn');
-            const singleDownloadList = document.getElementById('singleDownloadList');
-
-            let fastaFiles = [];
-            let parsedData = [];
-            let mergeContent = '';
-            let textModeContent = '';
-
-            var VALID_EXTS = ['.fasta', '.fa', '.fna', '.ffn', '.faa', '.frn', '.mpfa', '.txt', '.fas'];
-
-            window.switchMode = function() {
-                var mode = document.querySelector('input[name="importMode"]:checked').value;
-                var fileWrap = document.getElementById('fileInputWrap');
-                var folderWrap = document.getElementById('folderInputWrap');
-                var textWrap = document.getElementById('textInputWrap');
-
-                fileWrap.style.display = 'none';
-                folderWrap.style.display = 'none';
-                textWrap.style.display = 'none';
-
-                if (mode === 'files') {
-                    fileWrap.style.display = 'block';
-                    setTimeout(function() { fileInput.click(); }, 100);
-                } else if (mode === 'folder') {
-                    folderWrap.style.display = 'block';
-                    setTimeout(function() { folderInput.click(); }, 100);
-                } else {
-                    textWrap.style.display = 'block';
-                }
-
-                fastaFiles = [];
-                parsedData = [];
-                mergeContent = '';
-                textModeContent = '';
-                fileListWrap.style.display = 'none';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                convertBtn.disabled = true;
-                msgTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                toolbarTip.innerHTML = '';
-                fileInput.value = '';
-                folderInput.value = '';
-            };
-
-            function isFastaFile(filename) {
-                var lower = filename.toLowerCase();
-                for (var i = 0; i < VALID_EXTS.length; i++) {
-                    if (lower.endsWith(VALID_EXTS[i])) return true;
-                }
-                return false;
-            }
-
-            function processFiles(files) {
-                var list = [];
-                for (var i = 0; i < files.length; i++) {
-                    if (isFastaFile(files[i].name)) {
-                        list.push(files[i]);
-                    }
-                }
-                return list;
-            }
-
-            function updateFileList() {
-                if (fastaFiles.length === 0) {
-                    fileListWrap.style.display = 'none';
-                    convertBtn.disabled = true;
-                    return;
-                }
-                fileListWrap.style.display = 'block';
-                var html = '';
-                fastaFiles.forEach(function(file) {
-                    var size = (file.size / 1024).toFixed(1);
-                    html += `
-                        <div class="file-item">
-                            <span class="name">${escapeHtml(file.name)}</span>
-                            <span class="size">${size} KB</span>
-                        </div>
-                    `;
-                });
-                fileList.innerHTML = html;
-                fileCount.textContent = 'Total ' + fastaFiles.length + ' FASTA files';
-                convertBtn.disabled = false;
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                parsedData = [];
-                mergeContent = '';
-                toolbarTip.innerHTML = '';
-                paramTip.innerHTML = '';
-            }
-
-            function checkTextInput() {
-                var mode = document.querySelector('input[name="importMode"]:checked').value;
-                if (mode !== 'text') return;
-
-                var text = textInput.value.trim();
-                if (!text) {
-                    convertBtn.disabled = true;
-                    return;
-                }
-                if (!text.includes('>')) {
-                    showMsg(msgTip, '⚠️ No FASTA format detected (missing lines starting with >)', 'warn');
-                    convertBtn.disabled = true;
-                    return;
-                }
-                convertBtn.disabled = false;
-                msgTip.innerHTML = '';
-            }
-
-            const EXAMPLE_FASTA = `>gene1 COX1
-ATGGCGTGTCCAACAGAATGCACTGTGGTTCGTCAATCAGGGGGCTATGCCATGAACGCGTTTTAT
-AAGTTCCTTCAACCCACGAATCTATTCCTTCTGCGCCGCAGAAAAACGCCGCACGGTCCGCAGGAA
-TGTATTTCGCGAGTCGGTTTGGTAATCACCATTTCCGACTCTAGGTGGATGGACAGCCGGAAGTAA
->gene2 COX2
-ATGTGTATAAATACATGGGGTACTTGCACGAGGTTCCTTTTGGCCGGCCAAATAAGCGTA
-CTCGAAGCGTATCCGCGTATTGTGCAATCAAAGATGGACCTGCCACTAGGAAACTGTTAA
->gene3 COX3
-ATGCCGTACTTCGCAGACATGGTAGCGCTTAATACGCGAGAACTTTTCCAGAAAGTTCAC
-TTATTTAGCTATATTGGGGCGCCGGGCCACTATATGCGCACTCAACTTAAGCTCACATAA`;
-
-            document.getElementById('importBtn').addEventListener('click', function(){
-                const mode = (document.querySelector('input[name="importMode"]:checked') || {}).value;
-                if (mode === 'text') {
-                    const seqs = parseFasta(textInput.value);
-                    msgTip.innerHTML = seqs.length
-                        ? `<span class="success">✅ ${seqs.length} sequence(s) imported. Start conversion in Step 2</span>`
-                        : '<span class="error">❌ No valid FASTA sequences parsed</span>';
-                } else {
-                    const n = ((mode === 'folder' ? folderInput.files : fileInput.files) || []).length;
-                    msgTip.innerHTML = n
-                        ? `<span class="success">✅ ${n} file(s) selected. Start conversion in Step 2</span>`
-                        : '<span class="error">❌ Please select the file(s) to convert first</span>';
-                }
-            });
-
-            document.getElementById('exampleBtn').addEventListener('click', function(){
-                document.querySelector('input[name="importMode"][value="text"]').checked = true;
-                switchMode();
-                textInput.value = EXAMPLE_FASTA;
-                textInput.dispatchEvent(new Event('input'));
-                msgTip.innerHTML = '<span class="success">✅ Example loaded (3 sequences). Start conversion in Step 2</span>';
-            });
-
-            textInput.addEventListener('input', function() {
-                checkTextInput();
-                parsedData = [];
-                mergeContent = '';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                toolbarTip.innerHTML = '';
-                paramTip.innerHTML = '';
-            });
-
-            function escapeHtml(s) {
-                if (!s) return '';
-                return s.replace(/[&<>"]/g, function(m) {
-                    if (m === '&') return '&amp;';
-                    if (m === '<') return '&lt;';
-                    if (m === '>') return '&gt;';
-                    if (m === '"') return '&quot;';
-                    return m;
-                });
-            }
-
-            function showMsg(el, msg, type) {
-                el.innerHTML = `<span class="${type}">${msg}</span>`;
-                if (el === msgTip || el === paramTip) setTimeout(() => el.innerHTML = '', 5000);
-            }
-
-            function toast(msg) {
-                if (window.showToast) window.showToast(msg);
-            }
-
-            fileInput.addEventListener('change', function(e) {
-                var files = e.target.files;
-                if (files.length === 0) return;
-                var valid = processFiles(files);
-                if (valid.length === 0) {
-                    showMsg(msgTip, '❌ No valid FASTA files found (supported: ' + VALID_EXTS.join(', ') + ')', 'error');
-                    return;
-                }
-                fastaFiles = valid;
-                showMsg(msgTip, '✅ Added ' + valid.length + ' file(s)', 'success');
-                toast('✅ Added ' + valid.length + ' file(s)');
-                updateFileList();
-                fileInput.value = '';
-            });
-
-            folderInput.addEventListener('change', function(e) {
-                var files = e.target.files;
-                if (files.length === 0) return;
-                var valid = processFiles(files);
-                if (valid.length === 0) {
-                    showMsg(msgTip, '❌ No valid FASTA files found in folder (supported: ' + VALID_EXTS.join(', ') + ')', 'error');
-                    return;
-                }
-                fastaFiles = valid;
-                showMsg(msgTip, '✅ Loaded ' + valid.length + ' FASTA files from folder', 'success');
-                toast('✅ Loaded ' + valid.length + ' FASTA files from folder');
-                updateFileList();
-                folderInput.value = '';
-            });
-
-            clearFilesBtn.addEventListener('click', function() {
-                fastaFiles = [];
-                parsedData = [];
-                mergeContent = '';
-                fileListWrap.style.display = 'none';
-                resultArea.style.display = 'none';
-                emptyResult.style.display = 'block';
-                convertBtn.disabled = true;
-                msgTip.innerHTML = '';
-                paramTip.innerHTML = '';
-                toolbarTip.innerHTML = '';
-                fileInput.value = '';
-                folderInput.value = '';
-            });
-
-            function parseFasta(text) {
-                var lines = text.split(/\r?\n/);
-                var seqs = [];
-                var name = '';
-                var seq = '';
-                for (var i = 0; i < lines.length; i++) {
-                    var trimmed = lines[i].trim();
-                    if (!trimmed) continue;
-                    if (trimmed.startsWith('>')) {
-                        if (name && seq) { seqs.push({ id: name, seq: seq }); }
-                        name = trimmed.slice(1).trim();
-                        seq = '';
-                    } else {
-                        seq += trimmed;
-                    }
-                }
-                if (name && seq) { seqs.push({ id: name, seq: seq }); }
-                return seqs;
-            }
-
-            function convertToAxt(sequences, baseName, includeNameFlag) {
-                var content = '';
-                var recordCount = 0;
-                for (var i = 0; i < sequences.length; i++) {
-                    for (var j = i + 1; j < sequences.length; j++) {
-                        var header = sequences[i].id + '&' + sequences[j].id;
-                        if (includeNameFlag) {
-                            header += '|' + baseName;
-                        }
-                        content += header + '\n';
-                        content += sequences[i].seq + '\n';
-                        content += sequences[j].seq + '\n';
-                        content += '\n';
-                        recordCount++;
-                    }
-                }
-                return { content: content, recordCount: recordCount };
-            }
-
-            function readFileAsync(file) {
-                return new Promise(function(resolve, reject) {
-                    var reader = new FileReader();
-                    reader.onload = function(e) { resolve(e.target.result); };
-                    reader.onerror = function() { reject(new Error('Failed to read: ' + file.name)); };
-                    reader.readAsText(file);
-                });
-            }
-
-            function getTextModeData() {
-                var text = textInput.value.trim();
-                if (!text) return null;
-                var seqs = parseFasta(text);
-                if (seqs.length < 2) return null;
-                return seqs;
-            }
-
-            async function doConvert() {
-                var mode = document.querySelector('input[name="importMode"]:checked').value;
-                var sourceFiles = [];
-                var isTextMode = (mode === 'text');
-
-                if (isTextMode) {
-                    var seqs = getTextModeData();
-                    if (!seqs) {
-                        showMsg(paramTip, '❌ Please paste FASTA content containing at least 2 sequences', 'error');
-                        return;
-                    }
-                    sourceFiles = [{
-                        name: 'paste_input.fasta',
-                        seqs: seqs,
-                        isText: true
-                    }];
-                } else {
-                    if (fastaFiles.length === 0) {
-                        showMsg(paramTip, '❌ Please import FASTA files first', 'error');
-                        return;
-                    }
-                    sourceFiles = fastaFiles.map(function(f) {
-                        return { file: f, isText: false };
-                    });
-                }
-
-                convertBtn.disabled = true;
-                convertBtn.textContent = 'Converting…';
-                showMsg(paramTip, '⏳ Processing, please wait…', 'warn');
-
-                parsedData = [];
-                var totalRecordsCount = 0;
-                var includeNameFlag = includeName.checked;
-
-                try {
-                    for (var idx = 0; idx < sourceFiles.length; idx++) {
-                        var item = sourceFiles[idx];
-                        var seqs;
-                        var baseName;
-
-                        if (item.isText) {
-                            seqs = item.seqs;
-                            baseName = 'paste_input';
-                        } else {
-                            var text = await readFileAsync(item.file);
-                            seqs = parseFasta(text);
-                            if (seqs.length < 2) continue;
-                            baseName = item.file.name.replace(/\.[^.]+$/, '');
-                        }
-
-                        var result = convertToAxt(seqs, baseName, includeNameFlag);
-                        parsedData.push({
-                            baseName: baseName,
-                            axtContent: result.content,
-                            recordCount: result.recordCount
-                        });
-                        totalRecordsCount += result.recordCount;
-                    }
-
-                    if (parsedData.length === 0) {
-                        showMsg(paramTip, '❌ All files/content have fewer than 2 sequences, cannot generate AXT', 'error');
-                        convertBtn.disabled = false;
-                        convertBtn.textContent = 'Start Conversion';
-                        return;
-                    }
-
-                    mergeContent = '';
-                    parsedData.forEach(function(item) {
-                        mergeContent += item.axtContent;
-                    });
-
-                    renderResults(totalRecordsCount);
-                    var sourceCount = sourceFiles.length;
-                    showMsg(paramTip, '✅ Conversion complete: ' + parsedData.length + ' file(s)/content processed, ' + totalRecordsCount + ' records', 'success');
-                    toast('✅ Conversion complete');
-
-                } catch (err) {
-                    showMsg(paramTip, '❌ Conversion error: ' + err.message, 'error');
-                    console.error(err);
-                }
-
-                convertBtn.disabled = false;
-                convertBtn.textContent = 'Start Conversion';
-            }
-
-            function renderResults(totalRecordsCount) {
-                resultArea.style.display = 'block';
-                emptyResult.style.display = 'none';
-                totalRecords.textContent = totalRecordsCount;
-
-                var html = '';
-                parsedData.forEach(function(item, idx) {
-                    var filename = item.baseName + '.axt';
-                    html += `
-                        <div class="download-item">
-                            <span>${escapeHtml(filename)} (${item.recordCount} records)</span>
-                            <button class="btn btn-sm" data-index="${idx}">Download</button>
-                        </div>
-                    `;
-                });
-                singleDownloadList.innerHTML = html;
-
-                document.querySelectorAll('#singleDownloadList .btn-sm').forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        var idx = parseInt(this.dataset.index);
-                        var item = parsedData[idx];
-                        downloadFile(item.axtContent, item.baseName + '.axt');
-                        showMsg(toolbarTip, '✅ Downloaded ' + item.baseName + '.axt', 'success');
-                    });
-                });
-            }
-
-            function downloadFile(content, filename) {
-                var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }
-
-            downloadMergeBtn.addEventListener('click', function() {
-                if (!mergeContent) return;
-                downloadFile(mergeContent, 'merge.axt');
-                showMsg(toolbarTip, '✅ Downloaded merge.axt', 'success');
-                toast('✅ Downloaded merge.axt');
-            });
-
-            includeName.addEventListener('change', function() {
-                if (parsedData.length > 0) {
-                    doConvert();
-                }
-            });
-
-            convertBtn.addEventListener('click', doConvert);
-
-            textInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    if (!convertBtn.disabled) {
-                        doConvert();
-                    }
-                }
-            });
-
-            document.getElementById('fileInputWrap').style.display = 'block';
-            document.getElementById('folderInputWrap').style.display = 'none';
-            document.getElementById('textInputWrap').style.display = 'none';
-            resultArea.style.display = 'none';
-            emptyResult.style.display = 'block';
-            convertBtn.disabled = true;
-        })();
-    </script>
+        <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/010.js"></script>
 </body>
 </html>

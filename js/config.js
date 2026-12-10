@@ -356,6 +356,16 @@ const toolConfig = [
     toolIcon: "images/004.png",
     link: "en/004.Trna_structure_beautifier.html"
 },
+{
+    toolName: "Online RNAplot and Beautifier",
+    toolDesc: "Draw tRNA secondary structure diagrams directly from a sequence and its structure string, then export the original SVG or a beautified mosaic with anticodon labels.",
+    link: "en/057.RNAplot_trna_structure.html"
+},
+{
+    toolName: "tRNAscan-SE SS Parser",
+    toolDesc: "Parse a tRNAscan-SE .ss file into a four-column table (name, sequence, structure, anticodon_start) ready for the RNAplot drawing tool.",
+    link: "en/058.tRNAscan_ss_parser.html"
+},
         ]
     },
     {
