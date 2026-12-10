@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tRNAScan-SE结构图提取与组图 - BioDataTools</title>
+    <meta name="description" content="tRNAScan-SE结构图提取与组图：从tRNAscan-SE结果页（保存的.html）中提取每条tRNA的二级结构图SVG、类型与反密码子，自动标注基因名并按行列拼成组合图，可单独下载单图或整张组合图。BioDataTools免费在线生物信息学工具，无需安装。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/059.tRNAscan_svg_extractor.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/059.tRNAscan_svg_extractor.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="tRNAScan-SE结构图提取与组图 - BioDataTools">
+    <meta property="og:description" content="提取tRNAscan-SE结果页里的结构图SVG并自动标注基因名拼成组合图。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/059.tRNAscan_svg_extractor.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .comp-preview { display: block; max-width: 100%; max-height: 620px; border: 1px solid #eef2f6; background: #fff; margin-bottom: 10px; }
+        .svg-meta { font-size: 13px; color: #6c757d; margin-bottom: 8px; }
+        .preview-wrap { text-align: center; }
+        .single-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+        .single-item { border: 1px solid #eef2f6; border-radius: 4px; padding: 8px; background: #fff; }
+        .single-item img { display: block; width: 100%; height: auto; }
+        .single-name { font-size: 13px; font-weight: 600; color: #1f4068; margin-bottom: 6px; word-break: break-all; }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>tRNAScan-SE结构图提取与组图</h2>
+            <p>从tRNAscan-SE结果页（网页另存为.html）里提取每条tRNA的结构图SVG与类型、反密码子，自动标注基因名后拼成组合图。</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第一步：导入tRNAscan-SE结果页</div>
+            <div class="mode-tabs">
+                <label>
+                    <input type="radio" name="inputMode" value="folder" checked onchange="switchInputMode()">
+                    <span>选择文件夹</span>
+                </label>
+                <label>
+                    <input type="radio" name="inputMode" value="file" onchange="switchInputMode()">
+                    <span>选择文件</span>
+                </label>
+            </div>
+            <div class="info-box">
+                <strong>使用说明：</strong> 把tRNAscan-SE的结果页逐个另存为.html，可以一次选整个文件夹，也可以直接多选文件；一个页面一般对应一条tRNA。<br>
+                <strong>自动识别：</strong> 在页面里挑出面积最大的结构图<span class="mono-num">svg</span>（跳过图标等小SVG），同时读取该页的<span class="mono-num">tRNA Type</span>与<span class="mono-num">Anticodon</span>。<br>
+                <strong>示例数据：</strong> 手边没有结果页的话，可以下载<a href="https://github.com/shueho/BioDataTools/blob/master/Toy/trnascanse.zip" target="_blank" rel="noopener">trnascanse.zip</a>（GitHub，约0.8 MB），解压得到<span class="mono-num">trnascanse</span>文件夹，里面每条tRNA一个.html，直接“选择文件夹”导入就能试。
+            </div>
+            <div class="file-input">
+                <input type="file" id="htmlInput" webkitdirectory multiple accept=".html,.htm,.xhtml">
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+            <div id="fileListBox" class="result-item">
+                <p>选择文件夹或文件后，文件列表将展示在此处</p>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：标注与组图参数</div>
+            <div class="param-panel">
+                <div class="param-panel-title">图形与布局</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>图形缩放比例</label>
+                        <input type="number" id="sizeWeight" value="1" step="0.1" min="0.1">
+                    </div>
+                    <div class="param-item">
+                        <label>左上角标签字号</label>
+                        <input type="number" id="nameSize" value="24" step="1" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="nameBold">标签加粗</label>
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="nameItalic">标签斜体</label>
+                    </div>
+                    <div class="param-item">
+                        <label>每行图片数量</label>
+                        <input type="number" id="perRow" value="4" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label>水平间距(px)</label>
+                        <input type="number" id="horGap" value="8" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>垂直间距(px)</label>
+                        <input type="number" id="verGap" value="5" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="param-panel">
+                <div class="param-panel-title">名称与排序</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>名称格式</label>
+                        <select id="nameFmt">
+                            <option value="aa3">三字母（tRNA-Val）</option>
+                            <option value="aa1">单字母（tRNA-V）</option>
+                            <option value="id">文件ID（trnV）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="showAc">显示反密码子</label>
+                    </div>
+                    <div class="param-item">
+                        <label>排序方式</label>
+                        <select id="sortMode">
+                            <option value="alpha">按名称字母</option>
+                            <option value="file">按导入顺序</option>
+                            <option value="id">按tRNA编号</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="param-panel">
+                <div class="param-panel-title">图例</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="showLegend" checked>显示图例（仅一份）</label>
+                    </div>
+                    <div class="param-item">
+                        <label>图例放大倍数</label>
+                        <input type="number" id="legendScale" value="1.5" step="0.1" min="0.5" max="4">
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>名称：</strong>标注在每个图的左上角；勾选“显示反密码子”后写成<span class="mono-num">tRNA-Val(TAC)</span>的形式。<br>
+                <strong>同名编号：</strong>同一个基因名出现多条时自动加序号，如<span class="mono-num">tRNA-S1、tRNA-S2</span>。<br>
+                <strong>图例：</strong>直接从结果页原文提取（与网页上看到的一致），按倍数整体放大，组合图末尾只放一份。
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn" onclick="runAll()">提取并组图</button>
+            </div>
+            <div id="parseTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：结果下载</div>
+            <div class="result-toolbar">
+                <button class="btn" id="compBtn" onclick="downloadComposite()" disabled>下载组合图</button>
+                <button class="btn" id="singleAllBtn" onclick="downloadAllSingle()" disabled>下载全部单图</button>
+                <span id="outTip" class="tip-text" style="margin:0;"></span>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong>组合图与单图都是SVG，可直接放进Illustrator/Inkscape继续排版；单图是原结果页的结构图加一条黑色标签。<br>
+                <strong>改配色：</strong>把导出的SVG投进<a href="047.SVG_recolor.html" target="_blank" rel="noopener">“SVG批量改色工具”</a>，它会列出图里所有颜色，改一个色就把全图对应的地方一起替换，可实时预览再导出。
+            </div>
+            <div id="emptyTip" class="empty-tip">尚未提取，请先在第一步导入结果页，再在第二步点击“提取并组图”。</div>
+            <div id="resWrap" style="display:none">
+                <div class="result-item">
+                    <div class="res-title">一、组合图（全部tRNA）</div>
+                    <div class="preview-wrap"><img id="compImg" class="comp-preview" alt=""></div>
+                    <p id="compSummary" class="svg-meta"></p>
+                </div>
+                <div class="result-item">
+                    <div class="res-title">二、单条tRNA结构图</div>
+                    <div id="singleWrap" class="single-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            returnHomeUrl: '../index-ch.html',
+            author: '原作者：Todd M. Lowe et al（tRNAscan-SE）（修改：地上飞猪）'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/059.js"></script>
+</body>
+</html>

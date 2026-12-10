@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ridgeline Plot - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>Ridgeline Plot</h2>
+            <p>Draw overlapping density ridges from wide-format data to compare distributions across multiple series, with optional median lines, fills, strokes and distribution points.</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Select Series and Set Order</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Series columns (one ridge per numeric column)</div>
+                <div id="seriesColsBox" class="param-inline" style="gap:10px 24px;"></div>
+                <div class="info-box">Use wide format: the first column can be a label; each checked numeric column is drawn as one ridge. All numeric columns except the first are checked by default. Example data can be loaded directly.</div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Order</div>
+                <div class="param-inline">
+                    <label>Ridge order (comma separated)
+                        <input type="text" id="ridgeOrder" value="" placeholder="e.g. Group A,Group B,Group C" style="width:360px;">
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: Palette and Colors</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Series palette</div>
+                <div id="paletteDropdownContainer"></div>
+                <div class="param-inline" style="margin-top:8px;">
+                    <label><input type="checkbox" id="reversePalette">Reverse palette order</label>
+                    <label><input type="checkbox" id="cycleColors">Cycle palette colors</label>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Series colors</div>
+                <div id="colorAssignContainer"></div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 4: Set Plot Parameters</div>
+
+            <div id="globalSettingsPanel"></div>
+            <div id="legendSettingsPanel"></div>
+            <div id="axisPanelContainer"></div>
+
+            <div id="ridgePanelContainer"></div>
+
+            <div class="btn-group">
+                <button class="btn" id="drawBtn">Draw Chart</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 5: Preview and Export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportSvgBtn" disabled>Export SVG</button>
+                <button class="btn" id="exportPngBtn" disabled>Export PNG</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="chart-preview" id="chartPreview">
+                <div class="placeholder">Import data and finish settings, then click "Draw Chart" to preview</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-page.js" data-page="036"></script>
+</body>
+</html>

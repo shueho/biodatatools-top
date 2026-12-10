@@ -69,6 +69,7 @@
                     { id: '014', zh: '分裂小提琴图', en: 'Split Violin Plot' },
                     { id: '015', zh: '分面箱线图/小提琴图', en: 'Faceted Box / Violin Plot' },
                     { id: '035', zh: '云雨图', en: 'Raincloud Plot' },
+                    { id: '036', zh: '峰峦图', en: 'Ridgeline Plot' },
 
                 ]
             },

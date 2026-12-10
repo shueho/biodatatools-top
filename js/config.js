@@ -366,6 +366,11 @@ const toolConfig = [
     toolDesc: "Parse a tRNAscan-SE .ss file into a four-column table (name, sequence, structure, anticodon_start) ready for the RNAplot drawing tool.",
     link: "en/058.tRNAscan_ss_parser.html"
 },
+{
+    toolName: "tRNAscan-SE Figure Extractor and Mosaic",
+    toolDesc: "Pull the tRNA structure SVG, type and anticodon out of saved tRNAscan-SE result pages, label every figure with its gene name and assemble a mosaic; download single figures or the whole mosaic.",
+    link: "en/059.tRNAscan_svg_extractor.html"
+},
         ]
     },
     {

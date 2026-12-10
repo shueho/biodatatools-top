@@ -369,6 +369,11 @@ const toolConfig = [
     toolDesc: "解析tRNAscan-SE输出的.ss文件，直接生成name、sequence、structure、anticodon_start四列表格，可粘贴到RNAplot绘图工具。",
     link: "ch/058.tRNAscan_ss_parser.html"
 },
+{
+    toolName: "tRNAScan-SE结构图提取与组图",
+    toolDesc: "从tRNAscan-SE结果页（保存的.html）中提取每条tRNA的结构图SVG、类型与反密码子，自动标注基因名并拼成组合图，可单独下载单图或整张组合图。",
+    link: "ch/059.tRNAscan_svg_extractor.html"
+},
         ]
     },
     {

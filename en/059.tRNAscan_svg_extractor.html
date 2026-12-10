@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tRNAscan-SE Figure Extractor and Mosaic - BioDataTools</title>
+    <meta name="description" content="tRNAscan-SE figure extractor and mosaic: pull the tRNA secondary-structure SVG, type and anticodon out of saved tRNAscan-SE result pages, label each figure with its gene name, and assemble them into a mosaic. Download single figures or the whole mosaic. Free online bioinformatics tool, no installation.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/059.tRNAscan_svg_extractor.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="tRNAscan-SE Figure Extractor and Mosaic - BioDataTools">
+    <meta property="og:description" content="Extract tRNA structure SVGs from tRNAscan-SE result pages and mosaic them with gene labels.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .comp-preview { display: block; max-width: 100%; max-height: 620px; border: 1px solid #eef2f6; background: #fff; margin-bottom: 10px; }
+        .svg-meta { font-size: 13px; color: #6c757d; margin-bottom: 8px; }
+        .preview-wrap { text-align: center; }
+        .single-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+        .single-item { border: 1px solid #eef2f6; border-radius: 4px; padding: 8px; background: #fff; }
+        .single-item img { display: block; width: 100%; height: auto; }
+        .single-name { font-size: 13px; font-weight: 600; color: #1f4068; margin-bottom: 6px; word-break: break-all; }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>tRNAscan-SE Figure Extractor and Mosaic</h2>
+            <p>Take the structure SVG, type and anticodon of every tRNA out of saved tRNAscan-SE result pages, label each figure with its gene name and assemble a mosaic.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 1: Import tRNAscan-SE result pages</div>
+            <div class="mode-tabs">
+                <label>
+                    <input type="radio" name="inputMode" value="folder" checked onchange="switchInputMode()">
+                    <span>Choose folder</span>
+                </label>
+                <label>
+                    <input type="radio" name="inputMode" value="file" onchange="switchInputMode()">
+                    <span>Choose files</span>
+                </label>
+            </div>
+            <div class="info-box">
+                <strong>How to use:</strong> save every tRNAscan-SE result page as .html, then pick the whole folder or select several files at once; one page usually holds one tRNA.<br>
+                <strong>Auto detection:</strong> the largest <span class="mono-num">svg</span> on the page is taken as the structure diagram (icon SVGs are skipped), and the <span class="mono-num">tRNA Type</span> and <span class="mono-num">Anticodon</span> are read from the same page.<br>
+                <strong>Sample data:</strong> no result pages at hand? Download <a href="https://github.com/shueho/BioDataTools/blob/master/Toy/trnascanse.zip" target="_blank" rel="noopener">trnascanse.zip</a> (GitHub, about 0.8 MB), unzip it to get a <span class="mono-num">trnascanse</span> folder holding one .html per tRNA, then use “Choose folder” to try it out.
+            </div>
+            <div class="file-input">
+                <input type="file" id="htmlInput" webkitdirectory multiple accept=".html,.htm,.xhtml">
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+            <div id="fileListBox" class="result-item">
+                <p>File list will appear here after folder or file selection</p>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Labeling and mosaic options</div>
+            <div class="param-panel">
+                <div class="param-panel-title">Figure and layout</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Figure scale</label>
+                        <input type="number" id="sizeWeight" value="1" step="0.1" min="0.1">
+                    </div>
+                    <div class="param-item">
+                        <label>Label font size</label>
+                        <input type="number" id="nameSize" value="24" step="1" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="nameBold">Bold label</label>
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="nameItalic">Italic label</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Figures per row</label>
+                        <input type="number" id="perRow" value="4" min="1">
+                    </div>
+                    <div class="param-item">
+                        <label>Horizontal gap (px)</label>
+                        <input type="number" id="horGap" value="8" min="0">
+                    </div>
+                    <div class="param-item">
+                        <label>Vertical gap (px)</label>
+                        <input type="number" id="verGap" value="5" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="param-panel">
+                <div class="param-panel-title">Names and order</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Name format</label>
+                        <select id="nameFmt">
+                            <option value="aa3">Three-letter (tRNA-Val)</option>
+                            <option value="aa1">One-letter (tRNA-V)</option>
+                            <option value="id">File ID (trnV)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="showAc">Show anticodon</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Sort order</label>
+                        <select id="sortMode">
+                            <option value="alpha">By name (A-Z)</option>
+                            <option value="file">Import order</option>
+                            <option value="id">By tRNA number</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="param-panel">
+                <div class="param-panel-title">Legend</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label style="display:inline-flex; align-items:center; gap:6px;"><input type="checkbox" id="showLegend" checked>Show legend (once)</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Legend scale</label>
+                        <input type="number" id="legendScale" value="1.5" step="0.1" min="0.5" max="4">
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Labels:</strong> drawn at the top-left corner of every figure; with “Show anticodon” they read like <span class="mono-num">tRNA-Val(TAC)</span>.<br>
+                <strong>Duplicate names:</strong> the same gene name appearing more than once gets a running number, e.g. <span class="mono-num">tRNA-S1, tRNA-S2</span>.<br>
+                <strong>Legend:</strong> taken straight from the result page (exactly as it looks there), enlarged by the scale factor and appended once at the bottom of the mosaic.
+            </div>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn" onclick="runAll()">Extract and mosaic</button>
+            </div>
+            <div id="parseTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: Download</div>
+            <div class="result-toolbar">
+                <button class="btn" id="compBtn" onclick="downloadComposite()" disabled>Download mosaic</button>
+                <button class="btn" id="singleAllBtn" onclick="downloadAllSingle()" disabled>Download all figures</button>
+                <span id="outTip" class="tip-text" style="margin:0;"></span>
+            </div>
+            <div class="info-box">
+                <strong>Note:</strong> both the mosaic and the single figures are SVG and can be opened in Illustrator/Inkscape for further layout work; each single figure is the structure from the result page plus a black label.<br>
+                <strong>Recolouring:</strong> drop the exported SVG into the <a href="047.SVG_recolor.html" target="_blank" rel="noopener">“SVG Batch Recolor”</a> tool — it lists every colour in the file, so changing one entry repaints all matching elements, with live preview before export.
+            </div>
+            <div id="emptyTip" class="empty-tip">Nothing extracted yet. Import result pages in step 1, then click “Extract and mosaic” in step 2.</div>
+            <div id="resWrap" style="display:none">
+                <div class="result-item">
+                    <div class="res-title">I. Mosaic (all tRNAs)</div>
+                    <div class="preview-wrap"><img id="compImg" class="comp-preview" alt=""></div>
+                    <p id="compSummary" class="svg-meta"></p>
+                </div>
+                <div class="result-item">
+                    <div class="res-title">II. Individual tRNA figures</div>
+                    <div id="singleWrap" class="single-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: 'Bilibili',
+            githubText: 'GitHub',
+            returnHomeUrl: '../index.html',
+            author: 'Original code: Todd M. Lowe et al (tRNAscan-SE); modified by Di Shang Fei Zhu'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/059.js"></script>
+</body>
+</html>
