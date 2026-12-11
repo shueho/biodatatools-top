@@ -1,10 +1,10 @@
-/* ============================================
-   BioDataTools 子网页公用样式表
-   仅包含所有页面共用的基础样式（页眉、页脚、卡片、按钮、表单、表格等）
-   特殊样式请在各页面单独定义
-============================================ */
 
-/* 全局 */
+
+
+
+
+
+
 * {
     margin: 0;
     padding: 0;
@@ -29,7 +29,7 @@ body {
     line-height: 1.6;
 }
 
-/* 页眉 */
+
 header {
     background: #1f4068;
     color: #fff;
@@ -92,7 +92,7 @@ header {
     opacity: 0.9;
 }
 
-/* 页脚 */
+
 footer {
     text-align: center;
     padding: 2rem;
@@ -138,7 +138,7 @@ footer .email {
     opacity: 1;
 }
 
-/* 主容器 */
+
 .main {
     max-width: 1500px;
     margin: 4rem auto;
@@ -158,13 +158,13 @@ footer .email {
     font-size: 1.05rem;
 }
 
-/* 窄版式：列表类页面 */
+
 .main.main-narrow {
     max-width: 1000px;
     margin: 2rem auto;
 }
 
-/* 步骤卡片 */
+
 .step-card {
     background: #fff;
     border-radius: 12px;
@@ -185,8 +185,8 @@ footer .email {
 
 
 
-/* ========== 表单组件（通用） ========== */
-/* 导入方式切换 */
+
+
 .mode-tabs {
     display: flex;
     gap: 12px;
@@ -234,7 +234,7 @@ textarea {
     resize: vertical;
 }
 
-/* 通用按钮 */
+
 .btn {
     padding: 8px 20px;
     background: #1f4068;
@@ -270,7 +270,7 @@ textarea {
     background: #bb2d3b;
 }
 
-/* 参数样式 */
+
 .param-group,
 .filter-box {
     display: flex;
@@ -279,7 +279,7 @@ textarea {
     margin: 15px 0 0 0;
     align-items: center;
 }
-/* 参数群 */
+
 .config-group {
     margin: 15px 0;
     padding: 12px;
@@ -294,7 +294,7 @@ textarea {
 }
 
 
-/* 需要与mode-tabs区别 */
+
 .radio-box {
     margin: 10px 0 15px;
 }
@@ -313,7 +313,7 @@ textarea {
 .success { color: #28a745; }
 
 
-/* ========== 结果展示区（通用） ========== */
+
 .result-item {
     border: 1px solid #e8edf2;
     border-radius: 6px;
@@ -348,7 +348,7 @@ textarea {
 .empty-tip { color: #999; text-align: center; padding: 30px 0; font-style: italic; }
 
 
-/* ========== 通用表格 ========== */
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -382,7 +382,7 @@ th {
     z-index: 10;
 }
 
-/* 紧凑型宽表格 */
+
 .table-compact table {
     font-size: 13px;
     min-width: 800px;
@@ -411,7 +411,7 @@ th {
     min-width: 180px;
 }
 
-/* 密码子表预览（四列并排） */
+
 .preview-table-wrap {
     margin-top: 15px;
     padding: 10px;
@@ -441,7 +441,7 @@ th {
     display: none;
 }
 
-/* ========== 辅助类 ========== */
+
 .copy-temp {
     position: absolute;
     left: -9999px;
@@ -450,7 +450,7 @@ th {
     pointer-events: none;
 }
 
-/* ========== 复制成功提示（Toast） ========== */
+
 .copy-toast {
     position: fixed;
     bottom: 20px;
@@ -470,7 +470,7 @@ th {
     opacity: 1;
 }
 
-/* ========== 通用表单元素（输入框、下拉框） ========== */
+
 input[type="text"],
 input[type="number"],
 select {
@@ -487,7 +487,7 @@ label {
 }
 
 
-/* 颜色选择器 */
+
 input[type="color"] {
     padding: 4px 6px;
     border: 1px solid #ccc;
@@ -515,7 +515,7 @@ input[type="color"] {
     gap: 6px;
 }
 
-/* 输入文件列表 */
+
 .file-list {
     display: flex;
     flex-direction: column;
@@ -561,7 +561,7 @@ input[type="color"] {
     margin-left: 16px;
 }
 
-/* 结果卡片列表 */
+
 .res-card-list {
     display: flex;
     flex-direction: column;
@@ -587,7 +587,7 @@ input[type="color"] {
     flex-wrap: wrap;
 }
 
-/* 批量下载容器 */
+
 .batch-container {
     border: 1px solid #d8e2ec;
     border-radius: 6px;
@@ -612,9 +612,9 @@ input[type="color"] {
     border-bottom: none;
 }
 
-/* ========== 序列拼接等工具通用样式 ========== */
 
-/* 三列内联布局（用于表单分组） */
+
+
 .three-inline {
     display: flex;
     gap: 20px;
@@ -625,14 +625,14 @@ input[type="color"] {
     min-width: 220px;
 }
 
-/* 子分组 */
+
 .sub-group {
     margin-left: 1rem;
     padding-left: 1rem;
     border-left: 2px solid #e8edf2;
 }
 
-/* 模式切换开关（单选框横排） */
+
 .mode-switch {
     display: flex;
     gap: 30px;
@@ -646,13 +646,13 @@ input[type="color"] {
     cursor: pointer;
 }
 
-/* 参数禁用区域 */
+
 .disabled-param {
     opacity: 0.6;
     pointer-events: none;
 }
 
-/* 结果展示框（用于拼接结果的纯文本区域） */
+
 .result-box {
     background: #f8f9fa;
     padding: 12px;
@@ -675,7 +675,7 @@ input[type="color"] {
 }
 
 
-/* ===== 通用布局与数字样式 ===== */
+
 .flex-wrap {
     display: flex;
     flex-wrap: wrap;
@@ -813,7 +813,7 @@ input[type="color"] {
 }
 
 
-/* 说明 */
+
 .info-box {
             background: #f0f7ff;
             border-left: 4px solid #1f4068;
@@ -824,7 +824,7 @@ input[type="color"] {
             margin: 6px 0 12px;
         }
 
-/* 行内代码 */
+
 code {
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.9em;
@@ -838,7 +838,7 @@ code {
     background: #e3ecf7;
 }
 
-/* 小字说明 */
+
 .ref-card {
             background: #f8f9fa;
             padding: 12px;

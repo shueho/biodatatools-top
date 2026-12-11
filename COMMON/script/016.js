@@ -1,9 +1,9 @@
-/* 016 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["016"] = { zh: {"s1":"未解析到有效序列（请检查FASTA格式）","s2":"条","s3":"成功加载 ","s4":" 条序列","s5":"加载 ","s6":" 条序列","s7":"解析失败：","s8":"分组表为空，请先导入序列","s9":"某行格式错误，请确保每行包含\"序列名\t分组名\"","s10":"序列名不能为空","s11":"未分组","s12":"以下序列未在表中找到：","s13":"未分组","s14":"分组已更新","s15":"分组已应用","s16":"请先导入序列","s17":"分组","s18":"(%)","s19":"其他","s20":"总长度","s21":"汇总","s22":" 个分组 + 汇总","s23":"统计完成","s24":"统计完成","s25":"无结果可复制","s26":"已复制结果(TSV格式)","s27":"已复制","s28":"已复制结果(TSV格式)","s29":"已复制","s30":"复制失败，请手动复制","s31":"无结果可导出","s32":"已导出CSV","s33":"已导出","s34":"条","s35":"已清空分组","s36":"没有可复制的内容","s37":"已复制映射表","s38":"已复制","s39":"请选择文件","s40":"请粘贴FASTA内容"}, en: {"s1":"No valid sequences parsed. Please check FASTA format.","s2":" entries","s3":"Successfully loaded ","s4":" sequence(s).","s5":"Loaded ","s6":" sequence(s).","s7":"Parse error: ","s8":"Group table is empty. Please import sequences first.","s9":"Invalid format in a row. Ensure each line contains \"Sequence Name\tGroup Name\".","s10":"Sequence name cannot be empty.","s11":"Unnamed","s12":"The following sequences were not found in the table: ","s13":"Unnamed","s14":"Groups updated.","s15":"Groups applied.","s16":"Please import sequences first.","s17":"Group","s18":" (%)","s19":"Other","s20":"Total Length","s21":"Summary","s22":" groups + Summary","s23":"Statistics complete.","s24":"Statistics complete.","s25":"No results to copy.","s26":"Results copied (TSV format).","s27":"Copied.","s28":"Results copied (TSV format).","s29":"Copied.","s30":"Copy failed. Please copy manually.","s31":"No results to export.","s32":"CSV exported.","s33":"CSV exported.","s34":" entries","s35":"Group mapping cleared.","s36":"Nothing to copy.","s37":"Mapping table copied.","s38":"Copied.","s39":"Please select a file.","s40":"Please paste FASTA content."} };
 window.__SITE_I18N_FMT = window.__SITE_I18N_FMT || {};
 window.__SITE_I18N_FMT["016"] = {"f1":{"zh":"共 {{0}} 个分组 + 汇总","en":"{{0}} groups + Summary"}};
-/* 016.Group_freq_stat.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "016");
 (function() {
             'use strict';
@@ -173,7 +173,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "016");
                 }
                 const mode = statMode.value;
                 const type = seqType.value;
-                const format = outputFormat.value; // 'count' or 'freq'
+                const format = outputFormat.value; 
 
                 const groups = {};
                 let allMerged = '';

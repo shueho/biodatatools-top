@@ -262,7 +262,7 @@
     }
 
     function frameDefault() {
-        // 默认纯黑，线宽与坐标轴默认线宽（lineWidth / tickWidth = 1）一致
+        
         return { show: false, color: '#000000', width: 1, dash: false };
     }
 
@@ -320,7 +320,7 @@
     border-bottom: none;
 }
 .axis-subsection:first-child { margin-top: 0; }
-/* 坐标轴区内所有文字与外侧参数面板统一为 14px，复选框与文字垂直居中 */
+
 .axis-block .font-row,
 .axis-block .font-row > label,
 .axis-block .font-row > .font-label,
@@ -1280,9 +1280,9 @@
 
         const f = axisCfg.frame;
         if (f && f.show) {
-            // 与 d3 轴线/刻度线一致做 .5 像素对齐：d3 的四条轴线中心线落在 plotX/Y+0.5、
-            // plotX+plotW+0.5、plotY+plotH+0.5。rect 的四条边须与之一一对齐，宽高不能再减线宽，
-            // 否则右边/下边会被内缩一个线宽（看起来下边偏上、右边偏左）。
+            
+            
+            
             const fw = f.width || 1;
             svg.append('rect')
                 .attr('class', 'axis-frame')

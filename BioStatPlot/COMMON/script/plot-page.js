@@ -110,7 +110,7 @@
         '033': ['axis', 'core'],
         '034': ['shapes', 'formula', 'axis', 'core'],
         '035': ['shapes', 'axis', 'stat', 'bar', 'box', 'core'],
-        '036': ['axis', 'bar', 'core']
+        '036': ['shapes', 'axis', 'bar', 'core']
     };
 
     function resolve(page) {

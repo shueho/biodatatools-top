@@ -1,7 +1,7 @@
-/* 008 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["008"] = { zh: {"s1":"单字母tRNA","s2":"窄正体","s3":"带编号tRNA","s4":"窄正体旋转","s5":"长蛋白/rRNA","s6":"宽斜体","s7":"短蛋白","s8":"窄斜体旋转","s9":"宽矩形(W1)","s10":"窄矩形(W2)","s11":"旋转-90°","s12":"预设类型 ","s13":" 颜色已更新","s14":">窄矩形</option>\n                    <option value=\"wide\" ","s15":">宽矩形</option>\n                </select>\n                <select class=\"custom-font\" data-id=\"","s16":">正体</option>\n                    <option value=\"italic\" ","s17":">斜体</option>\n                </select>\n                <select class=\"custom-rotate\" data-id=\"","s18":">不旋转</option>\n                    <option value=\"true\" ","s19":">旋转-90°</option>\n                </select>\n                <input type=\"color\" class=\"custom-color\" data-id=\"","s20":"\">删除</button>\n            ","s21":"自定义类型已删除","s22":"新类型","s23":"新类型已添加，请在第三步为基因分配","s24":"<div class=\"empty-tip\">暂无基因，请先导入文件</div>","s25":" (预设)","s26":" (自定义)","s27":"预设","s28":"自定义","s29":" 类型已更新","s30":"请先导入基因文件","s31":"已按规则自动分配（cox1, cox2, nad1 等为类型3宽斜体）","s32":"请先加载基因文件","s33":"SVG 生成成功","s34":"绘图出错：","s35":"✅ SVG已导出","s36":"✅ SVG已导出","s37":"内容为空","s38":"无有效数据","s39":"加载完成：基因排布 ","s40":" 个，基因 ","s41":" 个","s42":"请选择文件","s43":"请粘贴内容","s44":"等待生成..."}, en: {"s1":"Single‑letter tRNA","s2":"narrow upright","s3":"Numbered tRNA","s4":"narrow rotated","s5":"Long protein / rRNA","s6":"wide italic","s7":"Short protein","s8":"narrow italic rotated","s9":"wide (W1)","s10":"narrow (W2)","s11":"rotated -90°","s12":"Preset type \"","s13":"\" color updated","s14":">Narrow</option>\n                    <option value=\"wide\" ","s15":">Wide</option>\n                </select>\n                <select class=\"custom-font\" data-id=\"","s16":">Upright</option>\n                    <option value=\"italic\" ","s17":">Italic</option>\n                </select>\n                <select class=\"custom-rotate\" data-id=\"","s18":">Not rotated</option>\n                    <option value=\"true\" ","s19":">Rotated -90°</option>\n                </select>\n                <input type=\"color\" class=\"custom-color\" data-id=\"","s20":"\">Delete</button>\n            ","s21":"Custom type deleted","s22":"New Type ","s23":"New type added. Assign it to genes in Step 3.","s24":"<div class=\"empty-tip\">No genes found. Please import a file first.</div>","s25":" (preset)","s26":" (custom)","s27":"preset","s28":"custom","s29":" type updated","s30":"Please import a gene file first","s31":"Auto‑assignment complete (cox1, cox2, nad1 → Type 3 wide italic)","s32":"Please load a gene file first","s33":"SVG generated successfully","s34":"Error drawing: ","s35":"✅ SVG exported","s36":"✅ SVG exported","s37":"Content is empty","s38":"No valid data found","s39":"Loaded: ","s40":" strain(s), ","s41":" gene(s)","s42":"Please select a file","s43":"Please paste content","s44":"Waiting for generation..."} };
-/* 008.Visualize_gene_arrangement.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "008");
 let parsedRows = [];
     let uniqueGeneNames = new Set();   
@@ -226,11 +226,11 @@ let parsedRows = [];
         const { H, gap_g } = params;
         const geneName = geneObj.name;
         const nameLen = geneName.length;
-        // 横线位于 y+H 处（矩形下边缘），宽度按字符数*13
+        
         const lineX1 = x;
         const lineX2 = x + nameLen * 13;
         const lineElem = `<line x1="${lineX1}" y1="${y+H}" x2="${lineX2}" y2="${y+H}" stroke="black" stroke-width="1" />`;
-        // 文本位置：根据正负链偏移
+        
         const offsetY = (geneObj.hasMinus ? 0.5 : -0.5) * 20;
         const textY = y + H + offsetY;
         const textX = x + (nameLen * 13) / 2;

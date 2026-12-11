@@ -154,7 +154,7 @@ function layoutRect() {
     })(root);
 
     const range = Math.max(1e-9, Math.abs((root.lmaxy || 0) - (root.lminy || 0)));
-    const slopeK = (2 * treeW) / range;   // = 1 / tan(angle)
+    const slopeK = (2 * treeW) / range;   
     const tanAngle = 1 / slopeK;
 
     const rootSpan = ((root.lminy || 0) + (root.lmaxy || 0)) /
@@ -549,9 +549,9 @@ function layoutRadial() {
     });
   }
   const legendExtra = 320;
-  // 反转时轨道、色带与叶标签都在树环内侧，已由 getRadialInnerBase 计入 innerBase；
-  // 图例贴在根节点外侧（树环顶部外侧的留白里），不需要再留一整条横向空间。
-  // 若再重复留白，画布被撑大、整个图缩小，树环看上去就又细又小。
+  
+  
+  
   const ext = isInvRadial
     ? Math.max(380, R_total + 20, labelR + maxT + 14) + 20 + 120
     : Math.max(380, labelR + maxT + 14, R_total + 20) + 20 + tracksExtra + legendExtra;

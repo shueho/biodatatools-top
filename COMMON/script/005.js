@@ -1,7 +1,7 @@
-/* 005 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["005"] = { zh: {"s1":"<span class=\"error\">暂无密码子数据</span>","s2":"</th></tr>\n                    <tr><th>密码子</th><th>氨基酸</th></tr>","s3":"首位: U","s4":"首位: C","s5":"首位: A","s6":"首位: G","s7":"<span class=\"success\">已切换：","s8":"<span class=\"error\">请输入内容</span>","s9":"<span class=\"error\">格式错误</span>","s10":"<span class=\"success\">加载成功</span>","s11":"<span class=\"success\">当前：自定义密码子表</span>","s12":"<span class=\"success\">已读取：","s13":"✅ 文件 ","s14":" 加载成功","s15":"<span class=\"error\">❌ 无有效CDS序列</span>","s16":"<span class=\"error\">❌ 未解析到有效基因序列</span>","s17":"\n                <div class=\"result-item\">\n                    <div class=\"gene-title\">基因名称：","s18":"</div>\n                    <p>RNA总长度：","s19":" bp</p>\n                    <p><strong>蛋白序列：</strong></p>\n                    <div class=\"align-seq\">","s20":"✅ 翻译完成","s21":"❌ 暂无可复制的蛋白序列","s22":"✅ 已复制全部蛋白序列","s23":"✅ 已复制全部蛋白序列","s24":"❌ 复制失败，请手动复制","s25":"✅ FASTA已导出","s26":"基因名称","s27":"RNA长度(bp)","s28":"终止密码子处理方式","s29":"蛋白序列","s30":"translate_log.csv","s31":"✅ 表格已导出","s32":"<span class=\"error\">❌ 请先上传FASTA文件或粘贴FASTA内容</span>","s33":"<span class=\"success\">✅ 已导入 ","s34":" 条序列，请点击第二步的“开始翻译”</span>","s35":"<span class=\"error\">❌ 未解析到有效序列</span>"}, en: {"s1":"<span class=\"error\">No codon data available</span>","s2":"</th></tr>\n                    <tr><th>Codon</th><th>Amino acid</th></tr>","s3":"First: U","s4":"First: C","s5":"First: A","s6":"First: G","s7":"<span class=\"success\">Switched to: ","s8":"<span class=\"error\">Please enter content</span>","s9":"<span class=\"error\">Format error</span>","s10":"<span class=\"success\">Loaded successfully</span>","s11":"<span class=\"success\">Current: Custom codon table</span>","s12":"<span class=\"success\">Loaded: ","s13":"✅ File ","s14":" loaded successfully","s15":"<span class=\"error\">❌ No valid CDS sequences</span>","s16":"<span class=\"error\">❌ No valid gene sequences parsed</span>","s17":"\n                <div class=\"result-item\">\n                    <div class=\"gene-title\">Gene name: ","s18":"</div>\n                    <p>RNA length: ","s19":" bp</p>\n                    <p><strong>Protein sequence:</strong></p>\n                    <div class=\"align-seq\">","s20":"✅ Translation complete","s21":"❌ No protein sequences to copy","s22":"✅ All protein sequences copied","s23":"✅ All protein sequences copied","s24":"❌ Copy failed, please copy manually","s25":"✅ FASTA exported","s26":"Gene name","s27":"RNA length (bp)","s28":"Stop codon handling","s29":"Protein sequence","s30":"translation_details.csv","s31":"✅ Table exported","s32":"<span class=\"error\">❌ Please upload a FASTA file or paste FASTA content first</span>","s33":"<span class=\"success\">✅ ","s34":" sequence(s) imported. Click \"Start Translation\" in Step 2</span>","s35":"<span class=\"error\">❌ No valid sequences parsed</span>"} };
-/* 005.CDS_translate.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "005");
 const degenerateMap = {
             'A': ['A'], 'U': ['U'], 'C': ['C'], 'G': ['G'],
@@ -218,7 +218,7 @@ const degenerateMap = {
                         geneSeqMap.set(name, cleanSeq);
                     }
                     name = line.replace(/^>\s*/, "").trim();
-                    //name = line.replace(/^>\s*/, "").trim().split(/\s+/)[0];
+                    
 
                     seq = "";
                 } else {

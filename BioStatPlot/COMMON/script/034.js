@@ -205,7 +205,7 @@
         return s;
     }
 
-    // ΔENC 参考线标签：所有标签作为一个整体移动/缩放，状态存于 app.state
+    
     function deltaLabelState(app) {
         const s = (app && app.state) || {};
         if (!s.deltaLabelDrag) s.deltaLabelDrag = { dx: 0, dy: 0, k: 1 };
@@ -539,7 +539,7 @@
             const it = rec.it;
             const cand = rec.cand;
             const rect = rec.rect;
-            // 引导线终点始终落在标签框上靠近点的一侧边缘（标签即引导线的另一端）
+            
             const cx = rect.x + rect.w / 2;
             const cy = rect.y + rect.h / 2;
             let lx, ly;
@@ -597,14 +597,14 @@
 
         const p = readParams(app);
 
-        // Δ 范围为空时，自动填入当前数据的实际最小/最大 ΔENC
+        
         let dLo = Infinity, dHi = -Infinity;
         points.forEach(function (d) {
             if (d.delta < dLo) dLo = d.delta;
             if (d.delta > dHi) dHi = d.delta;
         });
         if (isFinite(dLo) && isFinite(dHi)) {
-            // 下限向下取、上限向上取，确保默认范围包含所有点（四舍五入可能漏掉极值点）
+            
             const loStr = String(Math.floor(dLo * 10) / 10);
             const hiStr = String(Math.ceil(dHi * 10) / 10);
             const autoRange = s.autoDeltaRange || { min: '', max: '' };

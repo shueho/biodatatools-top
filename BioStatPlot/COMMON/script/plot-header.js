@@ -22,7 +22,7 @@
         langText: '🌐 中文'
     };
 
-    // 首页不在 /ch/ /en/ 目录下，靠 headerConfig.lang 指定语言
+    
     function isEnglishPage() {
         if (window.headerConfig && (window.headerConfig.lang === 'en' || window.headerConfig.lang === 'zh')) {
             return window.headerConfig.lang === 'en';

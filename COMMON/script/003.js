@@ -1,7 +1,7 @@
-/* 003 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["003"] = { zh: {"s1":"<tbody><tr><td colspan='100%' style='text-align:center;color:#999;'>暂无数据</td></tr></tbody>","s2":"<span class=\"error\">❌ 请先导入原始数据</span>","s3":"物种/基因","s4":"氨基酸","s5":"分组名","s6":"密码子","s7":"RSCU值","s8":"物种/基因","s9":"氨基酸","s10":"分组名","s11":"密码子","s12":"RSCU值","s13":"<span class=\"success\">✅ 绘图表格生成完成</span>","s14":"<span class=\"error\">❌ 请先生成绘图表格</span>","s15":"<span class=\"success\">✅ 图表绘制完成，预览与导出的 SVG 完全一致</span>","s16":"<span class=\"success\">✅ SVG文件导出成功</span>","s17":"✅ SVG文件已导出","s18":"<span class=\"error\">❌ 解析失败，请检查表格内容</span>","s19":"<span class=\"success\">✅ 原始数据导入成功</span>","s20":"✅ 数据导入成功"}, en: {"s1":"<tbody><tr><td colspan='100%' style='text-align:center;color:#999;'>No data available</td></tr></tbody>","s2":"<span class=\"error\">❌ Please import raw data first</span>","s3":"Species/Gene","s4":"Amino Acid","s5":"Group Name","s6":"Codon","s7":"RSCU","s8":"Species/Gene","s9":"Amino Acid","s10":"Group Name","s11":"Codon","s12":"RSCU","s13":"<span class=\"success\">✅ Plot table generated successfully</span>","s14":"<span class=\"error\">❌ Please generate the plot table first</span>","s15":"<span class=\"success\">✅ Chart drawn. The preview matches the exported SVG.</span>","s16":"<span class=\"success\">✅ SVG file exported successfully</span>","s17":"✅ SVG file exported","s18":"<span class=\"error\">❌ Parse failed. Please check the table content.</span>","s19":"<span class=\"success\">✅ Raw data imported successfully</span>","s20":"✅ Data imported successfully"} };
-/* 003.RSCU_plot.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "003");
 const tableInput = document.getElementById("tableInput");
         const stopAminoInput = document.getElementById("stopAminoInput");
@@ -55,7 +55,7 @@ const tableInput = document.getElementById("tableInput");
         let plotReadyData = [];
         let currentSvg = null;
 
-        // 列自动识别：先按表头关键词匹配（中英双语），没命中的再退回按位置推断
+        
         function pickColumn(headers, patterns) {
             for (const p of patterns) {
                 const hit = headers.find(h => p.test(h));
@@ -147,7 +147,7 @@ const tableInput = document.getElementById("tableInput");
             if (!content) return null;
             const lines = content.split(/\r?\n/).filter(line => line.trim());
             if (lines.length < 2) return null;
-            // 分隔符：含制表符时只按制表符切分，否则"氨基酸 (Amino acid)"这类带空格的表头会被拆成两列
+            
             let separator = /\t|\s+/;
             if (lines.some(line => line.includes("\t"))) separator = "\t";
             else if (lines[0].includes(",")) separator = ",";

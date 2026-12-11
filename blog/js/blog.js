@@ -1,6 +1,6 @@
-/*!
- * blog.js — 博客首页：读取文章索引（Markdown + 外部链接）、分类筛选、搜索、语言切换
- */
+
+
+
 (function () {
     'use strict';
 
@@ -11,7 +11,7 @@
 
     var store = { posts: [], category: '' };
 
-    /* ------------------------------ 工具 ------------------------------ */
+    
 
     function escape(text) {
         return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
@@ -24,7 +24,7 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.text();
         }).catch(function (err) {
-            // 本地双击打开时 fetch 会被拦，退回 posts/content.js 里预存的一份
+            
             var local = window.BLOG_CONTENT && window.BLOG_CONTENT[path];
             if (typeof local === 'string') return local;
             throw err;
@@ -40,7 +40,7 @@
         return Math.max(1, Math.round(chars / 400));
     }
 
-    /* ------------------------------ 数据 ------------------------------ */
+    
 
     function buildMarkdownPost(path, text) {
         var parsed = MD.parseFrontMatter(text);
@@ -58,16 +58,16 @@
             cover: meta.cover || '',
             coverWide: meta.coverWide || meta.cover || '',
             minutes: readingMinutes(parsed.body),
-            // 文章只有一份，中英文首页都指向同一个 post.html
+            
             url: 'post.html?p=' + encodeURIComponent(path),
             external: false,
             sortTime: meta.date ? (Date.parse(meta.date) || 0) : 0
         };
     }
 
-    /**
-     * posts.js 里的外部链接条目，也兼容旧的 tab 分隔文本行
-     */
+    
+
+
     function buildLinkPosts(items) {
         return (items || []).map(function (item) {
             if (!item) return null;
@@ -118,14 +118,14 @@
     }
 
     function loadAll() {
-        // 文章清单只有一份，中英文都在 posts/posts.js 里，按 front matter 的 lang 分
+        
         var data = window.BLOG_DATA || { posts: [], links: [] };
         return loadMarkdown((data.posts || []).map(String)).then(function (posts) {
             return { markdown: posts, legacy: buildLinkPosts(data.links || []) };
         });
     }
 
-    /* ------------------------------ 渲染 ------------------------------ */
+    
 
     function renderFeatured(post) {
         var wrap = document.getElementById('featuredWrap');
@@ -266,17 +266,17 @@
         fetchText(file).then(function (text) {
             var clean = String(text || '').trim();
             if (!clean) return;
-            // 文案自带 emoji 时去掉，避免和图标重复
+            
             if (/^\p{Extended_Pictographic}/u.test(clean)) {
                 clean = clean.replace(/^[^\p{L}\p{N}]+/u, '');
             }
             wrap.innerHTML = '<div class="side-block">' +
                 '<div class="side-title">' + escape(t('notice')) + '</div>' +
                 '<div class="notice-text">' + escape(clean) + '</div></div>';
-        }).catch(function () { /* 没有公告就不显示 */ });
+        }).catch(function () {  });
     }
 
-    /* ------------------------------ 交互 ------------------------------ */
+    
 
     function applyFilter() {
         var input = document.getElementById('postSearchInput');
@@ -309,20 +309,20 @@
         var btn = document.getElementById('langSwitchBtn');
         if (!btn) return;
         btn.addEventListener('click', function () {
-            // 首页仍是中英各一页；记住选择，进文章页后界面语言跟着走
+            
             var other = LANG === 'zh' ? 'en' : 'zh';
             I18N.setLang(other, true);
             location.href = other === 'en' ? 'home-en.html' : 'home.html';
         });
     }
 
-    /* ------------------------------ 启动 ------------------------------ */
+    
 
     function boot() {
         I18N.apply(document);
         document.title = LANG === 'en' ? 'Di Shang Fei Zhu · Blog' : '地上飞猪的博客 - BioDataTools';
 
-        // 首页页眉保持主站原样：回主站首页
+        
         var backSite = document.getElementById('backSiteLink');
         if (backSite) backSite.href = LANG === 'en' ? '../index.html' : '../index-ch.html';
         var siteHome = document.getElementById('siteHomeLink');
@@ -336,12 +336,12 @@
         I18N.loadFooter();
 
         loadAll().then(function (data) {
-            // 文章只有一份，中英文首页列的是同一批，不再按语言分
+            
             var posts = data.markdown.slice().sort(function (a, b) {
                 return (b.sortTime || 0) - (a.sortTime || 0);
             });
 
-            // 外部链接不分语言，中英文首页都列出来
+            
             posts = posts.concat(data.legacy);
 
             store.posts = posts;

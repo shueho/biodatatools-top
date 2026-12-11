@@ -66,8 +66,8 @@ function drawScaleBox(root) {
   const oy = Number(st.scaleBoxOffsetY) || 0;
   let x0 = vb.x + 20 + ox, y0 = vb.y + 26 + oy;
   if (st.mode === "circular") {
-    // 比例尺贴在内容外接圆左上 45° 的切点外侧：取真实内容外缘（含叶标签与轨道），
-    // 不能用 getRadialOuterR（它已扣掉 trackGap，会让比例尺压进轨道环带里）。
+    
+    
     const contentR = Math.max(
       Number(C.getRadialContentR ? C.getRadialContentR() : 0) || 0,
       C.radialMaxR(st)
@@ -155,8 +155,8 @@ function drawRadial() {
   const st = C.state;
   const root = C.getRoot();
   const kids = T.visibleChildren(root);
-  // 环形线宽权重需要“树的内半径”来归一化，这里每次绘制算一次，
-  // 避免每条分支/连线都重新调用（里面有整树遍历）。
+  
+  
   if (global.TreeCommon) global.TreeCommon._radialInnerR = L.getRadialInnerBase() || 0;
   global.TreeDrawTicks.drawCircularTicks(root);
   if (showRootLine() && kids.length && root && st.mode !== "unrooted" && !C.isTrue(st.invert)) {

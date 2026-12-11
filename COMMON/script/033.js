@@ -1,7 +1,7 @@
-/* 033 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["033"] = { zh: {"s1":"未解析到有效FASTA序列","s2":"序列标识重名：","s3":"。请修改FASTA标题后重试（第一个空格前的内容作为序列名称）","s4":"、","s5":"成功加载 ","s6":" 条序列","s7":"已加载 ","s8":" 条序列","s9":"请选择文件","s10":"请粘贴FASTA内容","s11":"请先导入序列","s12":"拆分失败，请检查序列","s13":"\n... (截断)","s14":"（共 ","s15":" 条序列，总长度 ","s16":" 字符）","s17":"拆分完成，生成 ","s18":" 条序列","s19":"拆分完成","s20":"无内容可复制","s21":"已复制FASTA内容","s22":"已复制","s23":"已复制FASTA内容","s24":"已复制","s25":"复制失败，请手动复制","s26":"无内容可下载","s27":"已下载codon_split.fasta","s28":"已下载","s29":"请选择文件或粘贴数据"}, en: {"s1":"No valid FASTA sequences found.","s2":"Duplicate sequence identifiers: ","s3":". Please rename them in the FASTA headers (the text before the first space is used as the sequence name).","s4":", ","s5":"Successfully loaded ","s6":" sequences.","s7":"Loaded ","s8":" sequences.","s9":"Please select a file.","s10":"Please paste FASTA content.","s11":"Please load sequences first.","s12":"Split failed. Please check your sequences.","s13":"\n... (truncated)","s14":"(","s15":" sequences, total length ","s16":" chars)","s17":"Split complete. Generated ","s18":" sequences.","s19":"Split complete.","s20":"No content to copy.","s21":"FASTA content copied.","s22":"Copied.","s23":"FASTA content copied.","s24":"Copied.","s25":"Copy failed. Please copy manually.","s26":"No content to download.","s27":"Downloaded codon_split.fasta","s28":"Downloaded.","s29":"Please select a file or paste data."} };
-/* 033.Codon_position_split.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "033");
 (function() {
             'use strict';
@@ -66,7 +66,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "033");
                         return seq + '-'.repeat(padLen);
                     }
                     return seq;
-                } else { // truncate
+                } else { 
                     const trimLen = seq.length - (seq.length % 3);
                     return seq.slice(0, trimLen);
                 }

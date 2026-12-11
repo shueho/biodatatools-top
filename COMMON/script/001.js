@@ -1,7 +1,7 @@
-/* 001 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["001"] = { zh: {"s1":"<span class=\"success\">✅ 文件读取成功：","s2":"✅ 文件 ","s3":" 加载成功","s4":"<p class=\"error\">❌ 未检测到有效核酸序列</p>","s5":" <span class=\"warn\">⚠️ 含简并碱基</span>","s6":"<span class=\"error\">❌ 请先上传GenBank文件或粘贴GenBank文本</span>","s7":"<span class=\"success\">✅ 已导入GenBank记录 ","s8":" 条，请在第二步勾选特征后点击“开始解析提取”</span>","s9":"<span class=\"success\">✅ 示例已载入（gene + CDS），请在第二步勾选特征后点击“开始解析提取”</span>","s10":"<span class=\"error\">❌ 请先上传文件或粘贴GenBank文本</span>","s11":"<span class=\"error\">❌ 请至少选择一种特征</span>","s12":"❌ 暂无可复制序列","s13":"✅ 已复制全部序列","s14":"✅ 已复制全部序列","s15":"❌ 复制失败，请手动复制","s16":"❌ 复制异常"}, en: {"s1":"<span class=\"success\">✅ File read successfully: ","s2":"✅ File ","s3":" loaded","s4":"<p class=\"error\">❌ No valid nucleotide sequence detected</p>","s5":" <span class=\"warn\">⚠️ Contains ambiguous bases</span>","s6":"<span class=\"error\">❌ Please upload a GenBank file or paste GenBank content first</span>","s7":"<span class=\"success\">✅ ","s8":" GenBank record(s) imported. Select features in Step 2 and click \"Start Extraction\"</span>","s9":"<span class=\"success\">✅ Example loaded (gene + CDS). Select features in Step 2 and click \"Start Extraction\"</span>","s10":"<span class=\"error\">❌ Please upload a file or paste GenBank text first</span>","s11":"<span class=\"error\">❌ Please select at least one feature</span>","s12":"❌ No sequences to copy","s13":"✅ All sequences copied","s14":"✅ All sequences copied","s15":"❌ Copy failed, please copy manually","s16":"❌ Copy error"} };
-/* 001.Genbank_feat_extract.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "001");
 let rawGBContent = "";
         let fastaAll = "";

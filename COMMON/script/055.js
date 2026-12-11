@@ -1,9 +1,9 @@
-/* 055 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["055"] = { zh: {"s1":" &nbsp;|&nbsp; <strong>比对长度：</strong>","s2":" &nbsp;|&nbsp; <strong>字母表：</strong><code>","s3":"<p style=\"color:#999; text-align:center; padding:30px 0;\">导入比对后的FASTA序列后，将在此展示转换后的单行序列</p>","s4":"已导出表格","s5":"<span class=\"error\">❌ 暂无可复制内容</span>","s6":"暂无可复制内容","s7":"<span class=\"error\">❌ 复制失败</span>","s8":"未解析到有效序列（请检查FASTA格式）","s9":"第 ","s10":" 条序列长度 ","s11":" 与第1条 ","s12":" 不一致，请确认已比对","s13":"成功加载 ","s14":" 条序列，比对长度 ","s15":"，字母表 ","s16":"加载成功","s17":"请选择文件","s18":"文件读取失败","s19":"请粘贴FASTA内容","s20":"结果已复制","s21":"<strong>序列数：</strong>"}, en: {"s1":" &nbsp;|&nbsp; <strong>Alignment length:</strong> ","s2":" &nbsp;|&nbsp; <strong>Alphabet:</strong> <code>","s3":"<p style=\"color:#999; text-align:center; padding:30px 0;\">After importing an aligned FASTA file, the converted single-line sequence will be displayed here.</p>","s4":"Table exported.","s5":"<span class=\"error\">❌ No content to copy.</span>","s6":"No content to copy.","s7":"<span class=\"error\">❌ Copy failed.</span>","s8":"No valid sequences found. Please check the FASTA format.","s9":"Sequence ","s10":" has length ","s11":", which differs from sequence 1 (length ","s12":"). Please make sure the sequences are aligned.","s13":"Loaded ","s14":" sequences, alignment length ","s15":", alphabet ","s16":"Loaded successfully.","s17":"Please select a file.","s18":"File read failed.","s19":"Please paste FASTA content first.","s20":"Result copied.","s21":"<strong>Sequences:</strong> "} };
 window.__SITE_I18N_FMT = window.__SITE_I18N_FMT || {};
 window.__SITE_I18N_FMT["055"] = {"f1":{"zh":"<strong>序列数：</strong>{{0}} 条 &nbsp;|&nbsp; <strong>比对长度：</strong>{{1}} &nbsp;|&nbsp; <strong>字母表：</strong><code>{{2}}</code>","en":"<strong>Sequences:</strong> {{0}} &nbsp;|&nbsp; <strong>Alignment length:</strong> {{1}} &nbsp;|&nbsp; <strong>Alphabet:</strong> <code>{{2}}</code>"}};
-/* 055.Fasta_alignment_consensus.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "055");
 (function () {
             'use strict';

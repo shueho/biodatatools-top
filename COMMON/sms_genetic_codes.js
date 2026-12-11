@@ -1,13 +1,13 @@
-//Written by Paul Stothard, University of Alberta, Canada
+
 
 function getGeneticCodeString (type) {
 
-//  The Standard Code (transl_table=1)
-//    AAs  = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = ---M---------------M---------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
 
 	if ((type.toLowerCase() == "standard") || (type.toLowerCase() == "transl_table=1")) {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -33,13 +33,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]a[agr]|[tu]ga|[tu][agr]a/=*";
 	}
 
-//  The Vertebrate Mitochondrial Code (transl_table=2)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSS**VVVVAAAADDEEGGGG
-//  Starts = --------------------------------MMMM---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 
 	if (type.toLowerCase() == "transl_table=2") {
@@ -67,13 +67,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  The Yeast Mitochondrial Code (transl_table=3)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWTTTTPPPPHHQQRRRRIIMMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = ----------------------------------MM----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 
 	if (type.toLowerCase() == "transl_table=3") {
@@ -100,13 +100,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]a[agr]/=*";
 	}
 
-//  The Mold, Protozoan, and Coelenterate Mitochondrial Code and the Mycoplasma/Spiroplasma Code (transl_table=4)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = --MM---------------M------------MMMM---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=4") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -132,13 +132,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]a[agr]/=*";
 	}
 
-//  The Invertebrate Mitochondrial Code (transl_table=5)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSSSSVVVVAAAADDEEGGGG
-//  Starts = ---M----------------------------MMMM---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=5") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -164,13 +164,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]a[agr]/=*";
 	}
 
-//  The Ciliate, Dasycladacean and Hexamita Nuclear Code (transl_table=6)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYYQQCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=6") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -197,13 +197,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  The Echinoderm and Flatworm Mitochondrial Code (transl_table=9)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNNKSSSSVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=9") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -230,13 +230,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  The Euplotid Nuclear Code (transl_table=10)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCCWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=10") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -262,13 +262,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]a[agr]/=*";
 	}
 
-//  The Bacterial and Plant Plastid Code (transl_table=11)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = ---M---------------M------------MMMM---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 	
 	if (type.toLowerCase() == "transl_table=11") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -295,13 +295,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  The Alternative Yeast Nuclear Code (transl_table=12)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CC*WLLLSPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = -------------------M---------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=12") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -328,13 +328,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  The Ascidian Mitochondrial Code (transl_table=13)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSSGGVVVVAAAADDEEGGGG
-//  Starts = ---M------------------------------MM---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=13") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -360,13 +360,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]a[agr]/=*";
 	}
 
-//  The Alternative Flatworm Mitochondrial Code (transl_table=14)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYYY*CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNNKSSSSVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=14") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -392,13 +392,13 @@ function getGeneticCodeString (type) {
 	    "/[tu]ag/=*";
 	}
 
-//  Blepharisma Nuclear Code (transl_table=15)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY*QCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=15") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -424,13 +424,13 @@ function getGeneticCodeString (type) {
 	    "/[tu][agr]a/=*";
 	}
 
-//  Chlorophycean Mitochondrial Code (transl_table=16)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY*LCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=16") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -456,13 +456,13 @@ function getGeneticCodeString (type) {
 	    "/[tu][agr]a/=*";
 	}
 
-//  Trematode Mitochondrial Code (transl_table=21)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNNKSSSSVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=21") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -489,13 +489,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  Scenedesmus obliquus mitochondrial Code (transl_table=22)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FFLLSS*SYY*LCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = -----------------------------------M----------------------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=22") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +
@@ -522,13 +522,13 @@ function getGeneticCodeString (type) {
 	}
 
 
-//  Thraustochytrium Mitochondrial Code (transl_table=23)
-//Standard = FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//    AAs  = FF*LSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG
-//  Starts = --------------------------------M--M---------------M------------
-//  Base1  = TTTTTTTTTTTTTTTTCCCCCCCCCCCCCCCCAAAAAAAAAAAAAAAAGGGGGGGGGGGGGGGG
-//  Base2  = TTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGGTTTTCCCCAAAAGGGG
-//  Base3  = TCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAGTCAG
+
+
+
+
+
+
+
 
 	if (type.toLowerCase() == "transl_table=23") {
 	    return "/gc[acgturyswkmbdhvn]/=A," +

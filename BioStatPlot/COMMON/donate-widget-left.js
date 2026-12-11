@@ -16,8 +16,8 @@
         try {
             var q = new URLSearchParams(window.location.search).get('lang');
             if (q === 'zh' || q === 'en') return q;
-        } catch (e) { /* ignore */ }
-        // blog 等页面会显式声明自己的语言
+        } catch (e) {  }
+        
         if (window.BLOG_PAGE_LANG === 'zh' || window.BLOG_PAGE_LANG === 'en') {
             return window.BLOG_PAGE_LANG;
         }
@@ -243,7 +243,7 @@
         word-break: break-all;
     }
 
-    /* 引用块：独立成行，可点击复制 */
+    
     .bdt-donate-l-cite {
         display: block;
         width: 100%;

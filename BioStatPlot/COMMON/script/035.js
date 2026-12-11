@@ -30,7 +30,7 @@
 
     function defaultRaincloudSettings() {
         return {
-            // 通用布局：三图合计占分类带的比例；纵向体现为宽、横向体现为高
+            
             layoutSpan: 0.95,
             cloudWeight: 0.4,
             boxWeight: 0.2,
@@ -266,7 +266,7 @@
         bindToggle('.rc-cloud-bw-mode', '.rc-cloud-bw-item');
         bindToggle('.rc-rain-color-mode', '.rc-rain-color-item');
         bindToggle('.rc-box-fill', '.rc-box-fill-alpha-item');
-        // 动态渲染的控件不会走公共 bindRedrawEvents，需自行绑定：任何改动都回写状态并重绘
+        
         container.querySelectorAll('input,select').forEach(function (el) {
             el.addEventListener('change', function () { if (opts.onChange) opts.onChange(); });
         });
@@ -437,7 +437,7 @@
         return { cells: cells, hasGroup: hasGroup, catOrder: orderedCats, grpOrder: orderedGrps };
     }
 
-    // 本地版 KDE：与公共版算法一致，额外支持密度采样点数（不改动公共组件）
+    
     function computeKDELocal(values, opts) {
         opts = opts || {};
         if (!values || values.length < 2) return null;
@@ -486,7 +486,7 @@
         return { xs: xs, ys: ys, bandwidth: bw, lo: lo, hi: hi };
     }
 
-    // 按可见图层与权重分配一个分类带内的空间，整体居中；隐藏图层不占空间
+    
     function computeLayout(bandSize, rc) {
         const weights = { cloud: rc.cloudWeight, box: rc.boxWeight, rain: rc.rainWeight };
         const order = rc.cloudSide === 'right' ? ['rain', 'box', 'cloud'] : ['cloud', 'box', 'rain'];
@@ -703,7 +703,7 @@
             const cx = originX + fullBandW / 2;
             const color = colorOf(hasGroup ? cell.g : cell.x);
 
-            // 通用布局：可见图层按权重分空间、整体居中；隐藏图层不占位
+            
             const slots = {};
             let cursor = cx - layout.total / 2;
             layout.order.forEach(function (k) {
@@ -862,7 +862,7 @@
             const cy = originY + fullBandH / 2;
             const color = colorOf(hasGroup ? cell.g : cell.x);
 
-            // 通用布局：left=上、right=下；隐藏图层不占位，其余整体居中
+            
             const slots = {};
             let cursor = cy - layout.total / 2;
             layout.order.forEach(function (k) {

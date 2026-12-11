@@ -1,11 +1,11 @@
-/* 006 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["006"] = { zh: {"s1":"<span class=\"success\">✅ 已读取：","s2":"✅ 文件 ","s3":" 加载成功","s4":"<span class=\"error\">❌ 请先上传文件或粘贴FASTA内容</span>","s5":"<span class=\"error\">❌ 未解析到有效FASTA序列</span>","s6":"<span class=\"success\">✅ 成功加载 ","s7":" 条序列</span>","s8":"✅ 已加载 ","s9":" 条序列","s10":"<input type=\"checkbox\" disabled> 反向互补","s11":")\"> 反向互补","s12":"</strong>\n                        <span style=\"margin-left:10px;\">长度: ","s13":")\">上移</button>\n                        <button class=\"btn-sm\" onclick=\"moveDown(","s14":")\">下移</button>\n                        <button class=\"btn-del btn-sm\" onclick=\"delSeq(","s15":")\">删除</button>\n                    </div>\n                ","s16":"确定删除该序列？","s17":"<option value=\"1\">标准密码子表</option>","s18":"请先加载序列","s19":"拼接后序列为空，请检查序列或参数配置","s20":">Concatenated_sequence\n(空序列)","s21":"<tr><td colspan=\"6\">无有效序列</td></tr>","s22":"序列拼接完成 ✓","s23":"复制成功","s24":"复制成功","s25":"序号\t基因名称\t原始长度\t处理后长度\t起始位置\t结束位置\n","s26":"序号\t基因名称\t原始长度\t处理后长度\t起始位置\t结束位置\n","s27":"change","s28":"input[name=\"seqType\"]"}, en: {"s1":"<span class=\"success\">✅ Loaded: ","s2":"✅ File ","s3":" loaded successfully","s4":"<span class=\"error\">❌ Please upload a file or paste FASTA content first</span>","s5":"<span class=\"error\">❌ No valid FASTA sequences parsed</span>","s6":"<span class=\"success\">✅ Successfully loaded ","s7":" sequence(s)</span>","s8":"✅ Loaded ","s9":" sequence(s)","s10":"<input type=\"checkbox\" disabled> Reverse complement","s11":")\"> Reverse complement","s12":"</strong>\n                        <span style=\"margin-left:10px;\">Length: ","s13":")\">Move Up</button>\n                        <button class=\"btn-sm\" onclick=\"moveDown(","s14":")\">Move Down</button>\n                        <button class=\"btn-del btn-sm\" onclick=\"delSeq(","s15":")\">Delete</button>\n                    </div>\n                ","s16":"Delete this sequence?","s17":"<option value=\"1\">Standard codon table</option>","s18":"Please load sequences first","s19":"Concatenated sequence is empty — please check your sequences or parameters","s20":">Concatenated_sequence\n(empty sequence)","s21":"<tr><td colspan=\"6\">No valid sequences</td></tr>","s22":"Sequence concatenation complete ✓","s23":"Copied successfully","s24":"Copied successfully","s25":"#\tGene Name\tOriginal Length\tProcessed Length\tStart\tEnd\n","s26":"#\tGene Name\tOriginal Length\tProcessed Length\tStart\tEnd\n","s27":"click","s28":"input[name=\"stopMode\"]"} };
-/* 006.Seq_concat.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "006");
-let sequences = [];          // { name, seq, revComp }
+let sequences = [];          
         let positionData = [];
-        let currentSeqType = "dna";  // "dna" or "protein"
+        let currentSeqType = "dna";  
 
         const complementMap = {
             'A':'T','T':'A','C':'G','G':'C',

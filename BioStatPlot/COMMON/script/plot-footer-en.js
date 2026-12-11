@@ -56,7 +56,7 @@
             }
             .pd-footer-icon svg:hover { fill: #1f4068; }
 
-            /* WeChat QR code modal */
+            
             .pd-weixin-modal {
                 display: none;
                 position: fixed;

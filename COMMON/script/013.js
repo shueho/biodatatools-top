@@ -1,7 +1,7 @@
-/* 013 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["013"] = { zh: {"s1":"共 ","s2":" 个FASTA文件","s3":"❌ 未找到有效的FASTA文件（支持：","s4":"）","s5":"✅ 已添加 ","s6":" 个文件","s7":"✅ 已添加 ","s8":" 个文件","s9":"❌ 文件夹中未找到有效的FASTA文件（支持：","s10":"）","s11":"✅ 读取成功，共 ","s12":" 个FASTA文件","s13":"✅ 读取成功，共 ","s14":" 个FASTA文件","s15":"读取失败: ","s16":"❌ 请先导入FASTA文件","s17":"合并中…","s18":"⏳ 正在处理，请稍候…","s19":"❌ 所有文件均无有效序列，无法合并","s20":"开始合并","s21":"✅ 合并完成，共 ","s22":" 条序列","s23":"✅ 合并完成","s24":"❌ 合并出错：","s25":"开始合并","s26":"\n... (略)","s27":"(空)","s28":"❌ 无内容可复制","s29":"✅ 已复制合并内容到剪贴板","s30":"✅ 已复制","s31":"✅ 已复制合并内容到剪贴板","s32":"✅ 已复制","s33":"❌ 复制失败，请手动复制","s34":"❌ 无内容可下载","s35":"✅ 已下载merged.fasta","s36":"✅ 已下载merged.fasta"}, en: {"s1":"Total ","s2":" FASTA files","s3":"❌ No valid FASTA files found (supported: ","s4":")","s5":"✅ Added ","s6":" file(s)","s7":"✅ Added ","s8":" file(s)","s9":"❌ No valid FASTA files found in folder (supported: ","s10":")","s11":"✅ Loaded ","s12":" FASTA files from folder","s13":"✅ Loaded ","s14":" FASTA files from folder","s15":"Failed to read: ","s16":"❌ Please import FASTA files first","s17":"Merging…","s18":"⏳ Processing, please wait…","s19":"❌ All files have no valid sequences, cannot merge","s20":"Start Merge","s21":"✅ Merge complete: ","s22":" sequences","s23":"✅ Merge complete","s24":"❌ Merge error: ","s25":"Start Merge","s26":"\n... (truncated)","s27":"(empty)","s28":"❌ No content to copy","s29":"✅ Merged content copied to clipboard","s30":"✅ Copied","s31":"✅ Merged content copied to clipboard","s32":"✅ Copied","s33":"❌ Copy failed, please copy manually","s34":"❌ No content to download","s35":"✅ Downloaded merged.fasta","s36":"✅ Downloaded merged.fasta"} };
-/* 013.Fasta_append_merge.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "013");
 (function() {
             'use strict';
@@ -243,7 +243,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "013");
                     }
                     mergedContent = merged;
 
-                    // 显示结果
+                    
                     renderResults(allSeqs.length, fileNames.length);
                     showMsg(paramTip, __i18nT('s21') + allSeqs.length + __i18nT('s22'), 'success');
                     toast(__i18nT('s23'));

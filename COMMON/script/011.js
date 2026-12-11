@@ -1,7 +1,7 @@
-/* 011 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["011"] = { zh: {"s1":"<div class=\"codon-viz-group-label\">第一位: ","s2":"<span class=\"success\">已切换：","s3":"❌ 请先上传文件或粘贴FASTA内容","s4":"❌ 未解析到有效FASTA序列","s5":"✅ 成功加载 ","s6":" 条序列","s7":"✅ 已加载 ","s8":" 条序列","s9":"中间终止密码子 \"","s10":"\" 位于第 ","s11":" 个密码子，后面还有 ","s12":" 个碱基","s13":"序列中无有效密码子","s14":"过滤后无有效密码子","s15":"❌ 请先加载序列","s16":"❌ 请至少输入一个有效的终止密码子（三个字母）","s17":"⚠️ 统计完成，","s18":" 个基因存在终止密码子错误或过滤后无有效密码子","s19":"✅ 统计完成，","s20":" 个基因全部正常","s21":"✅ 统计完成","s22":"基因名称","s23":"密码子数","s24":"总碱基数","s25":"总GC","s26":" <span class=\"error-badge\">[错误]</span></td>","s27":"共 ","s28":" 个基因，成功 ","s29":" 个","s30":"❌ 错误 ","s31":" 个","s32":"基因名称","s33":"密码子数","s34":"总碱基数","s35":"总GC","s36":"错误","s37":"错误","s38":"❌ 无数据","s39":"✅ 已复制","s40":"✅ 已复制","s41":"✅ 已复制","s42":"✅ 已复制","s43":"❌ 复制失败","s44":"❌ 无数据","s45":"✅ CSV已导出","s46":"✅ CSV已导出","s47":"<span class=\"success\">✅ 已读取：","s48":"✅ 文件 ","s49":" 加载成功"}, en: {"s1":"<div class=\"codon-viz-group-label\">1st base: ","s2":"<span class=\"success\">Switched to: ","s3":"❌ Please upload a file or paste FASTA content first.","s4":"❌ No valid FASTA sequences parsed.","s5":"✅ Successfully loaded ","s6":" sequence(s).","s7":"✅ Loaded ","s8":" sequence(s)","s9":"Internal stop codon \"","s10":"\" at codon position ","s11":", with ","s12":" remaining bases","s13":"No valid codons in sequence","s14":"No valid codons after filtering","s15":"❌ Please load sequences first.","s16":"❌ Please enter at least one valid stop codon (3 letters).","s17":"⚠️ Statistics complete, ","s18":" gene(s) with stop codon errors or no valid codons after filtering.","s19":"✅ Statistics complete, ","s20":" gene(s) all normal.","s21":"✅ Statistics complete","s22":"Gene Name","s23":"Codon Count","s24":"Total Bases","s25":"Total GC","s26":" <span class=\"error-badge\">[Error]</span></td>","s27":"Total ","s28":" gene(s), ","s29":" successful","s30":"❌ ","s31":" error(s)","s32":"Gene Name","s33":"Codon Count","s34":"Total Bases","s35":"Total GC","s36":"Error","s37":"Error","s38":"❌ No data","s39":"✅ Copied","s40":"✅ Copied","s41":"✅ Copied","s42":"✅ Copied","s43":"❌ Copy failed","s44":"❌ No data","s45":"✅ CSV exported","s46":"✅ CSV exported","s47":"<span class=\"success\">✅ Loaded: ","s48":"✅ File ","s49":" loaded successfully"} };
-/* 011.Codon_position_base_stats.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "011");
 (function() {
             'use strict';
@@ -61,7 +61,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "011");
 
             function buildExcludedSet(codonTable, filterMode, keepStopFlag) {
                 const excluded = new Set();
-                const stopSet = new Set(currentStopCodons); // RNA格式
+                const stopSet = new Set(currentStopCodons); 
 
                 const bases = ['U', 'C', 'A', 'G'];
                 const allCodons = [];

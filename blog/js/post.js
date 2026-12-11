@@ -1,13 +1,13 @@
-/*!
- * post.js — 文章页：根据 ?p= 的 Markdown 路径渲染正文、生成左侧目录、滚动高亮、
- *           代码复制、图片灯箱、上一篇 / 下一篇、中英切换
- *
- * 用法示例：
- *   post.html?p=posts/hello-blog.md
- *   post.html?p=https://raw.githubusercontent.com/user/repo/main/posts/x.md
- *
- * 文章只有一份，中英文共用这一个页面；切语言只换界面文字。
- */
+
+
+
+
+
+
+
+
+
+
 (function () {
     'use strict';
 
@@ -22,7 +22,7 @@
         toc: []
     };
 
-    /* ------------------------------ 工具 ------------------------------ */
+    
 
     function escape(text) {
         return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
@@ -124,7 +124,7 @@
         });
     }
 
-    /* ------------------------------ 渲染 ------------------------------ */
+    
 
     function updateHomeLinks() {
         var home = I18N.lang === 'en' ? 'home-en.html' : 'home.html';
@@ -132,7 +132,7 @@
             var el = document.getElementById(id);
             if (el) el.href = home;
         });
-        // 页眉那个按钮也回博客首页（博客内部的页面，不再往回跳主站）
+        
         var backSite = document.getElementById('backSiteLink');
         if (backSite) backSite.href = home;
     }
@@ -214,7 +214,7 @@
         document.getElementById('tocEmpty').style.display = 'none';
     }
 
-    /* ------------------------------ 上一篇 / 下一篇 ------------------------------ */
+    
 
     function sortByDateDesc(a, b) {
         return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
@@ -269,12 +269,12 @@
         });
     }
 
-    /* ------------------------------ 语言切换 ------------------------------ */
+    
 
-    /**
-     * 文章只有一份，切语言不换文章也不换页面，
-     * 只是重载一次，让页眉页脚、目录标题这些界面文字换成另一种语言。
-     */
+    
+
+
+
     function setupLangSwitch() {
         var btn = document.getElementById('langSwitchBtn');
         if (!btn) return;
@@ -292,7 +292,7 @@
         });
     }
 
-    /* ------------------------------ 交互 ------------------------------ */
+    
 
     function bindSideNav() {
         var btn = document.getElementById('toggleSideBtn');
@@ -305,7 +305,7 @@
             main.classList.toggle('full-width');
         });
 
-        // 翻到底部时目录跟着往上收，别压住页脚（跟主站首页一个做法）
+        
         function updateNavBottom() {
             var footer = document.querySelector('#common-footer footer') ||
                 document.getElementById('common-footer') ||
@@ -318,7 +318,7 @@
 
             if (rect.top < win) offset = win - rect.top + 20;
 
-            // 留一点高度，别收成一条缝
+            
             offset = Math.min(offset, Math.max(20, win - 300));
             offset = Math.max(offset, 20);
 
@@ -466,7 +466,7 @@
         });
     }
 
-    /* ------------------------------ 启动 ------------------------------ */
+    
 
     function boot() {
         I18N.apply(document);
@@ -491,7 +491,7 @@
             var parsed = MD.parseFrontMatter(text);
             var meta = parsed.meta || {};
 
-            // 界面语言：?lang= 优先，其次记住的上次选择；正文内容不受影响
+            
             var urlLang = getParam('lang');
             if (urlLang === 'zh' || urlLang === 'en') {
                 I18N.setLang(urlLang, true);

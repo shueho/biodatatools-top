@@ -16,7 +16,7 @@ function drawLegend(customX, customY) {
   const colorRanges = global.TreeRanges.colorRanges;
   if (!colorRanges.length) return 0;
   const tc = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
-  // 统一由图例排版器（placeTrackLegends）传入绝对坐标；无参调用时沿用旧状态位置
+  
   const baseX = (customX != null) ? Number(customX) : (Number(st.legendX) || 760) + (Number(st.legendOffsetX) || 0);
   const baseY = (customY != null) ? Number(customY) : (Number(st.legendY) || 60) + (Number(st.legendOffsetY) || 0);
   const lx = baseX;
@@ -55,10 +55,10 @@ function drawLegend(customX, customY) {
 
 let colorRanges = [];
 let rangeSeq = 0;
-// 分组色带图例的手动位置（与轨道图例同样可拖动/双击单独移动，可随快照保存）
+
 let rangeLegendX = null, rangeLegendY = null, rangeLegendCol = null;
 let rangeCover = "label";
-// 标签模式下的色条宽度：uniform=全组对齐到最长标签，perGroup=按各组最长标签
+
 let rangeLabelFit = "uniform";
 let rangeColorBranches = false;
 let rangeColorLabels = false;
@@ -136,8 +136,8 @@ function rectangularRangeSegments(leaves, ranges, fallbackHeight) {
   return segments;
 }
 
-// dir：矩形色带的渐变方向。'root' = 由根（固定端）向标签渐显，'label' = 由标签向根渐显。
-// 反转时树根在右、标签在左，原来写死的 x1/x2 会让渐变方向整体反过来，所以改成按方向生成。
+
+
 function rangePaint(range, key, radial, inner, outer, invert, dir) {
   inner = inner || 0; outer = outer || 1;
   if (!C.state.rangeGradient) return range.color;
@@ -158,20 +158,20 @@ function rangePaint(range, key, radial, inner, outer, invert, dir) {
       C.el("stop", { offset: "100%", "stop-color": range.color, "stop-opacity": 1 }, gradient);
     }
   } else {
-    // 0% 端为固定端（根 / 分支 / 轴线），100% 端为标签端
+    
     C.el("stop", { offset: "0%", "stop-color": range.color, "stop-opacity": 0.02 }, gradient);
     C.el("stop", { offset: "100%", "stop-color": range.color, "stop-opacity": 1 }, gradient);
   }
   return `url(#${id})`;
 }
 
-// 旧存档值兼容：full 归入对齐轴，none 归入关闭
+
 function normalizeCover() {
   if (rangeCover === "full") rangeCover = "axis";
   else if (rangeCover === "none") rangeCover = "off";
 }
 
-// 单叶标签的外缘（反转取最左，常规取最右）
+
 function leafLabelEdge(leaf, isInv, fallback) {
   const lbl = C.getSvg().querySelector('.leaf-label[data-id="' + leaf.id + '"]');
   if (lbl) {
@@ -184,7 +184,7 @@ function leafLabelEdge(leaf, isInv, fallback) {
   }
   return fallback;
 }
-// 一组叶子标签的外缘：按组取最长/最左
+
 function groupLabelEdge(leaves, isInv, fallback) {
   let edge = isInv ? Infinity : -Infinity;
   leaves.forEach(l => { edge = isInv ? Math.min(edge, leafLabelEdge(l, isInv, edge)) : Math.max(edge, leafLabelEdge(l, isInv, edge)); });
@@ -257,21 +257,21 @@ function drawRectangularRanges() {
   segments.forEach((segment, index) => {
     const range = rangeById(segment.id);
     if (!range) return;
-    // 固定端（远离标签一侧），由覆盖范围决定；标签端由标签背景范围决定
+    
     let fixed;
     const alignedMode = st.labelPosition === "aligned" && st.lineShape !== "slanted";
     if (rangeCover === "root") fixed = rootPos;
     else if (rangeCover === "axis") fixed = isInv ? axisMaxX : axisMinX;
     else if (rangeCover === "clade") fixed = segment.x0;
     else {
-      // 覆盖范围=标签：固定端取标签内缘（贴着文字、朝树的那一侧）
+      
       fixed = alignedMode
         ? C.alignedLabelX()
         : (isInv
-          ? Math.max(...segment.leaves.map(l => l.x - 8))   // 反转：标签向左生长，取最靠右的叶尖
-          : Math.min(...segment.leaves.map(l => l.x + 8))); // 正向：取最靠左的叶尖
+          ? Math.max(...segment.leaves.map(l => l.x - 8))   
+          : Math.min(...segment.leaves.map(l => l.x + 8))); 
     }
-    // 标签端：uniform=全局最长，perGroup=组最长，perLeaf=逐叶
+    
     let edges;
     if (rangeLabelFit === "uniform") edges = [{ x: labelEdge, top: segment.top, bottom: segment.bottom }];
     else if (rangeLabelFit === "perGroup") edges = [{ x: groupLabelEdge(segment.leaves, isInv, labelEdge), top: segment.top, bottom: segment.bottom }];
@@ -312,8 +312,8 @@ function circularSpan(angles, halfStep) {
   return { a0: start - halfStep, a1: end + halfStep };
 }
 
-// 环形标签的径向锚点：与 tree-draw-node 完全一致（对齐布局用 getRadialLabelR，
-// 末端布局用叶尖 ±8，再叠加反转与 labelShift）。返回值与节点坐标同一坐标系。
+
+
 function radialLabelAnchor(leaf, st, inv, alignedLabels) {
   const shift = Number(st.labelShift || 0) || 0;
   if (alignedLabels) return C.getRadialLabelR() + (inv ? -shift : shift);
@@ -321,9 +321,9 @@ function radialLabelAnchor(leaf, st, inv, alignedLabels) {
   return Math.max(4, tipR + (inv ? -8 : 8) + (inv ? -shift : shift));
 }
 
-// 环形下单叶标签在径向上的 [小半径, 大半径]。
-// 反转布局下标签锚点比叶尖更靠近圆心，文字继续朝圆心方向延伸，所以按半径算实际是
-// [锚点 - 字宽, 锚点]；正向布局才是 [锚点, 锚点 + 字宽]。
+
+
+
 function radialLabelSpan(leaf, st, inv, alignedLabels) {
   const anchor = radialLabelAnchor(leaf, st, inv, alignedLabels);
   let w = Math.max(4, T.labelOf(leaf).length * st.fontSize * (leaf.labelSizeFactor || 1) * 0.6);
@@ -350,7 +350,7 @@ function drawColoredRanges(radial) {
   const alignedLabels = st.labelPosition === 'aligned' && st.lineShape !== 'slanted';
   const cx = 470, cy = 380;
 
-  // 轴线起点与树根的径向坐标，与轴线绘制（tree-draw-ticks）保持一致
+  
   const ar = C.getAxisRange(maxD);
   const isRev = C.isTrue(st.axisReverse);
   const vToT = v => isRev ? (maxD - v) : v;
@@ -363,7 +363,7 @@ function drawColoredRanges(radial) {
   ));
   const rRoot = inv ? innerBase + maxR : innerBase;
 
-  // 所有叶的标签径向跨度，uniform 模式共用一个：正向取最靠外的外缘，反转取最靠内的内缘
+  
   const allSpans = vl.map(l => radialLabelSpan(l, st, inv, alignedLabels));
   const uniformEdge = inv
     ? allSpans.reduce((best, sp) => Math.min(best, sp[0]), Infinity)
@@ -381,9 +381,9 @@ function drawColoredRanges(radial) {
       const pad = gStep / 2;
       const sp = circularSpan(angs, pad);
 
-      // 每片叶的标签径向跨度：正向 [锚点, 锚点+字宽]，反转 [锚点-字宽, 锚点]
+      
       const spans = lv.map(l => radialLabelSpan(l, st, inv, alignedLabels));
-      // 分支模式的固定端取"靠标签那一侧的叶尖"
+      
       const tipNear = inv
         ? Math.min(...lv.map(l => l.r || 0))
         : Math.max(...lv.map(l => l.r || 0));
@@ -407,7 +407,7 @@ function drawColoredRanges(radial) {
           const hi = Math.max(spans[i][0], spans[i][1]);
           return {
             a0: (l.angle || 0) - pad, a1: (l.angle || 0) + pad,
-            // 从固定端一直覆盖到标签外缘，保证整段文字都被盖住
+            
             inner: Math.min(fixed, lo), edge: hi
           };
         });
@@ -467,7 +467,7 @@ function drawRectangularRangeLabelTrack(xBase, leaves, isInv, opts) {
     }
   });
   if (rangeLabelTrackTitleShow && rangeLabelTrackTitle) {
-    // 标题位置/字号/字重与普通轨道标题统一：同一条基线、同一个字号、同一套加粗斜体设置
+    
     const o = opts || {};
     const titleFs = Number(o.nameFs) || Number(tc.trackNameFontSize) || 11;
     const titleBold = tc.trackNameBold;
@@ -498,9 +498,9 @@ function drawRadialRangeLabelTrack(rBase, leaves, axisAngle) {
   const gl = leaves.map(l => l.angle).filter(a => a != null).sort((a, b) => a - b);
   const gStep = gl.length > 1 ? (gl[gl.length - 1] - gl[0]) / (gl.length - 1) : 6;
   const cx = 470, cy = 380;
-  // Merge neighbouring leaves that belong to the same group into one block,
-  // exactly like the rectangular track: every merged block carries its own
-  // centred label instead of one arc spanning the gaps between blocks.
+  
+  
+  
   const ids = new Set(colorRanges.map(r => r.id));
   const byId = new Map(colorRanges.map(r => [r.id, r]));
   const ordered = leaves.filter(l => l.angle != null)
@@ -569,15 +569,15 @@ function drawRadialRangeLabelTrack(rBase, leaves, axisAngle) {
     const tangentShift = Number(rangeLabelTrackTextOffsetY) || 0;
     const measure = t => (global.PlotCommon && global.PlotCommon.measureText)
       ? global.PlotCommon.measureText(t, labelFs) : 0;
-    // Every band is painted first: a band drawn later would cover text that
-    // spills over its shared boundary with the previous block.
+    
+    
     blocks.forEach(b => {
       const text = b.range.label;
       if (!text) return;
       const mid = (b.a0 + b.a1) / 2;
       const tw = measure(text);
       const arc = (b.a1 - b.a0) * Math.PI / 180 * midR;
-      // Radial text is limited by the ring width, tangential text by the arc.
+      
       const avail = vertical ? Math.max(6, trackW - 6) : Math.max(6, arc - 2);
       let stl = textStyle;
       if (tw > 0 && tw > avail) {
@@ -599,8 +599,8 @@ function drawRadialRangeLabelTrack(rBase, leaves, axisAngle) {
     });
   }
   if (rangeLabelTrackTitleShow && rangeLabelTrackTitle) {
-    // 标题与普通轨道标题完全同一套规则：同一条径向（titleAng）、同样的字号，
-    // 径向放不下时同样原地转 90° 沿切线排。
+    
+    
     const tc2 = (global.TreeTracks && global.TreeTracks.trackCommon) || {};
     const nameFs = Number(tc2.trackNameFontSize) || 11;
     const midR = (rIn + rOut) / 2;

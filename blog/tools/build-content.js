@@ -1,12 +1,12 @@
-/*!
- * tools/build-content.js
- *
- * 把 posts/posts.js 里列出的 Markdown 读进来，压成一份 posts/content.js。
- * 页面优先读这份，读不到再走 fetch，所以本地双击 home.html 也能看到文章。
- *
- * 用法（在 blog 目录下）：
- *   node tools/build-content.js
- */
+
+
+
+
+
+
+
+
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

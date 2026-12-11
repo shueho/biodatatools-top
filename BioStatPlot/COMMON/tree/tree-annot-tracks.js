@@ -63,8 +63,8 @@ let trackCommon = {
   legendTitleShow: true, legendFontSize: 15, legendBold: false, legendItalic: false,
   legendTitleFontSize: 30, legendTitleBold: true, legendTitleItalic: false,
   trackGap: 50, legendMaxPerRow: 0, legendScale: 1, legendColumns: 0,
-  // 环形布局的厚度权重：0 表示固定像素厚度；正数让外圈轨道按半径比例变厚，
-  // 负数让外圈变薄，用于抵消半径变化带来的视觉差异。
+  
+  
   radialWidthWeight: 0,
   axisOffset: 0, axisSide: 'bottom', nameSide: 'top', nameSideRing: 'right', axisFontSize: 20,
   axisColor: '#333333', axisLineWidth: 0.8, axisBold: false, axisItalic: false,
@@ -87,8 +87,8 @@ const TRACK_TYPE_LABEL_KEYS = {
 };
 
 function trackAxisOnTop() { return trackCommon.axisSide === 'top' || trackCommon.axisSide === 'right'; }
-// 轴线与轨道条带之间的距离：矩形布局用 axisOffset 在这 6px 的基础上加/减，
-// 环形布局的 axisOffset 另有含义（轴线沿开口方向旋转），不参与这里。
+
+
 function trackAxisGap() {
   const extra = Number(trackCommon.axisOffset) || 0;
   return Math.max(1, 6 + extra);
@@ -110,7 +110,7 @@ function trackAxisFont(track) {
   const explicit = track && track.textStyle && Number(track.textStyle.fontSize);
   return Math.max(5, (Number.isFinite(explicit) && explicit > 0) ? explicit : base);
 }
-// 轴线/刻度的公共外观：颜色、线宽、字重。列名与刻度数字共用同一套字重设置。
+
 function trackAxisColor() {
   const c = trackCommon.axisColor;
   return (typeof c === 'string' && c) ? c : '#333333';
@@ -132,13 +132,13 @@ function trackNameColor() {
   const c = trackCommon.trackNameColor;
   return (typeof c === 'string' && c) ? c : '#3a4a4a';
 }
-// 估算刻度文字宽度：用于沿轴向做自适应对齐（start/end），避免大字号时溢出轴线两端。
+
 function measureAxisText(txt, fs) {
   const s = String(txt == null ? '' : txt);
   try {
     const w = global.PlotCommon && global.PlotCommon.measureText ? global.PlotCommon.measureText(s, fs) : 0;
     if (w > 0) return w;
-  } catch (e) { /* fall through */ }
+  } catch (e) {  }
   return s.length * fs * 0.58;
 }
 function trackAxisLabelY(yAxis, fs) {
@@ -152,10 +152,10 @@ function trackTypeLabelEn(type) {
   return s || (k ? I.t(k) : type);
 }
 function trackDefaultName(type, column) { return column ? column : trackTypeLabelEn(type); }
-// 只涉及一列数据的轨道：新建时名称留空，选定数据列后默认采用该列名。
+
 const SINGLE_COLUMN_TRACKS = new Set(['colorstrip', 'binary', 'heatstrip', 'bar', 'text', 'multisymbol']);
 function isSingleColumnTrack(type) { return SINGLE_COLUMN_TRACKS.has(type); }
-// 图例标题回退：用户未填时依次取轨道名称、数据列名、轨道类型的英文名称
+
 function effectiveLegendTitle(t) {
   if (!t) return '';
   if (t.legendTitle) return String(t.legendTitle);
@@ -353,8 +353,8 @@ function buildMultiTrackData(columns) {
 }
 function refreshTrackData(t) {
   if (!t) return;
-  // 数据集变更后，任何“值 → 颜色”映射都必须重算（此前只清 _colorCache，
-  // 导致换树/换数据后按列上色退化成单色、图例也跟着错）
+  
+  
   t._barColorMap = null;
   t._barColorCache = null;
   if (t.type === 'feature') {
@@ -454,7 +454,7 @@ function addCustomTrack(cfg) {
   const t = newTrackDefaults(cfg.type || 'colorstrip');
   Object.assign(t, cfg);
   if (t.type === 'multisymbol' && !t.column && t.shapeColumn) t.column = t.shapeColumn;
-  // 名称留空但已指定数据列时，默认名取列名
+  
   if (!t.name && t.column) t.name = t.column;
   if (t.type === 'gene') {
     t.geneTypes = geneTypesOf(t);
@@ -471,7 +471,7 @@ function updateCustomTrack(id, patch) {
   const t = customTracks.find(x => x.id === id); if (!t) return;
   const oldDefault = defaultLegendTitle(t);
   const titleWasDefault = !t.legendTitle || t.legendTitle === oldDefault;
-  // 名称仍是"自动名"（空或等于旧列名）时，换数据列后默认名跟着换
+  
   const nameFollowsColumn = !t.name || t.name === t.column;
   Object.assign(t, patch);
   if ('column' in patch && !('name' in patch) && nameFollowsColumn) t.name = patch.column || '';
@@ -583,7 +583,7 @@ function computeTrackWidth(track, opts) {
   if (Number(track.width) > 0) return Number(track.width);
   return defaultTrackWidth(track.type, opts, track);
 }
-// 各类型轨道的默认长度（面板上显示的默认值也来自这里，保证“显示值 = 实际生效值”）
+
 function defaultTrackWidth(type, opts, track) {
   opts = opts || {};
   const radial = !!opts.radial;
@@ -615,15 +615,15 @@ function defaultTrackWidth(type, opts, track) {
     default: return 22;
   }
 }
-// 面板输入框里应显示的“轨道长度”：用户填过的用填写值，没填的显示该类型当前布局下的默认值
+
 function trackWidthForInput(track, radial) {
   const w = Number(track && track.width);
   if (w > 0) return w;
   return defaultTrackWidth(track ? track.type : '', { radial: !!radial }, track);
 }
-// 环形布局下的厚度权重：以第一圈起点半径为基准做幂次缩放。
-// 0 = 固定像素（保持原样）；正数让外圈按半径比例变厚；负数让外圈变薄。
-// 半径越大，同样像素厚度在圆周上占的圆心角越小，用它可以抵消这种视觉差异。
+
+
+
 function radialTrackWidthWeighted(baseW, rMid, refR) {
   const weight = Math.max(-1, Math.min(1, Number(trackCommon.radialWidthWeight) || 0));
   if (!weight) return baseW;
@@ -1070,7 +1070,7 @@ function drawMsaTrackRect(track, x, w, leaves, rowOf) {
     }
   }
 }
-/* ---------- 基因排列（gene order）轨道 ---------- */
+
 function geneDefaultTypes() {
   return [
     { id: 't1', name: I.t('geneType1'), legend: 'tRNA', widthRatio: 0.67, fontStyle: 'normal', rotate: false, color: '#C3D899', preset: true },
@@ -1479,7 +1479,7 @@ function parseFeatureString(raw) {
     if (!m) return;
     const a = Number(m[1]), b = Number(m[2]);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return;
-    // 保留方向：终点小于起点表示反向（dir = -1），start/end 仍取小/大值供坐标换算使用
+    
     out.push({ start: Math.min(a, b), end: Math.max(a, b), name, dir: b < a ? -1 : 1 });
   });
   return out;
@@ -1694,7 +1694,7 @@ function drawOneTrack(track, x, w, leaves, rowH, rowBounds, invert) {
       const cy = (row.top + row.bottom) / 2;
       const rowHpx = Math.max(1, row.bottom - row.top);
       const tot = vals.reduce((a, b) => a + b, 0) || 1;
-      // 自适应：半径按行高铺满（受轨道宽度限制）；取消“自适应”才用手填的半径
+      
       const useManualPie = (trackCommon.autoShapeSize === false) && Number(track.pieRadius) > 0;
       const r = useManualPie
         ? Math.max(2, Number(track.pieRadius))
@@ -1848,12 +1848,12 @@ function drawOneConnectTrackRadial(track, ringStart, ringW, leaves, invert) {
   const curveAmt = (raw != null && raw !== '' && Number.isFinite(Number(raw)))
     ? Math.max(0, Math.min(1, Number(raw))) : 0.65;
   const rEnd = Math.max(0, ringStart + offset);
-  // 环形下连线沿弧/放射方向走，同样的像素宽看起来明显更细：
-  // 按半径加权（越靠外圈越粗），不反转时再统一加粗一档；只改权重，不改结构。
+  
+  
   const lineW = (Number(track.lineWidth) || 1) * radialLineWeight(rEnd, invert ? 1.5 : 1.9);
   const bandW = Math.max(16, Number(ringW) || 0);
-  // 反向布局（树向内生长，中心为空）沿用原来的比例弯曲算法；“反向”开关控制向外/向内凸。
-  // 正向布局改走磁力线式折线，这里只需要环带宽度。
+  
+  
   const rCtrl = (invert && !track.connectReverse)
     ? rEnd * (1 - curveAmt)
     : rEnd + bandW * curveAmt;
@@ -1868,8 +1868,8 @@ function drawOneConnectTrackRadial(track, ringStart, ringW, leaves, invert) {
     if (!src || !tgt) return;
     const a1 = src.angle, a2 = tgt.angle;
     if (!isFinite(a1) || !isFinite(a2)) return;
-    // 角度可能跨 360°，先归一化；跨度超过半圈时改走另一侧（近路），
-    // 否则相邻两叶之间的连线会绕着整棵树转一大圈。
+    
+    
     let spanDeg = (((a2 - a1) % 360) + 360) % 360;
     if (spanDeg < 0.01 || spanDeg > 359.99) return;
     let aEnd = a1 + spanDeg, sweep = 1;
@@ -1879,16 +1879,16 @@ function drawOneConnectTrackRadial(track, ringStart, ringW, leaves, invert) {
     const p3 = L.polar(cx, cy, rEnd, a2);
     let dPath, startDir, endDir;
     if (!invert) {
-      // 正向环形：沿半径抬升到环带外侧 → 沿同心弧绕行 → 沿半径落回终点，
-      // 拐角用二次贝塞尔做圆角过渡，线条是连续的弧线而不是折线。
-      // 抬升高度随角跨度增大（长连线抬得更高），上限不超过预留环带宽度。
+      
+      
+      
       const liftRatio = curveAmt * (0.35 + 0.65 * Math.min(1, spanDeg / 180));
       const lift = Math.max(3, Math.min(bandW, bandW * liftRatio));
       const rLift = rEnd + lift;
       const dirSign = sweep ? 1 : -1;
       const arcLen = Math.abs(aEnd - a1) * Math.PI / 180 * rLift;
-      // 圆角半径（弧长计）：不超过抬升高度的 85%，也不超过弧长的 30%，
-      // 保证 A1/p0 之间的直线段与中间的长弧都还剩得下。
+      
+      
       const f = Math.min(lift * 0.9, arcLen * 0.35);
       if (f < 0.6) {
         const pA = L.polar(cx, cy, rLift, a1);
@@ -1899,15 +1899,15 @@ function drawOneConnectTrackRadial(track, ringStart, ringW, leaves, invert) {
         startDir = [p0.x - pA.x, p0.y - pA.y];
         endDir = [p3.x - pB.x, p3.y - pB.y];
       } else {
-        const fa = f / rLift * 180 / Math.PI;          // 圆角对应的角度
+        const fa = f / rLift * 180 / Math.PI;          
         const a1a = a1, a1b = a1 + dirSign * fa;
         const a2a = aEnd - dirSign * fa, a2b = aEnd;
-        const q1 = L.polar(cx, cy, rLift, a1a);        // 拐点 A
-        const s1 = L.polar(cx, cy, rLift - f, a1a);    // A 的入点（径向段末端）
-        const e1 = L.polar(cx, cy, rLift, a1b);        // A 的出点（弧线起点）
-        const s2 = L.polar(cx, cy, rLift, a2a);        // B 的入点（弧线终点）
-        const q2 = L.polar(cx, cy, rLift, a2b);        // 拐点 B
-        const e2 = L.polar(cx, cy, rLift - f, a2b);    // B 的出点（径向段起点）
+        const q1 = L.polar(cx, cy, rLift, a1a);        
+        const s1 = L.polar(cx, cy, rLift - f, a1a);    
+        const e1 = L.polar(cx, cy, rLift, a1b);        
+        const s2 = L.polar(cx, cy, rLift, a2a);        
+        const q2 = L.polar(cx, cy, rLift, a2b);        
+        const e2 = L.polar(cx, cy, rLift - f, a2b);    
         dPath = `M ${p0.x} ${p0.y} L ${s1.x} ${s1.y}`
           + ` Q ${q1.x} ${q1.y} ${e1.x} ${e1.y}`
           + ` A ${rLift} ${rLift} 0 0 ${sweep} ${s2.x} ${s2.y}`
@@ -1955,13 +1955,13 @@ function drawOneConnectTrackRadial(track, ringStart, ringW, leaves, invert) {
     }
   });
 }
-// 环形布局中“开口边缘”的角度：开口 = 360 - arc，居中在 rotation 上，
-// 其角度较小的一侧（屏幕上偏左、也是树的逆时针端）就是刻度数字能排进空白的那一侧。
-// 开口为 0（满圆）时退回 rotation。
-// 轴线紧贴这条边摆放：留出的空隙按“像素”折算成角度（约 7px），
-// 与矩形布局里轴线挨着轨道的那点距离相当，半径变大也不会被撑开。
-// 注意：这里不含 st.axisRotation —— 那个角度只旋转进化树自身的轴与轴线色带，
-// 轨道轴线的位置由“自定义轨道通用设置”里的整体偏移单独控制。
+
+
+
+
+
+
+
 function radialGapEdgeAngle(st, refR, side) {
   const rot = Number(st.rotation) || 0;
   const arcRaw = Number(st.arc);
@@ -1973,22 +1973,22 @@ function radialGapEdgeAngle(st, refR, side) {
   const insetDeg = Math.min(openGap * 0.35, (7 / r) * 180 / Math.PI);
   return edge + (right ? -insetDeg : insetDeg);
 }
-// 轨道名所在的边缘，与轴线所在的边缘**互不相干**：轴线可以只在左边缘、名字在右边缘。
-// 'left' = 左边缘（名字朝顺时针方向让开轴线）／'right' = 右边缘（朝逆时针方向让开）。
-// 兼容旧值：'top' 视作左边缘、'bottom' 视作右边缘。
+
+
+
 function radialNameEdge(nameSide) {
   return (nameSide === 'right' || nameSide === 'bottom') ? 'right' : 'left';
 }
-// 环形布局所有轨道标题共用的“那一条半径”：在名字自己选定的那条边缘上，
-// 朝开口内侧贴边排开，因此名字永远落在开口里、不会压到环带。
-// 名字与轴线同边时再多让开一个名字宽度，避免压住轴线；名字在对侧时没有轴线可避，
-// 偏移归零——否则文字会横跨整个开口，撞到另一端的数值标签。
-// 用统一的参考半径折算像素偏移，所有轨道的标题都排在**同一条径向**上，
-// 而不是各按自己的半径各偏一点。自定义轨道与分组色带共用这个角度。
+
+
+
+
+
+
 function radialTrackTitleAngle(st, refR, fs, side, nameSide) {
   const nameFs = Math.max(6, Number(fs) || 11);
-  // 刻度数字也在轴线外侧排，而且偏移随刻度字号增长：名字必须让到它们外面，
-  // 否则放大刻度字号后名字会和刻度数字叠在一起。
+  
+  
   const axFs = trackAxisFont(null);
   const tickOuter = Math.max(2.4, axFs * 0.22) + axFs * 0.62 + 2 + axFs * 0.5;
   const nameOffPx = Math.max(9, nameFs * 1.35, tickOuter + nameFs * 0.5 + 4);
@@ -2001,12 +2001,12 @@ function radialTrackTitleAngle(st, refR, fs, side, nameSide) {
   const off = (edge === axisEdge) ? Math.min(baseOff, maxOff) : 0;
   return radialGapEdgeAngle(st, refR, edge) + sign * off;
 }
-// 环形布局的轨道标题几何。字号永远不变（统一用轨道名称字号）；
-// 默认沿半径排（径向），若文字按径向放不进环带，就把标题原地旋转 90°
-// ——锚点仍是同一点、仍从相同的“离轴线的距离”开始，只是改成沿切线排，
-// 这样窄轨道也能完整显示标题而不必缩小字号。
-// dir = 开口内侧方向（+1 顺时针 / -1 逆时针）：切线排字时朝开口内侧延伸，
-// 右边缘（-1）用 end 锚点，文字才不会越过轴线压到环带上。
+
+
+
+
+
+
 function radialTrackTitleGeom(st, titleAng, midR, bandW, fs, label, dir) {
   const nameFs = Math.max(6, Number(fs) || 11);
   const angle = Number(titleAng) || 0;
@@ -2014,19 +2014,19 @@ function radialTrackTitleGeom(st, titleAng, midR, bandW, fs, label, dir) {
   let tw = 0;
   try { tw = global.PlotCommon.measureText(String(label || ''), nameFs); } catch (_) {}
   const availLen = Math.max(16, (Number(bandW) || 0) - 4);
-  const tangential = tw > availLen;      // 径向放不下 → 转 90°
+  const tangential = tw > availLen;      
   let rot;
   if (tangential) {
-    rot = angle % 360;                   // 切线方向，从靠近轴线的一端开始写
+    rot = angle % 360;                   
   } else {
-    rot = angle - 90;                    // 径向：文字基线沿半径方向
+    rot = angle - 90;                    
     while (rot > 90) rot -= 180;
     while (rot < -90) rot += 180;
   }
   return { angle, rot, size: nameFs, anchor: tangential ? (inward < 0 ? 'end' : 'start') : 'middle', tangential };
 }
-// 环形布局的线宽权重：同样像素宽度的线，在环/放射方向上看起来比直线细，
-// 因此按半径补偿——越靠外圈越粗；反向布局越靠近根部越粗。只动权重，不改结构。
+
+
 function radialLineWeight(r, extra) {
   const st = C.state;
   const inner = Number(global.TreeCommon && global.TreeCommon._radialInnerR) || 0;
@@ -2034,9 +2034,9 @@ function radialLineWeight(r, extra) {
   const t = Math.max(0, Math.min(1, (Math.abs(Number(r) || 0) - inner) / maxR));
   return (Number(extra) || 1) * (0.8 + 0.7 * t);
 }
-// 环形布局的数值轴：线性布局底部那根“轴线 + 刻度”在环形里对应一条从内向外
-// 的半径标尺，位置取轴线角度（与轨道名称同一条半径），刻度值沿半径排布。
-// opts.block = { from, to }：让开轨道名称所占的半径区间（轴线断开、该区间的数字跳过）。
+
+
+
 function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
   const o = opts || {};
   const r0 = Math.min(rFrom, rTo), r1 = Math.max(rFrom, rTo);
@@ -2045,12 +2045,12 @@ function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
   const lw = (o.lineWidth != null) ? o.lineWidth : trackAxisWidth();
   const fs = Math.max(5, Number(o.fontSize) || 10);
   const tickLen = trackAxisTickLen(fs);
-  // 刻度数字整块排在轴线外侧：先让出刻度线长度，再按字号留出文字高度，
-  // 字号调大后数字不会压在轴线上。
+  
+  
   const labelOff = tickLen + fs * 0.62 + 2;
   const rad = (angDeg - 90) * Math.PI / 180;
-  const tx = -Math.sin(rad), ty = Math.cos(rad);   // 切线方向（角度增大）：数字贴着轴线一侧排
-  const sideDir = (o.dir === -1) ? -1 : 1;         // 朝开口内侧：右边缘为 -1（逆时针）
+  const tx = -Math.sin(rad), ty = Math.cos(rad);   
+  const sideDir = (o.dir === -1) ? -1 : 1;         
   const block = o.block;
   const hasBlock = !!(block && block.to > block.from);
   const seg = (ra, rb) => {
@@ -2068,14 +2068,14 @@ function drawRadialValueAxis(cx, cy, angDeg, rFrom, rTo, ticks, opts) {
   let rot = angDeg;
   while (rot > 90) rot -= 180;
   while (rot < -90) rot += 180;
-  // 字号很大时同一根轴上的数字会互相压住：按半径顺序排，放不下的那条只画刻度不写数字。
+  
   const placed = [];
   (ticks || []).forEach(t => {
     if (!t) return;
     const r = Number(t.r);
     if (!Number.isFinite(r) || r < r0 - 0.2 || r > r1 + 0.2) return;
     const p = L.polar(cx, cy, r, angDeg);
-    // 刻度线只朝刻度数字那一侧伸，不再跨过轴线两边
+    
     C.el('line', {
       x1: p.x, y1: p.y,
       x2: p.x + tx * tickLen * sideDir, y2: p.y + ty * tickLen * sideDir,
@@ -2397,7 +2397,7 @@ function heatValueText(track, v) {
   const d = Number.isFinite(Number(track.heatValueDecimals)) ? Math.max(0, Math.min(6, Number(track.heatValueDecimals))) : 2;
   return Number.isFinite(v) ? v.toFixed(d) : '';
 }
-// 多列热图 / 点阵图的列名：矩形布局下跟着轴线走（轴线在下侧就写在下方，在上侧就写在上方）。
+
 function drawColumnLabelsRect(track, cols, centers, yTop, yBot) {
   if (track.showColLabels === false || !cols || !cols.length) return;
   const fs = Math.max(6, Number(track.colLabelFontSize) || 10);
@@ -2407,7 +2407,7 @@ function drawColumnLabelsRect(track, cols, centers, yTop, yBot) {
   const ff = C.state.fontFamily || 'Times New Roman';
   const onTop = trackAxisOnTop();
   const yAnchor = onTop ? (yTop - offset - trackAxisGapDelta()) : (yBot + offset + trackAxisGapDelta());
-  // 列名的字重与轴线刻度统一，不再单独设一套
+  
   const style = TT.fromParts({ font: ff, size: fs, bold: trackAxisBold(), italic: trackAxisItalic(), color });
   cols.forEach((col, i) => {
     const anchorX = centers[i];
@@ -2424,7 +2424,7 @@ function drawColumnLabelsRect(track, cols, centers, yTop, yBot) {
     }
   });
 }
-// 环形布局的列名：列沿半径排列，列名写在轴线一侧（开口内），随轴线位置左右切换。
+
 function drawColumnLabelsRadial(track, cols, ringStart, ringW, isInv, angleDeg, dirSign, cx, cy) {
   if (track.showColLabels === false || !cols || !cols.length) return;
   const N = cols.length;
@@ -2548,8 +2548,8 @@ function drawMultiHeatmapRect(track, x, w, leaves, rowOf) {
   const yBotCells = Math.max(...leaves.map(l => rowOf(l).bottom));
   drawColumnLabelsRect(track, cols, colCenters, yTopCells, yBotCells);
 }
-// 箭头几何：返回 { tri, body }（像素）。箭头长度同时充当矩形段的最小长度：
-// 矩形段短于箭头长度时，整条只用三角形表示（总长仍等于区间长度，不额外延长）。
+
+
 function featureLinkGeneSet(track) {
   const raw = String(track.featureLinkGenes == null ? '' : track.featureLinkGenes).trim();
   if (!raw) return null;
@@ -2573,9 +2573,9 @@ function featureLinkCurveOf(track) {
   const v = Number(track.featureLinkCurve);
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
 }
-// 矩形：把相邻两行同名结构域用一条带子连起来。
-// 端点沿色块真实轮廓取样：平边一侧贴整条边（上一块下边→下一块上边），
-// 箭头一侧沿三角斜边收窄到尖端，两种边界由同一条带子同时照顾。
+
+
+
 function featureLinkEdgeY(box, x, face) {
   const edge = face > 0 ? box.b : box.t;
   if (!box.arrow) return edge;
@@ -2607,19 +2607,19 @@ function drawFeatureLinkRect(parent, a, b, fill, opacity, curve) {
     + ` L ${pa[1].x} ${pa[1].y} L ${pa[0].x} ${pa[0].y} Z`;
   C.el('path', { d, fill, opacity, 'pointer-events': 'none' }, parent);
 }
-// 环形：沿半径范围把相邻两行同名结构域连成一段环带（不跨越开口缺口）。
+
 function drawFeatureLinkRadial(parent, cx, cy, aL, aR, rInA, rOutA, rInB, rOutB, fill, opacity, curve) {
   if (!(Math.abs(aR - aL) > 0.01)) return;
-  // 两端各按自己的厚度成型，中间靠贝塞尔过渡，因此不再要求两个径向区间相交
-  // （同名结构域在不同行可以落在不同半径上）。
+  
+  
   if (!(rOutA - rInA > 0.01) || !(rOutB - rInB > 0.01)) return;
   const t = Math.max(0, Math.min(1, Number(curve) || 0));
   const mid = (aL + aR) / 2;
-  // 端点是“枝干延长线（叶子的径向线）与结构域块的交线段”，
-  // 即两条径向线段；带子的边按曲率在“直线弦”与“沿环带弯”之间过渡。
+  
+  
   const p0 = L.polar(cx, cy, rInA, aL), p1 = L.polar(cx, cy, rInB, aR);
   const p2 = L.polar(cx, cy, rOutB, aR), p3 = L.polar(cx, cy, rOutA, aL);
-  // 曲率 0 时控制点落在弦中点上（直边），1 时落在环带的中点角上（随环带弯）
+  
   const mixPt = (a, b, q) => {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     return { x: mx + (q.x - mx) * t, y: my + (q.y - my) * t };
@@ -2632,15 +2632,15 @@ function drawFeatureLinkRadial(parent, cx, cy, aL, aR, rInA, rOutA, rInB, rOutB,
     + ` L ${p2.x} ${p2.y} Q ${cOut.x} ${cOut.y} ${p3.x} ${p3.y} Z`;
   C.el('path', { d, fill, opacity, 'pointer-events': 'none' }, parent);
 }
-// 箭头长度的默认上限（px）：默认取“区块较短边的一半”，再压到这以内，
-// 否则厚块会带出一个很长的三角，看着不像箭头。
+
+
 const FEATURE_ARROW_MAX = 24;
 function featureArrowGeom(track, span, thick) {
   const total = Math.max(0, Number(span) || 0);
   if (!(total > 0)) return { tri: 0, body: 0 };
   let a = Number(track.featureArrowSize);
   if (!Number.isFinite(a) || a <= 0) {
-    // 留空=自动：取长度与厚度中较短者的一半，并受 FEATURE_ARROW_MAX 封顶
+    
     const shortSide = Math.min(total, Math.max(1, Number(thick) || 1));
     a = Math.max(1, Math.min(shortSide * 0.5, FEATURE_ARROW_MAX));
   }
@@ -2649,10 +2649,10 @@ function featureArrowGeom(track, span, thick) {
   if (body < a) return { tri: total, body: 0 };
   return { tri: a, body };
 }
-// 环形布局的箭头：沿半径展开，尖端指向 rTip，底边沿切向张开（宽度 = 环带厚度）
+
 function drawFeatureArcArrow(cx, cy, angleDeg, rTail, rTip, thick, geom, fill) {
-  const rad = ((Number(angleDeg) || 0) - 90) * Math.PI / 180;   // 与 L.polar 的角度约定一致
-  const tx = -Math.sin(rad), ty = Math.cos(rad);                // 切向单位向量
+  const rad = ((Number(angleDeg) || 0) - 90) * Math.PI / 180;   
+  const tx = -Math.sin(rad), ty = Math.cos(rad);                
   const halfW = thick / 2;
   const dirR = rTip >= rTail ? 1 : -1;
   const rBase = (geom.tri < Math.abs(rTip - rTail) - 0.01)
@@ -2757,8 +2757,8 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
 
     doms.forEach(d => {
       const forward = (d.dir || 1) > 0;
-      const tipX = pos(forward ? d.end : d.start);     // 箭头尖：指向 end（反向时指向小坐标）
-      const tailX = pos(forward ? d.start : d.end);    // 尾端
+      const tipX = pos(forward ? d.end : d.start);     
+      const tailX = pos(forward ? d.start : d.end);    
       const left = Math.min(tipX, tailX);
       const width = Math.max(1, Math.abs(tipX - tailX));
       const isSpecial = specialSet && specialSet.has(String(d.name));
@@ -2771,7 +2771,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
       let labelCx = left + width / 2, labelW = width - 2;
       if (linkOn && d.name) {
         if (!linkBoxes.has(l)) linkBoxes.set(l, new Map());
-        // base 是三角箭头的底边：平边区取块上下边，箭头区沿斜边收到尖端。
+        
         const baseX = ag && ag.body > 0.01 ? tipX - dirPx * ag.tri : tailX;
         linkBoxes.get(l).set(String(d.name), {
           l: left, r: left + width, y: cy, t: top, b: bot,
@@ -2782,7 +2782,7 @@ function drawFeatureTrackRect(track, x, w, leaves, rowOf, invert) {
         const g = ag;
         let pts;
         if (g.body <= 0.01) {
-          // 区间太短：矩形段不足箭头长度，整条只画三角形
+          
           pts = [[tailX, top], [tipX, cy], [tailX, bot]];
           labelW = width * 0.5;
         } else {
@@ -3115,8 +3115,8 @@ function drawTrackLegend(track, x, y, colorMap) {
   return yy + fs + 8 + extraHeight;
 }
 
-// 统一摆放所有图例框（各轨道图例 + 分组色带图例）。默认从上到下排一列；
-// trackCommon.legendColumns > 1 时排成多列网格，同列等宽、同行等高（列/行都对齐）。
+
+
 function findLegendGroup(id) {
   const svg = C.getSvg();
   if (!svg || !svg.querySelectorAll) return null;
@@ -3133,7 +3133,7 @@ function findRangeLegendGroup() {
 function rangeLegendVisible() {
   return !!(C.state.showLegend && global.TreeRanges && global.TreeRanges.colorRanges && global.TreeRanges.colorRanges.length);
 }
-// 图例条目：轨道图例 + 分组色带图例（range），后者与前者共用同一套排版与拖动状态
+
 function entryPin(en) {
   if (en.range) {
     const R = global.TreeRanges;
@@ -3168,7 +3168,7 @@ function placeTrackLegends(placed, x0, y0) {
   if (rangeLegendVisible()) entries.push({ track: null, range: true });
   if (!entries.length) return y0;
   const cols = Math.max(0, Math.floor(Number(trackCommon.legendColumns) || 0));
-  // 单列：逐个向下堆叠；手动拖过的图例仍画在自己被拖到的位置，但保留它原本占的排布空间
+  
   if (cols <= 1) {
     let y = y0;
     entries.forEach(en => {
@@ -3178,7 +3178,7 @@ function placeTrackLegends(placed, x0, y0) {
     });
     return y;
   }
-  // 多列：手动拖过的图例保持原位，不参与自动排版
+  
   let bottom = y0;
   const free = [];
   entries.forEach(en => {
@@ -3192,7 +3192,7 @@ function placeTrackLegends(placed, x0, y0) {
       if (gp && gp.setAttribute) gp.setAttribute('data-legend-col', String(c));
     }
   });
-  // 多列：先画在原点量出尺寸（同时参考绘制函数返回的高度与实际外框），再统一摆放
+  
   const cells = [];
   free.forEach(en => {
     const h = drawLegendEntry(en, 0, 0);
@@ -3205,7 +3205,7 @@ function placeTrackLegends(placed, x0, y0) {
         if (bb) {
           if (isFinite(bb.width) && bb.width > 0) w = bb.width;
           if (isFinite(bb.height) && bb.height > 0) hh = Math.max(hh, bb.height + 6);
-          // 有些图例（饼图、分组柱等）的内容起点在负坐标，直接按宽度排列会向左溢出压到前一列
+          
           if (isFinite(bb.x)) bx = bb.x;
         }
       } catch (_) {}
@@ -3231,9 +3231,9 @@ function placeTrackLegends(placed, x0, y0) {
   cells.forEach((c, i) => {
     if (!c.g || !c.g.setAttribute) return;
     const r = Math.floor(i / cols), k = i % cols;
-    // 用 -bx 把内容左边缘对齐到格子左边界（bx 为负时相当于整体右移，消除左侧溢出）
+    
     c.g.setAttribute('transform', `translate(${x0 + colX[k] - c.bx} ${y0 + rowY[r]})`);
-    // 记住所属列：拖动时整列一起移动
+    
     c.g.setAttribute('data-legend-col', String(k));
     entrySetCol(c.en, k);
   });
@@ -3251,7 +3251,7 @@ function applyBubbleTrackBg(radial, placed, leaves, rowH, rowBounds, halfStep) {
     if (!track || track.type !== 'bubble' || !track.bubbleBgShow) return;
     const fillColor = track.bubbleBgColor || '#f0f4f8';
     const op = track.bubbleBgOpacity != null ? track.bubbleBgOpacity : 0.6;
-    // 背景框线：粗细 0（默认）时保持原来的无描边外观
+    
     const bwRaw = Number(track.bubbleBgBorderWidth);
     const bw = (Number.isFinite(bwRaw) && bwRaw > 0) ? bwRaw : 0;
     const borderAttrs = bw > 0
@@ -3319,8 +3319,8 @@ function syncLegendSoloClass() {
     else el.classList.remove('is-solo');
   });
 }
-// Only a newly added track resets the manual legend positions; every other
-// change keeps the legends exactly where the user put them.
+
+
 function syncLegendNewTrack() {
   const ids = (customTracks || []).map(t => t && t.id).filter(v => v != null);
   if (legendTrackIds) {
@@ -3365,14 +3365,14 @@ function renderCustomTracks(radial) {
     const angleRad = trackNameAngle * Math.PI / 180;
     let maxNameWidth = 0;
     customTracks.forEach(t => { if (t.name) { const w = global.PlotCommon.measureText(t.name, nameFs); if (w > maxNameWidth) maxNameWidth = w; } });
-    // 分组色带的标题与普通轨道标题共用同一条基线与同一种字号，也要参与宽度估算
+    
     if (global.TreeRanges && global.TreeRanges.rangeLabelTrackShow && global.TreeRanges.colorRanges.length
       && global.TreeRanges.rangeLabelTrackTitleShow && global.TreeRanges.rangeLabelTrackTitle) {
       const w = global.PlotCommon.measureText(global.TreeRanges.rangeLabelTrackTitle, nameFs);
       if (w > maxNameWidth) maxNameWidth = w;
     }
     const lowestOffset = Math.abs((maxNameWidth / 2) * Math.sin(angleRad)) + Math.abs((nameFs / 2) * Math.cos(angleRad));
-    // 轴线/刻度数字/列名占用的额外高度：标题必须在它们的外侧，不能压着轴线。
+    
     const axisFs = trackAxisFont(null);
     let colSpace = 0;
     customTracks.forEach(t => {
@@ -3486,9 +3486,9 @@ function renderCustomTracks(radial) {
     const gStep = gl.length > 1 ? (gl[gl.length - 1] - gl[0]) / (gl.length - 1) : 6;
     const halfStep = gStep / 2;
     const isInv = C.isTrue(st.invert);
-    // 环形数值轴 / 轨道名所在的角度：取开口的左缘（树的逆时针端），
-    // 随“开口角度(arc)”和“旋转角度(rotation)”自适应，刻度数字朝开口内侧排，
-    // 不会压住开口另一侧的叶标签与分支；“轴线旋转角度”再叠加一个相对偏移。
+    
+    
+    
     const nameFS = Math.max(6, Number(tc.trackNameFontSize) || 11);
     const labelEdges = leaves.map(l => {
       let w = T.labelOf(l).length * st.fontSize * (l.labelSizeFactor || 1) * 0.6;
@@ -3502,17 +3502,17 @@ function renderCustomTracks(radial) {
     let rBase;
     if (isInv) rBase = Math.max(20, Math.min(...labelEdges) - 20);
     else rBase = Math.max(...labelEdges, C.getRadialLabelR(), rOutMax) + 20;
-    // 轴线角度（贴开口边缘）与标题角度（轴线内侧让开）各算一次，
-    // 所有轨道（含分组色带）共用同一个标题角度 —— 标题排在同一条径向上。
-    // 环形里的“轴线偏移(px)”等价于把轴线沿开口方向旋转（像素换算成角度），
-    // 不再推动整圈环带；刻度数字与轨道名跟着轴线一起转。
+    
+    
+    
+    
     const axisSide = (tc.axisSide === 'right' || tc.axisSide === 'top') ? 'right' : 'left';
     const gapDir = axisSide === 'right' ? -1 : 1;
     const refR = rBase + 40;
     const axisOffsetDeg = ((Number(tc.axisOffset) || 0) / Math.max(40, refR)) * 180 / Math.PI * gapDir;
-    // 轨道名角度：由环形自己的“轨道名位置”（左边缘/右边缘）决定，
-    // 与轴线在哪条边缘无关——轴在左边缘时名字也可以落在右边缘。
-    // 名字与轴线同边时跟着轴线一起让开（保持间距）；不同边时不受轴线偏移影响。
+    
+    
+    
     const nameEdge = radialNameEdge(tc.nameSideRing);
     const titleOffsetDeg = (nameEdge === axisSide) ? axisOffsetDeg : 0;
     const titleAng = radialTrackTitleAngle(st, refR, tc.trackNameFontSize, axisSide, tc.nameSideRing) + titleOffsetDeg;
@@ -3522,14 +3522,14 @@ function renderCustomTracks(radial) {
     const axisAng = radialGapEdgeAngle(st, rBase + 40, axisSide) + axisOffsetDeg;
     const placed = [];
     const connectBands = new Map();
-    // 环形厚度权重的基准半径：所有轨道厚度都相对“第一圈起点”缩放，
-    // 这样半径变化时内外圈厚度的比例关系可预期（见 radialTrackWidthWeighted）。
+    
+    
     const rTrack0 = rBase;
     customTracks.forEach(track => {
       if (track.type === 'legend') { placed.push({ track, ringW: 0, ringStart: rBase }); return; }
       if (track.type === 'connect') {
-        // 反向布局沿用旧行为：不占环带，统一画在所有轨道内侧；
-        // 正向布局必须为连线预留一段环带，否则没有任何空间可画。
+        
+        
         const connRows = Array.isArray(track.data) ? track.data : [];
         if (!isInv && connRows.length) {
           const baseW = Math.max(24, computeTrackWidth(track, { radial: true }));
@@ -3561,8 +3561,8 @@ function renderCustomTracks(radial) {
       } else {
         rBase += (gap + trackOffset);
         ringStart = rBase;
-        // 先按固定厚度估一个中点，再据此缩放：外圈半径越大，同一厚度占的圆心角越小，
-        // 权重为正时按比例补偿，为负时反向压缩。
+        
+        
         ringW = radialTrackWidthWeighted(baseW, ringStart + baseW / 2, rTrack0);
         rMid = ringStart + ringW / 2;
       }
@@ -3580,7 +3580,7 @@ function renderCustomTracks(radial) {
       if (track.type === 'stackedbar') stackDomain = barDomain(track, leaves, track.percentMode);
       else if (track.type === 'groupedbar') stackDomain = barDomain(track, leaves, false);
       else if (track.type === 'multiheatmap') {
-        // 与矩形布局/图例共用同一色域来源
+        
         colRanges = heatColorContext(track, leaves);
       } else if (track.type === 'bubble') {
         const bd = computeBubbleDomain(track, leaves);
@@ -3632,23 +3632,23 @@ function renderCustomTracks(radial) {
           }
         }
       }
-      // 环形下的单元格描边：此前色条/热条/多热图的“轨道边框”参数在环形完全不生效
+      
       const bsRad = trackBorderStyle(track);
       const showBorderRad = (track.showBorder !== false) && bsRad.strokeWidth > 0;
       const borderAttrs = showBorderRad ? {
         stroke: bsRad.stroke, 'stroke-width': bsRad.strokeWidth,
         'stroke-dasharray': SS.dashArrayOf(bsRad), 'stroke-opacity': bsRad.opacity
       } : null;
-      // 与叶子无关的值域只算一次（原先放在 leaves.forEach 内，叶子多时性能很差）
+      
       let heatRange = null;
       if (track.type === 'heatstrip') heatRange = heatColorContext(track, leaves);
       const radialBarDom = (track.type === 'bar') ? barDomain(track, leaves, false) : null;
-      // 结构域：坐标域/线宽等与叶子无关，先算一次（原先每个叶子都重算一遍）
+      
       let featCtx = null;
       if (track.type === 'feature') {
         const featMidR = ringStart + ringW / 2;
-        // 槽位弧长只用来封顶：块厚按“轨道厚度 × 高度比例”算，
-        // 若按弧长算，外圈半径一大块就膨胀成一大片、相邻行连成一块。
+        
+        
         const featArc = (2 * halfStep) * Math.PI / 180 * featMidR;
         const featBh = Math.max(0.05, Math.min(0.98, Number(track.featureBarHeight) || 0.6));
         featCtx = {
@@ -3663,14 +3663,14 @@ function renderCustomTracks(radial) {
           specialRatio: Math.max(0.1, Math.min(1, Number(track.featureSpecialHeightRatio) || 0.6))
         };
       }
-      // 条形/堆叠/分组柱的描边（环形下此前完全没有画）
+      
       const barOutlineAttrs = (Number(track.barOutlineWidth) > 0) ? {
         stroke: track.barOutlineColor || '#333333',
         'stroke-width': Number(track.barOutlineWidth),
         'stroke-dasharray': track.barOutlineDashed ? '4 3' : ''
       } : null;
-      // 桑基带：环形里以“枝干延长线与结构域块的交线段”为两端，带子画在色块下面，
-      // 因此有箭头时末端的收窄不会在带子上留下空白或变形。
+      
+      
       const featLinkOn = (track.type === 'feature') && !!track.featureLinkEnable;
       const featLinkSet = featLinkOn ? featureLinkGeneSet(track) : null;
       const featLinkOp = featureLinkOpacityOf(track);
@@ -3801,7 +3801,7 @@ function renderCustomTracks(radial) {
           const center = L.polar(cx, cy, rMid, l.angle);
           const tot = vals.reduce((a, b) => a + b, 0) || 1;
           const useManual = (tc.autoShapeSize === false) && Number(track.pieRadius) > 0;
-          // 自适应：半径同时受环带厚度与单叶弧长限制（各留 8% 缝），不再被默认半径 9 卡住
+          
           const cellArc = (gStep * Math.PI / 180) * rMid;
           const rPie = useManual
             ? Math.max(2, Number(track.pieRadius))
@@ -3854,7 +3854,7 @@ function renderCustomTracks(radial) {
             let t = (val - colRanges.mn) / (colRanges.mx - colRanges.mn);
             if (track.gradientReverse) t = 1 - t;
             const fill = sampleTrackColor(track, t);
-            // 与气泡图保持一致：反向布局下第 1 列也在外圈
+            
             const ra = isInv ? (ringStart + ringW - i * cellW) : (ringStart + i * cellW);
             const rb = isInv ? (ringStart + ringW - (i + 1) * cellW) : (ringStart + (i + 1) * cellW);
             const r0 = Math.min(ra, rb), r1 = Math.max(ra, rb);
@@ -3972,9 +3972,9 @@ function renderCustomTracks(radial) {
             const thisStrokeW = isSpecial ? domStrokeW * specialRatio : domStrokeW;
             if (featLinkOn && d.name) {
               if (!featLinkBoxes.has(l)) featLinkBoxes.set(l, new Map());
-              // 只记径向区间：连接线的角度锚点用槽位的中心线（l.angle），
-              // 不取槽位边界——画成箭头时边界处的切向宽度会收窄到 0，
-              // 带子如果从边界起笔就会悬在色块外侧、看着没连上。
+              
+              
+              
               featLinkBoxes.get(l).set(String(d.name), {
                 rIn: Math.min(rA, rB),
                 rOut: Math.max(rA, rB)
@@ -3991,7 +3991,7 @@ function renderCustomTracks(radial) {
               });
               return;
             }
-            // 环形：箭头沿半径方向，尖端指向坐标终点，底边沿切向张开（宽度 = 环带厚度）
+            
             const forward = (d.dir || 1) > 0;
             const rTip = forward ? rB : rA;
             const rTail = forward ? rA : rB;
@@ -4013,7 +4013,7 @@ function renderCustomTracks(radial) {
             if (featLinkSet && !featLinkSet.has(key)) return;
             const bb = B.get(key);
             if (!bb) return;
-            // 两端都锚在槽位中心线上，带子从色块中间长出，箭头收窄也不会错位
+            
             drawFeatureLinkRadial(featLinkG, cx, cy, l1.angle, l2.angle,
               ba.rIn, ba.rOut, bb.rIn, bb.rOut,
               featureLinkFill(track, key, colorMap), featLinkOp, featLinkCurve);
@@ -4076,7 +4076,7 @@ function renderCustomTracks(radial) {
         const toR = v => isInv
           ? (ringStart + ringW * (1 - (v - fdom.axMin) / (fdom.axMax - fdom.axMin)))
           : (ringStart + ringW * ((v - fdom.axMin) / (fdom.axMax - fdom.axMin)));
-        // 轨道外框：showBox 此前在环形下完全不生效
+        
         if (track.showBox) {
           const angsB = leaves.map(x => x.angle).filter(a => a != null);
           if (angsB.length) {
@@ -4094,7 +4094,7 @@ function renderCustomTracks(radial) {
             });
           }
         }
-        // 结构域名：此前环形下 featureShowLabel 也完全不生效
+        
         if (track.featureShowLabel) {
           const lfs = Math.max(5, Number(track.featureLabelFontSize) || 8);
           const lblStyle = TT.fromParts({ font: ff, size: lfs, color: track.featureLabelColor || '#ffffff' });
@@ -4132,7 +4132,7 @@ function renderCustomTracks(radial) {
             });
           });
         }
-        // 数值轴：线性布局底部那根“轴线 + 刻度”在环形里是沿半径的标尺（此前环形完全没有轴线）
+        
         const fTs = trackTextStyle(track);
         const fTickFS = trackAxisFont(track);
         const fInt = Number(track.featureTickInterval);
@@ -4157,7 +4157,7 @@ function renderCustomTracks(radial) {
             lineColor: trackAxisColor(),
             lineWidth: trackAxisWidth(),
             style: trackAxisStyle(ff, fTickFS),
-            // 轨道名已挪到轴线顺时针一侧，轴线不再需要为它断开
+            
             block: null
           });
       }
@@ -4173,7 +4173,7 @@ function renderCustomTracks(radial) {
           const pb0 = L.polar(cx, cy, segAxis, aStart);
           const pb1 = L.polar(cx, cy, segAxis, aEnd);
           C.el('path', { d: `M ${pb0.x} ${pb0.y} A ${segAxis} ${segAxis} 0 ${large} 1 ${pb1.x} ${pb1.y}`, fill: 'none', stroke: trackAxisColor(), 'stroke-width': trackAxisWidth() });
-          // 半径标尺 + 刻度数字（线性布局底部那根“轴线 + 刻度”在环形里的对应物）
+          
           const bTs = trackTextStyle(track);
           const bFS = trackAxisFont(track);
           const spanV = (dom.mx - dom.mn) || 1;
@@ -4202,7 +4202,7 @@ function renderCustomTracks(radial) {
               block: null
             });
         }
-        // 参考线：环形下画成横跨该轨道的圆弧（此前 refLines 在环形完全没有输出）
+        
         (track.refLines || []).forEach(rl => {
           if (!Number.isFinite(Number(rl.value))) return;
           const spanV = domAxis.mx - domAxis.mn || 1;
@@ -4222,8 +4222,8 @@ function renderCustomTracks(radial) {
       }
       if (tc.trackNameShow && track.name) {
         const midR = ringStart + ringW / 2;
-        // 轨道名不压轴线：所有轨道的标题都落在同一条径向（titleAng）上。
-        // 径向放不下的窄轨道，标题原地转 90° 沿切线排，字号不变。
+        
+        
         const geom = radialTrackTitleGeom(st, titleAng, midR, ringW, tc.trackNameFontSize, track.name, nameEdge === 'right' ? -1 : 1);
         const p = L.polar(cx, cy, midR, geom.angle);
         const style = TT.fromParts({ font: ff, size: geom.size, bold: tc.trackNameBold, italic: tc.trackNameItalic, color: trackNameColor() });
@@ -4284,7 +4284,7 @@ function renderCustomTracks(radial) {
     const _rootR = L.getRadialInnerBase() + C.radialMaxR(st) * tMaxUsed / maxD2;
     const _ringEdge = Math.max(0, rBase - Math.max(0, Number(tc.trackGap) || 0));
     if (C.setRadialOuterR) C.setRadialOuterR(_ringEdge);
-    // 比例尺用真实外缘（最后一圈轨道/标签的外边界），不再减 trackGap
+    
     if (C.setRadialContentR) C.setRadialContentR(Math.max(rBase, _rootR));
     const legendX = isInv ? (cx + _rootR + 16) : (cx + _ringEdge + 20);
     let legendY = isInv ? (cy - _rootR) : (cy - 150);
@@ -4422,8 +4422,8 @@ C.registerSnapshot('customTracks', () => ({
   }
   if (typeof s.trackSeq === 'number') trackSeq = s.trackSeq;
   if (s.trackCommon) Object.assign(trackCommon, s.trackCommon);
-  // 快照恢复（撤销/重做/换工程）时同步“已知轨道 id”：
-  // 否则被恢复回来的旧轨道会被误判成“新增轨道”，从而清空所有手动图例位置。
+  
+  
   legendTrackIds = (customTracks || []).map(t => t && t.id).filter(v => v != null);
   if (global.TreeTracks && global.TreeTracks.tracks) {
     global.TreeTracks.tracks.forEach(t => {

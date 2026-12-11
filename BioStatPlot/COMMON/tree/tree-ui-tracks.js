@@ -13,9 +13,9 @@ const MSA_FONT_OPTIONS = ['Consolas', 'Courier New', 'Arial', 'Helvetica', 'Verd
 function msaFontOptions(sel) {
   return MSA_FONT_OPTIONS.map(f => `<option value="${escA(f)}" ${f === sel ? 'selected' : ''}>${esc(f)}</option>`).join('');
 }
-// 轨道名位置的两个选项：矩形是“上方/下方”（条带的上/下），
-// 环形是“左边缘/右边缘”两条边缘——与轴线所在的边缘互相独立，
-// 名字在左边缘时朝顺时针方向让开，在右边缘时朝逆时针方向让开。
+
+
+
 function nameSideCircular() {
   const m = C.state && C.state.mode;
   return m === 'circular' || m === 'unrooted';
@@ -28,15 +28,15 @@ function nameSideOptions() {
 function nameSideProp() {
   return nameSideCircular() ? 'nameSideRing' : 'nameSide';
 }
-// 轨道长度输入框显示的值：没填过就显示该类型在当前布局下的实际默认值，
-// 避免输入框空着或显示与画面上不一致的数字（环形结构域默认就比矩形薄很多）。
+
+
 function widthVal(t) {
   const T = global.TreeTracks;
   if (T && T.trackWidthForInput) return T.trackWidthForInput(t, nameSideCircular());
   return Number(t && t.width) || 0;
 }
-// “只连接这些基因”输入框的默认内容：导入数据里出现的结构域名，
-// 全部列出等价于“全部连接”，但用户能直接看到有哪些名字可删。
+
+
 function featureLinkGeneText(t) {
   const raw = t && t.featureLinkGenes != null ? String(t.featureLinkGenes).trim() : '';
   if (raw) return raw;
@@ -46,9 +46,9 @@ function featureLinkGeneText(t) {
     return (list || []).join(',');
   } catch (e) { return ''; }
 }
-// ===== 自定义轨道面板：自动值具体化 + 分块整理（仅作用轨道面板） =====
-// 从当前轨道数据取数值，把输入框的 auto 占位显示成具体默认值；
-// 只影响显示，不修改 t 上的属性，内部自动计算逻辑保持不变。
+
+
+
 function panelNumericValues(t) {
   const d = t && t.data;
   const out = [];
@@ -97,8 +97,8 @@ function autoDisplay(t, prop) {
   if (v == null || !Number.isFinite(Number(v))) return '';
   return Number(Number(v).toFixed(4));
 }
-// 把原生轨道面板内容按统一模块重排；只移动已有节点，不重建控件，
-// 因此所有 data-tprop / data-* 业务钩子与已绑定的函数都保持原样。
+
+
 function organizeTrackPanels(box) {
   const ORDERS = ['基础设置', '数据导入', '色板与渐变', '轨道特有参数', '数值与坐标', '图例'];
   const BASIC = new Set(['name', 'offset', 'width']);
@@ -184,7 +184,7 @@ function organizeTrackPanels(box) {
       }
       g.push({ el: entry.el, isHead: false });
     });
-    // 连线轨道：先放数据文本框，再选择起点/终点/上色列，避免输入流程倒置
+    
     const dg = groups['数据导入'];
     const ti = dg.findIndex(e => (e.el.matches && e.el.matches('textarea[data-connect-textarea]')) || (e.el.querySelector && e.el.querySelector('textarea[data-connect-textarea]')));
     if (ti > 0) dg.unshift(dg.splice(ti, 1)[0]);
@@ -229,7 +229,7 @@ function syncNameSideLabels() {
   sel.value = (vals.indexOf(cur) >= 0) ? cur : opts[0].v;
 }
 
-// 图例标题文本框的默认提示：轨道名称有内容时随轨道名称，否则随数据列名，最后用轨道类型英文名
+
 function legendTitlePlaceholder(t) {
   const name = (t && t.name && String(t.name).trim()) ? String(t.name) : '';
   if (name) return name;
@@ -238,7 +238,7 @@ function legendTitlePlaceholder(t) {
     ? TT.trackDefaultName(t.type, t.column || t.shapeColumn || t.featureColumn)
     : '';
 }
-// 轨道名称输入框留空时的默认提示：单列轨道显示所选列名，其余显示类型英文名
+
 function trackNamePlaceholder(t) {
   const TT = global.TreeTracks;
   return (TT && TT.trackDefaultName)
@@ -278,7 +278,7 @@ function legendBlock(t, opts) {
     </div>`;
 }
 
-// 自定义渐变默认色：三色 蓝-白-红，两色 白-红
+
 const GRAD_DEFAULT_THREE = ['#2166ac', '#ffffff', '#b2182b'];
 const GRAD_DEFAULT_TWO = ['#ffffff', '#b2182b'];
 function defaultGradientStops(three) {
@@ -843,7 +843,7 @@ function refreshTrackList(container) {
       const gradMode = t.legendMode === 'gradient';
       const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
       const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
-      // 连续渐变色条由图例轨道自己按色板/极值/刻度绘制，不需要“图例项目”
+      
       const legendItemsSection = gradMode ? '' : `
         ${subTitle(I.t('legendItemsTitle'))}
         <div id="legendItemsWrap_${t.id}" style="display:flex;flex-direction:column;gap:6px;">
@@ -1365,7 +1365,7 @@ ${gradientEditor(t, stops)}
       }
       TT.updateCustomTrack(id, patch);
       global.TreeRenderer.draw();
-      // 图例标题留空时，占位提示随轨道名称实时变化
+      
       if (prop === 'name') {
         const ph = legendTitlePlaceholder(t);
         box.querySelectorAll('input[data-tprop="legendTitle"][data-tid="' + id + '"]').forEach(el => { el.placeholder = ph; });
@@ -1443,13 +1443,13 @@ ${gradientEditor(t, stops)}
       const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : defaultGradientStops(true);
       let next;
       if (e.target.value === 'two') {
-        // 仍是默认三色（蓝白红）时，切到两色给默认白红
+        
         if (sameStops(cur, GRAD_DEFAULT_THREE)) next = defaultGradientStops(false);
         else next = cur.length >= 3 ? [cur[0], cur[cur.length - 1]] : cur.slice(0, 2);
       } else if (cur.length >= 3) {
         next = cur.slice(0, 3);
       } else if (sameStops(cur, GRAD_DEFAULT_TWO)) {
-        // 仍是默认两色（白红）时，切到三色给默认蓝白红
+        
         next = defaultGradientStops(true);
       } else {
         next = [cur[0], global.TreePalette.mixColor(cur[0], cur[1], 0.5), cur[1]];
@@ -2223,8 +2223,8 @@ function bindTrackCommonControls(container) {
       else if (type === 'num') v = Number(e.target.value);
       else v = e.target.value;
       tc[prop] = v;
-      // 图例的列数/每行项数/缩放都会改变图例框尺寸：先解除手动拖动留下的固定位置，
-      // 否则新尺寸会按旧坐标重叠，而且新的列数排布也看不出效果。
+      
+      
       if (opts && opts.resetLegends && global.TreeTracks && global.TreeTracks.resetLegendPins) {
         global.TreeTracks.resetLegendPins();
       }

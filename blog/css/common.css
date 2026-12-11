@@ -10,7 +10,7 @@ body {
     line-height: 1.6;
 }
 
-/* 顶部导航栏 全站共用 */
+
 header {
     background: #1f4068;
     color: #fff;
@@ -37,7 +37,7 @@ header {
     opacity: 0.85;
 }
 
-/* 通用按钮样式 */
+
 .bilibili-link {
     background: #fb7299;
     color: #fff;
@@ -80,14 +80,14 @@ header {
     transform: scale(1.05);
 }
 
-/* 主体容器通用 */
+
 .main {
     max-width: 1200px;
     margin: 4rem auto;
     padding: 0 2rem;
 }
 
-/* 卡片通用样式 */
+
 .step-card {
     background: #fff;
     border-radius: 12px;
@@ -104,7 +104,7 @@ header {
     border-bottom: 2px solid #e8edf2;
 }
 
-/* 页脚 全站共用 */
+
 footer {
     text-align: center;
     padding: 2rem;
@@ -118,7 +118,7 @@ footer .email {
     margin: 0.5rem 0;
 }
 
-/* 捐赠悬浮提示 */
+
 .donate-wrap {
     display: inline-block;
     position: relative;
@@ -152,7 +152,7 @@ footer .email {
 }
 
 
-/* 移动端适配 全站共用 */
+
 @media (max-width: 768px) {
     .header-wrap {
         flex-direction: column;
@@ -161,7 +161,7 @@ footer .email {
     }
 }
 
-/* ========== 代码块 行号+折叠+滚动 专用样式 ========== */
+
 .article-content pre {
     margin: 0;
     padding: 1rem 1rem 1rem 50px;
@@ -173,7 +173,7 @@ footer .email {
     font-size: 14px;
 }
 
-/* 代码整体容器 */
+
 .code-container {
     position: relative;
     border-radius: 8px;
@@ -183,7 +183,7 @@ footer .email {
     margin: 1.5rem 0;
 }
 
-/* 顶部控制栏：折叠 + 复制 */
+
 .code-control-bar {
     display: flex;
     justify-content: space-between;
@@ -211,11 +211,11 @@ footer .email {
     background: #2a5688;
 }
 
-/* 左侧行号容器：固定、垂直滚动同步、严格对齐代码 */
+
 .code-line-nums {
     position: absolute;
     left: 0;
-    top: 36px;  /* 避开顶部控制栏高度 */
+    top: 36px;  
     bottom: 0;
     width: 44px;
     background: #f0f4f8;
@@ -229,7 +229,7 @@ footer .email {
     user-select: none;
 }
 
-/* 折叠状态：限制高度，保留双滚动条 */
+
 .code-container.collapsed pre {
     max-height: 180px;
 }
@@ -237,7 +237,7 @@ footer .email {
     max-height: 180px;
 }
 
-/* 移动端适配 */
+
 @media (max-width: 768px) {
     .code-line-nums {
         width: 34px;

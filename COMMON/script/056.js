@@ -1,9 +1,9 @@
-/* 056 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["056"] = { zh: {"s1":"Newick括号不匹配","s2":"NEXUS中未找到tree语句","s3":"未解析到叶标签","s4":" 条","s5":"（tree: ","s6":"）","s7":"导入成功：","s8":" 个叶标签","s9":"导入成功","s10":"0条","s11":"解析失败：","s12":"请先导入树","s13":"已应用：","s14":" 个叶标签","s15":" 行未在树中找到","s16":" 个叶标签未在对照表中（保持原名）","s17":"新标签有重复：","s18":"、","s19":"；","s20":"已应用，但有重复标签","s21":"已应用修改","s22":"已恢复原标签","s23":"没有可复制的内容","s24":"已复制","s25":"已复制","s26":"复制失败，请手动复制","s27":"请先应用修改","s28":"已下载 ","s29":"已下载","s30":"请选择文件","s31":"请粘贴树文本","s32":"已复制对照表","s33":"已复制结果","s34":"识别格式：","s35":"；叶标签 ","sResidual1":" 个"}, en: {"s1":"Unmatched parentheses in Newick","s2":"No tree statement found in NEXUS","s3":"No leaf labels parsed","s4":" rows","s5":" (tree: ","s6":")","s7":"Imported successfully: ","s8":" leaf labels","s9":"Imported successfully","s10":"0 rows","s11":"Parsing failed: ","s12":"Please import a tree first","s13":"Applied to ","s14":" leaf labels","s15":" row(s) in the mapping table not found in the tree","s16":" leaf label(s) not in the mapping table (kept original name)","s17":"Duplicate new labels: ","s18":", ","s19":"; ","s20":"Applied, but duplicate labels exist","s21":"Changes applied","s22":"Original labels restored","s23":"Nothing to copy","s24":"Copied","s25":"Copied","s26":"Copy failed, please copy manually","s27":"Please apply changes first","s28":"Downloaded ","s29":"Downloaded","s30":"Please select a file","s31":"Please paste tree text","s32":"Mapping table copied","s33":"Result copied","s34":"Detected format: ","s35":"; leaf labels: ","sResidual1":""} };
 window.__SITE_I18N_FMT = window.__SITE_I18N_FMT || {};
 window.__SITE_I18N_FMT["056"] = {"f1":{"zh":"对照表中有 {{0}} 行未在树中找到","en":"{{0}} row(s) in the mapping table not found in the tree"}};
-/* 056.Tree_tip_rename.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "056");
 (function () {
             'use strict';

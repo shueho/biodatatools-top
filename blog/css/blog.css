@@ -1,7 +1,7 @@
-/* ============================================================
-   blog.css — 博客主题（与 BioDataTools 主站、BioStatPlot 同一套配色）
-   颜色：导航深蓝 #1f4068 / 强调蓝 #4773aa / 粉色 #fb7299 / 背景 #f0f4f8
-   ============================================================ */
+
+
+
+
 
 :root {
     --navy: #1f4068;
@@ -41,7 +41,7 @@ body {
     overflow-x: hidden;
 }
 
-/* 页脚是主站那份，窄屏时它自己的宽度容易顶出横向滚动 */
+
 #common-footer {
     max-width: 100%;
     overflow-x: hidden;
@@ -55,7 +55,7 @@ img {
     max-width: 100%;
 }
 
-/* ============================== 页眉 ============================== */
+
 
 header {
     background: var(--navy);
@@ -191,7 +191,7 @@ header {
     box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
 }
 
-/* ============================== 左侧导航 ============================== */
+
 
 .side-nav {
     position: fixed;
@@ -352,7 +352,7 @@ header {
     transform: translateY(-50%) scale(1.06);
 }
 
-/* ============================== 主容器 ============================== */
+
 
 .main {
     max-width: 1200px;
@@ -405,7 +405,7 @@ header {
     box-shadow: 0 0 0 3px rgba(31, 64, 104, 0.15);
 }
 
-/* ============================== 首页多块布局 ============================== */
+
 
 .home-layout {
     display: grid;
@@ -426,7 +426,7 @@ header {
     top: 150px;
 }
 
-/* 主栏区块 */
+
 .home-block {
     background: #fff;
     border-radius: var(--radius);
@@ -456,7 +456,7 @@ header {
     color: #9aa9b9;
 }
 
-/* 侧栏卡片 */
+
 .side-block {
     background: #fff;
     border-radius: var(--radius);
@@ -482,7 +482,7 @@ header {
     white-space: pre-line;
 }
 
-/* 关于博主 */
+
 .about-block {
     text-align: center;
 }
@@ -532,7 +532,7 @@ header {
     background: #f4f8fd;
 }
 
-/* 分类 / 链接列表 */
+
 .cat-list,
 .link-list {
     list-style: none;
@@ -592,7 +592,7 @@ header {
     color: var(--navy);
 }
 
-/* ============================== 精选文章 ============================== */
+
 
 .featured {
     display: flex;
@@ -673,7 +673,7 @@ header {
     display: block;
 }
 
-/* ============================== 文章列表（行式） ============================== */
+
 
 .post-list {
     padding: 0.4rem 0.5rem 0.6rem;
@@ -777,7 +777,7 @@ header {
     transform: translateX(2px);
 }
 
-/* 分类小标签 */
+
 .post-chip {
     font-size: 0.72rem;
     padding: 0.1rem 0.55rem;
@@ -793,7 +793,7 @@ header {
     color: #1f4068;
 }
 
-/* ============================== 空状态 / 加载 ============================== */
+
 
 .state-box {
     background: #fff;
@@ -816,7 +816,7 @@ header {
     text-decoration: none;
 }
 
-/* ============================== 语言切换小提示 ============================== */
+
 
 .toast {
     position: fixed;
@@ -839,7 +839,7 @@ header {
     transform: translate(-50%, 0);
 }
 
-/* ============================== 响应式 ============================== */
+
 
 @media (max-width: 1200px) {
     .featured-title {

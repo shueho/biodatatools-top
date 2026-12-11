@@ -1,4 +1,4 @@
-// ========== 密码子表全局配置 & 工具函数 ==========
+
 const TABLE_ID_NAME_MAP = {
     1:  "1 - 标准通用密码子表",
     2:  "2 - 脊椎动物线粒体密码子表",
@@ -55,7 +55,7 @@ function getTableType(tableId){
     return TABLE_ID_TYPE_MAP[Number(tableId)] || "standard";
 }
 
-// 生成全部64个RNA密码子 (固定大写 U)
+
 function getAll64Codons() {
     const bases = ["U","C","A","G"];
     const list = [];

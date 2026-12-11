@@ -1,7 +1,7 @@
-/* 041 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["041"] = { zh: {"s1":"<span class=\"tip-text\" style=\"margin:0;\">请先导入表格数据</span>","s2":"列","s3":"列","s4":"第","s5":"列 ","s6":"（自动生成）","s7":"序列名称列","s8":"序列列","s9":"⚠️ 序列中含有非标准字符：","s10":"逗号","s11":"（","s12":" 行 × ","s13":" 列，","s14":" 分隔）","s15":"\n...（预览已截断，复制或下载可获取完整内容）","s16":"（","s17":" 条序列，共 ","s18":" 字符）","s19":"⚠️ 当前没有FASTA数据","s20":"✅ 已生成表格：","s21":" 行 × ","s22":" 列","s23":"⚠️ 当前没有表格数据","s24":"⚠️ 未生成有效序列，请检查列映射","s25":"✅ 已生成FASTA：","s26":" 条序列","s27":"❌ 请先选择文件或粘贴数据","s28":"<span class=\"tip-text\" style=\"margin:0;\">请先导入表格数据</span>","s29":"❌ 未解析到有效FASTA序列","s30":"✅ 识别为FASTA格式，共 ","s31":" 条序列","s32":"识别为FASTA，共 ","s33":" 条序列","s34":"❌ 表格解析失败，请检查分隔符","s35":"✅ 识别为表格格式，共 ","s36":" 行 × ","s37":" 列","s38":"识别为表格，共 ","s39":" 行","s40":"✅ 已复制结果","s41":"已复制","s42":"❌ 复制失败，请手动复制","s43":"❌ 无内容可复制","s44":"✅ 已复制结果","s45":"已复制","s46":"❌ 无内容可下载","s47":"✅ 已下载 ","s48":"已下载","s49":"<span class=\"tip-text\" style=\"margin:0;\">请先导入表格数据</span>"}, en: {"s1":"<span class=\"tip-text\" style=\"margin:0;\">Please import table data first</span>","s2":"Col","s3":"Col","s4":"Col ","s5":" ","s6":"(auto-generated)","s7":"Sequence name column","s8":"Sequence column","s9":"⚠️ Sequences contain non-standard characters: ","s10":"Comma","s11":"(","s12":" rows × ","s13":" columns, ","s14":"-separated)","s15":"\n... (preview truncated, copy or download for the full content)","s16":"(","s17":" sequences, ","s18":" characters)","s19":"⚠️ No FASTA data available","s20":"✅ Table generated: ","s21":" rows × ","s22":" columns","s23":"⚠️ No table data available","s24":"⚠️ No valid sequences generated, please check the column mapping","s25":"✅ FASTA generated: ","s26":" sequences","s27":"❌ Please select a file or paste data","s28":"<span class=\"tip-text\" style=\"margin:0;\">Please import table data first</span>","s29":"❌ No valid FASTA sequences found","s30":"✅ Detected FASTA format, ","s31":" sequences","s32":"Detected FASTA, ","s33":" sequences","s34":"❌ Failed to parse table, please check the delimiter","s35":"✅ Detected table format, ","s36":" rows × ","s37":" columns","s38":"Detected table, ","s39":" rows","s40":"✅ Result copied","s41":"Copied","s42":"❌ Copy failed, please copy manually","s43":"❌ Nothing to copy","s44":"✅ Result copied","s45":"Copied","s46":"❌ Nothing to download","s47":"✅ Downloaded ","s48":"Downloaded","s49":"<span class=\"tip-text\" style=\"margin:0;\">Please import table data first</span>"} };
-/* 041.FASTA_Table_converter.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "041");
 (function () {
             'use strict';
@@ -39,10 +39,10 @@ const __i18nT = window.SITE_I18N.t.bind(null, "041");
             const downloadResultBtn = document.getElementById('downloadResultBtn');
             const resultMsg = document.getElementById('resultMsg');
 
-            let parsedFasta = null;      // [{name, seq}]
-            let parsedTable = null;      // {delim, rows, maxCols}
+            let parsedFasta = null;      
+            let parsedTable = null;      
             let currentResultText = '';
-            let currentResultType = '';  // 'table' | 'fasta'
+            let currentResultType = '';  
             let idColSelect = null, seqColSelect = null;
             let currentResultRows = null;
 
@@ -241,7 +241,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "041");
                 if (idIdx < 0) idIdx = (nCols >= 2) ? 0 : -1;
                 if (seqIdx < 0) seqIdx = (nCols >= 2) ? 1 : 0;
 
-                /* 保证名称列与序列列不相同 */
+                
                 if (idIdx >= 0 && seqIdx === idIdx) {
                     seqIdx = -1;
                     for (let i = 0; i < nCols; i++) {

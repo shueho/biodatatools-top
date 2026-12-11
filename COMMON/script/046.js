@@ -1,7 +1,7 @@
-/* 046 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["046"] = { zh: {"s1":"SVG 解析失败：","s2":"未找到 <svg> 根元素","s3":"❌ 内容为空，请选择文件或粘贴SVG源码。","s4":"✅ 已解析SVG：原始尺寸 ","s5":"已解析 SVG","s6":"❌ 请选择文件。","s7":"❌ 文件读取失败。","s8":"原始尺寸：","s9":"（文件：","s10":"）","s11":"（物理尺寸约 ","s12":" pt）","s13":"（DPI：","s14":"）","s15":"导出像素：","s16":"SVG图像渲染失败","s17":"Canvas导出失败","s18":"❌ 请先导入SVG。","s19":"❌ 导出尺寸过大（","s20":"），请减小尺寸后重试。","s21":"❌ 单边尺寸不能超过16384 px。","s22":"导出中...","s23":"未能生成导出文件","s24":"，DPI ","s25":"✅ 已导出 ","s26":"（","s27":"）","s28":"已导出 ","s29":"❌ 导出失败：","s30":"❌ 请选择文件或粘贴SVG源码。"}, en: {"s1":"SVG parsing failed: ","s2":"<svg> root element not found","s3":"❌ Content is empty. Please choose a file or paste SVG source.","s4":"✅ SVG parsed: original size ","s5":"SVG parsed","s6":"❌ Please choose a file.","s7":"❌ File read failed.","s8":"Original size: ","s9":" (File: ","s10":")","s11":" (physical size approx. ","s12":" pt)","s13":" (DPI: ","s14":")","s15":"Export pixels: ","s16":"SVG image rendering failed","s17":"Canvas export failed","s18":"❌ Please import an SVG first.","s19":"❌ Export size is too large (","s20":"). Please reduce the size and try again.","s21":"❌ Each side must not exceed 16384 px.","s22":"Exporting...","s23":"Failed to generate export file","s24":", DPI ","s25":"✅ Exported ","s26":" (","s27":")","s28":"Exported ","s29":"❌ Export failed: ","s30":"❌ Please choose a file or paste SVG source."} };
-/* 046.SVG_converter.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "046");
 (function () {
             'use strict';

@@ -30,7 +30,7 @@
         'Seq_7\tTCGTACGTAGTCAAGTTCGGATATGTACGGTTACCGATAGCTAGGTAGGATCCGTAAGCTTACGT\n' +
         'Seq_8\tACGTACGTAGTCAAGTTCGGATATGTACGGTTACCGATAGCTAGCTAGGATCCGTAAGCTGACCT';
 
-    /* Same built-in schemes and color set as the Sequence Logo tool (026). */
+    
     const BUILTIN_SCHEMES = {
         dna: [
             {
@@ -583,8 +583,8 @@
         return p;
     }
 
-    // 逐列统计每个字符在该列中的占比：上色判定按"字符"而非整列，
-    // 例如一列 AAT、阈值 60%：A 占 2/3 达标上色，T 占 1/3 不达标不上色
+    
+    
     function computeColumnRatios(seqs, L) {
         const total = seqs.length || 1;
         const ratios = new Array(L);
@@ -649,7 +649,7 @@
         const topPad = 16;
         const axisH = p.showXAxis ? (p.tickLength + p.tickFontSize + 14) : 8;
 
-        // 垂直方向只取面板值，画布尺寸变化不改动行/块间距
+        
         const rowGap = p.rowGap;
         const blockGapPx = p.wrapGap && blockCount > 1 ? p.blockGap : 0;
         const rowsH = seqs.length * rowH + Math.max(0, seqs.length - 1) * rowGap;
@@ -672,7 +672,7 @@
         s.currentSvg = canvas.node;
         let contentG = svg.append('g').attr('class', 'msa-content');
 
-        // 先画图例取真实宽度，序列区再按剩余宽度排布
+        
         let legendGroup = null;
         let legendBoxW = 0;
         let legendBoxH = 0;
@@ -704,7 +704,7 @@
         };
         drawLegendInto(svg, width, height);
 
-        // 水平排布：列宽按可用宽度均分，且不小于"每列最小宽度"
+        
         let legendReserve = legendBoxW ? legendBoxW + 12 : 0;
         let availW = width - outer * 2 - nameW - posW - legendReserve - colGapTotal;
         let bandW = availW / per;
@@ -715,7 +715,7 @@
         let contentW = nameW + plotW + posW;
         const needW = outer * 2 + contentW + legendReserve;
 
-        // 最小列宽导致画布放不下时，自动加宽（与高度按内容取大值一致）
+        
         if (needW > width + 0.5) {
             width = needW;
             canvas = PlotCanvas.create(app.chartPreview, {
@@ -752,7 +752,7 @@
                     isColored = p.colorGap;
                     useGapColor = true;
                 } else if (sameAsRef ? p.colorSame : p.colorDiff) {
-                    // 按该字符在本列的占比与阈值比较，未达阈值的字符保持不上色
+                    
                     const share = ratios[j] ? (ratios[j][raw] || 0) : 0;
                     isColored = share >= p.colorThreshold;
                 }
@@ -766,7 +766,7 @@
                     rectFill = isColored ? fillColor : p.uncoloredBgColor;
                     textFill = p.letterColor;
                 }
-                // 透明度只作用于真正上色的部分；未上色的底色/字色保持不透明
+                
                 const rectOpacity = (p.colorTarget !== 'text' && isColored) ? p.fillOpacity : 1;
                 const textOpacity = (p.colorTarget === 'text' && isColored) ? p.fillOpacity : 1;
                 g.append('rect')
@@ -893,16 +893,16 @@
             }
         }
 
-        // 图形实际范围（序列块 + 参考序列 + 坐标轴）
+        
         const figBottom = p.showXAxis
             ? (contentBottom + 10 + p.tickLength + 4 + p.tickFontSize)
             : contentBottom;
         const figH = Math.max(1, figBottom - topPad);
 
-        // 水平：列宽铺满时不平移；被最小/最大列宽卡住时整体居中
+        
         const totalW = contentW + (legendBoxW ? 12 + legendBoxW : 0);
         const dx = Math.max(0, (width - totalW) / 2 - outer);
-        // 垂直：画布高于图形时，多出的空白上下均分（不改动行/块间距）
+        
         const dy = Math.max(0, (height - figH - outer * 2) / 2);
         if (dx > 0.5 || dy > 0.5) {
             contentG.attr('transform', 'translate(' + dx + ',' + dy + ')');
@@ -911,7 +911,7 @@
         if (legendGroup) {
             const d = legendGroup.datum() || {};
             const baseX = outer + dx + contentW + 12;
-            // 图例默认落在图形正右方，垂直与图形居中对齐
+            
             const baseY = dy + topPad + Math.max(0, (figH - legendBoxH) / 2);
             const off = (app.state && app.state.legendOffset) || { dx: 0, dy: 0 };
             legendGroup.datum(Object.assign({}, d, { baseX: baseX, baseY: baseY }));

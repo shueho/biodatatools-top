@@ -128,9 +128,9 @@ function el(tag, attrs, parent) {
 
 function isTrue(v) { return v === true || v === "true"; }
 
-// 环形布局的径向树深（px，根到叶的径向跨度）。
-// 反转（叶在内、根在外）时，轨道与留白都挤在树环内侧，树本身会被压得很薄，
-// 因此给一个放大系数；所有用到“环形树深”的模块共用本函数，保证几何一致。
+
+
+
 function radialMaxR(st) {
   const s = st || ctx.state;
   const base = 285 * (Number(s && s.scaleH) || 1);
@@ -226,9 +226,9 @@ global.TreeCore = {
   getViewBox: () => ctx.viewBox, setViewBox: v => { ctx.viewBox = v; },
   getRadialLabelR: () => ctx.radialLabelR, setRadialLabelR: r => { ctx.radialLabelR = r; },
   getRadialOuterR: () => ctx.radialOuterR || 0, setRadialOuterR: r => { ctx.radialOuterR = r; },
-  // 环形内容（树枝 + 叶标签 + 轨道 + 色带）的真实外接半径。
-  // radialOuterR 会再减掉 trackGap 供图例定位用，不能拿它当内容边界，
-  // 否则比例尺会算小圆、压进轨道里。
+  
+  
+  
   getRadialContentR: () => ctx.radialContentR || 0, setRadialContentR: r => { ctx.radialContentR = r; },
   getSelectedId: () => ctx.selectedId, setSelectedId: i => { ctx.selectedId = i; },
   getSelectedBranchId: () => ctx.selectedBranchId, setSelectedBranchId: i => { ctx.selectedBranchId = i; },

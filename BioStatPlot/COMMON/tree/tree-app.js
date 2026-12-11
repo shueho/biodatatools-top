@@ -116,8 +116,8 @@ function applyLoadedState(raw, opts) {
   let snapRoot = null;
   try {
     const snap = JSON.parse(raw);
-    // 加载绘图状态并保留当前拓扑时，图例/背景色标记可能挂在内部分支上，
-    // 需要按叶名集合整体重映射（原来只处理叶节点， clade 分组会丢）
+    
+    
     if (keepRoot && snap.root) { snapRoot = snap.root; C.restoreParents(snapRoot, null); }
   } catch (_) {}
   C.applySnapshot(raw);
@@ -272,8 +272,8 @@ function loadTree(text) {
     if (!t) { showTreeMsg(I.t('treeMsgParseFail'), "error"); return; }
     const leafCount = T.visibleLeaves(t).length;
     if (leafCount < 2) { showTreeMsg(I.t('treeMsgTooFew', { n: leafCount }), "error"); return; }
-    // 叶名集合不变时视为"只换拓扑"（例如重新载入原树来还原结构）：
-    // 叶标签、叶背景色、自定义轨道、地质年代轨道都按叶名迁移，不清空。
+    
+    
     const oldRoot = C.getRoot();
     const sameLeaves = !!oldRoot && T.visibleLeaves(oldRoot).length > 1 &&
       leafNameSetKey(oldRoot) === leafNameSetKey(t);
@@ -309,7 +309,7 @@ function loadTree(text) {
     else if (t.rootFlag === true) C.state.hasRoot = true;
     else C.state.hasRoot = (t._hasExplicitLength === true && Number(t.length) > 0);
     global.TreeAppData.rebuildLeafRowsFromTree();
-    // 数据表行重建后再按新行重算轨道数据，避免轨道值映射到旧行而显示为空
+    
     if (global.TreeTracks && Array.isArray(global.TreeTracks.tracks)) {
       global.TreeTracks.tracks.forEach(x => { try { global.TreeTracks.refreshTrackData(x); } catch (_) {} });
     }
@@ -348,18 +348,18 @@ function loadTree(text) {
     showTreeMsg("❌ " + (e && e.message ? e.message : e), "error");
   }
 }
-// 节点级样式/标注字段。"重置树结构"会重新解析 Newick 生成全新节点，
-// 这些挂在旧节点上的设置需要按原始叶名（name）迁移过去，否则"仅还原拓扑"会把样式一起清掉。
+
+
 const NODE_STYLE_KEYS = [
   'label', 'styleRuns', 'labelColor', 'labelBg',
   'color', 'highlight', 'branchDash', 'branchWidth', 'widthFactor',
   'branchColor', 'nodeColor', 'nodeSize', 'lineWidth', 'labelSize', 'symbol', 'symbolSize'
 ];
-// 用原始叶名做匹配：不能用 labelOf（自定义标签文字），新树里标签还没恢复。
+
 function nodeKey(n) {
   return String((n && n.name) || '').trim() || String(T.labelOf(n));
 }
-// 判断两棵树的叶名集合是否一致（顺序无关），用于区分"换拓扑"与"换了一棵新树"
+
 function leafNameSetKey(root) {
   if (!root) return '';
   return T.visibleLeaves(root)
@@ -371,7 +371,7 @@ function captureLeafStyles(root) {
   if (!root) return snap;
   T.allWalk(root, n => {
     if (n.deleted) return;
-    // 只按原始叶名捕获叶节点：内部节点的 name 可能是支持率等，会与叶名冲突
+    
     if ((n.children || []).some(c => !c.deleted)) return;
     const key = String(n.name || '').trim();
     if (!key || snap.has(key)) return;
@@ -426,7 +426,7 @@ function remapRangeIds(oldRoot, newRoot) {
       for (let y = cur; y; y = y.parent) anc.add(y);
     }
     if (!cur || T.leavesUnder(cur).length !== r.names.length) {
-      // 重新定根/还原后该分组可能不再是单系群：逐叶标记，背景色不能丢
+      
       nodes.forEach(x => { if (x) x.rangeId = r.id; });
       return;
     }
@@ -441,8 +441,8 @@ function resetTreeStructure() {
     const leafStyles = captureLeafStyles(oldRoot);
     const t = (P.parseTree && P.parseTree(raw)) || P.parseNewick(raw);
     if (!t) { showTreeMsg(I.t('treeMsgParseFail'), "error"); return; }
-    // 兼容旧版本保存的"原始树文本"里写的是自定义标签：把叶名还原成原始名，
-    // 否则按叶名匹配的背景色分组、数据表附加列和轨道数据都会错位。
+    
+    
     const labelToName = new Map();
     T.visibleLeaves(oldRoot).forEach(l => {
       const nm = String(l.name || '').trim();
@@ -467,7 +467,7 @@ function resetTreeStructure() {
     remapRangeIds(oldRoot, t);
     restoreLeafStyles(t, leafStyles);
     global.TreeAppData.rebuildLeafRowsFromTree();
-    // 数据表行重建后再重算轨道数据，保证轨道与叶背景色面板都能正确显示
+    
     if (Array.isArray(global.TreeTracks && global.TreeTracks.tracks)) {
       global.TreeTracks.tracks.forEach(x => { try { global.TreeTracks.refreshTrackData(x); } catch (_) {} });
     }

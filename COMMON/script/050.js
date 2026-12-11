@@ -1,7 +1,7 @@
-/* 050 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["050"] = { zh: {"s1":"请输入GitHub文件链接","s2":"请输入GitHub文件链接","s3":"无效的URL格式","s4":"仅支持github.com与raw.githubusercontent.com链接","s5":"仅支持raw文件、Release资源以及blob页面链接","s6":"复制","s7":"打开","s8":"复制","s9":"已复制","s10":"已复制","s11":"复制失败，请手动复制","s12":"✅ 已解析文件链接","s13":"GitHub 原始链接"}, en: {"s1":"Please enter a GitHub file link","s2":"Please enter a GitHub file link","s3":"Invalid URL format","s4":"Only links from github.com and raw.githubusercontent.com are supported","s5":"Only raw file, Release asset, and blob page links are supported","s6":"Copy","s7":"Open","s8":"Copy","s9":"Copied","s10":"Copied","s11":"Copy failed, please copy manually","s12":"✅ File link parsed","s13":"GitHub Original Link"} };
-/* 050.GitHub_mirror.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "050");
 (function () {
             'use strict';

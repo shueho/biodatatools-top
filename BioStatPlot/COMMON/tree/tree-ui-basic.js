@@ -9,9 +9,9 @@ const W = global.TreeCommonWidgets;
 function esc(s) { return S.escapeHtml(s); }
 function escA(s) { return S.escapeAttr(s); }
 
-// 修改“开口弧度”时固定开口的左边缘（屏幕上靠左的一侧，也就是环形轴线所在的一侧），
-// 只让另一侧转动：arc 每变化 1°，rotation 反向补偿 0.5°。
-// “旋转”本身不改这里，仍然是两边一起转。
+
+
+
 function setArcKeepLeftEdge(nextArc, container) {
   const st = C.state;
   const prev = Math.max(1, Math.min(360, Number(st.arc) || 335));
@@ -353,13 +353,13 @@ function renderBasicPanel(container) {
       if (offItem) offItem.style.display = isCirc ? 'none' : '';
       const tcAxisLbl = document.querySelector('#tcAxisOffsetLabel');
       if (tcAxisLbl) tcAxisLbl.textContent = I.t(isCirc ? 'trackAxisOffsetRing' : 'trackAxisOffsetRect');
-      // 环形厚度权重只在环形下有意义；轨道长度输入框的默认值也随布局变（结构域 40 / 350），
-      // 所以切换布局后要把自定义轨道面板按新模式重建一次。
+      
+      
       const rwwItem = document.querySelector('#tcRadialWidthWeightItem');
       if (rwwItem) rwwItem.style.display = isCirc ? '' : 'none';
       if (global.TreeUITracks && global.TreeUITracks.syncNameSideLabels) global.TreeUITracks.syncNameSideLabels();
-      // 轨道长度输入框写的是“实际生效值”，默认值随布局变（结构域 40 / 350），
-      // 这里只刷新显示，不重建整个面板，避免用户正在编辑的轨道被折叠。
+      
+      
       if (global.TreeTracks && global.TreeTracks.trackWidthForInput) {
         document.querySelectorAll('[data-tprop="width"]').forEach(el => {
           const t = (global.TreeTracks.tracks || []).find(x => x.id === Number(el.dataset.tid));

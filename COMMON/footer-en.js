@@ -80,7 +80,7 @@
                     fill: #1f4068;
                 }
 
-                /* 微信公众号二维码弹层 */
+                
                 .weixin-modal {
                     display: none;
                     position: fixed;
@@ -265,19 +265,19 @@
                 <div class="footer-block-icons">
                     <div class="container">
                         <div class="icon-grid">
-                            <!-- X (Twitter) -->
+                            
                             <a class="footer-icon" href="https://x.com/shuehoo" target="_blank" aria-label="X (Twitter)">
                                 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M6.067 7L16.878 20.9L6 32.2h4.2l8.4-9.1L25.668 32.2H34L22.8 17.5 31.9 7h-3.5l-7.7 8.4L14.4 7H6.068zm3.6 1.734h3.265L29.733 30.466h-3.163L9.668 8.734z"/>
                                 </svg>
                             </a>
-                            <!-- GitHub -->
+                            
                             <a class="footer-icon" href="https://github.com/shueho" target="_blank" aria-label="GitHub">
                                 <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
                                     <path fill-rule="evenodd" d="M151.36 47.28a105.76 105.76 0 0 0-33.43 206.1c5.28 1 7.22-2.3 7.22-5.09 0-2.52-.09-10.85-.14-19.69-29.42 6.4-35.63-12.48-35.63-12.48-4.81-12.22-11.74-15.47-11.74-15.47-9.59-6.56.73-6.43.73-6.43 10.61.75 16.21 10.9 16.21 10.9 9.43 16.17 24.73 11.49 30.77 8.79 1-6.83 3.69-11.5 6.71-14.14C108.57 197.1 83.88 188 83.88 147.51a40.92 40.92 0 0 1 10.9-28.39c-1.1-2.66-4.72-13.42 1-28 0 0 8.88-2.84 29.09 10.84a100.26 100.26 0 0 1 53 0C198 88.3 206.9 91.14 206.9 91.14c5.76 14.56 2.14 25.32 1 28a40.87 40.87 0 0 1 10.89 28.39c0 40.62-24.74 49.56-48.29 52.18 3.79 3.28 7.17 9.71 7.17 19.58 0 14.15-.12 25.54-.12 29 0 2.82 1.9 6.11 7.26 5.07A105.76 105.76 0 0 0 151.36 47.28z"/>
                                 </svg>
                             </a>
-                            <!-- B站 -->
+                            
                             <a class="footer-icon" href="https://space.bilibili.com/33053326" target="_blank" aria-label="Bilibili">
                                 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                                     <g transform="scale(1.6667)">
@@ -285,13 +285,13 @@
                                     </g>
                                 </svg>
                             </a>
-                            <!-- 微信公众号（点击弹出二维码） -->
+                            
                             <span class="footer-icon weixin-trigger" role="button" tabindex="0" aria-label="WeChat Official Account">
                                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088-.135-.01-.27-.027-.406-.032zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.968.983.976.976 0 0 1-.969-.983c0-.542.433-.982.968-.982z"/>
                                 </svg>
                             </span>
-                            <!-- YouTube -->
+                            
                             <a class="footer-icon" href="https://www.youtube.com/@shueho" target="_blank" aria-label="YouTube">
                                 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                                     <g transform="scale(1.6667)">
@@ -300,7 +300,7 @@
                                     </g>
                                 </svg>
                             </a>
-                            <!-- 微博 -->
+                            
                             <a class="footer-icon" href="https://weibo.com/u/5455163732" target="_blank" aria-label="Weibo">
                                 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                                     <g transform="scale(2)">
@@ -308,7 +308,7 @@
                                     </g>
                                 </svg>
                             </a>
-                            <!-- 知乎 -->
+                            
                             <a class="footer-icon" href="https://www.zhihu.com/people/di-shang-fei-zhu" target="_blank" aria-label="Zhihu">
                                 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                                     <g transform="scale(1.6667)">
@@ -369,7 +369,7 @@
             document.body.insertAdjacentHTML('beforeend', footerHTML);
         }
 
-        // WeChat QR code: open on click, close by clicking overlay or pressing Esc
+        
         const weixinTrigger = document.querySelector('.weixin-trigger');
         const weixinModal = document.getElementById('weixin-modal');
         if (weixinTrigger && weixinModal) {

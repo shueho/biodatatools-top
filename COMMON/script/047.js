@@ -1,7 +1,7 @@
-/* 047 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["047"] = { zh: {"s1":"SVG解析失败：","s2":"未找到 <svg> 根元素","s3":"❌ 内容为空，请选择文件或粘贴SVG源码。","s4":" 种颜色","s5":"原始尺寸 ","s6":"（文件：","s7":"）","s8":"✅ 已解析SVG：","s9":" px，共 ","s10":" 种颜色","s11":"已解析 SVG","s12":"<div style=\"padding:30px; text-align:center; color:#999;\">SVG中未发现可替换的颜色</div>","s13":"点击把本行新色重置为原始色","s14":"已重置为原始色","s15":"❌ 请选择文件。","s16":"❌ 文件读取失败。","s17":"❌ 无内容可复制","s18":"✅ 已复制SVG源码","s19":"已复制","s20":"✅ 已复制SVG源码","s21":"已复制","s22":"❌ 复制失败，请手动复制","s23":"❌ 无内容可导出","s24":"✅ 已导出 ","s25":"已导出","s26":"<div style=\"padding:30px; text-align:center; color:#999;\">请先导入SVG文件</div>","s27":"0种颜色","s28":"<span class=\"empty-hint\">导入SVG后，此处显示实时预览</span>","s29":"❌ 请选择文件或粘贴SVG源码。"}, en: {"s1":"SVG parsing failed: ","s2":"<svg> root element not found","s3":"❌ Content is empty. Please choose a file or paste SVG source.","s4":" colors","s5":"Original size ","s6":" (File: ","s7":")","s8":"✅ SVG parsed: ","s9":" px, ","s10":" colors","s11":"SVG parsed","s12":"<div style=\"padding:30px; text-align:center; color:#999;\">No replaceable colors found in SVG</div>","s13":"Click to reset this row's new color to the original","s14":"Reset to original colors","s15":"❌ Please choose a file.","s16":"❌ File read failed.","s17":"❌ No content to copy","s18":"✅ SVG source copied","s19":"Copied","s20":"✅ SVG source copied","s21":"Copied","s22":"❌ Copy failed. Please copy manually.","s23":"❌ No content to export","s24":"✅ Exported ","s25":"Exported","s26":"<div style=\"padding:30px; text-align:center; color:#999;\">Please import an SVG file first</div>","s27":"0 colors","s28":"<span class=\"empty-hint\">Preview will appear here after importing an SVG</span>","s29":"❌ Please choose a file or paste SVG source."} };
-/* 047.SVG_recolor.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "047");
 (function () {
             'use strict';

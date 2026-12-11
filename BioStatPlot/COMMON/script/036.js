@@ -20,34 +20,44 @@
         noDataPlaceholder: '— 请先导入数据 —'
     };
 
-    // Example wide table: first column is a sample label; the rest are numeric features.
+    
 const EX =
-    'ID\tLength\tGC\tCov\tMismatch\tN-rate\tMappingQ\n' +
-    'S01\t10.83\t21.32\t3.20\t15.84\t6.58\t21.64\n' +
-    'S02\t10.79\t19.06\t6.98\t20.27\t7.76\t17.64\n' +
-    'S03\t7.49\t23.10\t2.69\t14.87\t7.16\t17.52\n' +
-    'S04\t8.23\t25.92\t4.87\t15.05\t6.39\t18.55\n' +
-    'S05\t9.70\t29.35\t4.74\t15.46\t8.73\t14.82\n' +
-    'S06\t10.22\t28.28\t5.70\t16.59\t7.10\t22.58\n' +
-    'S07\t10.26\t24.37\t3.78\t15.53\t8.13\t20.73\n' +
-    'S08\t9.81\t19.18\t5.48\t15.87\t5.71\t28.84\n' +
-    'S09\t14.43\t29.07\t4.43\t13.54\t4.93\t17.74\n' +
-    'S10\t13.06\t19.51\t5.03\t17.18\t7.20\t15.59\n' +
-    'S11\t11.75\t30.46\t3.17\t16.24\t8.48\t22.73\n' +
-    'S12\t8.43\t13.84\t5.23\t17.82\t6.39\t22.47\n' +
-    'S13\t11.70\t24.90\t4.11\t18.01\t8.57\t22.09\n' +
-    'S14\t14.22\t28.49\t6.97\t13.87\t5.07\t24.67\n' +
-    'S15\t8.60\t28.08\t4.20\t13.60\t7.41\t22.84\n' +
-    'S16\t10.02\t15.98\t5.78\t16.74\t8.07\t18.44\n' +
-    'S17\t6.52\t28.06\t2.86\t19.82\t5.25\t23.93\n' +
-    'S18\t11.61\t18.31\t6.23\t16.51\t6.49\t18.53\n' +
-    'S19\t10.84\t26.46\t5.58\t16.91\t5.90\t21.50\n' +
-    'S20\t10.08\t24.16\t5.59\t12.98\t7.46\t15.46';
+    'Patient\tBRCA1\tTP53\tEGFR\tMYC\tPTEN\tKRAS\n' +
+    'P01\t13.92\t20.38\t53.99\t17.41\t35.39\t49.99\n' +
+    'P02\t9.32\t30.67\t34.05\t21.77\t30.02\t48.58\n' +
+    'P03\t13.59\t38.17\t38.00\t19.71\t41.59\t44.19\n' +
+    'P04\t16.95\t24.99\t35.61\t27.15\t35.80\t42.82\n' +
+    'P05\t16.51\t21.84\t45.62\t20.16\t34.61\t57.71\n' +
+    'P06\t18.55\t29.46\t45.46\t23.20\t33.67\t49.82\n' +
+    'P07\t12.73\t34.63\t38.64\t17.07\t31.38\t64.71\n' +
+    'P08\t14.29\t34.73\t42.58\t18.70\t32.49\t50.40\n' +
+    'P09\t12.11\t20.65\t45.34\t21.56\t31.12\t38.99\n' +
+    'P10\t12.52\t29.94\t40.39\t19.62\t40.88\t54.38\n' +
+    'P11\t11.73\t34.85\t37.00\t21.12\t30.95\t41.05\n' +
+    'P12\t12.97\t25.09\t38.80\t22.58\t35.64\t46.20\n' +
+    'P13\t13.28\t22.21\t36.15\t18.85\t35.93\t42.18\n' +
+    'P14\t12.29\t25.76\t44.41\t21.27\t34.62\t55.92\n' +
+    'P15\t12.99\t19.65\t42.31\t20.79\t33.45\t50.63\n' +
+    'P16\t16.47\t20.24\t34.11\t19.42\t35.33\t57.04\n' +
+    'P17\t16.20\t30.82\t40.76\t24.26\t30.48\t51.77\n' +
+    'P18\t13.90\t27.25\t48.31\t17.31\t34.23\t39.76\n' +
+    'P19\t15.47\t26.92\t46.77\t21.55\t38.06\t47.60\n' +
+    'P20\t11.74\t33.44\t42.67\t22.51\t28.10\t54.01\n' +
+    'P21\t14.09\t25.84\t40.83\t27.78\t32.22\t37.58\n' +
+    'P22\t16.29\t29.09\t32.85\t22.88\t33.86\t41.84\n' +
+    'P23\t15.09\t28.60\t33.86\t23.73\t31.12\t53.15\n' +
+    'P24\t11.41\t17.78\t46.08\t17.90\t38.28\t62.95\n' +
+    'P25\t16.75\t23.67\t41.59\t22.80\t33.25\t60.90\n' +
+    'P26\t12.31\t31.89\t42.97\t18.69\t37.88\t53.93\n' +
+    'P27\t19.87\t23.81\t28.74\t18.67\t36.12\t56.41\n' +
+    'P28\t18.37\t27.45\t35.84\t18.79\t33.78\t59.25\n' +
+    'P29\t14.45\t36.73\t36.03\t26.14\t36.32\t42.23\n' +
+    'P30\t21.28\t28.00\t35.23\t20.94\t39.73\t48.59';
 
 
     function defaultRidgeSettings() {
         return {
-            sampleCount: 100,
+            sampleCount: 10,
             padding: 0.1,
             topMargin: 0,
             trim: false,
@@ -65,12 +75,13 @@ const EX =
             medianDash: '3',
             medianOpacity: 1,
             pointShow: false,
+            pointShape: 'circle',
             pointSize: 4,
             pointColorMode: 'uniform',
             pointColor: '#000000',
             pointAlpha: 1,
             pointStrokeColor: '#000000',
-            pointStrokeWidth: 2,
+            pointStrokeWidth: 0,
             pointStrokeOpacity: 1,
             pointJitter: 0.5
         };
@@ -79,7 +90,7 @@ const EX =
     const PANEL_T = EN ? {
         title: 'Ridgeline Settings',
         density: 'Density & Layout',
-        sampleCount: 'Density points',
+        sampleCount: 'Bins (sample count)',
         padding: 'Ridge padding',
         topMargin: 'Top margin',
         trim: 'Trim to series range',
@@ -101,6 +112,7 @@ const EX =
         medianDash: 'Dash array',
         medianOpacity: 'Stroke opacity',
         points: 'Distribution points',
+        pointShape: 'Point shape',
         pointSize: 'Point size',
         pointColorMode: 'Fill mode',
         pointColor: 'Fill color',
@@ -113,7 +125,7 @@ const EX =
     } : {
         title: '峰峦图设置',
         density: '密度与布局',
-        sampleCount: '密度采样点数',
+        sampleCount: '分箱数（sample count）',
         padding: '峰峦重叠间距',
         topMargin: '顶部留白',
         trim: '裁剪到系列数据范围',
@@ -135,6 +147,7 @@ const EX =
         medianDash: '虚线样式',
         medianOpacity: '描边透明度',
         points: '分布点',
+        pointShape: '点形状',
         pointSize: '点大小',
         pointColorMode: '填充模式',
         pointColor: '填充颜色',
@@ -145,6 +158,31 @@ const EX =
         pointJitter: '抖动幅度',
         tip: '在上方坐标轴面板中切换"纵向 / 横向"改变布局方向，一条轴为数值轴、一条为分类轴。'
     };
+
+    function shapeOptionsHtml(selected) {
+        const fallback = [
+            { id: 'circle', zh: '实心圆形', en: 'Circle' },
+            { id: 'square', zh: '实心方形', en: 'Square' },
+            { id: 'diamond', zh: '实心菱形', en: 'Diamond' },
+            { id: 'triangle', zh: '实心三角', en: 'Triangle' },
+            { id: 'star', zh: '实心星形', en: 'Star' },
+            { id: 'cross', zh: '实心十字', en: 'Cross' },
+            { id: 'wye', zh: '实心Y形', en: 'Y-shape' },
+            { id: 'circle-hollow', zh: '空心圆形', en: 'Hollow circle' },
+            { id: 'square-hollow', zh: '空心方形', en: 'Hollow square' },
+            { id: 'diamond-hollow', zh: '空心菱形', en: 'Hollow diamond' },
+            { id: 'triangle-hollow', zh: '空心三角', en: 'Hollow triangle' },
+            { id: 'star-hollow', zh: '空心星形', en: 'Hollow star' },
+            { id: 'cross-hollow', zh: '空心十字', en: 'Hollow cross' },
+            { id: 'wye-hollow', zh: '空心Y形', en: 'Hollow Y-shape' }
+        ];
+        const shapes = (window.PlotShapes && PlotShapes.SHAPES) || fallback;
+        const cur = selected || 'circle';
+        return shapes.map(function (s) {
+            const label = EN ? (s.en || s.zh) : (s.zh || s.en);
+            return '<option value="' + s.id + '"' + (s.id === cur ? ' selected' : '') + '>' + label + '</option>';
+        }).join('');
+    }
 
     function renderRidgePanel(container, opts) {
         if (!container) return;
@@ -159,7 +197,7 @@ const EX =
 
             '<div class="param-subsection">' + t.density + '</div>' +
             '<div class="param-grid cols-4">' +
-                '<div class="param-item"><label>' + t.sampleCount + '</label><input type="number" class="rg-sample" value="' + st.sampleCount + '" min="10" max="500" step="10"></div>' +
+                '<div class="param-item"><label>' + t.sampleCount + '</label><input type="number" class="rg-sample" value="' + st.sampleCount + '" min="1" max="500" step="1"></div>' +
                 '<div class="param-item"><label>' + t.padding + '</label><input type="number" class="rg-padding" value="' + st.padding + '" min="0" max="0.9" step="0.05"></div>' +
                 '<div class="param-item"><label>' + t.topMargin + '</label><input type="number" class="rg-top" value="' + st.topMargin + '" min="0" max="120" step="2"></div>' +
                 '<div class="param-item"><label class="mini-check"><input type="checkbox" class="rg-trim" ' + (st.trim ? 'checked' : '') + '>' + t.trim + '</label></div>' +
@@ -192,6 +230,7 @@ const EX =
             '<div class="param-subsection">' + t.points + '</div>' +
             '<div class="param-grid cols-4">' +
                 '<div class="param-item"><label class="mini-check"><input type="checkbox" class="rg-point-show" ' + (st.pointShow ? 'checked' : '') + '>' + t.show + '</label></div>' +
+                '<div class="param-item"><label>' + t.pointShape + '</label><select class="rg-point-shape">' + shapeOptionsHtml(st.pointShape) + '</select></div>' +
                 '<div class="param-item"><label>' + t.pointSize + '</label><input type="number" class="rg-point-size" value="' + st.pointSize + '" min="0.5" max="10" step="0.5"></div>' +
                 '<div class="param-item"><label>' + t.pointColorMode + '</label><select class="rg-point-mode">' +
                     '<option value="uniform"' + (st.pointColorMode === 'uniform' ? ' selected' : '') + '>' + t.uniform + '</option>' +
@@ -255,6 +294,7 @@ const EX =
         val('.rg-median-dash', 'medianDash');
         val('.rg-median-alpha', 'medianOpacity', true);
         chk('.rg-point-show', 'pointShow');
+        val('.rg-point-shape', 'pointShape');
         val('.rg-point-size', 'pointSize', true);
         val('.rg-point-mode', 'pointColorMode');
         val('.rg-point-color', 'pointColor');
@@ -298,15 +338,14 @@ const EX =
             box.innerHTML = '<span style="color:#999;">' + T.noDataPlaceholder + '</span>';
             return;
         }
-        const candsBase = s.headers.slice(1);
-        const numeric = candsBase.filter(function (h) { return s.columnTypes[h] === 'numeric'; });
-        const cands = numeric.length ? numeric : candsBase;
+        
+        const cands = s.headers.slice();
         if (!cands.length) {
             box.innerHTML = '<span style="color:#999;">' + T.noValid + '</span>';
             return;
         }
         const sel = Array.isArray(s.roles.series) ? s.roles.series : [];
-        // 参考 003 的勾选样式：普通 label + checkbox，交给 param-inline 的 gap 控制间距
+        
         box.innerHTML = cands.map(function (h) {
             const checked = sel.indexOf(h) >= 0 ? ' checked' : '';
             return '<label><input type="checkbox" class="rg-series-cb" value="' + PC.escapeHtml(h) + '"' +
@@ -354,7 +393,7 @@ const EX =
         });
     }
 
-    // 数值轴/分类轴标题保持英文默认；方向切换时随角色对调
+    
     function syncAxisTitles(app) {
         const s = app.state;
         const dir = s.barDirection || 'horizontal';
@@ -377,49 +416,58 @@ const EX =
         return x - Math.floor(x);
     }
 
-    // 高斯核密度：连续曲线，比分箱直方图更顺滑；sampleCount 控制采样点数
-    function computeDensity(values, opts) {
+    
+    function drawRidgePoint(parent, x, y, ridge, fill, opacity) {
+        const shapeId = ridge.pointShape || 'circle';
+        const hollow = (window.PlotShapes && PlotShapes.isHollow)
+            ? PlotShapes.isHollow(shapeId) : /-hollow$/.test(shapeId);
+        if (!window.PlotShapes || !PlotShapes.buildSymbolPath || !PlotShapes.applyShapeStyle) {
+            return parent.append('circle')
+                .attr('class', 'ridge-point')
+                .attr('cx', x).attr('cy', y)
+                .attr('r', ridge.pointSize)
+                .attr('fill', fill).attr('fill-opacity', opacity)
+                .attr('stroke', 'none');
+        }
+        const sw = hollow ? Math.max(1, ridge.pointSize * 0.8) : (ridge.pointStrokeWidth || 0);
+        const el = parent.append('path')
+            .attr('class', 'ridge-point')
+            .attr('d', PlotShapes.buildSymbolPath(shapeId, ridge.pointSize * 2))
+            .attr('transform', 'translate(' + x + ',' + y + ')')
+            .attr('fill-opacity', opacity)
+            .attr('stroke-opacity', ridge.pointStrokeOpacity);
+        PlotShapes.applyShapeStyle(el, shapeId, fill, {
+            strokeWidth: sw,
+            stroke: ridge.pointStrokeColor,
+            hollowFill: 'none'
+        });
+        return el;
+    }
+
+    
+    
+    function computeBins(values, opts) {
         const sorted = values.slice().sort(function (a, b) { return a - b; });
         const n = sorted.length;
-        if (n === 0) return { xs: [0], ys: [0], lo: 0, hi: 1 };
-        if (n === 1) return { xs: [sorted[0]], ys: [1], lo: sorted[0], hi: sorted[0] };
+        if (n === 0) return { bins: [], lo: 0, hi: 1 };
 
-        let sum = 0;
-        for (let i = 0; i < n; i++) sum += sorted[i];
-        const mean = sum / n;
-        let ss = 0;
-        for (let i = 0; i < n; i++) { const d = sorted[i] - mean; ss += d * d; }
-        const sd = Math.sqrt(ss / (n - 1));
-
-        const S = window.StatCommon;
-        const q1 = S ? S.quantile(sorted, 0.25) : sorted[Math.floor(n * 0.25)];
-        const q3 = S ? S.quantile(sorted, 0.75) : sorted[Math.floor(n * 0.75)];
-        const iqr = q3 - q1;
-
-        const sigma = Math.min(sd, iqr / 1.34);
-        let bw = 0.9 * sigma * Math.pow(n, -0.2);
-        if (!isFinite(bw) || bw <= 0) bw = (sorted[n - 1] - sorted[0]) / 10 || 1;
-
-        const lo = sorted[0], hi = sorted[n - 1];
-        const pad = (hi - lo) * 0.15 || bw;
-        const evalLo = opts.trim ? lo : lo - pad;
-        const evalHi = opts.trim ? hi : hi + pad;
-
-        const M = Math.max(10, Math.min(500, Math.round(opts.sampleCount || 100)));
-        const step = (evalHi - evalLo) / (M - 1) || 1;
-        const xs = [], ys = [];
-        const norm = n * bw * Math.sqrt(2 * Math.PI);
-        for (let i = 0; i < M; i++) {
-            const x = evalLo + i * step;
-            let acc = 0;
-            for (let j = 0; j < n; j++) {
-                const u = (x - sorted[j]) / bw;
-                acc += Math.exp(-0.5 * u * u);
-            }
-            xs.push(x);
-            ys.push(acc / norm);
+        const sLo = sorted[0], sHi = sorted[n - 1];
+        const gLo = opts.domainLo, gHi = opts.domainHi;
+        const span = (gHi - gLo) || (sHi - sLo) || 1;
+        const f = 0.25;
+        let dLo = gLo - span * f, dHi = gHi + span * f;
+        if (opts.trim) {
+            dLo = sLo - span * f;
+            dHi = sHi + span * f;
         }
-        return { xs: xs, ys: ys, lo: lo, hi: hi };
+
+        const count = Math.max(1, (dHi - dLo) / Math.max(1, opts.sampleCount));
+        const thresholds = d3.ticks(dLo, dHi, count);
+        const binned = d3.bin().domain([dLo, dHi]).thresholds(thresholds)(sorted);
+        const bins = binned.map(function (b) {
+            return { x: (b.x0 + b.x1) / 2, f: b.length, x0: b.x0, x1: b.x1 };
+        });
+        return { bins: bins, lo: sLo, hi: sHi };
     }
 
     function prepareSeries(app, p) {
@@ -428,6 +476,7 @@ const EX =
         const out = [];
         let gLo = Infinity, gHi = -Infinity;
 
+        const groups = [];
         p.series.forEach(function (name) {
             const values = [];
             s.data.forEach(function (row) {
@@ -436,21 +485,27 @@ const EX =
             });
             if (!values.length) return;
             const sorted = values.slice().sort(function (a, b) { return a - b; });
-            const density = computeDensity(sorted, {
-                trim: ridge.trim,
-                sampleCount: ridge.sampleCount
-            });
+            groups.push({ name: name, values: values, sorted: sorted });
             sorted.forEach(function (v) {
                 if (v < gLo) gLo = v;
                 if (v > gHi) gHi = v;
             });
-            out.push({
-                name: name, values: values, sorted: sorted,
-                median: d3.median(sorted),
-                xs: density.xs, ys: density.ys
-            });
         });
         if (!isFinite(gLo) || !isFinite(gHi)) return { items: [], lo: 0, hi: 1 };
+
+        
+        groups.forEach(function (g) {
+            const binned = computeBins(g.values, {
+                domainLo: gLo, domainHi: gHi,
+                trim: ridge.trim,
+                sampleCount: ridge.sampleCount
+            });
+            out.push({
+                name: g.name, values: g.values, sorted: g.sorted,
+                median: d3.median(g.sorted),
+                bins: binned.bins
+            });
+        });
 
         return { items: out, lo: gLo, hi: gHi };
     }
@@ -466,15 +521,15 @@ const EX =
     }
 
     function interpolatedFreq(item, x) {
-        const xs = item.xs, ys = item.ys;
-        if (!xs || xs.length < 2) return ys && ys.length ? ys[0] : 0;
-        for (let i = 0; i < xs.length - 1; i++) {
-            if (x >= xs[i] && x <= xs[i + 1]) {
-                const t = (x - xs[i]) / (xs[i + 1] - xs[i] || 1);
-                return ys[i] + (ys[i + 1] - ys[i]) * t;
+        const bins = item.bins;
+        if (!bins || bins.length < 2) return bins && bins.length ? bins[0].f : 0;
+        for (let i = 0; i < bins.length - 1; i++) {
+            if (x >= bins[i].x && x <= bins[i + 1].x) {
+                const t = (x - bins[i].x) / (bins[i + 1].x - bins[i].x || 1);
+                return bins[i].f + (bins[i + 1].f - bins[i].f) * t;
             }
         }
-        return x < xs[0] ? ys[0] : ys[ys.length - 1];
+        return x < bins[0].x ? bins[0].f : bins[bins.length - 1].f;
     }
 
     function plotGeometry(p, axisCfg) {
@@ -551,7 +606,7 @@ const EX =
 
         let maxFreq = 0;
         prepared.items.forEach(function (item) {
-            item.ys.forEach(function (v) { if (v > maxFreq) maxFreq = v; });
+            item.bins.forEach(function (b) { if (b.f > maxFreq) maxFreq = b.f; });
         });
         if (!(maxFreq > 0)) maxFreq = 1;
         const ridgeScale = d3.scaleLinear().domain([0, maxFreq]).range([0, yBand.bandwidth() * 2]);
@@ -559,7 +614,7 @@ const EX =
         prepared.items.forEach(function (item, itemIdx) {
             const baseY = yBand(item.name) + yBand.bandwidth() / 2;
             const g = svg.append('g').attr('class', 'ridgeline-item').attr('data-series', item.name);
-            const pts = item.xs.map(function (x, i) { return { x: x, f: item.ys[i] }; });
+            const pts = item.bins;
             const fillColor = ridge.colorMode === 'uniform' ? ridge.uniformColor : colorOf(item.name);
             const strokeColor = ridge.strokeAsFill ? fillColor : ridge.strokeColor;
             const line = d3.line()
@@ -599,16 +654,7 @@ const EX =
                 const jitterSpan = Math.max(0, ridge.pointJitter) * yBand.bandwidth();
                 item.values.forEach(function (v, i) {
                     const jitter = (seededRand(itemIdx * 1000 + i + 1) - 0.5) * jitterSpan;
-                    g.append('circle')
-                        .attr('class', 'ridge-point')
-                        .attr('cx', xScale(v))
-                        .attr('cy', baseY + jitter)
-                        .attr('r', ridge.pointSize)
-                        .attr('fill', ptFill)
-                        .attr('fill-opacity', ridge.pointAlpha)
-                        .attr('stroke', ridge.pointStrokeColor)
-                        .attr('stroke-width', ridge.pointStrokeWidth)
-                        .attr('stroke-opacity', ridge.pointStrokeOpacity);
+                    drawRidgePoint(g, xScale(v), baseY + jitter, ridge, ptFill, ridge.pointAlpha);
                 });
             }
         });
@@ -685,7 +731,7 @@ const EX =
 
         let maxFreq = 0;
         prepared.items.forEach(function (item) {
-            item.ys.forEach(function (v) { if (v > maxFreq) maxFreq = v; });
+            item.bins.forEach(function (b) { if (b.f > maxFreq) maxFreq = b.f; });
         });
         if (!(maxFreq > 0)) maxFreq = 1;
         const ridgeScale = d3.scaleLinear().domain([0, maxFreq]).range([0, xBand.bandwidth() * 2]);
@@ -693,7 +739,7 @@ const EX =
         prepared.items.forEach(function (item, itemIdx) {
             const baseX = xBand(item.name) + xBand.bandwidth() / 2;
             const g = svg.append('g').attr('class', 'ridgeline-item').attr('data-series', item.name);
-            const pts = item.xs.map(function (x, i) { return { x: x, f: item.ys[i] }; });
+            const pts = item.bins;
             const fillColor = ridge.colorMode === 'uniform' ? ridge.uniformColor : colorOf(item.name);
             const strokeColor = ridge.strokeAsFill ? fillColor : ridge.strokeColor;
             const line = d3.line()
@@ -733,16 +779,7 @@ const EX =
                 const jitterSpan = Math.max(0, ridge.pointJitter) * xBand.bandwidth();
                 item.values.forEach(function (v, i) {
                     const jitter = (seededRand(itemIdx * 1000 + i + 1) - 0.5) * jitterSpan;
-                    g.append('circle')
-                        .attr('class', 'ridge-point')
-                        .attr('cx', baseX + jitter)
-                        .attr('cy', yScale(v))
-                        .attr('r', ridge.pointSize)
-                        .attr('fill', ptFill)
-                        .attr('fill-opacity', ridge.pointAlpha)
-                        .attr('stroke', ridge.pointStrokeColor)
-                        .attr('stroke-width', ridge.pointStrokeWidth)
-                        .attr('stroke-opacity', ridge.pointStrokeOpacity);
+                    drawRidgePoint(g, baseX + jitter, yScale(v), ridge, ptFill, ridge.pointAlpha);
                 });
             }
         });
@@ -867,10 +904,9 @@ const EX =
         onDataImported: function (app, res) {
             const s = app.state;
             s.columnTypes = res.columnTypes || {};
-            const cands = res.headers.slice(1);
-            const numeric = cands.filter(function (h) { return s.columnTypes[h] === 'numeric'; });
-            // 默认勾选除第一列（标签列）外的所有数值列
-            s.roles.series = (numeric.length ? numeric : cands).slice();
+            
+            const numeric = res.headers.filter(function (h) { return s.columnTypes[h] === 'numeric'; });
+            s.roles.series = (numeric.length ? numeric : res.headers).slice();
             s.ridgeOrder = s.roles.series.join(',');
             s.customColors = {};
             s.axis.x.titleEdited = false;

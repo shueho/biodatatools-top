@@ -89,7 +89,7 @@ function legendSoloId() {
   const Tk = global.TreeTracks;
   return (Tk && Tk.legendSoloId) ? Number(Tk.legendSoloId) || 0 : 0;
 }
-// 图例框标识：轨道图例用轨道 id，分组色带图例固定为 -1
+
 function legendBoxId(el) {
   if (!el || !el.getAttribute) return 0;
   const raw = el.getAttribute("data-legend-id");
@@ -100,7 +100,7 @@ function legendBoxId(el) {
   if (el.getAttribute("data-legend-range") === "1") return -1;
   return Number(el.getAttribute("data-track-id")) || 0;
 }
-// 把某个图例固定到绝对坐标（拖动后不再参与自动排布）
+
 function pinLegendAt(el, x, y) {
   const id = legendBoxId(el);
   if (id === -1) {
@@ -133,21 +133,21 @@ function enableDrag(svg) {
     const legendEl = e.target.closest && e.target.closest(".legend-box");
     if (legendEl) {
       const rect = svg.getBoundingClientRect();
-      // 分组色带图例（range）用 -1 作为标识，与轨道图例走完全相同的双击/拖动逻辑
+      
       const clickedId = legendBoxId(legendEl);
       const now = Date.now();
       const isDouble = (now - legendLastTap.t < 350) && legendLastTap.id === clickedId;
       legendLastTap = { t: now, id: clickedId };
       if (isDouble) {
         e.preventDefault(); e.stopPropagation();
-        // 第一次点击可能已经进入拖动准备，双击时先丢弃，避免随后误移动整组图例
+        
         legendDrag = null;
         setLegendSoloId(legendSoloId() === clickedId ? 0 : clickedId);
         return;
       }
       const solo = !!clickedId && clickedId === legendSoloId();
-      // 默认整组拖动：把当前所有图例的位置钉住，整体平移保持相对间距；
-      // 双击解锁的单个图例才只动它自己。图例排成多列时改为“整列”拖动。
+      
+      
       let els;
       if (solo) els = [legendEl];
       else {
@@ -177,8 +177,8 @@ function enableDrag(svg) {
       });
       legendDrag = {
         items, solo,
-        // 本次不参与移动的图例：拖动一开始就按当前坐标钉住，
-        // 否则重绘时它们会被当作“未定位”重新按列排布（表现为另一列被拆成两列）
+        
+        
         others: Array.prototype.slice.call(svg.querySelectorAll(".legend-box"))
           .filter(el => items.every(it => it.el !== el))
           .map(el => {
@@ -327,7 +327,7 @@ function enableDrag(svg) {
       if (!legendDrag.moved) {
         legendDrag.moved = true;
         suppressSvgClick = true;
-        // 一旦开始移动，把其余图例原位钉住，保持它们当前的列/行位置不变
+        
         if (!legendDrag.pinnedOthers) {
           legendDrag.pinnedOthers = true;
           (legendDrag.others || []).forEach(o => { try { pinLegendAt(o.el, o.x, o.y); } catch (_) {} });
@@ -344,7 +344,7 @@ function enableDrag(svg) {
           legendDrag.items.forEach(it => {
             const nx = it.x0 + p.dx, ny = it.y0 + p.dy;
             if (it.isRange) {
-              // 分组色带图例与轨道图例一致：拖动后固定为绝对坐标
+              
               const R = global.TreeRanges;
               if (R) { R.rangeLegendX = nx; R.rangeLegendY = ny; }
             } else if (it.id) {
@@ -641,7 +641,7 @@ function bindSvgClick(svg) {
   svg.dataset.clickBound = "1";
   svg.addEventListener("click", e => {
     if (suppressSvgClick) return;
-    // 点击图例以外的地方（空白区域）时取消“单独拖拽”状态
+    
     if (legendSoloId() && !(e.target.closest && e.target.closest(".legend-box"))) setLegendSoloId(0);
     const branchEl = e.target.closest && e.target.closest("[data-branch-id]");
     if (branchEl) {

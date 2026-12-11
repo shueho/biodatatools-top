@@ -1,7 +1,7 @@
-/* 999 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["999"] = { zh: {"s1":"下载请求失败","s2":"fetch 下载失败，回退到打开链接:","s3":"<div class=\"no-result\">😕 没有匹配的脚本</div>","s4":"无描述","s5":"\">⬇ 下载</button>\n                        </div>\n                    ","s6":"网络请求失败","s7":"<div class=\"no-result\">暂无脚本数据</div>","s8":"加载脚本数据失败:","s9":"<div class=\"no-result\">❌ 加载失败，请检查数据文件。<br>"}, en: {"s1":"Download request failed","s2":"Fetch download failed, fallback to opening link:","s3":"<div class=\"no-result\">😕 No matching scripts found</div>","s4":"No description","s5":"\">⬇ Download</button>\n                        </div>\n                    ","s6":"Network request failed","s7":"<div class=\"no-result\">No script data available</div>","s8":"Failed to load script data:","s9":"<div class=\"no-result\">❌ Failed to load data. Please check the data file.<br>"} };
-/* 999.Script_download.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "999");
 (function() {
             const DATA_URL = '../COMMON/scripts.json';
@@ -91,7 +91,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "999");
                         return res.json();
                     })
                     .then(data => {
-                        // 固定加载中文数据
+                        
                         const list = data.zh || [];
                         if (!Array.isArray(list) || list.length === 0) {
                             container.innerHTML = __i18nT('s7');

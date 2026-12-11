@@ -26,8 +26,8 @@ function branchStroke(n) {
   return st.branchColor;
 }
 
-// 环形布局的线宽权重：弧线/放射线在同样像素宽下看起来比直线细，
-// 因此按半径补偿——越靠外圈越粗（反向布局即越靠近根部越粗）；只动权重，不改结构。
+
+
 function radialBranchWeight(n) {
   const st = C.state;
   if (st.mode !== 'circular') return 1;

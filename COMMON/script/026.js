@@ -1,7 +1,7 @@
-/* 026 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["026"] = { zh: {"s1":"已复制","s2":"已复制","s3":"已复制","s4":"已复制","s5":"复制失败","s6":"复制失败","s7":"行名","s8":"列名","s9":"值","s10":"未解析到有效三列数据","s11":"共 ","s12":" 对，","s13":" 个唯一项目","s14":"<thead><tr><th>#</th><th>项目1</th><th>项目2</th><th>值</th></tr></thead><tbody>","s15":"<tr><td colspan=\"4\">... 还有 ","s16":" 行</td></tr>","s17":"✅ 成功加载 ","s18":" 对数据","s19":"数据加载成功","s20":"请先导入数据","s21":"列表中存在重复项","s22":"项目 \"","s23":"\" 不在数据中","s24":"顺序列表不能为空","s25":"矩阵大小：","s26":"✅ 矩阵生成完成 (","s27":"矩阵生成完成","s28":"没有数据","s29":"已重置为原始顺序","s30":"没有矩阵可复制","s31":"没有长格式数据可复制","s32":"没有数据可导出","s33":"=== 矩阵 ===\n","s34":"\n\n=== 长格式 ===\n","s35":"导出成功","s36":"导出成功","s37":"请选择文件或粘贴数据","s38":"请粘贴数据"}, en: {"s1":"Copied","s2":"Copied","s3":"Copied","s4":"Copied","s5":"Copy failed","s6":"Copy failed","s7":"Row","s8":"Column","s9":"Value","s10":"No valid three-column data parsed","s11":"","s12":" pairs, ","s13":" unique items","s14":"<thead><tr><th>#</th><th>Item1</th><th>Item2</th><th>Value</th></tr></thead><tbody>","s15":"<tr><td colspan=\"4\">... ","s16":" more rows</td></tr>","s17":"✅ Successfully loaded ","s18":" pairs","s19":"Data loaded","s20":"Please import data first","s21":"Duplicate items in list","s22":"Item \"","s23":"\" not found in data","s24":"Order list cannot be empty","s25":"Matrix size: ","s26":"✅ Matrix generated (","s27":"Matrix generated","s28":"No data","s29":"Reset to original order","s30":"No matrix to copy","s31":"No long-format data to copy","s32":"No data to export","s33":"=== Matrix ===\n","s34":"\n\n=== Long Format ===\n","s35":"Export successful","s36":"Export successful","s37":"Please select a file or paste data","s38":"Please paste data"} };
-/* 026.Long_to_triangular.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "026");
 (function() {
             'use strict';

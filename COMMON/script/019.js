@@ -1,7 +1,7 @@
-/* 019 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["019"] = { zh: {"s1":"未找到 \"Haplotype list\" 部分","s2":"未找到 \"Haplotype id\" 行","s3":"未找到频率表起始标记（<absHapFreq> 或 \"Haplotype frequencies\"）","s4":"未解析到任何单倍型序列。请确保序列行格式为 \"ID  序列\"（ID不含空格，序列为字母）。","s5":"未找到表头行 \"Haplotype:\"","s6":"未找到样本量行（如 \"(20)  (20)\"）","s7":"未解析到群体名称","s8":"未解析到样本量数字","s9":"未解析到任何频率数据","s10":"序列和频率表没有共同的单倍型ID。<br>序列ID示例: ","s11":"<br>频率ID示例: ","s12":"<br>请检查ID是否一致（如大小写、空格等）。","s13":"以下单倍型在频率表中存在但无序列定义，将被忽略：","s14":"以下单倍型有序列但无频率数据，将被忽略：","s15":"没有匹配的单倍型","s16":"单倍型序列长度不一致","s17":"⚠️ 警告: ","s18":"✅ 解析成功！共 ","s19":" 个单倍型，","s20":" 个群体","s21":"解析成功","s22":"生成NEXUS失败: ","s23":"没有数据可生成NEXUS","s24":"<tr><td colspan=\"3\">... 还有 ","s25":" 个单倍型</td></tr>","s26":"没有内容可复制","s27":"已复制NEXUS内容","s28":"已复制","s29":"已复制NEXUS内容","s30":"已复制","s31":"复制失败，请手动复制","s32":"没有内容可下载","s33":"已下载arlequin_nexus.nex","s34":"已下载","s35":"请选择文件","s36":"请粘贴Arlequin输出内容"}, en: {"s1":"Could not find \"Haplotype list\" section.","s2":"Could not find \"Haplotype id\" line.","s3":"Could not find frequency table start marker (<absHapFreq> or \"Haplotype frequencies\").","s4":"No haplotype sequences could be parsed. Please ensure each sequence line follows the format \"ID   sequence\" (ID without spaces, sequence consisting of letters).","s5":"Could not find header line \"Haplotype:\".","s6":"Could not find sample size line (e.g., \"(20)  (20)\").","s7":"Could not parse population names.","s8":"Could not parse sample size numbers.","s9":"Could not parse any frequency data.","s10":"The sequences and frequency table share no common haplotype IDs.<br>Sequence ID examples: ","s11":"<br>Frequency ID examples: ","s12":"<br>Please check if the IDs are consistent (case, spaces, etc.).","s13":"The following haplotypes exist in the frequency table but lack sequence definitions and will be ignored: ","s14":"The following haplotypes have sequences but lack frequency data and will be ignored: ","s15":"No matching haplotypes found.","s16":"Haplotype sequence lengths are inconsistent.","s17":"⚠️ Warnings: ","s18":"✅ Parsing successful! ","s19":" haplotypes, ","s20":" populations.","s21":"Parsing successful","s22":"Failed to generate NEXUS: ","s23":"No data available to generate NEXUS.","s24":"<tr><td colspan=\"3\">... ","s25":" more haplotypes</td></tr>","s26":"No content to copy.","s27":"NEXUS content copied.","s28":"Copied","s29":"NEXUS content copied.","s30":"Copied","s31":"Copy failed. Please copy manually.","s32":"No content to download.","s33":"Downloaded arlequin_nexus.nex","s34":"Downloaded","s35":"Please select a file.","s36":"Please paste Arlequin output content."} };
-/* 019.PopART_nexus_generator.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "019");
 (function() {
             'use strict';
@@ -91,20 +91,20 @@ const __i18nT = window.SITE_I18N.t.bind(null, "019");
                 for (let line of seqLines) {
                     line = line.trim();
                     if (!line) continue;
-                    // 跳过包含 "Haplotype" 或 "definition" 的行（标题行）
+                    
                     if (/Haplotype|definition/i.test(line)) continue;
-                    // 跳过纯分隔线
+                    
                     if (/^[-=_]{3,}$/.test(line)) continue;
-                    // 分割
+                    
                     const parts = line.split(/\s+/);
                     if (parts.length < 2) continue;
                     const id = parts[0];
-                    // 跳过纯分隔符ID
+                    
                     if (/^[-=_]+$/.test(id)) continue;
-                    // 检查ID是否包含 "Haplotype" 或 "definition"（防止误判）
+                    
                     if (/Haplotype|definition/i.test(id)) continue;
                     const seq = parts.slice(1).join('');
-                    // 序列必须全是字母且长度≥5
+                    
                     if (seq.length >= 5 && /^[A-Za-z]+$/.test(seq)) {
                         hapSeqMap[id] = seq;
                     }
@@ -116,15 +116,15 @@ const __i18nT = window.SITE_I18N.t.bind(null, "019");
                     for (let line of allLines) {
                         const trimmed = line.trim();
                         if (!trimmed) continue;
-                        // 触发收集条件
+                        
                         if (trimmed.includes('Haplotype id') && trimmed.includes('Haplotype definition')) {
                             collecting = true;
                             continue;
                         }
-                        // 遇到频率表标记停止
+                        
                         if (/<absHapFreq|Haplotype frequencies/i.test(trimmed)) break;
                         if (!collecting) continue;
-                        // 跳过纯分隔线、标题行
+                        
                         if (/^[-=_]{3,}$/.test(trimmed)) continue;
                         if (/Haplotype|definition/i.test(trimmed)) continue;
                         const parts = trimmed.split(/\s+/);

@@ -1,9 +1,9 @@
-/* 021 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["021"] = { zh: {"s1":"请粘贴ARP文件内容...","s2":"请粘贴HAP文件内容...","s3":"✅ 已读取：","s4":"ARP文件加载成功","s5":"✅ 已读取：","s6":"HAP文件加载成功","s7":"<span class=\"success\">✅ 两个文件均已加载，点击“导入数据”合并</span>","s8":"<span class=\"warn\">⏳ 请加载ARP和HAP文件</span>","s9":"共0个群体，已选0个","s10":"❌ 未解析到单倍型序列，请检查HAP文件格式","s11":"❌ 未解析到样本数据，请检查ARP文件格式","s12":"⚠️ 以下单倍型在HAP文件中未找到序列: ","s13":"✅ 合并完成！共 ","s14":" 个群体，","s15":" 个单倍型","s16":"合并完成","s17":"<span class=\"item\"><strong>群体数：</strong>","s18":"<span class=\"item\"><strong>总个体数：</strong>","s19":"<span class=\"item\"><strong>单倍型数：</strong>","s20":"<span class=\"item\"><strong>记录行数：</strong>","s21":"⚠️ 请至少选择一个群体","s22":"⚠️ 当前已是全部群体，无需重新合并","s23":"✅ 已合并选中的 ","s24":" 个群体","s25":"合并选中群体成功","s26":"⚠️ 当前已是全部群体，无需重置","s27":"确定要重置为全部群体吗？","s28":"✅ 已重置为全部 ","s29":" 个群体","s30":"重置成功","s31":"(空)","s32":"❌ 没有数据可下载","s33":"✅ 下载成功！","s34":"下载成功","s35":"❌ 没有内容可复制","s36":"✅ 已复制ARP内容","s37":"已复制","s38":"❌ 没有内容可复制","s39":"✅ 已复制 ","s40":" 个群体名","s41":"已复制","s42":"✅ 已复制到剪贴板","s43":"已复制","s44":"❌ 复制失败，请手动复制","s45":"共 ","s46":" 个群体，已选 "}, en: {"s1":"Paste ARP file content here...","s2":"Paste HAP file content here...","s3":"✅ Loaded: ","s4":"ARP file loaded successfully","s5":"✅ Loaded: ","s6":"HAP file loaded successfully","s7":"<span class=\"success\">✅ Both files loaded, click \"Import Data\" to merge</span>","s8":"<span class=\"warn\">⏳ Please load ARP and HAP files</span>","s9":"Total: 0 populations, selected: 0","s10":"❌ No haplotype sequences parsed. Please check HAP file format.","s11":"❌ No population data parsed. Please check ARP file format.","s12":"⚠️ Haplotypes not found in HAP file: ","s13":"✅ Merge complete! ","s14":" populations, ","s15":" haplotypes","s16":"Merge complete","s17":"<span class=\"item\"><strong>Populations:</strong> ","s18":"<span class=\"item\"><strong>Total individuals:</strong> ","s19":"<span class=\"item\"><strong>Haplotypes:</strong> ","s20":"<span class=\"item\"><strong>Records:</strong> ","s21":"⚠️ Please select at least one population","s22":"⚠️ All populations already selected, no need to re-merge","s23":"✅ Merged ","s24":" selected populations","s25":"Merge selected populations successful","s26":"⚠️ All populations already present, no need to reset","s27":"Reset to all populations?","s28":"✅ Reset to all ","s29":" populations","s30":"Reset successful","s31":"(empty)","s32":"❌ No data to download","s33":"✅ Download successful!","s34":"Download successful","s35":"❌ No content to copy","s36":"✅ ARP content copied to clipboard","s37":"Copied","s38":"❌ No content to copy","s39":"✅ Copied ","s40":" population names","s41":"Copied","s42":"✅ Copied to clipboard","s43":"Copied","s44":"❌ Copy failed, please copy manually","s45":"Total: ","s46":" populations, selected: "} };
 window.__SITE_I18N_FMT = window.__SITE_I18N_FMT || {};
 window.__SITE_I18N_FMT["021"] = {"f1":{"zh":"共 {{0}} 个群体，已选 {{1}} 个","en":"Total: {{0}} populations, selected: {{1}}"}};
-/* 021.Arp_hap_merger.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "021");
 document.addEventListener('DOMContentLoaded', function() {
             var arpFileInput = document.getElementById('arpFileInput');
@@ -391,7 +391,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     output.push('   SampleSize = ' + sData.size);
                     output.push('   SampleData= {');
                     var hapIds = Object.keys(sData.haps);
-                    //hapIds.sort();
+                    
                     for (var hi = 0; hi < hapIds.length; hi++) {
                         var hid = hapIds[hi];
                         var freq = sData.haps[hid];
@@ -417,7 +417,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (!sData) continue;
                     totalSize += sData.size;
                     var hapIds = Object.keys(sData.haps);
-                    //hapIds.sort();
+                    
                     for (var hi = 0; hi < hapIds.length; hi++) {
                         var hid = hapIds[hi];
                         var freq = sData.haps[hid];

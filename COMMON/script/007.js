@@ -1,7 +1,7 @@
-/* 007 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["007"] = { zh: {"s1":"无效字符: \"","s2":"无法确定","s3":"无法确定","s4":" (存在稀有/模糊氨基酸，结果不可靠)","s5":"<span class=\"success\">✅ 已读取：","s6":"✅ 文件 ","s7":" 加载成功","s8":"<tr><td colspan=\"19\" style=\"color:red;\">计算错误</td></tr>","s9":"稳定 (stable)","s10":"不稳定 (unstable)","s11":"<td>无信号</td><td>无信号</td><td>无信号</td><td>无信号</td>","s12":"无法确定","s13":"<tr><th>序列名称</th>","s14":"请先上传文件或粘贴FASTA序列","s15":"未检测到有效FASTA序列","s16":"已加载 ","s17":" 条序列，计算完成","s18":"✅ 已加载 ","s19":" 条序列","s20":"无信号","s21":"无信号","s22":"无信号","s23":"无信号","s24":"无法确定","s25":"汇总表已复制","s26":"频数矩阵已复制"}, en: {"s1":"Invalid character: \"","s2":"Undetermined","s3":"Undetermined","s4":" (rare/ambiguous amino acids present, result may be unreliable)","s5":"<span class=\"success\">✅ Loaded: ","s6":"✅ File ","s7":" loaded successfully","s8":"<tr><td colspan=\"19\" style=\"color:red;\">Calculation error</td></tr>","s9":"stable","s10":"unstable","s11":"<td>No signal</td><td>No signal</td><td>No signal</td><td>No signal</td>","s12":"Undetermined","s13":"<tr><th>Sequence name</th>","s14":"Please upload a file or paste FASTA sequences first.","s15":"No valid FASTA sequences detected.","s16":"Loaded ","s17":" sequence(s), calculation complete.","s18":"✅ Loaded ","s19":" sequence(s)","s20":"No signal","s21":"No signal","s22":"No signal","s23":"No signal","s24":"Undetermined","s25":"Summary table copied","s26":"Frequency matrix copied"} };
-/* 007.Protparam.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "007");
 const ATOM_AVG_MASS = { C:12.011, H:1.0079, N:14.0067, O:15.9994, S:32.065, Se:78.96 };
         const ATOM_COUNTS = {
@@ -229,7 +229,7 @@ const ATOM_AVG_MASS = { C:12.011, H:1.0079, N:14.0067, O:15.9994, S:32.065, Se:7
                 if (!line) continue;
                 if (line.startsWith('>')) {
                     if (current.name && current.seq) seqs.push({ name: current.name, seq: current.seq });
-                    current.name = line.slice(1).trim(); // 整行作为名称
+                    current.name = line.slice(1).trim(); 
                     current.seq = '';
                 } else {
                     current.seq += line;

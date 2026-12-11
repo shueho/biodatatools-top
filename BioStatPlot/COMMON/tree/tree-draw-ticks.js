@@ -301,7 +301,7 @@ function drawCircularTicks(root) {
 
     if (opts.showLabel !== false) {
       const fsUsed = Math.max(5, Number(opts.fs) || unifyFs);
-      // 数字整块排在轴线外侧：偏移随字号一起变大，字号调大后不会压在轴线上
+      
       const off = tickSize + Math.max(labelGap, fsUsed * 0.62);
       const tx = centerX + off * lx;
       const ty = centerY + off * ly;
@@ -313,7 +313,7 @@ function drawCircularTicks(root) {
         color
       });
       const labelText = opts.labelText != null ? opts.labelText : timeTickText(v, opts.precInterval);
-      // 沿轴向自适应对齐：靠内端向外排、靠外端向内收，避免大字号时数字越过轴线两端
+      
       let tw = 0;
       try {
         tw = (global.PlotCommon && global.PlotCommon.measureText)

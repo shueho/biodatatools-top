@@ -1,7 +1,7 @@
-/* 031 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["031"] = { zh: {"s1":"<option value=\"\">请先导入数据</option>","s2":"请先导入表格","s3":"请选择要展开的列","s4":"列不存在","s5":"共 ","s6":" 行 × ","s7":" 列","s8":"展开完成，共 ","s9":" 行","s10":"展开完成","s11":"无结果可复制","s12":"已复制结果","s13":"已复制","s14":"已复制结果","s15":"已复制","s16":"复制失败，请手动复制","s17":"无结果可导出","s18":"CSV已导出","s19":"已导出","s20":"表格解析失败，请检查格式","s21":"表格加载成功：","s22":"行 × ","s23":"列","s24":"表格加载成功","s25":"请选择文件或粘贴数据","s26":"请粘贴数据"}, en: {"s1":"<option value=\"\">Import Data First</option>","s2":"Please import table first","s3":"Please select a column to explode","s4":"Column not found","s5":"Total ","s6":" rows × ","s7":" columns","s8":"Explode complete, ","s9":" rows generated","s10":"Explode complete","s11":"No result to copy","s12":"Result copied","s13":"Copied","s14":"Result copied","s15":"Copied","s16":"Copy failed, please copy manually","s17":"No result to export","s18":"CSV exported","s19":"Exported","s20":"Failed to parse table, please check format","s21":"Table loaded: ","s22":" rows × ","s23":" columns","s24":"Table loaded","s25":"Please select a file or paste data","s26":"Please paste data"} };
-/* 031.Table_column_explode.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "031");
 (function() {
             'use strict';
@@ -75,7 +75,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "031");
                     explodeColSelect.appendChild(opt);
                 });
                 if (tableData.header.length > 0) {
-                    // 默认选择第二列（KO列，分号分隔）
+                    
                     if (tableData.header.length > 1) {
                         explodeColSelect.value = tableData.header[1];
                     } else {
@@ -95,7 +95,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "031");
                     return;
                 }
                 const colName = explodeColSelect.value;
-                const separator = separatorInput.value; // 不再 trim
+                const separator = separatorInput.value; 
                 const trimFlag = trimSpaces.checked;
                 if (!colName) {
                     showMsg(explodeMsg, __i18nT('s3'), 'error');
@@ -120,7 +120,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "031");
                     parts.forEach(part => {
                         let cellVal = part;
                         if (trimFlag) cellVal = cellVal.trim();
-                        // 构建新行，其他列不变
+                        
                         const newRow = row.slice();
                         newRow[colIndex] = cellVal;
                         newData.push(newRow);

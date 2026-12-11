@@ -100,7 +100,7 @@ function suppressUnary(node, rt) {
     const only = node.children[0];
     only.length = Number(only.length || 0) + Number(node.length || 0);
     only.parent = node.parent;
-    // 定根时合并单子节点会丢弃 node 本身，把它身上的标签/背景色标注迁到子节点上
+    
     ['rangeId', 'label', 'styleRuns', 'labelColor', 'labelBg', 'color', 'highlight',
       'branchDash', 'branchWidth', 'widthFactor'].forEach(k => {
       if (node[k] !== undefined && only[k] === undefined) only[k] = node[k];
@@ -227,7 +227,7 @@ function moveNodeBeside(src, target) {
   return true;
 }
 
-// ====== 序列化 ======
+
 function newickName(n) {
   const raw = String(n.label || n.name || n.id || "");
   return /[\s(),:;'\[\]]/.test(raw) ? "'" + raw.replace(/'/g, "''") + "'" : raw;
@@ -246,9 +246,9 @@ function toNewick(node) {
   }
   return r(node) + ";";
 }
-// 只写原始叶名（不写自定义标签），用于保存"可还原的树结构"文本。
-// toNewick() 会优先输出 n.label，若拿它当 originalTreeText，还原时叶名会变成标签文字，
-// 按叶名匹配的背景色分组与轨道数据就全对不上了。
+
+
+
 function toNewickOriginal(node) {
   node = node || C.getRoot();
   if (!node) return "";

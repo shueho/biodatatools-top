@@ -1,9 +1,9 @@
-// ========== 密码子表全局配置 & 工具函数 ==========
+
 const TABLE_ID_NAME_MAP = {
     1:  "1 - Standard Code",
     2:  "2 - Vertebrate Mitochondrial Code",
     3:  "3 - Yeast Mitochondrial Code",
-    4:  "4 - Mold/Protozoan/Coelenterate Mitochondrial Code ...", //& Mycoplasma/Spiroplasma Code
+    4:  "4 - Mold/Protozoan/Coelenterate Mitochondrial Code ...", 
     5:  "5 - Invertebrate Mitochondrial Code",
     6:  "6 - Ciliate/Nuclear/Hexamita Nuclear Code",
     9:  "9 - Echinoderm/Flatworm Mitochondrial Code",

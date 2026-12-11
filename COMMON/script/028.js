@@ -1,7 +1,7 @@
-/* 028 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["028"] = { zh: {"s1":"未解析到有效坐标数据，请检查格式（坐标名\\t经度\\t纬度）","s2":"共 ","s3":" 个坐标点","s4":"成功加载 ","s5":" 个坐标点","s6":"已加载 ","s7":" 个坐标点","s8":"请选择文件","s9":"请粘贴坐标数据","s10":"已恢复全部 ","s11":" 个坐标","s12":"存在重复的坐标名，已自动去重","s13":"以下坐标名不存在，已忽略：","s14":"没有有效的坐标名，请检查","s15":"请先导入数据","s16":"至少需要2个坐标才能计算距离矩阵","s17":"已计算 ","s18":" 个坐标的距离矩阵","s19":"坐标数：","s20":"，矩阵大小：","s21":"，单位：km","s22":"计算完成，共 ","s23":" 个坐标","s24":"矩阵计算完成，","s25":" 个坐标","s26":"请先计算矩阵","s27":"矩阵已复制","s28":"已复制","s29":"矩阵已复制","s30":"已复制","s31":"复制失败，请手动复制","s32":"请先计算矩阵","s33":"矩阵已导出","s34":"矩阵已导出"}, en: {"s1":"No valid coordinate data found. Check format: name\\tlongitude\\tlatitude","s2":"","s3":" coordinate(s) loaded","s4":"Successfully loaded ","s5":" coordinate(s)","s6":"Loaded ","s7":" coordinate(s)","s8":"Please select a file","s9":"Please paste coordinate data","s10":"Reset to all ","s11":" coordinates","s12":"Duplicate names detected and removed","s13":"Ignored invalid names: ","s14":"No valid names found","s15":"Please import data first","s16":"At least 2 coordinates are required","s17":"Computed distance matrix for ","s18":" coordinates","s19":"Coordinates: ","s20":", Matrix size: ","s21":", Unit: km","s22":"Computation complete (","s23":" coordinates)","s24":"Matrix computed (","s25":" coordinates)","s26":"Please compute the matrix first","s27":"Matrix copied","s28":"Copied","s29":"Matrix copied","s30":"Copied","s31":"Copy failed, please copy manually","s32":"Please compute the matrix first","s33":"Matrix exported","s34":"Matrix exported"} };
-/* 028.Haversine_distance_matrix.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "028");
 (function() {
             'use strict';
@@ -235,7 +235,7 @@ SampleE\t118.9\t28.5`;
                         let value = distanceMatrix[i][j];
                         let display = '';
                         if (type === 'full') {
-                            display = value.toFixed(5);   // 5位小数
+                            display = value.toFixed(5);   
                         } else {
                             if (j <= i) {
                                 display = value.toFixed(5);
@@ -277,7 +277,7 @@ SampleE\t118.9\t28.5`;
                     let row = [names[i]];
                     for (let j = 0; j < n; j++) {
                         if (type === 'full' || j <= i) {
-                            row.push(distanceMatrix[i][j].toFixed(5));  // 5位小数
+                            row.push(distanceMatrix[i][j].toFixed(5));  
                         } else {
                             row.push('');
                         }

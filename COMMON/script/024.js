@@ -1,7 +1,7 @@
-/* 024 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["024"] = { zh: {"s1":"解析失败，请检查数据格式（方阵，制表符/逗号分隔）","s2":"✅ 已加载 ","s3":" 矩阵","s4":"数据加载成功","s5":"列表中存在重复","s6":"项目 \"","s7":"\" 不在原始矩阵中","s8":"✅ 顺序已应用","s9":"顺序已应用","s10":"<thead><tr><th>行名</th><th>列名</th><th>值</th></tr></thead><tbody>","s11":"没有数据","s12":"已重置为原始顺序","s13":"没有矩阵可复制","s14":"已复制新矩阵","s15":"没有长格式数据","s16":"行名\t列名\t值","s17":"已复制长格式","s18":"已复制","s19":"已复制","s20":"复制失败","s21":"没有数据可导出","s22":"行名\t列名\t值","s23":"=== 新矩阵 ===\n","s24":"\n\n=== 长格式 ===\n","s25":"已导出文件","s26":"已导出","s27":"请选择文件或粘贴数据","s28":"请粘贴数据"}, en: {"s1":"Parse failed. Please check format (square matrix, tab/comma separated).","s2":"✅ Loaded ","s3":" matrix","s4":"Data loaded successfully","s5":"Duplicate items in list","s6":"Item \"","s7":"\" not in original matrix","s8":"✅ Order applied","s9":"Order applied","s10":"<thead><tr><th>Row</th><th>Column</th><th>Value</th></tr></thead><tbody>","s11":"No data","s12":"Reset to original order","s13":"No matrix to copy","s14":"New matrix copied","s15":"No long-format data","s16":"Row\tColumn\tValue","s17":"Long-format copied","s18":"Copied","s19":"Copied","s20":"Copy failed","s21":"No data to export","s22":"Row\tColumn\tValue","s23":"=== New Matrix ===\n","s24":"\n\n=== Long Format ===\n","s25":"File exported","s26":"Exported","s27":"Please select a file or paste data","s28":"Please paste data"} };
-/* 024.Triangular_matrix_reorder.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "024");
 (function() {
             'use strict';

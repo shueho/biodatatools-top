@@ -1,9 +1,9 @@
-/* ============================================================
-   article.css — 文章页：左侧目录 + 右侧正文，Markdown 排版
-   依赖 blog.css（页眉、左侧导航、页脚、配色变量）
-   ============================================================ */
 
-/* ============================== 阅读进度 ============================== */
+
+
+
+
+
 
 .read-progress {
     position: fixed;
@@ -16,7 +16,7 @@
     transition: width 0.08s linear;
 }
 
-/* ============================== 文章容器 ============================== */
+
 
 .post-main {
     max-width: none;
@@ -24,7 +24,7 @@
     padding: 0 2rem 0 340px;
 }
 
-/* 收起目录只把导航挪走，正文位置不动 */
+
 .post-main.full-width .side-nav {
     visibility: hidden;
     opacity: 0;
@@ -115,7 +115,7 @@
     border-color: var(--line-strong);
 }
 
-/* ============================== 目录 ============================== */
+
 
 .toc-empty {
     color: #9aa9b9;
@@ -172,7 +172,7 @@
     color: #7a8899;
 }
 
-/* 移动端折叠目录 */
+
 .toc-mobile {
     display: none;
     background: #fff;
@@ -209,7 +209,7 @@
     padding-bottom: 0.6rem;
 }
 
-/* ============================== Markdown 正文 ============================== */
+
 
 .md-content {
     font-size: 1.02rem;
@@ -321,7 +321,7 @@
     margin-bottom: 0.55rem;
 }
 
-/* 任务列表 */
+
 .md-content .md-li-task {
     list-style: none;
     margin-left: -1.25rem;
@@ -338,7 +338,7 @@
     flex-shrink: 0;
 }
 
-/* 行内代码 */
+
 .md-code-inline {
     background: #eaf1fa;
     color: #2a5288;
@@ -349,7 +349,7 @@
     word-break: break-word;
 }
 
-/* 代码块 */
+
 .md-code {
     margin: 1.5rem 0;
     border-radius: 10px;
@@ -415,7 +415,7 @@
     border-radius: 4px;
 }
 
-/* 引用 */
+
 .md-quote {
     margin: 1.5rem 0;
     padding: 0.85rem 1.15rem;
@@ -433,7 +433,7 @@
     margin-bottom: 0.5rem;
 }
 
-/* 提示框 */
+
 .md-note {
     margin: 1.5rem 0;
     padding: 0.9rem 1.1rem;
@@ -479,7 +479,7 @@
     color: #a52a2a;
 }
 
-/* 表格 */
+
 .md-table-wrap {
     margin: 1.5rem 0;
     overflow-x: auto;
@@ -518,7 +518,7 @@
     background: #fafcfe;
 }
 
-/* 图片 */
+
 .md-img {
     max-width: 100%;
     height: auto;
@@ -554,7 +554,7 @@
     margin: 2.2rem 0;
 }
 
-/* ============================== 页脚导航 ============================== */
+
 
 .article-foot {
     display: grid;
@@ -628,7 +628,7 @@
     transform: translateY(-2px);
 }
 
-/* ============================== 灯箱 ============================== */
+
 
 .lightbox {
     position: fixed;
@@ -653,7 +653,7 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
 }
 
-/* ============================== 响应式 ============================== */
+
 
 @media (max-width: 1200px) {
     .post-main {

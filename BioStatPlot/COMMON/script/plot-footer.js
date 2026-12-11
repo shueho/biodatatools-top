@@ -56,7 +56,7 @@
             }
             .pd-footer-icon svg:hover { fill: #1f4068; }
 
-            /* 微信公众号二维码弹层 */
+            
             .pd-weixin-modal {
                 display: none;
                 position: fixed;

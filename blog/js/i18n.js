@@ -1,6 +1,6 @@
-/*!
- * i18n.js — 博客中英双语文案与语言切换
- */
+
+
+
 (function (global) {
     'use strict';
 
@@ -115,9 +115,9 @@
         try {
             var q = new URLSearchParams(location.search).get('lang');
             if (q === 'zh' || q === 'en') return q;
-        } catch (e) { /* ignore */ }
+        } catch (e) {  }
 
-        // 中英文分页面：home.html 中文，home-en.html 英文，页面自己说了算
+        
         if (window.BLOG_PAGE_LANG === 'zh' || window.BLOG_PAGE_LANG === 'en') {
             return window.BLOG_PAGE_LANG;
         }
@@ -125,7 +125,7 @@
         try {
             var saved = localStorage.getItem(STORAGE_KEY);
             if (saved === 'zh' || saved === 'en') return saved;
-        } catch (e) { /* ignore */ }
+        } catch (e) {  }
 
         var nav = (navigator.language || navigator.userLanguage || 'zh').toLowerCase();
         return nav.indexOf('zh') === 0 ? 'zh' : 'en';
@@ -179,7 +179,7 @@
     function store(lang) {
         try {
             localStorage.setItem(STORAGE_KEY, normalize(lang));
-        } catch (e) { /* ignore */ }
+        } catch (e) {  }
     }
 
     function setLang(lang, persist) {

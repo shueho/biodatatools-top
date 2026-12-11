@@ -536,7 +536,7 @@ function fontOptionsHTML(selectedValue) {
         document.querySelectorAll('.palette-select-wrap.open').forEach(el => el.classList.remove('open'));
     });
 
-    /* ---------- 单色分配 ---------- */
+    
     function renderColorAssignment(container, opts) {
         opts = opts || {};
         const items = opts.items || [];
@@ -579,7 +579,7 @@ function fontOptionsHTML(selectedValue) {
         container.appendChild(grid);
     }
 
-    /* ---------- 表格解析 ---------- */
+    
     function detectDelimiter(text) {
         const first = (text.split(/\r?\n/).find(l => l.trim()) || '');
         if (first.includes('\t')) return '\t';
@@ -804,7 +804,7 @@ function fontOptionsHTML(selectedValue) {
 
         setMode(defaultMode);
     }
-    /* ---------- 聚合与排序 ---------- */
+    
     function aggregateAndSort(data, opts) {
         opts = opts || {};
         const categoryKey = opts.categoryKey;
@@ -1493,10 +1493,10 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
 
         if (app && app.state) {
             if (mode === 'fit') {
-                // 铺满：图形框尺寸=画布尺寸，需 1:1 贴合画布边缘，重置缩放
+                
                 app.state.canvasView = { x: 0, y: 0, k: 1 };
             } else {
-                // 居中：保留缩放 k，并补偿平移，使缩放后的图形框仍精确位于画布中心
+                
                 const sv = app.state.canvasView;
                 const k = (sv && isFinite(sv.k) && sv.k > 0) ? sv.k : 1;
                 app.state.canvasView = {
@@ -1506,8 +1506,8 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
                 };
             }
             app.state.canvasOffset = null;
-            // 拖动画板边缘会内联写入 alignItems/justifyContent:start，此处清除，
-            // 让重绘后的画布回到预览框默认居中，避免铺满/居中后画板贴到左侧
+            
+            
             const previewBox = app.chartPreview || document.getElementById('chartPreview');
             if (previewBox && previewBox.style) {
                 previewBox.style.alignItems = '';

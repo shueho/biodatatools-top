@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
     <title>10,000 Days of 戚茜 | 薛浩写给妻子的星辰情书</title>
-    <!-- Google Fonts: 优雅衬线与现代无衬线组合 -->
+    
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:opsz,wght@14..32,200;14..32,300;14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
     <style>
         * {
@@ -22,7 +22,7 @@
             min-height: 100vh;
         }
 
-        /* 柔光氛围 */
+        
         .ambient-glow {
             position: fixed;
             top: -20%;
@@ -34,7 +34,7 @@
             z-index: 0;
         }
 
-        /* 抽象流动形状 (装饰) */
+        
         .shape-blob {
             position: fixed;
             bottom: 0;
@@ -60,7 +60,7 @@
             pointer-events: none;
         }
 
-        /* 主容器 */
+        
         .container {
             max-width: 1200px;
             margin: 0 auto;
@@ -69,7 +69,7 @@
             z-index: 2;
         }
 
-        /* 优雅卡片区 */
+        
         .hero {
             text-align: center;
             margin-bottom: 3rem;
@@ -151,7 +151,7 @@
             margin-top: 0.5rem;
         }
 
-        /* 日期区块 */
+        
         .date-verse {
             background: rgba(255, 248, 245, 0.7);
             backdrop-filter: blur(5px);
@@ -198,7 +198,7 @@
             align-self: center;
         }
 
-        /* 浪漫段落 */
+        
         .romance-text {
             text-align: center;
             max-width: 680px;
@@ -215,7 +215,7 @@
             font-style: italic;
         }
 
-        /* 有趣的事实 / 时光数据 */
+        
         .facts-grid {
             display: flex;
             flex-wrap: wrap;
@@ -258,7 +258,7 @@
             margin-top: 0.3rem;
         }
 
-        /* 情书风格段落 */
+        
         .love-letter {
             background: #ffffffcc;
             border-radius: 32px;
@@ -290,7 +290,7 @@
             color: #b0756d;
         }
 
-        /* 漂浮爱心 (极简轻盈) */
+        
         .floating-hearts {
             position: fixed;
             top: 0;
@@ -328,7 +328,7 @@
             }
         }
 
-        /* 按钮效果 (轻交互) */
+        
         .whisper-btn {
             background: none;
             border: 1px solid #d9b0a7;
@@ -361,7 +361,7 @@
             font-weight: 300;
         }
 
-        /* 响应调整 & 手机专属优化 */
+        
         @media (max-width: 560px) {
             .container {
                 padding: 1.5rem 1rem 3rem;
@@ -392,7 +392,7 @@
             }
         }
 
-        /* 增加触摸友好区域 */
+        
         button {
             touch-action: manipulation;
         }
@@ -414,7 +414,7 @@
         <div class="sub">days of grace, laughter, and love</div>
     </div>
 
-    <!-- 精确日期区块：显示出生日与里程碑日，适配本地日期 -->
+    
     <div class="date-verse" id="milestoneDates">
         <div class="date-row">
             <div class="date-item">
@@ -437,7 +437,7 @@
         你的存在本身，就是我此生最盛大的浪漫。”——你的丈夫
     </div>
 
-    <!-- 时光换算卡片 -->
+    
     <div class="facts-grid">
         <div class="fact-card">
             <div class="fact-number">~27.4</div>
@@ -457,7 +457,7 @@
         </div>
     </div>
 
-    <!-- 私语 / 深情段落 (个性化) -->
+    
     <div class="love-letter">
         <p>亲爱的茜茜，今天是你来到这个蔚蓝星球的第 <strong style="color:#b85c62;">10,000</strong> 天。这不是一个抽象的数字，而是由你1999年1月26日第一声啼哭开始，每一个清晨的微笑、深夜的耳语、以及我们之间无数默契瞬间堆积而成的银河。</p>
         <p>一万天前的那个冬夜，宇宙悄悄准备了最珍贵的礼物——那就是你。而我很庆幸，在时光的长河里，命运让我（薛浩）遇见了戚茜。从此，枯燥的数字变得灵动，流逝的时光都有了重量。你让我的世界多了一层玫瑰色的滤镜——柴米油盐皆是温柔，晴雨风雪尽是风景。</p>
@@ -475,24 +475,24 @@
 
 <script>
     (function() {
-        // ============================================================
-        // 个性化数据: 戚茜 生于 1999年1月26日
-        // 里程碑: 2026年6月13日 (出生第10000天)
-        // 使用 UTC 确保天数精准, 同时本地化显示日期文字
-        // ============================================================
         
-        // 本地日期显示 (用户视角: 1999年1月26日 / 2026年6月13日)
-        const birthLocal = new Date(1999, 0, 26);      // 1月26日 (month 0)
-        const milestoneLocal = new Date(2026, 5, 13);  // 6月13日 (month 5)
         
-        // 用于天数计算的UTC日期 (避免时区偏移)
+        
+        
+        
+        
+        
+        const birthLocal = new Date(1999, 0, 26);      
+        const milestoneLocal = new Date(2026, 5, 13);  
+        
+        
         const birthUTC = new Date(Date.UTC(1999, 0, 26, 0, 0, 0));
         const milestoneUTC = new Date(Date.UTC(2026, 5, 13, 0, 0, 0));
         
         const diffTime = milestoneUTC - birthUTC;
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
         
-        // 优雅格式化日期 (本地时区，展示直观)
+        
         function formatLocalDate(date) {
             const year = date.getFullYear();
             const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -500,7 +500,7 @@
             return `${year}年${month}月${day}日`;
         }
         
-        // 更新DOM
+        
         const birthSpan = document.getElementById('birthDateDisplay');
         const todaySpan = document.getElementById('todayDisplay');
         const exactMsgSpan = document.getElementById('exactDaysMsg');
@@ -508,24 +508,24 @@
         if (birthSpan) birthSpan.innerText = formatLocalDate(birthLocal);
         if (todaySpan) todaySpan.innerText = formatLocalDate(milestoneLocal);
         
-        // 验证精确天数并展示浪漫提示
+        
         if (exactMsgSpan) {
             if (diffDays === 10000) {
                 exactMsgSpan.innerHTML = '✓ 见证 · 第一万个晨曦 · 爱意圆满';
                 exactMsgSpan.style.color = '#b87a6e';
             } else {
-                // 理论上恰好10000，兜底展示差值
+                
                 exactMsgSpan.innerHTML = `✨ 里程碑 · ${diffDays.toLocaleString()} days of wonder ✨`;
             }
         }
         
-        // 展示大数字10000
+        
         const daysNumberSpan = document.getElementById('displayDays');
         if (daysNumberSpan) {
             daysNumberSpan.innerText = diffDays.toLocaleString();
         }
         
-        // 可选优雅脉冲动画
+        
         const daysSpan = document.getElementById('displayDays');
         if (daysSpan && diffDays === 10000) {
             daysSpan.style.transition = 'text-shadow 0.2s, transform 0.3s';
@@ -538,14 +538,14 @@
             console.log('%c✨ 薛浩 → 戚茜：10000天纪念日快乐！ ✨', 'color: #c2786b; font-size: 14px; font-family: monospace;');
         }
         
-        // ========== 浪漫小交互：浮动爱心生成 ==========
+        
         function createFloatingHeart() {
             const heartsContainer = document.getElementById('floatingHearts');
             if (!heartsContainer) return;
             const heart = document.createElement('div');
             heart.classList.add('heart');
             heart.innerHTML = ['❤️','🌸','✨','🌙','🕊️','💫','🌹','🍃','💗'][Math.floor(Math.random() * 9)];
-            const size = Math.random() * 16 + 12; // 12px - 28px
+            const size = Math.random() * 16 + 12; 
             heart.style.fontSize = size + 'px';
             heart.style.left = Math.random() * 100 + '%';
             heart.style.animationDuration = Math.random() * 10 + 8 + 's';
@@ -557,7 +557,7 @@
             }, 15000);
         }
         
-        // 间隔生成漂浮元素，对手机性能友好 (间隔稍长)
+        
         let heartInterval = setInterval(() => {
             if (document.getElementById('floatingHearts')) {
                 createFloatingHeart();
@@ -566,12 +566,12 @@
             }
         }, 3200);
         
-        // 初始化爱心
+        
         for(let i=0;i<5;i++) {
             setTimeout(() => createFloatingHeart(), i*450);
         }
         
-        // ========== 悄悄话按钮：特别为戚茜准备的浪漫短句 ==========
+        
         const whisperBtn = document.getElementById('whisperBtn');
         if (whisperBtn) {
             const whispers = [
@@ -636,13 +636,13 @@
             });
         }
         
-        // 确保在手机上手感舒服，防止漂浮元素过于拥挤
+        
         window.addEventListener('load', () => {
-            // 确认精确10000天消息完美
+            
             if (exactMsgSpan && diffDays === 10000 && exactMsgSpan.innerHTML.indexOf('圆满') === -1) {
                 exactMsgSpan.innerHTML = '✓ 见证 · 第一万个晨曦 · 爱意圆满';
             }
-            // 增加一抹温馨时光礼物: 若相差不为10000也不影响祝福
+            
             const dateVerseDiv = document.querySelector('.date-verse');
             if (dateVerseDiv && diffDays !== 10000) {
                 const gentleNote = document.createElement('div');
@@ -654,12 +654,12 @@
             }
         });
         
-        // 清理定时器
+        
         window.addEventListener('beforeunload', () => {
             if (heartInterval) clearInterval(heartInterval);
         });
         
-        // 轻柔的视差背景移动 (增强沉浸)
+        
         document.addEventListener('mousemove', (e) => {
             const x = (e.clientX / window.innerWidth) * 20;
             const y = (e.clientY / window.innerHeight) * 20;
@@ -673,7 +673,7 @@
             }
         });
         
-        // 移动端简单触碰视效（轻量）
+        
         let touchTimeout;
         document.addEventListener('touchmove', (e) => {
             if (touchTimeout) return;

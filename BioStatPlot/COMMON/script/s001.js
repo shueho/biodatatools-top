@@ -75,9 +75,9 @@
         'C\tc\t81\t41\n' +
         'C\tc\t79\t39';
 
-    /* ============================================================
-       数据导入与列选择
-    ============================================================ */
+    
+
+
     function onDataImported(res) {
         state.headers = res.headers;
         state.data = res.data;
@@ -137,10 +137,10 @@
         });
     }
 
-    /* ============================================================
-       计算统计量
-       —— 所有纯统计逻辑都委托给 StatCommon.calcStats
-    ============================================================ */
+    
+
+
+
     function compute() {
         if (!state.data.length) {
             showTip('msgTip3',
@@ -155,7 +155,7 @@
             return;
         }
 
-        // 按分组列聚合
+        
         const groups = new Map();
         state.data.forEach(row => {
             const keyVals = state.groupCols.map(c => {
@@ -253,9 +253,9 @@
             'success');
     }
 
-    /* ============================================================
-       结果表渲染与导出
-    ============================================================ */
+    
+
+
     function getDisplayRows() {
         if (!state.result || !state.result.rows.length) return null;
         const { headers, rows } = state.result;
@@ -306,9 +306,9 @@
         renderResultTable();
     }
 
-    /* ============================================================
-       导出 / 复制
-    ============================================================ */
+    
+
+
     function escapeCSV(v) {
         const s = String(v);
         if (/[",\n\r]/.test(s)) {
@@ -389,9 +389,9 @@
         document.body.removeChild(ta);
     }
 
-    /* ============================================================
-       工具
-    ============================================================ */
+    
+
+
     function showTip(elId, msg, type) {
         const el = $(elId);
         el.className = 'tip-text ' + (type || '');
@@ -399,9 +399,9 @@
         setTimeout(() => { el.textContent = ''; el.className = 'tip-text'; }, 3500);
     }
 
-    /* ============================================================
-       初始化
-    ============================================================ */
+    
+
+
     function init() {
         PlotCommon.renderImportPanel('importPanel', {
             title: isEn() ? 'Step 1: Import Data' : '第一步：导入数据',

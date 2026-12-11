@@ -1,24 +1,24 @@
-/*!
- * markdown.js — 博客 Markdown 渲染引擎（零依赖）
- * ------------------------------------------------------------------
- * 用法：
- *   var result = BlogMarkdown.render(source, {
- *       assetBase: 'posts/',   // 图片等相对资源的基准目录
- *       postPage: 'post.html',    // 站内 .md 链接转换成的页面
- *       lang: 'zh',               // 按钮文案语言
- *       allowHtml: true           // 是否放行行内 / 块级 HTML
- *   });
- *   result.html  -> 渲染后的 HTML 字符串
- *   result.toc   -> [{ level, text, id }] 目录数据
- *   result.meta  -> front matter 解析结果
- *   result.body  -> 去掉 front matter 后的正文
- *
- * 支持：ATX / Setext 标题、段落、粗体斜体删除线、行内代码、围栏代码块、
- *       有序无序列表（可嵌套、任务列表）、引用、表格（含对齐）、分割线、
- *       图片（带说明文字）、链接（自动外链、.md 自动转文章页）、
- *       ::: 提示框、原始 HTML、反斜杠转义、硬换行、标题锚点与目录。
- * ------------------------------------------------------------------
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 (function (global) {
     'use strict';
 
@@ -32,7 +32,7 @@
         return /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(v) || /^data:/i.test(v) || v.charAt(0) === '#';
     }
 
-    /* ============================== 基础工具 ============================== */
+    
 
     var ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -78,7 +78,7 @@
             .replace(/\t/g, '    ');
     }
 
-    /* ============================== Front Matter ============================== */
+    
 
     function parseFrontMatter(src) {
         var text = normalizeSource(src);
@@ -117,7 +117,7 @@
         return { meta: meta, body: text.slice(m[0].length) };
     }
 
-    /* ============================== 资源与链接 ============================== */
+    
 
     function resolveAsset(url, ctx) {
         var src = String(url || '');
@@ -136,7 +136,7 @@
         if (/^(?:[a-z][a-z0-9+.-]*:)/i.test(url) || url.charAt(0) === '#') return url;
         if (/\?p=/.test(url)) return url;
 
-        // 以 posts/ 或 blog/ 开头视作相对博客根目录，其余相对当前 md 所在目录
+        
         var base = ctx.assetBase || '';
         if (/^(?:\.\/)?(?:posts|blog|document|images)\//.test(url)) {
             base = '';
@@ -175,7 +175,7 @@
         return img;
     }
 
-    /* ============================== 行内渲染 ============================== */
+    
 
     function renderInline(text, ctx) {
         var store = [];
@@ -186,24 +186,24 @@
 
         var src = String(text == null ? '' : text);
 
-        // 1. 行内代码（优先占位，内部不再解析）
+        
         src = src.replace(/(`+)([\s\S]*?)\1/g, function (m, ticks, code) {
             var clean = code.replace(/^[ ]+|[ ]+$/g, '');
             return stash('<code class="md-code-inline">' + escapeHtml(clean) + '</code>');
         });
 
-        // 2. 反斜杠转义
+        
         src = src.replace(/\\([\\`*_{}\[\]()#+\-.!~>|])/g, function (m, ch) {
             return stash(escapeHtml(ch));
         });
 
-        // 3. 图片
+        
         src = src.replace(/!\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+["']([^"']*)["'])?\s*\)/g,
             function (m, alt, href, title) {
                 return stash(buildImage(alt, href, title, ctx));
             });
 
-        // 4. 链接
+        
         src = src.replace(/\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*([^\s)]+)(?:\s+["']([^"']*)["'])?\s*\)/g,
             function (m, label, href, title) {
                 var url = resolveLink(href, ctx);
@@ -214,14 +214,14 @@
                     renderInline(label, ctx) + '</a>');
             });
 
-        // 5. 自动链接 <https://...>
+        
         src = src.replace(/<((?:https?:\/\/|mailto:)[^>\s]+)>/g, function (m, url) {
             var external = /^https?:/i.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
             return stash('<a class="md-link" href="' + escapeHtml(url) + '"' + external + '>' +
                 escapeHtml(url) + '</a>');
         });
 
-        // 6. 行内 HTML
+        
         if (ctx.allowHtml) {
             src = src.replace(/<\/?[a-zA-Z][^>]*>/g, function (m) {
                 if (/^<(script|style|iframe|object|embed|form|input|button|link|meta)\b/i.test(m)) {
@@ -231,10 +231,10 @@
             });
         }
 
-        // 7. 剩余文本转义
+        
         src = escapeHtml(src);
 
-        // 8. 强调
+        
         src = src.replace(/\*\*\*([^*\n]+)\*\*\*/g, '<strong><em>$1</em></strong>');
         src = src.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
         src = src.replace(/(^|[^\w*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
@@ -242,10 +242,10 @@
         src = src.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>');
         src = src.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
 
-        // 9. 硬换行
+        
         src = src.replace(/ {2,}\n/g, '<br>\n');
 
-        // 10. 还原占位符
+        
         var guard = 0;
         while (src.indexOf(PH) !== -1 && guard < 60) {
             src = src.replace(PH_RE, function (m, idx) {
@@ -258,7 +258,7 @@
         return src;
     }
 
-    /* ============================== 标题 / 目录 ============================== */
+    
 
     function slugify(text) {
         var slug = String(text)
@@ -304,7 +304,7 @@
             '</h' + level + '>';
     }
 
-    /* ============================== 块级识别 ============================== */
+    
 
     var FENCE_RE = /^ {0,3}(`{3,}|~{3,})[ ]*([^\s`]*)[ ]*$/;
     var HR_RE = /^ {0,3}(?:(?:\*[ ]*){3,}|(?:-[ ]*){3,}|(?:_[ ]*){3,})$/;
@@ -342,7 +342,7 @@
 
         var text = m[3].trim();
         if (!text) return null;
-        // 井号后没有空格时，仅当正文以非 ASCII 字符（如中文）开头才判定为标题
+        
         if (m[2].length === 0 && /^[\x00-\x7F]/.test(text)) return null;
 
         text = text.replace(/[ ]+#+[ ]*$/, '').trim();
@@ -360,7 +360,7 @@
             HTML_BLOCK_RE.test(line);
     }
 
-    /* ============================== 表格 ============================== */
+    
 
     function splitTableRow(row) {
         var s = row.trim().replace(/^\|/, '').replace(/\|$/, '');
@@ -422,7 +422,7 @@
         return { html: html.join(''), next: i, rows: rowCount };
     }
 
-    /* ============================== 列表 ============================== */
+    
 
     function parseList(lines, start, ctx) {
         var first = matchListItem(lines[start]);
@@ -476,7 +476,7 @@
                 var li = matchListItem(line);
                 if (li && li.indent <= baseIndent) break;
 
-                // 懒惰续行
+                
                 block.push(line.trim());
                 i++;
             }
@@ -509,7 +509,7 @@
         return { html: out.join(''), next: i };
     }
 
-    /* ============================== 主块解析 ============================== */
+    
 
     function parseBlocks(lines, ctx) {
         var out = [];
@@ -521,7 +521,7 @@
 
             if (isBlank(line)) { i++; continue; }
 
-            // 围栏代码块
+            
             var fence = FENCE_RE.exec(line);
             if (fence) {
                 var fenceChar = fence[1].charAt(0);
@@ -548,14 +548,14 @@
                 continue;
             }
 
-            // 分割线
+            
             if (HR_RE.test(line)) {
                 out.push('<hr class="md-hr">');
                 i++;
                 continue;
             }
 
-            // ATX 标题
+            
             var atx = matchAtx(line);
             if (atx) {
                 out.push(renderHeading(atx.level, atx.text, ctx));
@@ -563,7 +563,7 @@
                 continue;
             }
 
-            // 表格（必须先于 Setext 判断）
+            
             if (line.indexOf('|') !== -1 && i + 1 < n && isTableDelimiter(lines[i + 1])) {
                 var table = parseTable(lines, i, ctx);
                 out.push(table.html);
@@ -571,7 +571,7 @@
                 continue;
             }
 
-            // Setext 标题
+            
             if (i + 1 < n && /^ {0,3}(=+|-{2,})[ ]*$/.test(lines[i + 1])) {
                 var level = lines[i + 1].trim().charAt(0) === '=' ? 1 : 2;
                 out.push(renderHeading(level, line.trim(), ctx));
@@ -579,7 +579,7 @@
                 continue;
             }
 
-            // 引用
+            
             if (QUOTE_RE.test(line)) {
                 var quoteLines = [];
                 while (i < n && QUOTE_RE.test(lines[i])) {
@@ -590,7 +590,7 @@
                 continue;
             }
 
-            // 提示框 ::: tip 标题
+            
             var container = CONTAINER_RE.exec(line);
             if (container) {
                 var ctype = (container[1] || 'note').toLowerCase();
@@ -609,7 +609,7 @@
                 continue;
             }
 
-            // 列表
+            
             if (matchListItem(line)) {
                 var list = parseList(lines, i, ctx);
                 out.push(list.html);
@@ -617,7 +617,7 @@
                 continue;
             }
 
-            // HTML 块
+            
             if (ctx.allowHtml && HTML_BLOCK_RE.test(line)) {
                 var htmlLines = [];
                 while (i < n && !isBlank(lines[i])) {
@@ -629,7 +629,7 @@
                 continue;
             }
 
-            // 段落
+            
             var paraLines = [line];
             i++;
             while (i < n && !isBlank(lines[i]) && !isBlockStart(lines[i]) &&
@@ -649,7 +649,7 @@
         return out.join('\n');
     }
 
-    /* ============================== 对外接口 ============================== */
+    
 
     function render(src, options) {
         options = options || {};

@@ -1,7 +1,7 @@
-/* 035 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["035"] = { zh: {"s1":"表格格式错误，请检查分隔符或数据","s2":"成功加载 ","s3":" 行 × ","s4":" 列","s5":"数据加载成功","s6":"请选择文件","s7":"请粘贴数据","s8":"请先导入数据","s9":"数据解析失败，请检查格式","s10":"处理结果为空，请检查数据","s11":"处理完成，共 ","s12":" 行","s13":"","s14":"（相对丰度）","s15":"处理完成","s16":"（","s17":" 行 × ","s18":" 列）","s19":"无内容可复制","s20":"已复制结果（TSV格式）","s21":"已复制","s22":"已复制结果","s23":"已复制","s24":"复制失败，请手动复制","s25":"无内容可导出","s26":"表格已导出","s27":"表格已导出","s28":"请选择文件或粘贴数据"}, en: {"s1":"Table format error. Check delimiter or data.","s2":"Loaded ","s3":" rows × ","s4":" columns.","s5":"Data loaded","s6":"Please select a file.","s7":"Please paste data.","s8":"Please load data first.","s9":"Data parse failed. Check format.","s10":"Processing result is empty. Check data.","s11":"Done. ","s12":" rows","s13":".","s14":" (relative abundance)","s15":"Processing complete","s16":"(","s17":" rows × ","s18":" columns)","s19":"Nothing to copy.","s20":"Result copied (TSV format).","s21":"Copied","s22":"Result copied.","s23":"Copied","s24":"Copy failed. Please copy manually.","s25":"Nothing to export.","s26":"Table exported.","s27":"Table exported","s28":"Please select a file or paste data."} };
-/* 035.Taxonomy_abundance_parser.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "035");
 (function() {
             'use strict';

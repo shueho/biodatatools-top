@@ -1,7 +1,7 @@
-/* 029 的本地化字典，仅本工具使用 */
+
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
 window.__SITE_I18N_DICT["029"] = { zh: {"s1":"共提取 ","s2":" 条tRNA记录","s3":"序列ID","s4":"预测结果","s5":"原始序列","s6":"原始结构","s7":"标准结构","s8":"❌ 无数据可复制","s9":"✅ 已复制结果到剪贴板","s10":"✅ 已复制","s11":"✅ 已复制结果到剪贴板","s12":"✅ 已复制","s13":"❌ 复制失败，请手动复制","s14":"❌ 无数据可下载","s15":"✅ 表格已导出","s16":"✅ 表格已导出","s17":"❌ 请先选择ARWEN输出文件","s18":"❌ 请粘贴ARWEN输出文本","s19":"✅ 成功解析 ","s20":" 条tRNA记录","s21":"✅ 解析完成，共 ","s22":" 条","s23":"⚠️ 未提取到有效记录，请检查文本是否包含 \"Primary sequence for\" 行","s24":"✅ 已读取：","s25":"✅ 文件 ","s26":" 加载成功"}, en: {"s1":"Extracted ","s2":" tRNA records","s3":"Sequence ID","s4":"Prediction","s5":"Raw Sequence","s6":"Raw Structure","s7":"Standard Structure","s8":"❌ No data to copy","s9":"✅ Results copied to clipboard","s10":"✅ Copied","s11":"✅ Results copied to clipboard","s12":"✅ Copied","s13":"❌ Copy failed, please manually copy","s14":"❌ No data to download","s15":"✅ Table exported","s16":"✅ Table exported","s17":"❌ Please select an ARWEN output file first","s18":"❌ Please paste the ARWEN output text","s19":"✅ Successfully parsed ","s20":" tRNA records","s21":"✅ Parsing complete, ","s22":" records found","s23":"⚠️ No valid records extracted. Please check if the text contains \"Primary sequence for\" lines.","s24":"✅ Loaded: ","s25":"✅ File ","s26":" loaded successfully"} };
-/* 029.ARWEN_trna_extract.html | 逻辑未改动，仅字符串改为 i18n 字典调用 */
+
 const __i18nT = window.SITE_I18N.t.bind(null, "029");
 (function() {
             'use strict';
