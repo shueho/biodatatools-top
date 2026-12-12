@@ -69,6 +69,12 @@ const toolConfig = [
     link: "ch/053.FASTA_view_extract.html"
 },
 
+{
+    toolName: "序列格式转换工具",
+    toolDesc: "在常见生物序列文本格式之间互相转换。",
+    link: "ch/060.Sequence_format_converter.html"
+},
+
         ]
     },
     {

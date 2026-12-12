@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>序列格式转换工具 - BioDataTools</title>
+    <meta name="description" content="在常见生物序列文本格式之间互相转换。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/060.Sequence_format_converter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/060.Sequence_format_converter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/060.Sequence_format_converter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/060.Sequence_format_converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="序列格式转换工具 - BioDataTools">
+    <meta property="og:description" content="在常见生物序列文本格式之间互相转换。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/060.Sequence_format_converter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .out-area { width: 100%; min-height: 320px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px;
+                    background: #f8f9fa; font-family: Consolas, monospace; font-size: 13px; line-height: 1.55;
+                    white-space: pre; overflow: auto; resize: vertical; }
+        .sum-line { font-size: 14px; color: #1f4068; margin-bottom: 8px; }
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+        .example-picker { display: inline-flex; align-items: center; gap: 6px; }
+        .example-picker select { padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; }
+        .param-item select, .param-item input[type=number] { max-width: 100%; }
+        @media (min-width: 1200px) {
+            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>序列格式转换工具</h2>
+            <p>在常见生物序列文本格式之间互相转换。</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第一步：导入序列</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInputMode()"> 粘贴文本</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="alnFile" accept=".fasta,.fa,.fas,.fna,.faa,.fq,.fastq,.qual,.tab,.tsv,.pir,.aln,.clustal,.phy,.phylip,.nex,.nexus,.sto,.stockholm,.gb,.genbank,.embl,.txt,.seqxml,.xml,.phd,.ace,.pdb,.ent,.cif,.mmcif,.ig,.mase">
+            </div>
+            <div class="text-input">
+                <textarea id="alnText" placeholder="粘贴序列内容：FASTA、FASTQ、GenBank、EMBL、Clustal、PHYLIP、Stockholm、NEXUS、seqXML、PDB、mmCIF等均可，格式自动识别" disabled></textarea>
+            </div>
+            <div class="action-bar">
+                <button class="btn" id="loadBtn">导入序列</button>
+                <label class="example-picker">示例：<select id="exampleSelect">
+                    <option value="">选择格式…</option>
+                </select></label>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：格式与选项</div>
+            <div class="param-panel">
+                <div class="param-panel-title">输入与输出格式</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>输入格式</label>
+                        <select id="inputFormat">
+                            <option value="auto">自动识别</option>
+                            <option value="fasta">FASTA（.fasta）</option>
+                            <option value="fasta-2line">FASTA两行版（.fasta）</option>
+                            <option value="fastq">FASTQ Sanger（.fastq）</option>
+                            <option value="fastq-solexa">FASTQ Solexa（.fastq）</option>
+                            <option value="fastq-illumina">FASTQ Illumina（.fastq）</option>
+                            <option value="qual">QUAL（.qual）</option>
+                            <option value="tab">TAB（.tab）</option>
+                            <option value="pir">PIR / NBRF（.pir）</option>
+                            <option value="clustal">Clustal W（.aln）</option>
+                            <option value="phylip">PHYLIP（.phy）</option>
+                            <option value="nexus">NEXUS（.nex）</option>
+                            <option value="stockholm">Stockholm（.sto）</option>
+                            <option value="genbank">GenBank（.gb）</option>
+                            <option value="embl">EMBL（.embl）</option>
+                            <option value="swiss">Swiss-Prot（.embl）</option>
+                            <option value="igmt">IMGT/EMBL（.embl）</option>
+                            <option value="ig">IG / MASE（.ig）</option>
+                            <option value="seqxml">seqXML（.xml）</option>
+                            <option value="uniprot-xml">UniProt XML（.xml）</option>
+                            <option value="phd">PHD / PHRED（.phd）</option>
+                            <option value="ace">ACE（.ace）</option>
+                            <option value="pdb-seqres">PDB SEQRES（.pdb）</option>
+                            <option value="pdb-atom">PDB ATOM（.pdb）</option>
+                            <option value="cif-seqres">mmCIF序列（.cif）</option>
+                            <option value="cif-atom">mmCIF原子（.cif）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>输出格式</label>
+                        <select id="outputFormat">
+                            <option value="fasta">FASTA（.fasta）</option>
+                            <option value="fasta-2line">FASTA两行版（.fasta）</option>
+                            <option value="fastq">FASTQ Sanger（.fastq）</option>
+                            <option value="fastq-solexa">FASTQ Solexa（.fastq）</option>
+                            <option value="fastq-illumina">FASTQ Illumina（.fastq）</option>
+                            <option value="qual">QUAL（.qual）</option>
+                            <option value="tab">TAB（.tab）</option>
+                            <option value="pir">PIR / NBRF（.pir）</option>
+                            <option value="clustal">Clustal W（.aln）</option>
+                            <option value="phylip">PHYLIP（.phy）</option>
+                            <option value="nexus">NEXUS（.nex）</option>
+                            <option value="stockholm">Stockholm（.sto）</option>
+                            <option value="genbank">GenBank（.gb）</option>
+                            <option value="embl">EMBL（.embl）</option>
+                            <option value="swiss">Swiss-Prot（.embl）</option>
+                            <option value="igmt">IMGT/EMBL（.embl）</option>
+                            <option value="seqxml">seqXML（.xml）</option>
+                            <option value="uniprot-xml">UniProt XML（.xml）</option>
+                            <option value="phd">PHD / PHRED（.phd）</option>
+                            <option value="ace">ACE（.ace）</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="param-panel">
+                <div class="param-panel-title">更多选项</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>gap处理</label>
+                        <select id="gapHandling">
+                            <option value="keep">保留原始 - . ~</option>
+                            <option value="hyphen">全部统一为 -</option>
+                            <option value="strip">移除全部gap</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>字母大小写</label>
+                        <select id="caseMode">
+                            <option value="preserve">保持原样</option>
+                            <option value="upper">全部大写</option>
+                            <option value="lower">全部小写</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>行宽</label>
+                        <input type="number" id="lineWidth" value="60" min="0" step="1">
+                    </div>
+                    <div class="param-item">
+                        <label>低质量阈值（低于记为N）</label>
+                        <input type="number" id="minQuality" value="0" min="0" max="93" step="1">
+                    </div>
+                    <div class="param-item">
+                        <label>PHYLIP排列</label>
+                        <select id="phylipLayout">
+                            <option value="interleaved">interleaved</option>
+                            <option value="sequential">sequential</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="phylipStrict"> PHYLIP strict（10 字符名）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="clustalShowNumbers" checked> Clustal行尾显示残基数</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="fastaFullHeader" checked> FASTA使用完整标题行</label>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong>行宽影响FASTA/QUAL/Stockholm换行；低质量阈值把质量低于该值的碱基记为N（默认0不屏蔽）；无质量信息的序列不能输出FASTQ/QUAL/PHD；PDB/mmCIF仅作为输入提取序列。
+            </div>
+            <div class="action-bar">
+                <button class="btn" id="convertBtn">转换格式</button>
+            </div>
+            <div id="parseTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：结果预览与导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>复制结果</button>
+                <button class="btn" id="downloadBtn" disabled>下载结果文件</button>
+            </div>
+            <div id="emptyTip" class="empty-tip">尚未转换，请先在第一步导入序列，再在第二步点击“转换”。</div>
+            <div id="resWrap" style="display:none">
+                <div id="summary" class="sum-line"></div>
+                <div class="result-item">
+                    <div class="res-title">输出结果</div>
+                    <textarea id="outText" class="out-area" readonly spellcheck="false"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index-ch.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/060.js"></script>
+</body>
+</html>

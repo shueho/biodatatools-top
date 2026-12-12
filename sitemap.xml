@@ -76,6 +76,12 @@
   <url><loc>https://www.biodatatools.top/BioStatPlot/ch/028.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/ch/029.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/ch/030.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/ch/031.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/ch/032.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/ch/033.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/ch/034.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/ch/035.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/ch/036.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/ch/s001.html</loc><lastmod>2026-10-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/ch/t001.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/ch/t002.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -114,6 +120,12 @@
   <url><loc>https://www.biodatatools.top/BioStatPlot/en/028.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/en/029.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/en/030.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/en/031.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/en/032.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/en/033.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/en/034.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/en/035.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/BioStatPlot/en/036.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/en/s001.html</loc><lastmod>2026-10-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/en/t001.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/BioStatPlot/en/t002.html</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -122,7 +134,7 @@
   <!-- ========== 英文工具页面（/en/） ========== -->
   <!-- ============================================================ -->
 
-  <!-- ===== 分类：Sequence File Processing (10) ===== -->
+  <!-- ===== 分类：Sequence File Processing (11) ===== -->
   <url><loc>https://www.biodatatools.top/en/001.Genbank_feat_extract.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/006.Seq_concat.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/010.Fasta_to_AXT.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -133,6 +145,7 @@
   <url><loc>https://www.biodatatools.top/en/027.Fasta_group_extract.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/041.FASTA_Table_converter.html</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/053.FASTA_view_extract.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/en/060.Sequence_format_converter.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ===== 分类：Codon Analysis (5) ===== -->
   <url><loc>https://www.biodatatools.top/en/005.CDS_translate.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -183,12 +196,15 @@
   <url><loc>https://www.biodatatools.top/en/025.Geo_coordinate_converter.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.biodatatools.top/en/028.Haversine_distance_matrix.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
-  <!-- ===== 分类：Plotting & Visualization (5) ===== -->
+  <!-- ===== 分类：Plotting & Visualization (8) ===== -->
   <url><loc>https://www.biodatatools.top/en/003.RSCU_plot.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/008.Visualize_gene_arrangement.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/036.Gephi_legend_generator.html</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/en/029.ARWEN_trna_extract.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.biodatatools.top/en/004.Trna_structure_beautifier.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/en/057.RNAplot_trna_structure.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/en/058.tRNAscan_ss_parser.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/en/059.tRNAscan_svg_extractor.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ===== 分类：General Utilities (6) ===== -->
   <url><loc>https://www.biodatatools.top/en/037.SVG_merger.html</loc><lastmod>2026-09-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -207,7 +223,7 @@
   <!-- ========== 中文工具页面（/ch/） ========== -->
   <!-- ============================================================ -->
 
-  <!-- ===== 分类：序列文件处理 (10) ===== -->
+  <!-- ===== 分类：序列文件处理 (11) ===== -->
   <url><loc>https://www.biodatatools.top/ch/001.Genbank_feat_extract.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/006.Seq_concat.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/010.Fasta_to_AXT.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -218,6 +234,7 @@
   <url><loc>https://www.biodatatools.top/ch/027.Fasta_group_extract.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/041.FASTA_Table_converter.html</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/053.FASTA_view_extract.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/ch/060.Sequence_format_converter.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ===== 分类：密码子分析 (5) ===== -->
   <url><loc>https://www.biodatatools.top/ch/005.CDS_translate.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -268,12 +285,15 @@
   <url><loc>https://www.biodatatools.top/ch/025.Geo_coordinate_converter.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.biodatatools.top/ch/028.Haversine_distance_matrix.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
-  <!-- ===== 分类：绘图与可视化 (5) ===== -->
+  <!-- ===== 分类：绘图与可视化 (8) ===== -->
   <url><loc>https://www.biodatatools.top/ch/003.RSCU_plot.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/008.Visualize_gene_arrangement.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/036.Gephi_legend_generator.html</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.top/ch/029.ARWEN_trna_extract.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.biodatatools.top/ch/004.Trna_structure_beautifier.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/ch/057.RNAplot_trna_structure.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/ch/058.tRNAscan_ss_parser.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.top/ch/059.tRNAscan_svg_extractor.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ===== 分类：通用工具 (6) ===== -->
   <url><loc>https://www.biodatatools.top/ch/037.SVG_merger.html</loc><lastmod>2026-09-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>

@@ -68,6 +68,12 @@ const toolConfig = [
     link: "en/053.FASTA_view_extract.html"
 },
 
+{
+    toolName: "Sequence Format Converter",
+    toolDesc: "Convert between common biological sequence text formats.",
+    link: "en/060.Sequence_format_converter.html"
+},
+
         ]
     },
     {
