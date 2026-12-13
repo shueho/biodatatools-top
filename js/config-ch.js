@@ -432,6 +432,12 @@ const toolConfig = [
     toolDesc: "将GitHub文件链接转换为gh-proxy镜像节点链接与下载命令，方便在国内网络环境下使用。",
     link: "ch/050.GitHub_mirror.html"
 },
+
+{
+    toolName: "图片取色与配色提取工具",
+    toolDesc: "导入本地图片或图片网址，在图上点选取色，或按指定颜色数量自动聚类提取配色，可导出R向量、Python列表等格式。",
+    link: "ch/063.Image_color_extractor.html"
+},
         ]
     },
     {

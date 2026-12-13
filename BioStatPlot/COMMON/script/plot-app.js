@@ -448,7 +448,8 @@
                 exportedAt: new Date().toISOString(),
                 exportName: cfg.exportName || 'chart',
                 form: collectFormState(),
-                state: stateCopy
+                state: stateCopy,
+                customPalettes: PlotCommon.exportCustomPalettes ? PlotCommon.exportCustomPalettes() : []
             };
         }
 
@@ -475,6 +476,7 @@
                 if (isDataStateField(k)) return;
                 state[k] = data.state[k];
             });
+            if (PlotCommon.restoreCustomPalettes) PlotCommon.restoreCustomPalettes(data.customPalettes);
             applyFormState(data.form);
 
             if (cfg.onStateRestored) {

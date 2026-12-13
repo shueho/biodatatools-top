@@ -429,6 +429,12 @@ const toolConfig = [
     toolDesc: "Convert GitHub file links into gh-proxy mirror node links and download commands, making them easier to use in mainland China's network environment.",
     link: "en/050.GitHub_mirror.html"
 },
+
+{
+    toolName: "Image Color Picker & Palette Extractor",
+    toolDesc: "Import a local image or image URL, pick colors directly on the image, or extract a palette of a chosen size by clustering, then export as R vector, Python list or separated text.",
+    link: "en/063.Image_color_extractor.html"
+},
         ]
     },
     {

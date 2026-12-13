@@ -2212,7 +2212,8 @@
             exportedAt: new Date().toISOString(),
             exportName: 'chromosome-view',
             form: collectFormState(),
-            state: copy
+            state: copy,
+            customPalettes: PC.exportCustomPalettes ? PC.exportCustomPalettes() : []
         };
     }
 
@@ -2253,6 +2254,7 @@
             if (DATA_STATE_FIELDS.indexOf(k) >= 0) return;
             state[k] = data.state[k];
         });
+        if (PC.restoreCustomPalettes) PC.restoreCustomPalettes(data.customPalettes);
 
         if (!state.colorbar.offset) state.colorbar.offset = { dx: 0, dy: 0 };
         if (!state.labels) state.labels = {};

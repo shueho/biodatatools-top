@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片取色与配色提取工具 - BioDataTools</title>
+    <meta name="description" content="图片取色与配色提取工具：导入本地图片或图片网址，在图上点选取色，或按指定颜色数量自动聚类提取配色，结果可导出为R向量、Python列表、空格分隔与逗号分隔，一键复制或下载。BioDataTools免费在线生物信息学工具，无需安装。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/063.Image_color_extractor.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/063.Image_color_extractor.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/063.Image_color_extractor.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/063.Image_color_extractor.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="图片取色与配色提取工具 - BioDataTools">
+    <meta property="og:description" content="导入图片后点选取色，或按指定颜色数量自动提取配色，支持R向量、Python列表等格式导出。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/063.Image_color_extractor.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .canvas-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 220px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e8edf2;
+            border-radius: 6px;
+            overflow: auto;
+            transition: border-color .2s, background .2s;
+        }
+        .canvas-box.is-drag {
+            border-color: #1f4068;
+            background: #eef2f7;
+        }
+        #imgCanvas {
+            display: none;
+            background: #fff;
+            border-radius: 4px;
+            cursor: crosshair;
+            box-shadow: 0 1px 6px rgba(31, 64, 104, .08);
+        }
+        .cursor-info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            min-height: 24px;
+            font-size: 13px;
+            color: #6c757d;
+        }
+        .cursor-hex {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, .18);
+        }
+        .cursor-info code {
+            font-size: 13px;
+            padding: 1px 6px;
+        }
+        .cursor-rgb,
+        .cursor-pos {
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #8a94a6;
+        }
+        .img-meta {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #8a94a6;
+            font-family: Consolas, monospace;
+        }
+
+        .palette-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 8px;
+            min-height: 52px;
+            padding: 10px;
+            background: #fbfcfe;
+            border: 1px solid #e8edf2;
+            border-radius: 6px;
+        }
+        .palette-list.is-empty {
+            display: block;
+        }
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 156px;
+            height: 30px;
+            box-sizing: border-box;
+            padding: 0 6px 0 4px;
+            border: 1px solid #dfe7f0;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .color-item:hover {
+            border-color: #b9cbe0;
+            box-shadow: 0 2px 6px rgba(31, 64, 104, .1);
+        }
+        .color-chip {
+            flex: 0 0 auto;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, .12);
+        }
+        .color-hex {
+            flex: 0 0 auto;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            color: #1f4068;
+            line-height: 1;
+        }
+        .color-share {
+            margin-left: auto;
+            min-width: 34px;
+            text-align: right;
+            font-size: 11px;
+            color: #8a94a6;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .color-share.is-manual {
+            color: #3aa76d;
+        }
+        .color-del {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: #eef2f6;
+            color: #8a94a6;
+            font-size: 11px;
+            line-height: 16px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .color-del:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .loupe {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            background: #fff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+            overflow: hidden;
+            display: none;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        .loupe canvas {
+            display: block;
+            width: 96px;
+            height: 96px;
+            image-rendering: pixelated;
+        }
+        .loupe::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 11px;
+            height: 11px;
+            border: 1px solid rgba(0, 0, 0, .65);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 0 1px #fff;
+        }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>图片取色与配色提取工具</h2>
+            <p>导入图片后可直接在图上点选取色，也可按指定颜色数量自动提取配色，结果复制或导出即可用于绘图。</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">第一步：导入图片</div>
+            <div class="mode-tabs">
+                <label>
+                    <input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()">
+                    <span>本地图片</span>
+                </label>
+                <label>
+                    <input type="radio" name="inputMode" value="url" onchange="switchInputMode()">
+                    <span>图片网址</span>
+                </label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml">
+            </div>
+            <div class="text-input">
+                <input type="text" id="imgUrl" placeholder="https://example.com/plot.png" disabled>
+            </div>
+            <div class="info-box">图片只在本机浏览器内读取、不上传；网址图片需对方服务器允许跨域，否则能预览但不能取色。</div>
+            <div class="btn-row">
+                <button class="btn" id="loadBtn">读取图片</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">第二步：预览图片与取色</div>
+
+            <div class="mode-tabs" style="margin:0 0 12px;">
+                <label>
+                    <input type="radio" name="pickMode" value="auto" checked onchange="switchPickMode()">
+                    <span>自动取色</span>
+                </label>
+                <label>
+                    <input type="radio" name="pickMode" value="manual" onchange="switchPickMode()">
+                    <span>手动取色</span>
+                </label>
+            </div>
+
+            <div class="canvas-box" id="canvasBox">
+                <span class="empty-hint" id="canvasEmpty">导入图片后在此预览，也可以把图片直接拖到这里</span>
+                <canvas id="imgCanvas"></canvas>
+            </div>
+            <div id="cursorInfo" class="cursor-info">鼠标移到图片上可查看像素颜色</div>
+            <div id="imgMeta" class="img-meta"></div>
+
+            <div id="autoArea">
+                <div class="param-panel">
+                    <div class="param-panel-title">自动提取配色</div>
+                    <div class="param-grid cols-4">
+                        <div class="param-item">
+                            <label>颜色数量</label>
+                            <input type="number" id="colorCount" value="8" min="1" max="100" step="1">
+                        </div>
+                        <div class="param-item">
+                            <label>提取算法</label>
+                            <select id="algoMode">
+                                <option value="kmeans">聚类（按颜色占比）</option>
+                                <option value="exact">像素统计（高频准色）</option>
+                            </select>
+                        </div>
+                        <div class="param-item">
+                            <label>相近色阈值</label>
+                            <input type="number" id="mergeDelta" value="10" min="0" max="60" step="1">
+                        </div>
+                        <div class="param-item">
+                            <label><input type="checkbox" id="ignoreBW" checked>忽略近白/近黑</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-title">
+                取色结果<span class="count" id="paletteCount"></span>
+                <button class="btn btn-outline btn-sm" id="clearBtn" style="margin-left:auto;">清空</button>
+            </div>
+            <div class="palette-list is-empty" id="paletteList">
+                <div id="paletteItems"></div>
+                <span class="empty-hint" id="paletteEmpty">导入图片后自动提取配色，或切换到手动取色点选图片</span>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">输出格式</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>格式</label>
+                        <select id="expFormat">
+                            <option value="r">R向量</option>
+                            <option value="py">Python列表</option>
+                            <option value="space">空格分隔</option>
+                            <option value="comma">逗号分隔</option>
+                            <option value="lines">逐行</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="withHash" checked>带#号</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="upperHex" checked>十六进制大写</label>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="genBtn">生成配色</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">第三步：复制或导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn">复制配色</button>
+                <button class="btn" id="downloadBtn">导出配色</button>
+            </div>
+            <div class="info-box">
+                <strong>R：</strong><code>pal &lt;- c("#377EB8", "#E41A1C")</code>，ggplot2里用 <code>scale_colour_manual(values = pal)</code> 或 <code>scale_fill_manual(values = pal)</code>，ComplexHeatmap里用 <code>Heatmap(mat, col = pal)</code>。<br>
+                <strong>Python：</strong><code>colors = ["#377EB8", "#E41A1C"]</code>，Seaborn里用 <code>sns.set_palette(colors)</code>，Matplotlib里用 <code>plt.rcParams["axes.prop_cycle"] = plt.cycler(color = colors)</code>。
+            </div>
+            <textarea class="result-box" id="exportText" rows="3" readonly spellcheck="false" style="min-height:104px;" placeholder="点击“生成配色”后，这里显示可直接复制使用的配色文本"></textarea>
+        </div>
+    </div>
+
+    <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="96" height="96"></canvas></div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index-ch.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/063.js"></script>
+</body>
+</html>

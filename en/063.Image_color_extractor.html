@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Color Picker &amp; Palette Extractor - BioDataTools</title>
+    <meta name="description" content="Image color picker and palette extractor: import a local image or an image URL, pick colors directly on the image, or extract a palette with a chosen number of colors by clustering. Export as R vector, Python list, space-separated or comma-separated text, then copy or download. A free online bioinformatics tool, no installation needed.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/063.Image_color_extractor.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/063.Image_color_extractor.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/063.Image_color_extractor.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/063.Image_color_extractor.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Image Color Picker &amp; Palette Extractor - BioDataTools">
+    <meta property="og:description" content="Import an image, pick colors on it, or extract a palette with a chosen number of colors; export as R vector, Python list or separated text.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/063.Image_color_extractor.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .canvas-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 220px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e8edf2;
+            border-radius: 6px;
+            overflow: auto;
+            transition: border-color .2s, background .2s;
+        }
+        .canvas-box.is-drag {
+            border-color: #1f4068;
+            background: #eef2f7;
+        }
+        #imgCanvas {
+            display: none;
+            background: #fff;
+            border-radius: 4px;
+            cursor: crosshair;
+            box-shadow: 0 1px 6px rgba(31, 64, 104, .08);
+        }
+        .cursor-info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            min-height: 24px;
+            font-size: 13px;
+            color: #6c757d;
+        }
+        .cursor-hex {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, .18);
+        }
+        .cursor-info code {
+            font-size: 13px;
+            padding: 1px 6px;
+        }
+        .cursor-rgb,
+        .cursor-pos {
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #8a94a6;
+        }
+        .img-meta {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #8a94a6;
+            font-family: Consolas, monospace;
+        }
+
+        .palette-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 8px;
+            min-height: 52px;
+            padding: 10px;
+            background: #fbfcfe;
+            border: 1px solid #e8edf2;
+            border-radius: 6px;
+        }
+        .palette-list.is-empty {
+            display: block;
+        }
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 156px;
+            height: 30px;
+            box-sizing: border-box;
+            padding: 0 6px 0 4px;
+            border: 1px solid #dfe7f0;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .color-item:hover {
+            border-color: #b9cbe0;
+            box-shadow: 0 2px 6px rgba(31, 64, 104, .1);
+        }
+        .color-chip {
+            flex: 0 0 auto;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, .12);
+        }
+        .color-hex {
+            flex: 0 0 auto;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .3px;
+            color: #1f4068;
+            line-height: 1;
+        }
+        .color-share {
+            margin-left: auto;
+            min-width: 34px;
+            text-align: right;
+            font-size: 11px;
+            color: #8a94a6;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .color-share.is-manual {
+            color: #3aa76d;
+        }
+        .color-del {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: #eef2f6;
+            color: #8a94a6;
+            font-size: 11px;
+            line-height: 16px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .color-del:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .loupe {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            background: #fff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+            overflow: hidden;
+            display: none;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        .loupe canvas {
+            display: block;
+            width: 96px;
+            height: 96px;
+            image-rendering: pixelated;
+        }
+        .loupe::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 11px;
+            height: 11px;
+            border: 1px solid rgba(0, 0, 0, .65);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 0 1px #fff;
+        }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>Image Color Picker &amp; Palette Extractor</h2>
+            <p>Import an image, then pick colors directly on it or extract a palette with a chosen number of colors. Copy the result or export it for your figures.</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 1: Import an image</div>
+            <div class="mode-tabs">
+                <label>
+                    <input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()">
+                    <span>Local image</span>
+                </label>
+                <label>
+                    <input type="radio" name="inputMode" value="url" onchange="switchInputMode()">
+                    <span>Image URL</span>
+                </label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml">
+            </div>
+            <div class="text-input">
+                <input type="text" id="imgUrl" placeholder="https://example.com/plot.png" disabled>
+            </div>
+            <div class="info-box">Images are read locally in your browser and never uploaded. An image URL can be previewed only if its server allows cross-origin requests.</div>
+            <div class="btn-row">
+                <button class="btn" id="loadBtn">Load image</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">Step 2: Preview and pick colors</div>
+
+            <div class="mode-tabs" style="margin:0 0 12px;">
+                <label>
+                    <input type="radio" name="pickMode" value="auto" checked onchange="switchPickMode()">
+                    <span>Auto</span>
+                </label>
+                <label>
+                    <input type="radio" name="pickMode" value="manual" onchange="switchPickMode()">
+                    <span>Manual pick</span>
+                </label>
+            </div>
+
+            <div class="canvas-box" id="canvasBox">
+                <span class="empty-hint" id="canvasEmpty">The image preview appears here, or drop an image onto this box</span>
+                <canvas id="imgCanvas"></canvas>
+            </div>
+            <div id="cursorInfo" class="cursor-info">Move the cursor over the image to read the pixel color</div>
+            <div id="imgMeta" class="img-meta"></div>
+
+            <div id="autoArea">
+                <div class="param-panel">
+                    <div class="param-panel-title">Auto palette extraction</div>
+                    <div class="param-grid cols-4">
+                        <div class="param-item">
+                            <label>Number of colors</label>
+                            <input type="number" id="colorCount" value="8" min="1" max="100" step="1">
+                        </div>
+                        <div class="param-item">
+                            <label>Algorithm</label>
+                            <select id="algoMode">
+                                <option value="kmeans">Clustering</option>
+                                <option value="exact">Pixel count</option>
+                            </select>
+                        </div>
+                        <div class="param-item">
+                            <label>Similar ΔE</label>
+                            <input type="number" id="mergeDelta" value="10" min="0" max="60" step="1">
+                        </div>
+                        <div class="param-item">
+                            <label><input type="checkbox" id="ignoreBW" checked>Ignore near white / black</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-title">
+                Extracted colors <span class="count" id="paletteCount"></span>
+                <button class="btn btn-outline btn-sm" id="clearBtn" style="margin-left:auto;">Clear</button>
+            </div>
+            <div class="palette-list is-empty" id="paletteList">
+                <div id="paletteItems"></div>
+                <span class="empty-hint" id="paletteEmpty">A palette is extracted automatically once an image is loaded, or switch to manual pick and click on the image</span>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Output format</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Format</label>
+                        <select id="expFormat">
+                            <option value="r">R vector c("#…")</option>
+                            <option value="py">Python list ["#…"]</option>
+                            <option value="space">Space separated</option>
+                            <option value="comma">Comma separated</option>
+                            <option value="lines">One per line</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="withHash" checked>Keep #</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="upperHex" checked>Uppercase hex</label>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="genBtn">Generate palette</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">Step 3: Copy or export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn">Copy palette</button>
+                <button class="btn" id="downloadBtn">Export palette</button>
+            </div>
+            <div class="info-box">
+                <strong>R:</strong> <code>pal &lt;- c("#377EB8", "#E41A1C")</code>, then <code>scale_colour_manual(values = pal)</code> or <code>scale_fill_manual(values = pal)</code> in ggplot2, or <code>Heatmap(mat, col = pal)</code> in ComplexHeatmap.<br>
+                <strong>Python:</strong> <code>colors = ["#377EB8", "#E41A1C"]</code>, then <code>sns.set_palette(colors)</code> in Seaborn, or <code>plt.rcParams["axes.prop_cycle"] = plt.cycler(color = colors)</code> in Matplotlib.
+            </div>
+            <textarea class="result-box" id="exportText" rows="3" readonly spellcheck="false" style="min-height:104px;" placeholder="Click Generate palette and the text to copy appears here"></textarea>
+        </div>
+    </div>
+
+    <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="96" height="96"></canvas></div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/063.js"></script>
+</body>
+</html>

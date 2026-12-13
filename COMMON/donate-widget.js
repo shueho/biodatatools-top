@@ -45,10 +45,12 @@
             parasPlain: 'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。',
             citeFallbackLabel: '引用格式：',
             citeJumpLine: '如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。',
-            citeMethodsLabel: '材料方法（根据实际情况改写，选取其中之一即可，网址可以省略）：',
+            copyrightLabel: '版权说明：',
+            copyrightText: 'BioDataTools全部工具免费开放使用，网页源码同步开源发布。所有数据分析在浏览器本地执行，数据不会上传服务器，页面加载完成后断网也可正常使用。少量工具基于其他开源项目改写，原作者及项目信息已在页面标注，相应版权归原作者所有。<strong>用户通过本网站得到的分析结果可自由使用。</strong>若本工具对您的研究有所帮助，欢迎在科研成果中提及，提及与否不作强制要求。',
+            citeMethodsLabel: '方法章节（根据实际情况改写，选取其中之一即可，网址可以省略）：',
             citeMethods: [
-                '1. 使用BioDataTools（https://www.biodatatools.cn/）进行XXX分析/格式转换/绘图。',
-                '2. 使用BioDataTools（https://www.biodatatools.top/）进行XXX分析/格式转换/绘图。',
+                '1. 使用BioDataTools（https://www.biodatatools.cn）进行XXX分析/格式转换/绘图。',
+                '2. 使用BioDataTools（https://www.biodatatools.top）进行XXX分析/格式转换/绘图。',
                 '3. 使用BioDataTools（https://github.com/shueho/BioDataTools）进行XXX分析/格式转换/绘图。'
             ],
             citeRefLead: '如需引用：',
@@ -86,10 +88,12 @@
             parasPlain: 'BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source.',
             citeFallbackLabel: 'Citation format: ',
             citeJumpLine: 'To cite the tools, click <a href="#bdt-cite-card" class="bdt-jump">here</a> to view the citation format.',
-            citeMethodsLabel: 'Materials and Methods (rewrite as appropriate; choose one; the URL may be omitted):',
+            copyrightLabel: 'Copyright notice:',
+            copyrightText: 'All BioDataTools tools are free to use, and the website source code is openly released. All data analysis runs locally in the browser, so no data is uploaded to any server, and the pages continue to work offline once loaded. A few tools are adapted from other open-source projects; the original authors and project information are credited on the corresponding pages, and the copyright remains with the original authors. <strong>You are free to use the analysis results obtained from this website.</strong> If a tool has helped your research, you are welcome to mention it in your publications, but mentioning is not required.',
+            citeMethodsLabel: 'Methods section (rewrite as appropriate; choose one; the URL may be omitted):',
             citeMethods: [
-                '1. Analyses, format conversions or plotting were performed using BioDataTools (https://www.biodatatools.cn/).',
-                '2. Analyses, format conversions or plotting were performed using BioDataTools (https://www.biodatatools.top/).',
+                '1. Analyses, format conversions or plotting were performed using BioDataTools (https://www.biodatatools.cn).',
+                '2. Analyses, format conversions or plotting were performed using BioDataTools (https://www.biodatatools.top).',
                 '3. Analyses, format conversions or plotting were performed using BioDataTools (https://github.com/shueho/BioDataTools).'
             ],
             citeRefLead: 'To cite:',
@@ -396,6 +400,13 @@
     }
     .bdt-cite-sub:first-child {
         margin-top: 0;
+    }
+    .bdt-cite-copyright {
+        margin: 0 0 6px;
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: #44566b;
+        text-align: justify;
     }
     .bdt-cite-item {
         display: block;
@@ -720,6 +731,8 @@
         card.id = 'bdt-cite-card';
         card.setAttribute('lang', LANG === 'zh' ? 'zh-CN' : 'en');
         card.innerHTML =
+            '<p class="bdt-cite-sub">' + T.copyrightLabel + '</p>' +
+            '<p class="bdt-cite-copyright">' + T.copyrightText + '</p>' +
             '<p class="bdt-cite-sub">' + T.citeMethodsLabel + '</p>' +
             '<div class="bdt-cite-methods"></div>' +
             '<p class="bdt-cite-sub">' + T.citeRefLead + '</p>' +

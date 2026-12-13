@@ -85,12 +85,32 @@ function fontOptionsHTML(selectedValue) {
 
     const PALETTE_I18N = {
         zh: {
+            groupExternal:  '外部色板',
+            importExternal: '导入外置色板',
+            uniquePerGroup: '每组不同色',
+            externalPlaceholder: '粘贴十六进制颜色，逗号或空格分隔\n逗号分隔示例：#e41a1c, #377eb8, #4daf4a\n空格分隔示例：#e41a1c #377eb8 #4daf4a',
+            externalApply: '应用',
+            externalCancel: '取消',
+            externalEmpty: '请至少输入一个有效颜色',
+            externalOk: '外部色板已应用',
+            externalPickerHint: '不知道颜色代码？可以从图片取色：',
+            externalPickerLink: '图片取色与配色提取工具',
             groupD3:      'D3配色',
             groupGgsci:   'GGSCI配色',
             groupOther:   '其他配色',
             groupD3Cont:  'D3连续配色'
         },
         en: {
+            groupExternal:  'External Palettes',
+            importExternal: 'Import external palette',
+            uniquePerGroup: 'Unique color per group',
+            externalPlaceholder: 'Paste hex colors separated by commas or spaces\nComma-separated example: #e41a1c, #377eb8, #4daf4a\nSpace-separated example: #e41a1c #377eb8 #4daf4a',
+            externalApply: 'Apply',
+            externalCancel: 'Cancel',
+            externalEmpty: 'Enter at least one valid color',
+            externalOk: 'External palette applied',
+            externalPickerHint: 'Need color codes? Extract them from an image:',
+            externalPickerLink: 'Image Color Picker & Palette Extractor',
             groupD3:      'D3 Palette',
             groupGgsci:   'GGSCI Palette',
             groupOther:   'Other Palette',
@@ -135,6 +155,11 @@ function fontOptionsHTML(selectedValue) {
         '#4e79a7', '#f28e2c', '#e15759', '#76b7b2', '#59a14f',
         '#edc949', '#af7aa1', '#ff9da7', '#9c755f', '#bab0ab'
     ];
+
+    const EXTERNAL_IMPORT = '__external_import__';
+    const EXTERNAL_RANDOM = '__external_random__';
+    const CUSTOM_PALETTES = {};
+    let customPaletteSeq = 0;
 
     const GGSCI_SCHEMES = {
         npg:          ['#E64B35', '#4DBBD5', '#00A087', '#3C5488', '#F39B7F', '#8491B4', '#91D1C2', '#DC0000', '#7E6148', '#B09C85'],
@@ -202,6 +227,81 @@ function fontOptionsHTML(selectedValue) {
         const to2 = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
         return '#' + to2(r) + to2(g) + to2(b);
     }
+    function normalizeHexColor(value) {
+        let s = String(value == null ? '' : value).trim();
+        if (s.charAt(0) === '#') s = s.slice(1);
+        if (/^[0-9a-f]{3}$/i.test(s)) s = s.split('').map(c => c + c).join('');
+        if (!/^[0-9a-f]{6}$/i.test(s)) return '';
+        return '#' + s.toLowerCase();
+    }
+    function parseExternalColors(text) {
+        const out = [];
+        String(text == null ? '' : text).split(/[\s,;，；]+/).forEach(part => {
+            const c = normalizeHexColor(part);
+            if (c && out.indexOf(c) === -1) out.push(c);
+        });
+        return out;
+    }
+    function hslToHex(h, s, l) {
+        s = s / 100;
+        l = l / 100;
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+        const m = l - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+    }
+    function buildRandomDistinctPalette(n) {
+        const out = [];
+        let seed = 20261213;
+        function rnd() {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+        }
+        for (let i = 0; i < n; i++) {
+            const h = (i * 137.508 + 11 + rnd() * 12) % 360;
+            const s = 58 + Math.floor(rnd() * 24);
+            const l = 38 + Math.floor(rnd() * 20);
+            out.push(hslToHex(h, s, l));
+        }
+        return out;
+    }
+    const RANDOM_DISTINCT_PALETTE = buildRandomDistinctPalette(96);
+
+    function registerCustomPalette(colors) {
+        const list = (colors || []).map(normalizeHexColor).filter(Boolean);
+        if (!list.length) return '';
+        const name = 'external' + (++customPaletteSeq);
+        CUSTOM_PALETTES[name] = list;
+        return name;
+    }
+    function exportCustomPalettes() {
+        return Object.keys(CUSTOM_PALETTES).map(name => ({
+            name: name,
+            colors: CUSTOM_PALETTES[name].slice()
+        }));
+    }
+    function restoreCustomPalettes(defs) {
+        if (!Array.isArray(defs)) return;
+        defs.forEach(def => {
+            if (!def || !Array.isArray(def.colors)) return;
+            const colors = def.colors.map(normalizeHexColor).filter(Boolean);
+            if (!colors.length) return;
+            const name = String(def.name || '');
+            if (/^external\d+$/.test(name)) {
+                CUSTOM_PALETTES[name] = colors;
+                customPaletteSeq = Math.max(customPaletteSeq, parseInt(name.slice(8), 10) || 0);
+            } else {
+                registerCustomPalette(colors);
+            }
+        });
+    }
     function mixColor(c1, c2, t) {
         const a = hexToRgb(c1), b = hexToRgb(c2);
         return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
@@ -243,6 +343,9 @@ function fontOptionsHTML(selectedValue) {
     }
 
     function getCategoricalScheme(name) {
+        if (name === EXTERNAL_RANDOM) return RANDOM_DISTINCT_PALETTE.slice();
+        const custom = CUSTOM_PALETTES[name];
+        if (custom && custom.length) return custom.slice();
         const o = getOtherScheme(name);
         if (o && o.length) return o;
         const g = getGgsciScheme(name);
@@ -265,6 +368,7 @@ function fontOptionsHTML(selectedValue) {
             ];
         }
         return [
+            { key: 'external', label: PT('groupExternal'), kind: 'categorical', names: [EXTERNAL_IMPORT, EXTERNAL_RANDOM].concat(Object.keys(CUSTOM_PALETTES)) },
             { key: 'd3',    label: PT('groupD3'),    kind: 'categorical', names: CATEGORICAL_LIST.slice() },
             { key: 'ggsci', label: PT('groupGgsci'), kind: 'categorical', names: GGSCI_LIST.slice() },
             { key: 'other', label: PT('groupOther'), kind: 'categorical', names: OTHER_LIST.slice() }
@@ -423,30 +527,123 @@ function fontOptionsHTML(selectedValue) {
             .palette-select-dropdown .palette-option[data-group="ggsci"]   .palette-name { color: #2f6f5e; }
             .palette-select-dropdown .palette-option[data-group="other"]   .palette-name { color: #7c3aed; }
             .palette-select-dropdown .palette-option[data-group="d3-cont"] .palette-name { color: #b45309; }
+            .palette-select-dropdown .palette-group-label[data-group="external"] { color: #0f766e; }
+            .palette-select-dropdown .palette-group-label[data-group="external"]::before { background: #0f766e; }
+            .palette-select-dropdown .palette-option[data-group="external"] .palette-name { color: #0f766e; }
+            .palette-external-plus {
+                width: 110px; height: 18px; flex-shrink: 0;
+                display: flex; align-items: center; justify-content: center;
+                border: 1px dashed #99c7bf; border-radius: 3px;
+                color: #0f766e; font-size: 14px; line-height: 1;
+                background: #f0fdfa;
+            }
+            .plot-external-dialog-overlay {
+                display: none; position: fixed; inset: 0; z-index: 3000;
+                align-items: center; justify-content: center;
+                background: rgba(15, 35, 60, .35);
+            }
+            .plot-external-dialog {
+                width: min(520px, calc(100vw - 40px));
+                padding: 18px; background: #fff; border-radius: 8px;
+                box-shadow: 0 16px 40px rgba(15,35,60,.25);
+                box-sizing: border-box;
+            }
+            .plot-external-dialog-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+            .plot-external-dialog-input {
+                width: 100%; min-height: 92px; box-sizing: border-box;
+                padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px;
+                font-family: var(--mono); font-size: 13px; color: var(--text); resize: vertical;
+            }
+            .plot-external-dialog-hint { min-height: 18px; margin-top: 6px; font-size: 12px; color: #c92a2a; }
+            .plot-external-dialog-picker { margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+            .plot-external-dialog-picker a { color: #1f6feb; text-decoration: none; }
+            .plot-external-dialog-picker a:hover { text-decoration: underline; }
+            .plot-external-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+            .plot-external-dialog-actions button { height: 30px; padding: 0 14px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+            .plot-external-dialog-cancel { border: 1px solid #cbd5e1; background: #fff; color: var(--text); }
+            .plot-external-dialog-apply { border: 1px solid #1f6feb; background: #1f6feb; color: #fff; }
+            .plot-external-dialog-apply:hover { background: #1858c4; }
         `;
         document.head.appendChild(style);
+    }
+
+    function showExternalPaletteDialog(initialValue, onApply) {
+        let overlay = document.getElementById('plot-external-palette-dialog');
+        if (!overlay) {
+            const pickerUrl = getLang() === 'en'
+                ? '../../en/063.Image_color_extractor.html'
+                : '../../ch/063.Image_color_extractor.html';
+            overlay = document.createElement('div');
+            overlay.id = 'plot-external-palette-dialog';
+            overlay.className = 'plot-external-dialog-overlay';
+            overlay.innerHTML = `
+                <div class="plot-external-dialog">
+                    <div class="plot-external-dialog-title">${escapeHtml(PT('importExternal'))}</div>
+                    <textarea class="plot-external-dialog-input" rows="4" placeholder="${escapeHtml(PT('externalPlaceholder'))}"></textarea>
+                    <div class="plot-external-dialog-picker">${escapeHtml(PT('externalPickerHint'))}<a href="${pickerUrl}" target="_blank" rel="noopener">${escapeHtml(PT('externalPickerLink'))}</a></div>
+                    <div class="plot-external-dialog-hint"></div>
+                    <div class="plot-external-dialog-actions">
+                        <button type="button" class="plot-external-dialog-cancel">${escapeHtml(PT('externalCancel'))}</button>
+                        <button type="button" class="plot-external-dialog-apply">${escapeHtml(PT('externalApply'))}</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            overlay.addEventListener('click', e => {
+                if (e.target === overlay) overlay.style.display = 'none';
+            });
+        }
+        const input = overlay.querySelector('.plot-external-dialog-input');
+        const hint = overlay.querySelector('.plot-external-dialog-hint');
+        const cancelBtn = overlay.querySelector('.plot-external-dialog-cancel');
+        const applyBtn = overlay.querySelector('.plot-external-dialog-apply');
+        input.value = initialValue || '';
+        hint.textContent = '';
+        overlay.style.display = 'flex';
+        input.focus();
+        input.select();
+        cancelBtn.onclick = () => { overlay.style.display = 'none'; };
+        applyBtn.onclick = () => {
+            const colors = parseExternalColors(input.value);
+            if (!colors.length) {
+                hint.textContent = PT('externalEmpty');
+                return;
+            }
+            overlay.style.display = 'none';
+            onApply(colors, input.value);
+        };
     }
 
     function renderPaletteDropdown(container, opts) {
         opts = opts || {};
         const type = opts.type || 'categorical';
         const groups = listPaletteGroups(type);
-
-        const allNames = groups.reduce((acc, g) => acc.concat(g.names), []);
+        const allNames = groups.reduce((acc, g) => acc.concat(g.names), [])
+            .filter(name => name !== EXTERNAL_IMPORT);
+        const fallbackNames = type === 'continuous' ? CONTINUOUS_LIST : CATEGORICAL_LIST;
         const defaultName = (opts.selected && allNames.indexOf(opts.selected) !== -1)
             ? opts.selected
-            : (allNames[0] || '');
+            : (fallbackNames[0] || '');
 
         injectPaletteDropdownStyle();
 
         container.innerHTML = '';
         container.className = 'palette-select-wrap';
 
+        function displayName(name) {
+            if (name === EXTERNAL_IMPORT) return PT('importExternal');
+            if (name === EXTERNAL_RANDOM) return PT('uniquePerGroup');
+            if (CUSTOM_PALETTES[name]) {
+                return PT('groupExternal') + ' ' + (parseInt(name.slice(8), 10) || '');
+            }
+            return name;
+        }
+
         const trigger = document.createElement('div');
         trigger.className = 'palette-select-trigger';
         trigger.innerHTML = `
             <div class="palette-preview-slot"></div>
-            <span class="palette-name">${escapeHtml(defaultName)}</span>
+            <span class="palette-name">${escapeHtml(displayName(defaultName))}</span>
             <span class="caret">▼</span>
         `;
 
@@ -461,8 +658,7 @@ function fontOptionsHTML(selectedValue) {
                 return `<div class="palette-gradient-mini" style="background:linear-gradient(to right, ${stops.join(',')})"></div>`;
             }
             const base = getCategoricalScheme(name);
-            const count = base.length;
-            const colors = getCategoricalColors(name, count);
+            const colors = base.length > 20 ? base.slice(0, 20) : base;
             return `<div class="palette-swatches-mini">${
                 colors.map(c => `<div style="background:${c}"></div>`).join('')
             }</div>`;
@@ -483,15 +679,41 @@ function fontOptionsHTML(selectedValue) {
                 option.dataset.value = name;
                 option.dataset.group = group.key;
                 option.dataset.kind = group.kind;
+                if (name === EXTERNAL_IMPORT) {
+                    option.classList.add('palette-external-import');
+                    option.innerHTML = `
+                        <span class="palette-external-plus">＋</span>
+                        <span class="palette-name">${escapeHtml(PT('importExternal'))}</span>
+                    `;
+                    option.addEventListener('click', e => {
+                        e.stopPropagation();
+                        container.classList.remove('open');
+                        showExternalPaletteDialog('', colors => {
+                            const name = registerCustomPalette(colors);
+                            if (!name) return;
+                            renderPaletteDropdown(container, Object.assign({}, opts, {
+                                selected: name
+                            }));
+                            opts.onSelect && opts.onSelect(name, {
+                                group: 'external',
+                                kind: 'categorical',
+                                external: true
+                            });
+                            showToast(PT('externalOk'), 'success');
+                        });
+                    });
+                    dropdown.appendChild(option);
+                    return;
+                }
                 option.innerHTML = `
                     ${buildPreview(name, group.kind)}
-                    <span class="palette-name">${escapeHtml(name)}</span>
+                    <span class="palette-name">${escapeHtml(displayName(name))}</span>
                     <span class="palette-check">✓</span>
                 `;
                 option.addEventListener('click', () => {
                     dropdown.querySelectorAll('.palette-option').forEach(el => el.classList.remove('active'));
                     option.classList.add('active');
-                    trigger.querySelector('.palette-name').textContent = name;
+                    trigger.querySelector('.palette-name').textContent = displayName(name);
                     updateTriggerPreview();
                     container.classList.remove('open');
                     opts.onSelect && opts.onSelect(name, {
@@ -512,10 +734,11 @@ function fontOptionsHTML(selectedValue) {
         }
 
         if (!dropdown.querySelector('.palette-option.active')) {
-            const first = dropdown.querySelector('.palette-option');
+            const options = Array.prototype.slice.call(dropdown.querySelectorAll('.palette-option'));
+            const first = options.filter(el => el.dataset.value !== EXTERNAL_IMPORT)[0];
             if (first) {
                 first.classList.add('active');
-                trigger.querySelector('.palette-name').textContent = first.dataset.value;
+                trigger.querySelector('.palette-name').textContent = displayName(first.dataset.value);
             }
         }
         updateTriggerPreview();
@@ -1655,8 +1878,10 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
     }
 
     global.PlotCommon = {
-        hexToRgb, rgbToHex, mixColor, sampleStops, expandScheme,
+        hexToRgb, rgbToHex, normalizeHexColor, parseExternalColors, mixColor, sampleStops, expandScheme,
         getCategoricalScheme,
+        registerCustomPalette, exportCustomPalettes, restoreCustomPalettes,
+        EXTERNAL_IMPORT, EXTERNAL_RANDOM,
         isGgsciName, getGgsciScheme,
         isOtherName, getOtherScheme,
         isContinuousName,

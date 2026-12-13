@@ -43,6 +43,10 @@ const OTHER_SCHEMES = {
   ggplotHue:  ['#F8766E', '#01BEC4', '#7CAE00', '#C77CFF', '#00BA38', '#619CFF']
 };
 const FALLBACK_CATEGORICAL = D3_FALLBACKS.tableau10;
+const EXTERNAL_IMPORT = '__external_import__';
+const EXTERNAL_RANDOM = '__external_random__';
+const CUSTOM_PALETTES = {};
+let customPaletteSeq = 0;
 
 function hexToRgb(hex) {
   let h = String(hex == null ? '' : hex).trim();
@@ -60,6 +64,77 @@ function hexToRgb(hex) {
 function rgbToHex(r, g, b) {
   const to2 = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
   return '#' + to2(r) + to2(g) + to2(b);
+}
+function normalizeHexColor(value) {
+  let s = String(value == null ? '' : value).trim();
+  if (s.charAt(0) === '#') s = s.slice(1);
+  if (/^[0-9a-f]{3}$/i.test(s)) s = s.split('').map(c => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(s)) return '';
+  return '#' + s.toLowerCase();
+}
+function parseExternalColors(text) {
+  const out = [];
+  String(text == null ? '' : text).split(/[\s,;，；]+/).forEach(part => {
+    const c = normalizeHexColor(part);
+    if (c && out.indexOf(c) === -1) out.push(c);
+  });
+  return out;
+}
+function hslToHex(h, s, l) {
+  s = s / 100;
+  l = l / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; }
+  else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; }
+  else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+function buildRandomDistinctPalette(n) {
+  const out = [];
+  let seed = 20261213;
+  function rnd() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (let i = 0; i < n; i++) {
+    const h = (i * 137.508 + 11 + rnd() * 12) % 360;
+    const s = 58 + Math.floor(rnd() * 24);
+    const l = 38 + Math.floor(rnd() * 20);
+    out.push(hslToHex(h, s, l));
+  }
+  return out;
+}
+const RANDOM_DISTINCT_PALETTE = buildRandomDistinctPalette(96);
+function registerCustomPalette(colors) {
+  const list = (colors || []).map(normalizeHexColor).filter(Boolean);
+  if (!list.length) return '';
+  const name = 'external' + (++customPaletteSeq);
+  CUSTOM_PALETTES[name] = list;
+  return name;
+}
+function exportCustomPalettes() {
+  return Object.keys(CUSTOM_PALETTES).map(name => ({ name: name, colors: CUSTOM_PALETTES[name].slice() }));
+}
+function restoreCustomPalettes(defs) {
+  if (!Array.isArray(defs)) return;
+  defs.forEach(def => {
+    if (!def || !Array.isArray(def.colors)) return;
+    const colors = def.colors.map(normalizeHexColor).filter(Boolean);
+    if (!colors.length) return;
+    const name = String(def.name || '');
+    if (/^external\d+$/.test(name)) {
+      CUSTOM_PALETTES[name] = colors;
+      customPaletteSeq = Math.max(customPaletteSeq, parseInt(name.slice(8), 10) || 0);
+    } else {
+      registerCustomPalette(colors);
+    }
+  });
 }
 function mixColor(c1, c2, t) {
   const a = hexToRgb(c1), b = hexToRgb(c2);
@@ -86,6 +161,9 @@ function getContinuousColors(name, n, reverse) {
   return out;
 }
 function getCategoricalScheme(name) {
+  if (name === EXTERNAL_RANDOM) return RANDOM_DISTINCT_PALETTE.slice();
+  const custom = CUSTOM_PALETTES[name];
+  if (custom && custom.length) return custom.slice();
   const o = OTHER_SCHEMES[name];
   if (o && o.length) return o.slice();
   const g = GGSCI_SCHEMES[String(name || '').toLowerCase()];
@@ -118,8 +196,10 @@ function getCategoricalColors(name, n, opts) {
 
 const api = {
   GGSCI_SCHEMES, OTHER_SCHEMES, D3_FALLBACKS,
-  hexToRgb, rgbToHex, mixColor, sampleStops,
+  hexToRgb, rgbToHex, normalizeHexColor, parseExternalColors, mixColor, sampleStops,
   getCategoricalScheme, getCategoricalColors,
+  registerCustomPalette, exportCustomPalettes, restoreCustomPalettes,
+  EXTERNAL_IMPORT, EXTERNAL_RANDOM,
   getContinuousInterpolator, getContinuousColors
 };
 global.PlotCommon = global.PlotCommon || {};

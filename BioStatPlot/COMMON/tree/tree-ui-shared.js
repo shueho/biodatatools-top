@@ -7,32 +7,77 @@ const I = global.TreeI18N;
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
 function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
 
+function showExternalPaletteDialog(initialValue, onApply) {
+  let overlay = document.getElementById('tree-external-palette-dialog');
+  if (!overlay) {
+    const pickerUrl = window.location.pathname.indexOf('/en/') >= 0
+      ? '../../en/063.Image_color_extractor.html'
+      : '../../ch/063.Image_color_extractor.html';
+    overlay = document.createElement('div');
+    overlay.id = 'tree-external-palette-dialog';
+    overlay.className = 'tree-external-dialog-overlay';
+    overlay.innerHTML = `<div class="tree-external-dialog"><div class="tree-external-dialog-title">${escapeHtml(I.t('paletteImportExternal'))}</div><textarea class="tree-external-dialog-input" rows="4" placeholder="${escapeHtml(I.t('paletteExternalPlaceholder'))}"></textarea><div class="tree-external-dialog-picker">${escapeHtml(I.t('paletteExternalPickerHint'))}<a href="${pickerUrl}" target="_blank" rel="noopener">${escapeHtml(I.t('paletteExternalPickerLink'))}</a></div><div class="tree-external-dialog-hint"></div><div class="tree-external-dialog-actions"><button type="button" class="tree-external-dialog-cancel">${escapeHtml(I.t('paletteExternalCancel'))}</button><button type="button" class="tree-external-dialog-apply">${escapeHtml(I.t('paletteExternalApply'))}</button></div></div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.style.display = 'none'; });
+  }
+  const input = overlay.querySelector('.tree-external-dialog-input');
+  const hint = overlay.querySelector('.tree-external-dialog-hint');
+  const cancelBtn = overlay.querySelector('.tree-external-dialog-cancel');
+  const applyBtn = overlay.querySelector('.tree-external-dialog-apply');
+  input.value = initialValue || '';
+  hint.textContent = '';
+  overlay.style.display = 'flex';
+  input.focus();
+  input.select();
+  cancelBtn.onclick = () => { overlay.style.display = 'none'; };
+  applyBtn.onclick = () => {
+    const colors = global.TreePalette.parseExternalColors(input.value);
+    if (!colors.length) {
+      hint.textContent = I.t('paletteExternalEmpty');
+      return;
+    }
+    overlay.style.display = 'none';
+    onApply(colors, input.value);
+  };
+}
+
 function renderGroupPaletteDropdown(container, opts) {
   opts = opts || {};
   if (!container || !global.TreePalette) return;
+  const pal = global.TreePalette;
+  const externalNames = [pal.EXTERNAL_IMPORT, pal.EXTERNAL_RANDOM]
+    .concat(pal.exportCustomPalettes().map(def => def.name));
   const groups = [
+    { key: "external", label: I.t('paletteGroupExternal'), names: externalNames },
     { key: "d3", label: I.t('paletteGroupD3'), names: ["tableau10","category10","set1","set2","set3","paired","dark2","accent","pastel1","pastel2"] },
     { key: "ggsci", label: I.t('paletteGroupGgsci'), names: ["npg","aaas","nejm","lancet","jama","bmj","jco","locuszoom","uchicago","startrek","tron","futurama","rickandmorty","simpsons"] },
     { key: "other", label: I.t('paletteGroupOther'), names: ["okabeito","ibm","tolBright","tolVibrant","tolMuted","tolLight","tolHighContrast","tolMediumContrast","kelly","ggplotHue"] }
   ];
-  const pal = global.TreePalette;
   let current = opts.selected || (global.TreeRanges && global.TreeRanges.ringPalette) || "tableau10";
-  const customPreview = Array.isArray(opts.previewColors) && opts.previewColors.length ? opts.previewColors.slice() : null;
-  function swatchesHtml(name, useCustom) {
-    let cols = [];
-    if (useCustom && customPreview) {
-      cols = customPreview;
-    } else {
-      try { cols = pal.getCategoricalScheme(name) || []; } catch (_) {}
-    }
+  if (current === pal.EXTERNAL_IMPORT) current = "tableau10";
+
+  function schemeColors(name) {
+    try { return pal.getCategoricalScheme(name) || []; } catch (_) { return []; }
+  }
+  function swatchesHtml(name) {
+    let cols = schemeColors(name);
     if (!cols.length) cols = ["#cccccc"];
     return `<div class="palette-swatches-mini">${cols.map(c => `<div style="background:${c}"></div>`).join('')}</div>`;
   }
+  function displayName(name) {
+    if (name === pal.EXTERNAL_IMPORT) return I.t('paletteImportExternal');
+    if (name === pal.EXTERNAL_RANDOM) return I.t('paletteUniquePerGroup');
+    if (pal.exportCustomPalettes().some(def => def.name === name)) {
+      return I.t('paletteGroupExternal') + ' ' + (parseInt(String(name).slice(8), 10) || '');
+    }
+    return name;
+  }
+
   container.innerHTML = "";
   container.className = "palette-select-wrap";
   const trigger = document.createElement("div");
   trigger.className = "palette-select-trigger";
-  trigger.innerHTML = `<span class="palette-name">${current}</span><span class="palette-preview-slot">${swatchesHtml(current, true)}</span><span class="caret">▼</span>`;
+  trigger.innerHTML = `<span class="palette-name">${escapeHtml(displayName(current))}</span><span class="palette-preview-slot">${swatchesHtml(current)}</span><span class="caret">▼</span>`;
   const dropdown = document.createElement("div");
   dropdown.className = "palette-select-dropdown";
   groups.forEach(g => {
@@ -46,13 +91,30 @@ function renderGroupPaletteDropdown(container, opts) {
       opt.className = "palette-option" + (name === current ? " active" : "");
       opt.dataset.value = name;
       opt.dataset.group = g.key;
-      opt.innerHTML = `<span class="palette-name">${name}</span>${swatchesHtml(name, false)}<span class="palette-check">✓</span>`;
+      if (name === pal.EXTERNAL_IMPORT) {
+        opt.classList.add("palette-external-import");
+        opt.innerHTML = `<span class="palette-name">${escapeHtml(I.t('paletteImportExternal'))}</span><span class="palette-external-plus">＋</span><span class="palette-check">✓</span>`;
+        opt.addEventListener("click", e => {
+          e.stopPropagation();
+          container.classList.remove("open");
+          showExternalPaletteDialog('', colors => {
+            const name = pal.registerCustomPalette(colors);
+            if (!name) return;
+            renderGroupPaletteDropdown(container, Object.assign({}, opts, { selected: name }));
+            if (opts.onSelect) opts.onSelect(name);
+          });
+        });
+        dropdown.appendChild(opt);
+        return;
+      }
+      opt.innerHTML = `<span class="palette-name">${escapeHtml(displayName(name))}</span>${swatchesHtml(name)}<span class="palette-check">✓</span>`;
       opt.addEventListener("click", e => {
         e.stopPropagation();
         current = name;
-        trigger.querySelector(".palette-name").textContent = name;
-        trigger.querySelector(".palette-preview-slot").innerHTML = swatchesHtml(name, false);
+        trigger.querySelector(".palette-name").textContent = displayName(name);
+        trigger.querySelector(".palette-preview-slot").innerHTML = swatchesHtml(name);
         dropdown.querySelectorAll(".palette-option").forEach(o => o.classList.toggle("active", o.dataset.value === name));
+        container.classList.remove("open");
         if (opts.onSelect) opts.onSelect(name);
       });
       dropdown.appendChild(opt);

@@ -196,7 +196,9 @@ function palettePanel(host, opts) {
     if (!slot) return;
     const trigger = slot.querySelector('.palette-preview-slot');
     if (!trigger) return;
-    const cols = values.length ? values.map((v, i) => effectiveColor(v, i)) : basePal;
+    const cols = (global.TreePalette && global.TreePalette.getCategoricalScheme)
+      ? (global.TreePalette.getCategoricalScheme(palette) || [])
+      : basePal;
     if (!cols.length) return;
     trigger.innerHTML = `<div class="palette-swatches-mini">${cols.map(c => `<div style="background:${c}"></div>`).join('')}</div>`;
   }
