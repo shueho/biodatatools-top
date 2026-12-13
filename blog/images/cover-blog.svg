@@ -1,34 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="BioDataTools blog">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#16304f"/>
-      <stop offset="55%" stop-color="#1f4068"/>
-      <stop offset="100%" stop-color="#3f6d9c"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Notebook and pencil doodle">
+  <rect width="1200" height="675" fill="#f6fafd"/>
 
-  <rect width="1200" height="675" fill="url(#bg)"/>
-  <circle cx="980" cy="300" r="260" fill="url(#glow)"/>
-  <circle cx="1090" cy="560" r="90" fill="#ffffff" opacity="0.06"/>
-  <circle cx="905" cy="120" r="8" fill="#7aa7d6"/>
+  <circle cx="178" cy="148" r="50" fill="#fdeec9"/>
+  <g stroke="#f0d79d" stroke-width="7" stroke-linecap="round">
+    <path d="M178 78 V58 M178 218 V238 M108 148 H88 M248 148 H268 M128 98 L114 84 M228 198 L242 212 M128 198 L114 212 M228 98 L242 84"/>
+  </g>
 
-  <text x="90" y="150" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="24"
-        fill="#9fc0dd" letter-spacing="9">BIODATATOOLS · BLOG</text>
+  <path d="M905 520 c-32 0 -54 -19 -54 -43 c0 -24 20 -41 46 -42 c7 -31 37 -52 70 -49 c30 3 52 25 55 52 c27 -3 51 15 51 40 c0 24 -20 42 -47 42 Z"
+        fill="#e8f2f8" stroke="#b9d2e2" stroke-width="6" stroke-linejoin="round"/>
 
-  <text x="86" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="118"
-        font-weight="800" fill="#ffffff" letter-spacing="-2">Blog</text>
+  <g fill="#ffffff" stroke="#9dbdd4" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M600 205 C520 193 441 200 376 220 L376 505 C447 487 524 488 600 507 Z"/>
+    <path d="M600 205 C680 193 759 200 824 220 L824 505 C753 487 676 488 600 507 Z"/>
+  </g>
+  <path d="M600 209 C596 290 596 420 600 505" fill="none" stroke="#a9c7dc" stroke-width="6" stroke-linecap="round"/>
 
-  <rect x="92" y="350" width="96" height="6" rx="3" fill="#7aa7d6"/>
+  <g fill="none" stroke="#cbdfeb" stroke-width="7" stroke-linecap="round">
+    <path d="M412 290 C470 282 530 284 574 292"/>
+    <path d="M412 342 C470 334 530 336 574 344"/>
+    <path d="M412 394 C470 386 530 388 574 396"/>
+    <path d="M626 292 C670 284 730 282 788 290"/>
+    <path d="M626 344 C670 336 730 334 788 342"/>
+    <path d="M626 396 C670 388 730 386 788 394"/>
+  </g>
 
-  <text x="90" y="425" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="30"
-        fill="#c7dcef">随笔 · 教程 · 笔记</text>
-  <text x="90" y="470" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="22"
-        fill="#8fb0cd" letter-spacing="2">BIOLOGICAL DATA · NOTES</text>
+  <g transform="translate(858 152) rotate(142)">
+    <rect x="-26" y="0" width="28" height="30" rx="7" fill="#dbe9f2" stroke="#a8c4d7" stroke-width="6"/>
+    <rect x="0" y="0" width="190" height="30" rx="7" fill="#f6dcb4" stroke="#d9b17e" stroke-width="6"/>
+    <path d="M190 0 L232 15 L190 30 Z" fill="#f1cda1" stroke="#d9b17e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M232 15 l14 0" stroke="#8fa9bb" stroke-width="7" stroke-linecap="round"/>
+    <path d="M150 0 v30" stroke="#d9b17e" stroke-width="5"/>
+  </g>
 
-  <text x="90" y="512" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="21"
-        fill="#8fb0cd" letter-spacing="2">地上飞猪　HAO XUE</text>
+  <g fill="none" stroke="#bcd7e5" stroke-width="6" stroke-linecap="round">
+    <path d="M262 520 l0 26 M249 533 l26 0"/>
+    <path d="M1010 108 l0 22 M999 119 l22 0"/>
+    <path d="M300 118 l0 14 M293 125 l14 0"/>
+  </g>
 </svg>

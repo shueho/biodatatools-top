@@ -51,10 +51,8 @@
             gap: 6px;
             align-items: center;
         }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -66,7 +64,7 @@
             <p>将多个SVG文件简单合并为一张大图，支持调整每行展示数量、间距和缩放。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：选择SVG文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="files" checked onchange="switchInputMode()"> 选择文件（可多选）</label>
@@ -83,7 +81,6 @@
             <div id="fileListWrap" style="display:none; margin-top:12px;">
                 <div class="file-list" id="fileList"></div>
                 <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="fileCount">共0个SVG文件</span>
                     <button class="btn btn-sm btn-del" id="clearFilesBtn" style="margin-left:12px;">清空</button>
                 </div>
             </div>
@@ -121,7 +118,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-image">
             <div class="step-title">第三步：预览与导出</div>
             <div class="result-toolbar">
                 <button class="btn" id="downloadBtn" disabled>下载结果</button>
@@ -147,6 +144,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Calculate T3s, C3s, A3s, G3s, Nc, GC3s and GC based on CodonW source code.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import CDS Sequences (FASTA)</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload FASTA File</label>
@@ -48,7 +42,7 @@
                 <textarea id="fastaText" placeholder="Paste standard FASTA CDS sequences (multiple sequences supported)" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -75,13 +69,13 @@
                     <label><input type="checkbox" id="keepStop"> Include stop codons in calculation</label>
                 </div>
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="runBtn" disabled>Run Calculation</button>
             </div>
             <div id="tableViewTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Results</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>Copy Results</button>
@@ -96,7 +90,6 @@
                     </table>
                 </div>
                 <div style="margin-top:6px;font-size:0.85rem;color:#6c757d;">
-                    <span id="rowCount"></span>
                     <span id="errorSummary" style="margin-left:16px;color:#dc3545;"></span>
                 </div>
             </div>
@@ -113,6 +106,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

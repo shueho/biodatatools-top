@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["042"] = { zh: {"s1":"<span class=\"tip-text\">请先导入表格数据</span>","s2":"第","s3":"列：","s4":"（不使用）","s5":"（不使用）","s6":"分组ID列","s7":"名称/类型列","s8":"起始列","s9":"终止列","s10":"长度列（可选）","s11":"链方向列（可选）","s12":"❌ 请选择文件或粘贴数据","s13":"❌ 表格解析失败","s14":"列","s15":"✅ 已导入 ","s16":" 行 × ","s17":" 列","s18":"（含表头）","s19":"（无表头）","s20":"已导入 ","s21":" 行","s22":"（","s23":" 行 × ","s24":" 列）","s25":"⚠️ 请先导入表格","s26":"⚠️ 起始列和终止列不能相同","s27":"⚠️ 未生成有效结果，请检查列映射","s28":" ⚠️ 以下ID的长度不一致：","s29":" 等共 ","s30":" 个","s31":"（跳过 ","s32":" 行无效坐标）","s33":"✅ 已生成结果：","s34":" 行","s35":"✅ 已复制结果","s36":"已复制","s37":"❌ 复制失败，请手动复制","s38":"❌ 无内容可复制","s39":"✅ 已复制结果","s40":"已复制","s41":"❌ 无内容可下载","s42":"✅ 已下载 domain_annotations.csv","s43":"已下载","s44":"<span class=\"tip-text\">请先导入表格数据</span>","s45":"第","sResidual1":"列"}, en: {"s1":"<span class=\"tip-text\">Please import table data first</span>","s2":"Col ","s3":": ","s4":"(not used)","s5":"(not used)","s6":"Group ID column","s7":"Name/Type column","s8":"Start column","s9":"End column","s10":"Length column (optional)","s11":"Strand column (optional)","s12":"❌ Please select a file or paste data","s13":"❌ Failed to parse table","s14":"Col","s15":"✅ Imported ","s16":" rows × ","s17":" columns","s18":" (with header)","s19":" (no header)","s20":"Imported ","s21":" rows","s22":"(","s23":" rows × ","s24":" columns)","s25":"⚠️ Please import a table first","s26":"⚠️ Start column and End column must be different","s27":"⚠️ No valid result generated, please check the column mapping","s28":" ⚠️ Inconsistent lengths detected for: ","s29":" (+","s30":" more)","s31":" (skipped ","s32":" invalid rows)","s33":"✅ Generated ","s34":" rows","s35":"✅ Result copied","s36":"Copied","s37":"❌ Copy failed, please copy manually","s38":"❌ Nothing to copy","s39":"✅ Result copied","s40":"Copied","s41":"❌ Nothing to download","s42":"✅ Downloaded domain_annotations.csv","s43":"Downloaded","s44":"<span class=\"tip-text\">Please import table data first</span>","s45":"Col ","sResidual1":""} };
+window.__SITE_I18N_DICT["042"] = { zh: {"s1":"<span class=\"tip-text\">请先导入表格数据</span>","s2":"第","s3":"列：","s4":"（不使用）","s5":"（不使用）","s6":"分组ID列","s7":"名称/类型列","s8":"起始列","s9":"终止列","s10":"长度列（可选）","s11":"链方向列（可选）","s12":"❌ 请选择文件或粘贴数据","s13":"❌ 表格解析失败","s14":"列","s15":"✅ 已导入 ","s16":" 行 × ","s17":" 列","s18":"（含表头）","s19":"（无表头）","s20":"已导入 ","s21":" 行","s25":"⚠️ 请先导入表格","s26":"⚠️ 起始列和终止列不能相同","s27":"⚠️ 未生成有效结果，请检查列映射","s28":" ⚠️ 以下ID的长度不一致：","s29":" 等共 ","s30":" 个","s31":"（跳过 ","s32":" 行无效坐标）","s33":"✅ 已生成结果：","s34":" 行","s35":"✅ 已复制结果","s36":"已复制","s37":"❌ 复制失败，请手动复制","s38":"❌ 无内容可复制","s39":"✅ 已复制结果","s40":"已复制","s41":"❌ 无内容可下载","s42":"✅ 已下载 domain_annotations.csv","s43":"已下载","s44":"<span class=\"tip-text\">请先导入表格数据</span>","s45":"第","sResidual1":"列"}, en: {"s1":"<span class=\"tip-text\">Please import table data first</span>","s2":"Col ","s3":": ","s4":"(not used)","s5":"(not used)","s6":"Group ID column","s7":"Name/Type column","s8":"Start column","s9":"End column","s10":"Length column (optional)","s11":"Strand column (optional)","s12":"❌ Please select a file or paste data","s13":"❌ Failed to parse table","s14":"Col","s15":"✅ Imported ","s16":" rows × ","s17":" columns","s18":" (with header)","s19":" (no header)","s20":"Imported ","s21":" rows","s25":"⚠️ Please import a table first","s26":"⚠️ Start column and End column must be different","s27":"⚠️ No valid result generated, please check the column mapping","s28":" ⚠️ Inconsistent lengths detected for: ","s29":" (+","s30":" more)","s31":" (skipped ","s32":" invalid rows)","s33":"✅ Generated ","s34":" rows","s35":"✅ Result copied","s36":"Copied","s37":"❌ Copy failed, please copy manually","s38":"❌ Nothing to copy","s39":"✅ Result copied","s40":"Copied","s41":"❌ Nothing to download","s42":"✅ Downloaded domain_annotations.csv","s43":"Downloaded","s44":"<span class=\"tip-text\">Please import table data first</span>","s45":"Col ","sResidual1":""} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "042");
 (function () {
@@ -29,7 +29,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "042");
             const emptyResult = document.getElementById('emptyResult');
             const resultHead = document.getElementById('resultHead');
             const resultBody = document.getElementById('resultBody');
-            const resultStats = document.getElementById('resultStats');
             const copyResultBtn = document.getElementById('copyResultBtn');
             const downloadResultBtn = document.getElementById('downloadResultBtn');
             const resultMsg = document.getElementById('resultMsg');
@@ -383,8 +382,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "042");
                 }
                 resultBody.innerHTML = tbody;
 
-                resultStats.textContent = __i18nT('s22') + res.rows.length + __i18nT('s23') + res.header.length + __i18nT('s24');
-
                 const lines = [res.header.join('\t')];
                 res.rows.forEach(function (row) { lines.push(row.join('\t')); });
                 currentResultText = lines.join('\n');
@@ -398,7 +395,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "042");
                 emptyResult.style.display = 'block';
                 resultHead.innerHTML = '';
                 resultBody.innerHTML = '';
-                resultStats.textContent = '';
                 currentResultText = '';
                 copyResultBtn.disabled = true;
                 downloadResultBtn.disabled = true;

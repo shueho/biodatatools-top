@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qPCR ΔΔCt Analysis Tool - BioDataTools</title>
+    <meta name="description" content="Calculate qPCR relative expression with the ΔΔCt method, choose the sample, gene, Ct and group columns, average technical replicates and report fold change.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/061.qPCR_ddct_analysis.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/061.qPCR_ddct_analysis.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/061.qPCR_ddct_analysis.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/061.qPCR_ddct_analysis.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="qPCR ΔΔCt Analysis Tool - BioDataTools">
+    <meta property="og:description" content="Calculate qPCR relative expression with the ΔΔCt method, choose the sample, gene, Ct and group columns, average technical replicates and report fold change.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/061.qPCR_ddct_analysis.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+        .param-item select, .param-item input[type=text] { max-width: 100%; }
+        .res-line { font-size: 15px; margin-bottom: 8px; color: #1f4068; font-family: Consolas, monospace; }
+        .res-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: Consolas, monospace; }
+        .res-table th, .res-table td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: right; }
+        .res-table th { background: #f1f5f9; color: #334155; text-align: right; }
+        .res-table tbody tr:nth-child(even) { background: #f8fafc; }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>qPCR ΔΔCt Analysis Tool</h2>
+            <p>Calculate qPCR relative expression with the ΔΔCt method, choose the sample, gene, Ct and group columns, average technical replicates and report fold change.</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 1: Import data</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload file</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInputMode()"> Paste text</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="dataFile" accept=".txt,.csv,.tsv,.dat">
+            </div>
+            <div class="text-input">
+                <textarea id="dataText" placeholder="Paste Ct data, one record per row, with a header row such as Sample, Gene, Ct, Group. Tab, comma, semicolon or space separated; lines starting with # are ignored" disabled></textarea>
+            </div>
+            <div class="action-bar">
+                <button class="btn" id="loadBtn">Import data</button>
+                <button class="btn" id="exampleBtn">Example data</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Select columns and settings</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Data columns</div>
+                <div class="param-grid">
+                    <div class="param-item">
+                        <label>Sample column (optional)</label>
+                        <select id="sampleCol" disabled><option>— Please import data first —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Gene column</label>
+                        <select id="geneCol" disabled><option>— Please import data first —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Ct column</label>
+                        <select id="ctCol" disabled><option>— Please import data first —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Group column</label>
+                        <select id="groupCol" disabled><option>— Please import data first —</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">ΔΔCt settings</div>
+                <div class="param-grid">
+                    <div class="param-item">
+                        <label>Reference gene</label>
+                        <select id="referenceGene" disabled><option>— Please import data first —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Control group</label>
+                        <select id="controlGroup" disabled><option>— Please import data first —</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>Formulas:</strong> ΔCt=Ct<sub>target</sub>−Ct<sub>reference</sub>; ΔΔCt=ΔCt−control mean ΔCt; fold change=2<sup>−ΔΔCt</sup>. Wells sharing the same group, sample and gene are averaged first (merged by group when no sample column is selected), and the control mean ΔCt is calculated per gene. Records with missing or unparsable Ct values are skipped. This calculation assumes similar amplification efficiency close to 100% for the target and reference genes.
+            </div>
+
+            <div class="action-bar">
+                <button class="btn" id="fitBtn">Analyze</button>
+            </div>
+            <div id="parseTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card result-block result-items">
+            <div class="step-title">Step 3: Results and export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>Copy result</button>
+                <button class="btn" id="downloadBtn" disabled>Export result table</button>
+            </div>
+            <div id="emptyTip" class="empty-tip">No analysis yet. Import data in step 1, then click Analyze in step 2.</div>
+            <div id="resWrap" style="display:none">
+                <div class="res-line" id="summaryLine"></div>
+                <div id="resultTableWrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/061.js"></script>
+</body>
+</html>

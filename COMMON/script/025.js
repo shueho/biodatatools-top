@@ -16,7 +16,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "025");
             const resultArea = document.getElementById('resultArea');
             const emptyResult = document.getElementById('emptyResult');
             const resultBody = document.getElementById('resultBody');
-            const rowCount = document.getElementById('rowCount');
             const copyResultBtn = document.getElementById('copyResultBtn');
             const exportCsvBtn = document.getElementById('exportCsvBtn');
             const resultMsg = document.getElementById('resultMsg');
@@ -284,7 +283,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "025");
                     </tr>`;
                 });
                 resultBody.innerHTML = html;
-                rowCount.textContent = results.length;
                 window._resultData = results;
             }
 
@@ -354,7 +352,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "025");
                 reader.readAsText(file);
                 this.value = '';
             });
-
 
         convertBtn.addEventListener('click', performConversion);
             loadExampleBtn.addEventListener('click', loadExample);

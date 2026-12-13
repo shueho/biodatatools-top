@@ -18,6 +18,7 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <script src="../COMMON/external/fflate-0.8.2.js"></script>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -29,7 +30,7 @@
             <p>Stream-decompress and paginate through .gz / .bgz compressed text files.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import GZ File</div>
 
             <div class="file-input">
@@ -41,7 +42,7 @@
                 <strong>Memory limit:</strong> Decompressed content is kept entirely in memory. Compressed files up to 500 MB (decompressed &lt; 800 MB) are recommended.<br>
             </div>
 
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Preview File</button>
                 <button class="btn" id="exportBtn" disabled>Export Decompressed</button>
             </div>
@@ -114,6 +115,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

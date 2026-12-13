@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>Extract specified sequences from a FASTA file, with optional sequence ID renaming.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Sequences</div>
 
             <div class="mode-tabs">
@@ -44,7 +45,7 @@
                 <textarea id="fastaText" placeholder="Paste standard FASTA content (multiple sequences supported)" disabled></textarea>
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -52,7 +53,7 @@
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Select Mode and Input Sequence ID List</div>
 
             <div class="mode-tabs">
@@ -68,15 +69,14 @@
                 <textarea id="idListText" placeholder="One sequence ID per line (Extract Only mode)"></textarea>
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <div class="btn-row">
                 <button class="btn" id="extractBtn" disabled>Extract</button>
-                <span id="listStats" style="font-size:0.85rem; color:#6c757d; margin-left:4px;"></span>
             </div>
 
             <div id="extractTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 3: Extraction Results</div>
 
             <div id="resultArea" style="display:none;">
@@ -84,9 +84,7 @@
                     <button class="btn" id="copyResultBtn">Copy FASTA</button>
                     <button class="btn" id="downloadResultBtn">Download FASTA</button>
                 </div>
-                <div class="result-item">
-                    <div class="seq-area" id="resultFastaBox" style="max-height:500px; overflow-y:auto; white-space:pre-wrap;"></div>
-                </div>
+                <div class="result-box" id="resultFastaBox"></div>
             </div>
 
             <div id="emptyResult" class="empty-tip">Results will appear here after extraction.</div>
@@ -100,6 +98,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

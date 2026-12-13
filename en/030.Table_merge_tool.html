@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Supports left merge, right merge, inner merge, outer merge, and horizontal stack.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Left Table</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="leftMode" value="file" checked onchange="switchLeftInput()"> Upload File</label>
@@ -50,14 +44,14 @@
             <div class="info-box">
                 <strong>Note:</strong> First row should be column names. Supports tab, comma, or space delimiters.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="leftLoadBtn">Import Left Table</button>
                 <button class="btn" id="leftExampleBtn">Load Example</button>
             </div>
             <div id="leftMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Import Right Table</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="rightMode" value="file" checked onchange="switchRightInput()"> Upload File</label>
@@ -72,7 +66,7 @@
             <div class="info-box">
                 <strong>Note:</strong> First row should be column names. Supports tab, comma, or space delimiters.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="rightLoadBtn">Import Right Table</button>
                 <button class="btn" id="rightExampleBtn">Load Example</button>
             </div>
@@ -121,13 +115,13 @@
                 <strong>Outer Merge:</strong> Keep all unique keys from both tables, fill missing with NA (union).<br>
                 <strong>Column Output:</strong> All left table columns keep original names. All right table columns are included; if a right column name duplicates a left column name, a <code>_R</code> suffix is added.
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="mergeBtn" disabled>Execute Merge</button>
             </div>
             <div id="mergeMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 4: Merge Result</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>Copy Result</button>
@@ -141,9 +135,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">Import both tables and click "Execute Merge"</div>
         </div>
@@ -155,6 +146,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

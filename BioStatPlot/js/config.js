@@ -131,7 +131,8 @@
         zh: '基础统计',
         en: 'Basic Statistics',
         tools: [
-            { id: 's001', zh: '统计量计算器', en: 'Statistics Calculator' }
+            { id: 's001', zh: '统计量计算器', en: 'Statistics Calculator' },
+            { id: 's002', zh: '标准曲线拟合', en: 'Standard Curve Fitting' }
         ]
     }
 ];

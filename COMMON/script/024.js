@@ -14,7 +14,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "024");
             const previewArea = document.getElementById('previewArea');
             const emptyPreview = document.getElementById('emptyPreview');
             const previewTable = document.getElementById('previewTable');
-            const previewDim = document.getElementById('previewDim');
             const orderText = document.getElementById('orderText');
             const applyOrderBtn = document.getElementById('applyOrderBtn');
             const resetOrderBtn = document.getElementById('resetOrderBtn');
@@ -92,7 +91,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "024");
                 previewArea.style.display = 'block';
                 emptyPreview.style.display = 'none';
                 const { headers, rowNames, data: matrix } = data;
-                previewDim.textContent = `（${matrix.length}×${matrix.length}）`;
 
                 let html = '<thead><tr><th></th>';
                 headers.forEach(h => html += `<th>${escapeHtml(h)}</th>`);

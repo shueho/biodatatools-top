@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>基于GFF注释文件，使用滑动窗口法统计并计算基因密度。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入GFF文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>说明：</strong> 本工具仅支持GFF3格式。如您的文件为GTF格式、或第9列字段冗余过大导致解析缓慢，请先使用<a href="043.GFF_simplify.html" target="_blank">GFF/GTF属性精简工具</a>进行简化/转换后再导入。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入并解析</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -137,8 +131,8 @@
                 <button class="btn btn-sm" id="selectNoneFeatureBtn">取消全选</button>
                 <button class="btn btn-sm" id="selectDefaultFeatureBtn">恢复默认（CDS）</button>
             </div>
-            <div id="featureGrid" class="result-item"
-                 style="display:flex; flex-wrap:wrap; gap:8px 20px; max-height:240px; overflow-y:auto; padding:12px;">
+            <div id="featureGrid" class="result-item check-grid"
+                >
                 <span class="empty-hint">请先导入GFF文件</span>
             </div>
 
@@ -158,10 +152,10 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-tables">
             <div class="step-title">第三步：计算结果</div>
 
-            <div style="font-weight:500; color:#1f4068; margin-bottom:6px;">染色体长度</div>
+            <div class="result-subtitle">染色体长度</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyChromBtn" disabled>复制结果</button>
                 <button class="btn" id="exportChromBtn" disabled>导出表格</button>
@@ -190,9 +184,6 @@
                         <tbody id="densityBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="densityStats"></span>
-                </div>
             </div>
             <div id="emptyDensity" class="empty-tip">计算后显示滑动窗口基因密度。</div>
         </div>
@@ -204,6 +195,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

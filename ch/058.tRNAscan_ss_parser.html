@@ -29,10 +29,8 @@
         .ss-table td.ss-mono { font-size: 12px; white-space: normal; word-break: break-all; }
         .table-scroll { max-height: 520px; }
         .ss-bad td { color: #c0392b; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -44,7 +42,7 @@
             <p>读取tRNAscan-SE输出的.ss文件，提取每条tRNA的名称、序列、二级结构与反密码子起点，直接生成可用于在线RNAplot与美化工具的表格。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入.ss文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -61,7 +59,7 @@
                 <strong>输入格式：</strong>tRNAscan-SE的.ss文件，每条tRNA一组：<span class="mono-num">trnV.trna1 (1-71) Length: 71 bp</span>、<span class="mono-num">Type: Val Anticodon: TAC at 33-35</span>、<span class="mono-num">Seq:</span>、<span class="mono-num">Str:</span>。<br>
                 <strong>可识别：</strong>一个文件里的多条记录、<span class="mono-num">Note:</span>注释行、<span class="mono-num">* | *</span>刻度行；结构串<span class="mono-num">&gt; &lt;</span>与<span class="mono-num">( )</span>两种写法都能读。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" onclick="importFile()">导入文件</button>
                 <button class="btn" onclick="loadSample()">加载示例</button>
             </div>
@@ -113,13 +111,13 @@
                 <strong>名称：</strong>同名tRNA自动编号（tRNA-S1、tRNA-S2）；勾选“名称加反密码子”后输出<span class="mono-num">tRNA-V(TAC)</span>的形式。<br>
                 <strong>说明：</strong>以上选项只影响输出的表格写法，不会改动原始.ss文件的内容。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" onclick="parseInput()">解析文件</button>
             </div>
             <div id="parseTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：解析结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" onclick="copyTable()" disabled>复制表格</button>
@@ -152,6 +150,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

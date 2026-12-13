@@ -22,11 +22,9 @@
         .comp-preview { display: block; max-width: 100%; max-height: 520px; border: 1px solid #eef2f6; background: #fff; margin-bottom: 10px; }
         .batch-scroll { max-height: 420px; overflow-y: auto; }
         .param-item label { white-space: nowrap; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
 
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -38,7 +36,7 @@
             <p>对MITOS或ViennaRNA RNAplot输出的tRNA二级结构图进行美化。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入SVG文件</div>
             <div class="mode-tabs">
                 <label>
@@ -138,7 +136,7 @@
             <button class="btn" id="runBtn" onclick="runAll()" disabled>开始美化/组图</button>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：结果下载</div>
             <div id="resTip" class="tip-text"></div>
             <div id="resultContainer" class="res-card-list">
@@ -157,6 +155,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

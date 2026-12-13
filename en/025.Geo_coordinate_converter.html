@@ -45,6 +45,7 @@
             cursor: not-allowed;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
     <div id="common-header"></div>
@@ -54,7 +55,7 @@
             <p>Convert between Decimal Degrees and Degrees/Minutes/Seconds (DMS) formats for geographic coordinates.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Select Mode &amp; Import Data</div>
             <div class="inline-controls">
                 <label><input type="radio" name="direction" value="dms2dec" checked onchange="updateExampleHint()"> DMS → Decimal</label>
@@ -84,14 +85,14 @@
 
             <div id="msgTip" class="tip-text"></div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+            <div class="btn-row">
                 <button class="btn" id="convertBtn">Convert</button>
                 <button class="btn" id="loadExampleBtn">Load Example</button>
             </div>
             <div id="directionMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 2: Conversion Results</div>
             <div id="resultArea" style="display:none;">
                 <div class="result-toolbar">
@@ -107,9 +108,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    Total <span id="rowCount">0</span> records.
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">Enter data and click "Convert".</div>
         </div>
@@ -120,6 +118,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

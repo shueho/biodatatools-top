@@ -330,7 +330,7 @@ const toolConfig = [
         ]
     },
     {
-        categoryName: "绘图与可视化",
+        categoryName: "绘图与统计分析",
         categoryIcon: "📈",
         tools: [
 {
@@ -379,6 +379,17 @@ const toolConfig = [
     toolName: "tRNAScan-SE结构图提取与组图",
     toolDesc: "从tRNAscan-SE结果页（保存的.html）中提取每条tRNA的结构图SVG、类型与反密码子，自动标注基因名并拼成组合图，可单独下载单图或整张组合图。",
     link: "ch/059.tRNAscan_svg_extractor.html"
+},
+
+{
+    toolName: "qPCR ΔΔCt分析工具",
+    toolDesc: "按ΔΔCt法计算qPCR相对表达量，自选样本、基因、Ct值与分组列，自动平均技术重复孔并输出倍数变化。",
+    link: "ch/061.qPCR_ddct_analysis.html"
+},
+{
+    toolName: "qPCR标准曲线分析工具",
+    toolDesc: "对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。",
+    link: "ch/062.qPCR_standard_curve.html"
 },
         ]
     },

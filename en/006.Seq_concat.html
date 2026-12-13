@@ -18,11 +18,6 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
         .sequence-list {
             margin: 15px 0;
             border: 1px solid #eee;
@@ -43,6 +38,7 @@
             border-bottom: none;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -54,7 +50,7 @@
             <p>Clean and concatenate nucleic acid (DNA/RNA) and protein sequences.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Sequences</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload FASTA file</label>
@@ -67,7 +63,7 @@
                 <textarea id="fastaText" placeholder="Paste standard FASTA content (content before the first space in sequence ID will be used as gene name)" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button id="loadBtn" class="btn">Import Sequences</button>
                 <button id="exampleBtn" class="btn">Load Example</button>
             </div>
@@ -142,26 +138,26 @@
         <div id="resultWrap" class="step-card">
             <div class="step-title">Step 3: Concatenation Results</div>
 
-            <h4>1. Full Concatenated Sequence</h4>
-            <div class="result-box" id="finalSeq"></div>
-            <div style="margin:8px 0;">
+            <div class="result-title">I. Full Concatenated Sequence</div>
+            <div class="btn-row">
                 <button id="copySeqBtn" class="btn" disabled>Copy Sequence</button>
                 <button id="exportSeqBtn" class="btn" disabled>Export FASTA</button>
+                <span id="resultTip" class="tip-text hide"></span>
             </div>
+            <div class="result-box" id="finalSeq"></div>
 
-            <div id="resultTip" class="tip-text hide"></div> 
-            <h4 style="margin-top:20px;">2. Gene Position Table</h4>
+            <div class="result-title">II. Gene Position Table</div>
+            <div class="btn-row">
+                <button id="copyTableBtn" class="btn" disabled>Copy Position Table</button>
+                <button id="exportTableBtn" class="btn" disabled>Export Position Table</button>
+                <span id="tableCopyTip" class="tip-text hide"></span>
+            </div>
             <table id="posTable">
                 <thead>
                     <tr><th>#</th><th>Gene Name</th><th>Original Length</th><th>Processed Length</th><th>Start</th><th>End</th></tr>
                 </thead>
                 <tbody id="posTableBody"></tbody>
             </table>
-            <div style="margin:8px 0;">
-                <button id="copyTableBtn" class="btn" disabled>Copy Position Table</button>
-                <button id="exportTableBtn" class="btn" disabled>Export Position Table</button>
-            </div>
-            <div id="tableCopyTip" class="tip-text hide"></div> 
         </div>
     </main>
 
@@ -172,6 +168,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

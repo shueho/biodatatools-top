@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>根据序列分组表格将FASTA序列文件拆分为若干小文件。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入序列</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -36,7 +37,7 @@
             </div>
             <div class="file-input"><input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.txt"></div>
             <div class="text-input"><textarea id="fastaText" placeholder="粘贴FASTA内容" disabled></textarea></div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -44,7 +45,7 @@
             <div id="seqStats" style="font-size:0.9rem; color:#6c757d;"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：设置分组</div>
             <div class="text-input">
                 <textarea id="ruleText" rows="8" placeholder="序列ID\t组名"></textarea>
@@ -57,12 +58,11 @@
             <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <button class="btn" id="classifyBtn" disabled>执行分组</button>
                 <button class="btn" id="resetDefaultBtn">重置分组</button>
-                <span id="ruleStats" style="color:#6c757d; font-size:0.85rem;"></span>
             </div>
             <div id="classifyTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：结果与导出</div>
             <div id="resultArea" style="display:none;">
                 <div id="resultSummary" style="margin-bottom:10px; padding:8px 12px; background:#f8f9fa; border-radius:6px;"></div>
@@ -77,7 +77,7 @@
                 <div id="fileList" class="file-list" style="max-height:350px; overflow-y:auto; border:1px solid #e8edf2; border-radius:6px;"></div>
                 <details style="margin-top:12px;">
                     <summary style="cursor:pointer; font-weight:500; color:#1f4068;">预览分组内容</summary>
-                    <div id="previewArea" style="margin-top:8px; max-height:250px; overflow-y:auto; background:#f8f9fa; padding:10px; border-radius:6px; font-family:monospace; font-size:13px; white-space:pre-wrap;"></div>
+                    <div id="previewArea" class="result-box" style="margin-top:8px;"></div>
                 </details>
             </div>
             <div id="emptyResult" class="empty-tip">执行分组后显示结果</div>
@@ -90,6 +90,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qPCR ΔΔCt分析工具 - BioDataTools</title>
+    <meta name="description" content="按ΔΔCt法计算qPCR相对表达量，自选样本、基因、Ct值与分组列，自动平均技术重复孔并输出倍数变化。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/061.qPCR_ddct_analysis.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/061.qPCR_ddct_analysis.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/061.qPCR_ddct_analysis.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/061.qPCR_ddct_analysis.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="qPCR ΔΔCt分析工具 - BioDataTools">
+    <meta property="og:description" content="按ΔΔCt法计算qPCR相对表达量，自选样本、基因、Ct值与分组列，自动平均技术重复孔并输出倍数变化。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/061.qPCR_ddct_analysis.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+        .param-item select, .param-item input[type=text] { max-width: 100%; }
+        .res-line { font-size: 15px; margin-bottom: 8px; color: #1f4068; font-family: Consolas, monospace; }
+        .res-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: Consolas, monospace; }
+        .res-table th, .res-table td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: right; }
+        .res-table th { background: #f1f5f9; color: #334155; text-align: right; }
+        .res-table tbody tr:nth-child(even) { background: #f8fafc; }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>qPCR ΔΔCt分析工具</h2>
+            <p>按ΔΔCt法计算qPCR相对表达量，自选样本、基因、Ct值与分组列，自动平均技术重复孔并输出倍数变化。</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">第一步：导入数据</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInputMode()"> 粘贴文本</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="dataFile" accept=".txt,.csv,.tsv,.dat">
+            </div>
+            <div class="text-input">
+                <textarea id="dataText" placeholder="粘贴Ct数据，每行一条记录，首行为列名，如：Sample、Gene、Ct、Group。支持Tab、逗号、分号或空格分隔，以#开头的行会被忽略" disabled></textarea>
+            </div>
+            <div class="action-bar">
+                <button class="btn" id="loadBtn">导入数据</button>
+                <button class="btn" id="exampleBtn">示例数据</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：选择列与参数</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">数据列</div>
+                <div class="param-grid">
+                    <div class="param-item">
+                        <label>样本列（可选）</label>
+                        <select id="sampleCol" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>基因列</label>
+                        <select id="geneCol" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Ct值列</label>
+                        <select id="ctCol" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>分组列</label>
+                        <select id="groupCol" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">ΔΔCt参数</div>
+                <div class="param-grid">
+                    <div class="param-item">
+                        <label>参考基因</label>
+                        <select id="referenceGene" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>对照组</label>
+                        <select id="controlGroup" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>公式：</strong>ΔCt=Ct<sub>目标基因</sub>−Ct<sub>参考基因</sub>；ΔΔCt=ΔCt−对照组ΔCt均值；倍数变化=2<sup>−ΔΔCt</sup>。同一分组、样本和基因的多个孔先取Ct均值（未选择样本列时按分组合并）；对照组ΔCt均值按基因分别计算，Ct值缺失或无法解析的记录会被跳过。该计算假定目标基因与参考基因的扩增效率相近且约为100%。
+            </div>
+
+            <div class="action-bar">
+                <button class="btn" id="fitBtn">开始分析</button>
+            </div>
+            <div id="parseTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card result-block result-items">
+            <div class="step-title">第三步：结果与导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>复制结果</button>
+                <button class="btn" id="downloadBtn" disabled>导出结果表格</button>
+            </div>
+            <div id="emptyTip" class="empty-tip">尚未分析，请先在第一步导入数据，再在第二步点击“开始分析”。</div>
+            <div id="resWrap" style="display:none">
+                <div class="res-line" id="summaryLine"></div>
+                <div id="resultTableWrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index-ch.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/061.js"></script>
+</body>
+</html>

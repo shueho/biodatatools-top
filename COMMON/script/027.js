@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["027"] = { zh: {"s1":"未解析到有效FASTA序列","s2":"已加载 ","s3":" 条序列","s4":"成功加载 ","s5":" 条序列，已生成默认分组","s6":"已加载 ","s7":" 条序列","s8":"请选择文件","s9":"请粘贴FASTA内容","s10":"请先导入序列","s11":"已重置为默认分组（全部归入default）","s12":"共 ","s13":" 行规则","s14":"请先导入FASTA序列","s15":"请输入分组规则","s16":"规则为空","s17":"未解析到有效分组，请检查格式","s18":"⚠️ 没有序列匹配分组规则，请检查ID是否一致","s19":"✅ 分组完成，","s20":" 个分组，共提取 ","s21":" 条序列","s22":"分组完成，","s23":" 个分组","s24":"<div style=\"display:flex; flex-wrap:wrap; gap:12px 24px;\">\n                        <span><strong>总序列：</strong>","s25":"</span>\n                        <span><strong>已提取：</strong>","s26":"</span>\n                        <span><strong>分组数：</strong>","s27":"</span>\n                        <span style=\"color:#6c757d;\">（未列出的序列已忽略）</span>\n                    </div>\n                    <div style=\"margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;\">","s28":" 条)</span>\n                            </label>\n                            <div>\n                                <button class=\"btn-sm\" data-cat=\"","s29":"')\">下载</button>\n                                <button class=\"btn-sm\" data-cat=\"","s30":"')\">预览</button>\n                            </div>\n                        </div>\n                    ","s31":"点击“预览”查看内容","s32":"无数据","s33":"已下载 ","s34":"分组 \"","s35":"\" 无数据","s36":"\n... (截断)","s37":"请至少选择一个分组","s38":"已下载 ","s39":" 个文件","s40":"已下载 ","s41":" 个文件","s42":"已下载总集合 (","s43":" 条序列)","s44":"已下载总集合 (","s45":" 条序列)","s46":"无匹配序列"}, en: {"s1":"No valid FASTA sequences found","s2":"Loaded ","s3":" sequences","s4":"Successfully loaded ","s5":" sequences, default grouping generated","s6":"Loaded ","s7":" sequences","s8":"Please select a file","s9":"Please paste FASTA content","s10":"Please import sequences first","s11":"Reset to default grouping (all in \"default\")","s12":"","s13":" rules","s14":"Please import FASTA sequences first","s15":"Please enter grouping rules","s16":"Rules are empty","s17":"No valid mappings found, check format","s18":"⚠️ No sequences matched the rules, check IDs","s19":"✅ Grouping complete, ","s20":" groups, ","s21":" sequences extracted","s22":"Grouping complete, ","s23":" groups","s24":"<div style=\"display:flex; flex-wrap:wrap; gap:12px 24px;\">\n                        <span><strong>Total sequences:</strong> ","s25":"</span>\n                        <span><strong>Extracted:</strong> ","s26":"</span>\n                        <span><strong>Groups:</strong> ","s27":"</span>\n                        <span style=\"color:#6c757d;\">(Unlisted sequences ignored)</span>\n                    </div>\n                    <div style=\"margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;\">","s28":" seqs)</span>\n                            </label>\n                            <div>\n                                <button class=\"btn-sm\" data-cat=\"","s29":"')\">Download</button>\n                                <button class=\"btn-sm\" data-cat=\"","s30":"')\">Preview</button>\n                            </div>\n                        </div>\n                    ","s31":"Click \"Preview\" to view content","s32":"No data","s33":"Downloaded ","s34":"Group \"","s35":"\" has no data","s36":"\n... (truncated)","s37":"Please select at least one group","s38":"Downloaded ","s39":" files","s40":"Downloaded ","s41":" files","s42":"Downloaded merged file (","s43":" sequences)","s44":"Downloaded merged file (","s45":" sequences)","s46":"No sequences to merge"} };
+window.__SITE_I18N_DICT["027"] = { zh: {"s1":"未解析到有效FASTA序列","s2":"已加载 ","s3":" 条序列","s4":"成功加载 ","s5":" 条序列，已生成默认分组","s6":"已加载 ","s7":" 条序列","s8":"请选择文件","s9":"请粘贴FASTA内容","s10":"请先导入序列","s11":"已重置为默认分组（全部归入default）","s14":"请先导入FASTA序列","s15":"请输入分组规则","s16":"规则为空","s17":"未解析到有效分组，请检查格式","s18":"⚠️ 没有序列匹配分组规则，请检查ID是否一致","s19":"✅ 分组完成，","s20":" 个分组，共提取 ","s21":" 条序列","s22":"分组完成，","s23":" 个分组","s24":"<div style=\"display:flex; flex-wrap:wrap; gap:12px 24px;\">\n                        <span><strong>总序列：</strong>","s25":"</span>\n                        <span><strong>已提取：</strong>","s26":"</span>\n                        <span><strong>分组数：</strong>","s27":"</span>\n                        <span style=\"color:#6c757d;\">（未列出的序列已忽略）</span>\n                    </div>\n                    <div style=\"margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;\">","s28":" 条)</span>\n                            </label>\n                            <div>\n                                <button class=\"btn-sm\" data-cat=\"","s29":"')\">下载</button>\n                                <button class=\"btn-sm\" data-cat=\"","s30":"')\">预览</button>\n                            </div>\n                        </div>\n                    ","s31":"点击“预览”查看内容","s32":"无数据","s33":"已下载 ","s34":"分组 \"","s35":"\" 无数据","s36":"\n... (截断)","s37":"请至少选择一个分组","s38":"已下载 ","s39":" 个文件","s40":"已下载 ","s41":" 个文件","s42":"已下载总集合 (","s43":" 条序列)","s44":"已下载总集合 (","s45":" 条序列)","s46":"无匹配序列"}, en: {"s1":"No valid FASTA sequences found","s2":"Loaded ","s3":" sequences","s4":"Successfully loaded ","s5":" sequences, default grouping generated","s6":"Loaded ","s7":" sequences","s8":"Please select a file","s9":"Please paste FASTA content","s10":"Please import sequences first","s11":"Reset to default grouping (all in \"default\")","s14":"Please import FASTA sequences first","s15":"Please enter grouping rules","s16":"Rules are empty","s17":"No valid mappings found, check format","s18":"⚠️ No sequences matched the rules, check IDs","s19":"✅ Grouping complete, ","s20":" groups, ","s21":" sequences extracted","s22":"Grouping complete, ","s23":" groups","s24":"<div style=\"display:flex; flex-wrap:wrap; gap:12px 24px;\">\n                        <span><strong>Total sequences:</strong> ","s25":"</span>\n                        <span><strong>Extracted:</strong> ","s26":"</span>\n                        <span><strong>Groups:</strong> ","s27":"</span>\n                        <span style=\"color:#6c757d;\">(Unlisted sequences ignored)</span>\n                    </div>\n                    <div style=\"margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;\">","s28":" seqs)</span>\n                            </label>\n                            <div>\n                                <button class=\"btn-sm\" data-cat=\"","s29":"')\">Download</button>\n                                <button class=\"btn-sm\" data-cat=\"","s30":"')\">Preview</button>\n                            </div>\n                        </div>\n                    ","s31":"Click \"Preview\" to view content","s32":"No data","s33":"Downloaded ","s34":"Group \"","s35":"\" has no data","s36":"\n... (truncated)","s37":"Please select at least one group","s38":"Downloaded ","s39":" files","s40":"Downloaded ","s41":" files","s42":"Downloaded merged file (","s43":" sequences)","s44":"Downloaded merged file (","s45":" sequences)","s46":"No sequences to merge"} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "027");
 (function() {
@@ -17,7 +17,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "027");
             const resetDefaultBtn = document.getElementById('resetDefaultBtn');
             const classifyBtn = document.getElementById('classifyBtn');
             const classifyTip = document.getElementById('classifyTip');
-            const ruleStats = document.getElementById('ruleStats');
 
             const resultArea = document.getElementById('resultArea');
             const emptyResult = document.getElementById('emptyResult');
@@ -77,7 +76,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "027");
                 seqStats.textContent = `${__i18nT('s2')}${sequences.length}${__i18nT('s3')}`;
                 const defaultMapping = sequences.map(s => s.id + '\tdefault').join('\n');
                 ruleText.value = defaultMapping;
-                updateRuleStats();
                 classifyBtn.disabled = false;
                 clearResults();
                 showMsg(msgTip, `${__i18nT('s4')}${sequences.length}${__i18nT('s5')}`, 'success');
@@ -128,14 +126,8 @@ ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG`;
                 }
                 const defaultMapping = sequences.map(s => s.id + '\tdefault').join('\n');
                 ruleText.value = defaultMapping;
-                updateRuleStats();
                 clearResults();
                 showMsg(classifyTip, __i18nT('s11'), 'success');
-            }
-
-            function updateRuleStats() {
-                const lines = ruleText.value.split(/\r?\n/).filter(l => l.trim() !== '');
-                ruleStats.textContent = lines.length ? `${__i18nT('s12')}${lines.length}${__i18nT('s13')}` : '';
             }
 
             function doClassify() {
@@ -337,7 +329,6 @@ ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG`;
                 msgTip.innerHTML = '';
                 classifyTip.innerHTML = '';
                 ruleText.value = '';
-                updateRuleStats();
             };
 
             fastaFile.addEventListener('change', function(e) {
@@ -365,7 +356,6 @@ ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG`;
             exampleBtn.addEventListener('click', loadExample);
             resetDefaultBtn.addEventListener('click', resetDefaultMapping);
             classifyBtn.addEventListener('click', doClassify);
-            ruleText.addEventListener('input', updateRuleStats);
             downloadSelectedBtn.addEventListener('click', downloadSelected);
             downloadMergedBtn.addEventListener('click', downloadMerged);
 
@@ -380,5 +370,4 @@ ATGGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAG`;
             document.querySelector('input[name="inputMode"][value="file"]').checked = true;
             switchInput();
             ruleText.value = '';
-            updateRuleStats();
         })();

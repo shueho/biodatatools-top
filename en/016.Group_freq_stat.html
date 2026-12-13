@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>Import FASTA sequences, set groups, then calculate the frequency or count of bases or amino acids by group.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Sequences</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload File</label>
@@ -40,14 +41,14 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="Paste standard FASTA format content" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Set Groups</div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px;">
                 <span><strong>Sequence Name → Group Name Mapping Table</strong> <span class="tip-text" style="display:inline; margin-left:10px;" id="seqCount">0 entries</span></span>
@@ -57,7 +58,7 @@
                 Column 1 is the sequence name and column 2 is the group name; copy the table to Excel, edit the second column, paste it back here and click "Apply Groups".
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="copyTableBtn">Copy Table</button>
                 <button class="btn" id="applyGroupBtn" disabled>Apply Groups</button>
                 <button class="btn" id="resetBtn">Clear All</button>
@@ -65,7 +66,7 @@
             <div id="applyTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Statistics Parameters and Results</div>
             <div class="result-params">
                 <label>Statistics Mode <select id="statMode">
@@ -96,9 +97,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">Complete grouping and click "Run Statistics" to view results.</div>
         </div>
@@ -113,6 +111,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

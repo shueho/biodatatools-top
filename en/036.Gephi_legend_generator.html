@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Extract node colors from Gephi network SVG and generate a custom legend.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Node Data Table</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="tableInputMode" value="file" checked onchange="switchTableInput()"> Upload File</label>
@@ -53,7 +47,7 @@
             <div id="tableMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Import Network SVG</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="svgInputMode" value="file" checked onchange="switchSvgInput()"> Upload File</label>
@@ -71,7 +65,7 @@
             <div id="svgMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 3: Set Parameters</div>
 
             <div class="param-panel">
@@ -150,7 +144,7 @@
                     <textarea id="taxaListText" rows="6" placeholder="Enter one category per line, the legend will follow this order"></textarea>
                 </div>
                 <div id="taxaMsg" class="tip-text"></div>
-                <div id="colorPreviewGrid" class="result-item" style="display:flex; flex-wrap:wrap; gap:8px 16px; max-height:150px; overflow-y:auto;">
+                <div id="colorPreviewGrid" class="result-item check-grid">
                     <span class="empty-hint">No category-color mapping yet</span>
                 </div>
             </div>
@@ -240,7 +234,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 4: Preview & Export</div>
             <div class="result-toolbar">
                 <button class="btn" id="previewFullBtn">Preview in New Window</button>
@@ -267,6 +261,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

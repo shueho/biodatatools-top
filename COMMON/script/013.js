@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["013"] = { zh: {"s1":"共 ","s2":" 个FASTA文件","s3":"❌ 未找到有效的FASTA文件（支持：","s4":"）","s5":"✅ 已添加 ","s6":" 个文件","s7":"✅ 已添加 ","s8":" 个文件","s9":"❌ 文件夹中未找到有效的FASTA文件（支持：","s10":"）","s11":"✅ 读取成功，共 ","s12":" 个FASTA文件","s13":"✅ 读取成功，共 ","s14":" 个FASTA文件","s15":"读取失败: ","s16":"❌ 请先导入FASTA文件","s17":"合并中…","s18":"⏳ 正在处理，请稍候…","s19":"❌ 所有文件均无有效序列，无法合并","s20":"开始合并","s21":"✅ 合并完成，共 ","s22":" 条序列","s23":"✅ 合并完成","s24":"❌ 合并出错：","s25":"开始合并","s26":"\n... (略)","s27":"(空)","s28":"❌ 无内容可复制","s29":"✅ 已复制合并内容到剪贴板","s30":"✅ 已复制","s31":"✅ 已复制合并内容到剪贴板","s32":"✅ 已复制","s33":"❌ 复制失败，请手动复制","s34":"❌ 无内容可下载","s35":"✅ 已下载merged.fasta","s36":"✅ 已下载merged.fasta"}, en: {"s1":"Total ","s2":" FASTA files","s3":"❌ No valid FASTA files found (supported: ","s4":")","s5":"✅ Added ","s6":" file(s)","s7":"✅ Added ","s8":" file(s)","s9":"❌ No valid FASTA files found in folder (supported: ","s10":")","s11":"✅ Loaded ","s12":" FASTA files from folder","s13":"✅ Loaded ","s14":" FASTA files from folder","s15":"Failed to read: ","s16":"❌ Please import FASTA files first","s17":"Merging…","s18":"⏳ Processing, please wait…","s19":"❌ All files have no valid sequences, cannot merge","s20":"Start Merge","s21":"✅ Merge complete: ","s22":" sequences","s23":"✅ Merge complete","s24":"❌ Merge error: ","s25":"Start Merge","s26":"\n... (truncated)","s27":"(empty)","s28":"❌ No content to copy","s29":"✅ Merged content copied to clipboard","s30":"✅ Copied","s31":"✅ Merged content copied to clipboard","s32":"✅ Copied","s33":"❌ Copy failed, please copy manually","s34":"❌ No content to download","s35":"✅ Downloaded merged.fasta","s36":"✅ Downloaded merged.fasta"} };
+window.__SITE_I18N_DICT["013"] = { zh: {"s3":"❌ 未找到有效的FASTA文件（支持：","s4":"）","s5":"✅ 已添加 ","s6":" 个文件","s7":"✅ 已添加 ","s8":" 个文件","s9":"❌ 文件夹中未找到有效的FASTA文件（支持：","s10":"）","s11":"✅ 读取成功，共 ","s12":" 个FASTA文件","s13":"✅ 读取成功，共 ","s14":" 个FASTA文件","s15":"读取失败: ","s16":"❌ 请先导入FASTA文件","s17":"合并中…","s18":"⏳ 正在处理，请稍候…","s19":"❌ 所有文件均无有效序列，无法合并","s20":"开始合并","s21":"✅ 合并完成，共 ","s22":" 条序列","s23":"✅ 合并完成","s24":"❌ 合并出错：","s25":"开始合并","s26":"\n... (略)","s27":"(空)","s28":"❌ 无内容可复制","s29":"✅ 已复制合并内容到剪贴板","s30":"✅ 已复制","s31":"✅ 已复制合并内容到剪贴板","s32":"✅ 已复制","s33":"❌ 复制失败，请手动复制","s34":"❌ 无内容可下载","s35":"✅ 已下载merged.fasta","s36":"✅ 已下载merged.fasta"}, en: {"s3":"❌ No valid FASTA files found (supported: ","s4":")","s5":"✅ Added ","s6":" file(s)","s7":"✅ Added ","s8":" file(s)","s9":"❌ No valid FASTA files found in folder (supported: ","s10":")","s11":"✅ Loaded ","s12":" FASTA files from folder","s13":"✅ Loaded ","s14":" FASTA files from folder","s15":"Failed to read: ","s16":"❌ Please import FASTA files first","s17":"Merging…","s18":"⏳ Processing, please wait…","s19":"❌ All files have no valid sequences, cannot merge","s20":"Start Merge","s21":"✅ Merge complete: ","s22":" sequences","s23":"✅ Merge complete","s24":"❌ Merge error: ","s25":"Start Merge","s26":"\n... (truncated)","s27":"(empty)","s28":"❌ No content to copy","s29":"✅ Merged content copied to clipboard","s30":"✅ Copied","s31":"✅ Merged content copied to clipboard","s32":"✅ Copied","s33":"❌ Copy failed, please copy manually","s34":"❌ No content to download","s35":"✅ Downloaded merged.fasta","s36":"✅ Downloaded merged.fasta"} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "013");
 (function() {
@@ -13,7 +13,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "013");
             const toolbarTip = document.getElementById('toolbarTip');
             const fileListWrap = document.getElementById('fileListWrap');
             const fileList = document.getElementById('fileList');
-            const fileCount = document.getElementById('fileCount');
             const clearFilesBtn = document.getElementById('clearFilesBtn');
             const mergeBtn = document.getElementById('mergeBtn');
             const addPrefix = document.getElementById('addPrefix');
@@ -87,7 +86,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "013");
                     `;
                 });
                 fileList.innerHTML = html;
-                fileCount.textContent = __i18nT('s1') + fastaFiles.length + __i18nT('s2');
                 mergeBtn.disabled = false;
                 resultArea.style.display = 'none';
                 emptyResult.style.display = 'block';

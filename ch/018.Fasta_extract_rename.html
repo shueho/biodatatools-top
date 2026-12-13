@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>从FASTA文件中提取指定序列，可选择是否修改序列ID。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
 
             <div class="mode-tabs">
@@ -44,7 +45,7 @@
                 <textarea id="fastaText" placeholder="粘贴标准FASTA格式内容（支持多条序列）" disabled></textarea>
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -52,7 +53,7 @@
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：选择模式并输入序列名列表</div>
 
             <div class="mode-tabs">
@@ -68,15 +69,14 @@
                 <textarea id="idListText" placeholder="每行一个序列名（仅提取模式）"></textarea>
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <div class="btn-row">
                 <button class="btn" id="extractBtn" disabled>执行提取</button>
-                <span id="listStats" style="font-size:0.85rem; color:#6c757d; margin-left:4px;"></span>
             </div>
 
             <div id="extractTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：提取结果</div>
 
             <div id="resultArea" style="display:none;">
@@ -84,9 +84,7 @@
                     <button class="btn" id="copyResultBtn">复制FASTA</button>
                     <button class="btn" id="downloadResultBtn">下载FASTA</button>
                 </div>
-                <div class="result-item">
-                    <div class="seq-area" id="resultFastaBox" style="max-height:500px; overflow-y:auto; white-space:pre-wrap;"></div>
-                </div>
+                <div class="result-box" id="resultFastaBox"></div>
             </div>
 
             <div id="emptyResult" class="empty-tip">执行提取后，结果将在此处显示。</div>
@@ -100,6 +98,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

@@ -17,12 +17,10 @@
             s7: "没有解析到结构图，请确认所选文件是 tRNAscan-SE 结果页",
             s8: "完成：成功解析 {n} 条 tRNA，另有 {m} 个页面未找到结构图",
             s9: "完成：成功解析 {n} 条 tRNA",
-            s10: "结构图",
             s11: "组合图",
             s12: "条tRNA",
             s13: "已开始下载",
             s14: "下载单图",
-            s15: "读取失败：",
             s16: "A (Adenine)",
             s17: "C (Cytosine)",
             s18: "G (Guanine)",
@@ -33,7 +31,6 @@
             s23: "反密码子",
             s24: "内含子",
             s25: "每行数量需为不小于 1 的整数",
-            s26: "组合图中",
             s27: "共 {n} 条tRNA，每行 {m} 张"
         },
         en: {
@@ -46,12 +43,10 @@
             s7: "No structure diagram found; make sure the files are tRNAscan-SE result pages",
             s8: "Done: {n} tRNA parsed, {m} page(s) had no structure diagram",
             s9: "Done: {n} tRNA parsed",
-            s10: "Figure",
             s11: "Mosaic",
             s12: "tRNA",
             s13: "Download started",
             s14: "Download",
-            s15: "Read error: ",
             s16: "A (Adenine)",
             s17: "C (Cytosine)",
             s18: "G (Guanine)",
@@ -62,7 +57,6 @@
             s23: "Anticodon",
             s24: "Intron",
             s25: "Figures per row must be an integer >= 1",
-            s26: "in mosaic",
             s27: "{n} tRNA in total, {m} per row"
         }
     };

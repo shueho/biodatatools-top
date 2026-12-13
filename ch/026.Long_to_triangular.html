@@ -17,11 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -33,7 +29,7 @@
             <p>将三列数据（项目1-项目2-值）转换为下三角矩阵，支持顺序调整与子集选取。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入长列表数据</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
@@ -50,15 +46,12 @@
 
             <div id="msgTip" class="tip-text"></div>
 
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入数据</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
 
-            <div id="previewArea" style="display:none; margin-top:16px;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
-                    <span><strong>数据预览</strong> <span id="previewInfo" class="tip-text" style="display:inline;"></span></span>
-                </div>
+            <div id="previewArea" class="preview-block" style="display:none;">
                 <div class="table-container">
                     <table id="previewTable"><tbody></tbody></table>
                 </div>
@@ -66,7 +59,7 @@
             <div id="emptyPreview" class="empty-tip">请导入数据</div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：参数设置与顺序调整</div>
 
             <div class="param-panel">
@@ -87,18 +80,18 @@
             </div>
 
             <div style="margin-top:14px;">
-                <div style="font-weight:500; color:#1f4068; margin-bottom:6px;">调整顺序（每行一个项目名，可删除或改变顺序，修改后点击“生成矩阵”）</div>
+                <div class="result-subtitle">调整顺序（每行一个项目名，可删除或改变顺序，修改后点击“生成矩阵”）</div>
                 <textarea id="orderEditor" style="width:100%; font-family:Consolas,monospace; min-height:120px; padding:8px; border:1px solid #ccc; border-radius:6px; resize:vertical;"></textarea>
             </div>
 
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center;">
+            <div class="btn-row">
                 <button class="btn" id="generateBtn">生成矩阵</button>
                 <button class="btn" id="resetOrderBtn">重置为原始顺序</button>
             </div>
             <div id="statusMsg" class="tip-text" style="margin-top:4px;"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：导出结果</div>
             <div id="resultArea" style="display:none;">
                 <div class="result-toolbar">
@@ -124,6 +117,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

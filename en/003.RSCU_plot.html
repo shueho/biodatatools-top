@@ -28,12 +28,8 @@
             background-color: #e9ecef;
             cursor: not-allowed;
         }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -45,7 +41,7 @@
             <p>Generate RSCU bar plots for single sequence, multiple genes, or multiple species.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Table Data</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
@@ -63,13 +59,12 @@
                 In single‑sequence mode, the species/gene column must be filled with any identical value. Refer to the tutorial video for usage.<br>
                 <strong>Recommended:</strong> use the other plotting tool in this toolkit, <a href="../BioStatPlot/en/033.html" target="_blank" rel="noopener" style="color:#c0392b; font-weight:bold;">RSCU Codon Stacked Plot</a>, which supports gene selection, full axis control and aligned codon boxes with better results.
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+            <div class="btn-row">
                 <button class="btn" id="importBtn">Import & Preview Raw Data</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="msgTip1" class="tip-text"></div>
-            <div id="originTableWrap" style="display:none;">
-                <p><strong>Raw Data Preview:</strong></p>
+            <div id="originTableWrap" class="preview-block" style="display:none;">
                 <div class="result-item">
                     <div class="table-scroll">
                         <table id="originTable"></table>
@@ -116,12 +111,11 @@
                     </div>
                 </div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+            <div class="btn-row">
                 <button class="btn" id="makePlotTableBtn">Generate Plot Table</button>
             </div>
             <div id="msgTip2" class="tip-text"></div>
-            <div id="plotTableWrap" style="display:none;">
-                <p><strong>Plot Data Table (Stop Codons Filtered):</strong></p>
+            <div id="plotTableWrap" class="preview-block" style="display:none;">
                 <div class="result-item">
                     <div class="table-scroll">
                         <table id="plotTable"></table>
@@ -191,7 +185,7 @@
                         <label>Y‑Axis Maximum</label>
                         <input type="number" id="yMaxValue" value="8" placeholder="e.g. 2.0">
                     </div>
-                    <div class="param-item">
+                    <div class="param-item span-2">
                         <label style="color:red; font-weight:bold;">Gene/Species Order (auto‑filled, editable)</label>
                         <input type="text" id="speciesOrder">
                     </div>
@@ -261,6 +255,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

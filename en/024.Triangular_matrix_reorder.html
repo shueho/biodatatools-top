@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
     <div id="common-header"></div>
@@ -25,7 +26,7 @@
             <h2>Triangular Matrix Reordering Tool</h2>
             <p>Import a lower triangular matrix, reorder rows/columns or subset, generate new lower triangular matrix and long-format data.</p>
         </div>
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Triangular Matrix</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload File</label>
@@ -41,31 +42,28 @@
             <div class="info-box">
                 <strong>The first cell of the first row must contain a label (e.g., "ID" or "#"), do not leave blank, otherwise column names may shift.</strong> The example shows different row/column names for demonstration; in practice they are often identical.
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="loadBtn">Import Data</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
-            <div id="previewArea" style="display:none; margin-top:12px;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
-                    <span><strong>Data Preview</strong> <span id="previewDim" class="tip-text" style="display:inline;"></span></span>
-                </div>
+            <div id="previewArea" class="preview-block" style="display:none;">
                 <div class="table-container" id="previewTableWrap">
                     <table id="previewTable"><tbody></tbody></table>
                 </div>
             </div>
             <div id="emptyPreview" class="empty-tip">Please import data</div>
         </div>
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Adjust Row/Column Order</div>
             <p>Edit the order in the text box below (one per line). You can reorder or subset (delete rows to extract submatrix). Click "Apply Order" after modification.</p>
             <textarea id="orderText" rows="10" style="width:100%; font-family:Consolas,monospace;"></textarea>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div style="margin-top:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                 <button class="btn" id="applyOrderBtn" disabled>Apply Order</button>
                 <button class="btn" id="resetOrderBtn" disabled>Reset to Original</button>
                 <span id="orderMsg" class="tip-text"></span>
             </div>
         </div>
-        <div class="step-card">
+        <div class="step-card result-block result-tables">
             <div class="step-title">Step 3: Output Results</div>
             <div id="resultArea" style="display:none;">
                 <div class="result-toolbar">
@@ -74,11 +72,11 @@
                     <button class="btn" id="exportBtn">Export All</button>
                     <span id="resultMsg" class="tip-text"></span>
                 </div>
-                <h4>New Matrix</h4>
+                <div class="result-title">I. New Matrix</div>
                 <div class="table-container" id="newMatrixWrap">
                     <table id="newMatrixTable"><tbody></tbody></table>
                 </div>
-                <h4>Three-Column Format (Row-Column-Value)</h4>
+                <div class="result-title">II. Three-Column Format (Row-Column-Value)</div>
                 <div class="table-container" id="longTableWrap">
                     <table id="longTable"><tbody></tbody></table>
                 </div>
@@ -92,6 +90,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

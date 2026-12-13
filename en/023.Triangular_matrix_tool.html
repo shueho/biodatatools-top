@@ -96,11 +96,6 @@
             color: #6c757d;
             margin-left: 4px;
         }
-        .preview-info {
-            font-size: 0.85rem;
-            color: #6c757d;
-            margin: 4px 0 8px;
-        }
 
         .mode-bar {
             display: flex;
@@ -122,10 +117,8 @@
         .import-actions .btn {
             margin-right: 4px;
         }
-            @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -137,7 +130,7 @@
             <p>Split a full square matrix into lower‑left and upper‑right triangular matrices, or merge two triangular matrices into a full square matrix.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Select Mode & Import Data</div>
 
             <div class="mode-bar">
@@ -167,10 +160,6 @@
                     <button class="btn" id="splitLoadBtn">Import Data</button>
                 </div>
                 <div id="splitPreviewArea" style="display:none; margin-top:10px;">
-                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;">
-                        <span style="font-weight:500;">Data Preview <span id="splitPreviewDim" class="inline-tip"></span></span>
-                        <span id="splitPreviewInfo" class="preview-info"></span>
-                    </div>
                     <div class="table-container matrix-table-wrap" id="splitPreviewTableWrap">
                         <table id="splitPreviewTable"><tbody></tbody></table>
                     </div>
@@ -188,7 +177,7 @@
                 </div>
 
                 <div style="border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px;">
-                    <div style="font-weight:600; color:#1f4068; margin-bottom:4px;">Triangular Matrix A</div>
+                    <div class="result-subtitle">Triangular Matrix A</div>
                     <div class="mode-tabs">
                         <label><input type="radio" name="mergeLeftInputMode" value="file" checked onchange="switchMergeLeftInput()"> Upload File</label>
                         <label><input type="radio" name="mergeLeftInputMode" value="text" onchange="switchMergeLeftInput()"> Paste Text</label>
@@ -208,7 +197,7 @@
                 </div>
 
                 <div>
-                    <div style="font-weight:600; color:#1f4068; margin-bottom:4px;">Triangular Matrix B</div>
+                    <div class="result-subtitle">Triangular Matrix B</div>
                     <div class="mode-tabs">
                         <label><input type="radio" name="mergeRightInputMode" value="file" checked onchange="switchMergeRightInput()"> Upload File</label>
                         <label><input type="radio" name="mergeRightInputMode" value="text" onchange="switchMergeRightInput()"> Paste Text</label>
@@ -248,7 +237,7 @@
                 <div class="info-box">
                     Diagonal fill value: replaces the diagonal values of both triangular matrices after splitting.
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                     <button class="btn" id="execSplitBtn">Execute Split</button>
                 </div>
                 <div id="splitParamTip" class="tip-text"></div>
@@ -267,14 +256,14 @@
                 <div class="info-box">
                     Diagonal fill value: the value placed on the diagonal of the merged square matrix.
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                     <button class="btn" id="execMergeBtn">Execute Merge</button>
                 </div>
                 <div id="mergeParamTip" class="tip-text"></div>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-tables">
             <div class="step-title">Step 3: Results</div>
 
             <div id="splitResultArea" style="display:none;">
@@ -319,6 +308,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

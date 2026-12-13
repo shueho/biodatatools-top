@@ -26,10 +26,8 @@
         .single-item { border: 1px solid #eef2f6; border-radius: 4px; padding: 8px; background: #fff; }
         .single-item img { display: block; width: 100%; height: auto; }
         .single-name { font-size: 13px; font-weight: 600; color: #1f4068; margin-bottom: 6px; word-break: break-all; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -41,7 +39,7 @@
             <p>从tRNAscan-SE结果页（网页另存为.html）里提取每条tRNA的结构图SVG与类型、反密码子，自动标注基因名后拼成组合图。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入tRNAscan-SE结果页</div>
             <div class="mode-tabs">
                 <label>
@@ -141,13 +139,13 @@
                 <strong>同名编号：</strong>同一个基因名出现多条时自动加序号，如<span class="mono-num">tRNA-S1、tRNA-S2</span>。<br>
                 <strong>图例：</strong>直接从结果页原文提取（与网页上看到的一致），按倍数整体放大，组合图末尾只放一份。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" onclick="runAll()">提取并组图</button>
             </div>
             <div id="parseTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-image">
             <div class="step-title">第三步：结果下载</div>
             <div class="result-toolbar">
                 <button class="btn" id="compBtn" onclick="downloadComposite()" disabled>下载组合图</button>
@@ -186,6 +184,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

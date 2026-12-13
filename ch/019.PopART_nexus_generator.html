@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>从Arlequin输出文件（XML或纯文本）中提取单倍型序列和群体单倍型频数矩阵，生成NEXUS格式文件用于PopART绘制单倍型网络图。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入Arlequin结果</div>
 
             <div class="mode-tabs">
@@ -48,7 +49,7 @@
                 <strong>提示：</strong>请确保内容至少包含 <code>Haplotype list</code> 和 <code>&lt;absHapFreq&gt;</code> 部分。
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入并解析</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -56,10 +57,10 @@
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第二步：解析结果预览</div>
-            <div id="previewArea" style="display:none;">
-                <div style="display:flex; flex-wrap:wrap; gap:15px; margin-bottom:10px;">
+            <div id="previewArea" class="preview-block" style="display:none;">
+                <div class="preview-head">
                     <span><strong>单倍型数：</strong><span id="hapCount">0</span></span>
                     <span><strong>序列长度：</strong><span id="seqLen">0</span> bp</span>
                     <span><strong>群体数：</strong><span id="popCount">0</span></span>
@@ -74,7 +75,7 @@
             <div id="emptyPreview" class="empty-tip">导入解析后，预览将显示在此处。</div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：NEXUS输出</div>
 
             <div id="resultArea" style="display:none;">
@@ -82,7 +83,7 @@
                     <button class="btn" id="copyResultBtn">复制NEXUS</button>
                     <button class="btn" id="downloadResultBtn">下载NEXUS</button>
                 </div>
-                <div class="seq-area" id="nexusBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px 20px; font-family:Consolas,monospace; font-size:14px; line-height:1.8; white-space:pre-wrap; word-break:break-all; max-height:400px; overflow-y:auto; color:#1f4068;"></div>
+                <div class="result-box" id="nexusBox"></div>
             </div>
             <div id="emptyResult" class="empty-tip">解析成功后，NEXUS内容将在此显示。</div>
         </div>
@@ -95,6 +96,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

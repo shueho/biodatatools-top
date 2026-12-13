@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>对ASV/OTU/物种/基因丰度表进行筛选与预处理，支持按流行度阈值与相对丰度阈值进行筛选。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入丰度表格</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -50,16 +44,13 @@
             <div class="info-box">
                 <strong>说明：</strong> 第一行为列名；前若干列（如ASV_ID、Taxon等）为分类注释信息，不参与丰度计算；其余各列为样本的丰度数据。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入数据</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
 
-            <div id="previewArea" style="display:none; margin-top:14px;">
-                <div style="font-weight:500; margin-bottom:6px;">
-                    数据预览 <span id="previewDim" class="tip-text" style="display:inline;"></span>
-                </div>
+            <div id="previewArea" class="preview-block" style="display:none;">
                 <div class="table-container">
                     <table id="previewTable">
                         <thead id="previewHead"></thead>
@@ -108,7 +99,7 @@
 
             <div id="modeHintBox" class="info-box" style="margin-top:12px;"></div>
 
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="runBtn" disabled>执行计算</button>
             </div>
             <div id="paramMsg" class="tip-text"></div>
@@ -124,7 +115,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：计算结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>复制结果</button>
@@ -132,9 +123,6 @@
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="margin-bottom:6px; font-weight:500; color:#1f4068;">
-                    结果预览 <span id="resultStats" class="tip-text" style="display:inline;"></span>
-                </div>
                 <div class="table-container">
                     <table id="resultTable">
                         <thead id="resultHead"></thead>
@@ -155,6 +143,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

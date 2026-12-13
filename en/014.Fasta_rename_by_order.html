@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Import FASTA sequences, specify an ID prefix and digit width, then generate new IDs in order.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Sequences</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload File</label>
@@ -47,14 +41,14 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="Paste standard FASTA content" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Naming Rule and ID Mapping</div>
 
             <div class="param-panel">
@@ -69,7 +63,7 @@
                         <input type="number" id="digitsInput" value="3" min="1" max="10">
                     </div>
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                     <button class="btn btn-sm" id="regenBtn">Regenerate</button>
                 </div>
             </div>
@@ -84,30 +78,23 @@
             <div class="info-box">
                 How to use the mapping: column 1 is the original ID and column 2 is the new ID; click "Copy Table", paste into Excel, edit column 2, paste it back here, then click "Apply".
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
-                <button class="btn" id="copyIdBtn">Copy Table</button>
+            <div class="btn-row">
                 <button class="btn" id="applyBtn" disabled>Apply</button>
+                <button class="btn" id="copyIdBtn">Copy Table</button>
                 <button class="btn" id="resetBtn">Clear All</button>
             </div>
             <div id="applyTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
-            <div class="step-title">Step 3: Export Renamed FASTA</div>
+        <div class="step-card result-block result-items">
+            <div class="step-title">Step 3: Export Results</div>
             <div id="resultArea" style="display:none;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px;">
-                    <span><strong>New FASTA Preview</strong></span>
-                </div>
-                <textarea id="resultFastaPreview" readonly style="min-height:150px; background:#f0f2f5; color:#1f4068;"></textarea>
-                <div class="info-box">
-                    The preview box is scrollable; use the buttons below to download or copy the full result.
-                </div>
-
-                <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+                <div class="result-toolbar">
                     <button class="btn" id="downloadBtn">Download FASTA</button>
                     <button class="btn" id="copyResultBtn">Copy FASTA</button>
+                    <span id="resultTip" class="tip-text"></span>
                 </div>
-                <div id="resultTip" class="tip-text"></div>
+                <div class="result-box" id="resultFastaPreview" style="min-height:150px;"></div>
             </div>
             <div id="emptyResult" class="empty-tip">Results will appear here after applying.</div>
         </div>
@@ -119,6 +106,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

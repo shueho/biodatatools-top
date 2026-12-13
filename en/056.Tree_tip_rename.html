@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>Import a Newick/NEXUS tree file, batch-rename leaf labels (tips), and export in the selected format.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Tree File</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload File</label>
@@ -44,7 +45,7 @@
                 <strong>Instructions:</strong> Newick and NEXUS are supported; for NEXUS, the first tree is read and names from the translate block are applied automatically. Labels may be wrapped in single quotes (e.g., 'Danio rerio'); support values, branch lengths, and metadata are preserved.
             </div>
 
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Tree File</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -52,7 +53,7 @@
             <div id="treeInfo" class="tip-text" style="color:#1f4068;"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Edit Label Mapping Table</div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
                 <span><strong>Label Mapping Table</strong>
@@ -64,7 +65,7 @@
             <div class="info-box" style="margin-top:12px;">
                 <strong>Instructions:</strong> The first column is the old label, the second column is the new label, separated by a tab; leave the new label blank to keep it unchanged. After importing, a single-column list is generated automatically. You can copy it to Excel/a text editor, fill in the second column, then paste the whole thing back here and click "Apply Changes".
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="copyMapBtn">Copy Table</button>
                 <button class="btn" id="applyBtn" disabled>Apply Changes</button>
                 <button class="btn" id="resetMapBtn">Restore Original Labels</button>
@@ -72,7 +73,7 @@
             <div id="applyTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 3: Choose Output Format and Export</div>
             <div class="filter-box" style="gap:20px;">
                 <label>Output Format <select id="outFormat">
@@ -83,18 +84,12 @@
                 </label>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin:12px 0 6px;">
-                    <span><strong>Output Preview</strong></span>
-                </div>
-                <textarea id="resultText" readonly spellcheck="false" style="min-height:180px; background:#f0f2f5; color:#1f4068; font-family:Consolas,monospace;"></textarea>
-                <div class="info-box" style="margin-top:12px;">
-                    The preview box is scrollable; use the buttons below to download or copy the full result.
-                </div>
-                <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+                <div class="result-toolbar">
                     <button class="btn" id="downloadBtn">Download Result</button>
                     <button class="btn" id="copyResultBtn">Copy Result</button>
+                    <span id="resultTip" class="tip-text"></span>
                 </div>
-                <div id="resultTip" class="tip-text"></div>
+                <textarea id="resultText" readonly spellcheck="false" class="result-box" style="min-height:180px; resize:none;"></textarea>
             </div>
             <div id="emptyResult" class="empty-tip">After applying changes, the result will be shown here</div>
         </div>
@@ -106,6 +101,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

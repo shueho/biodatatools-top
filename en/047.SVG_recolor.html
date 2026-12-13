@@ -93,6 +93,7 @@
             height: auto;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -104,7 +105,7 @@
             <p>Extract all colors from an SVG, batch replace them, and preview changes in real time.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import SVG File</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload file</label>
@@ -120,22 +121,20 @@
                 <strong>Note:</strong> This tool scans colors in fill, stroke, stop-color, color, flood-color, and lighting-color attributes, inline styles, and <code>&lt;style&gt;</code> blocks.<br>
                 If the SVG contains many external CSS classes, it is recommended to expand them into inline attributes with Illustrator before importing.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import &amp; Parse</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-image">
             <div class="step-title">Step 2: Color Mapping and Live Preview</div>
 
             <div class="recolor-layout">
 
                 <div class="recolor-left">
-                    <div style="font-weight:500; color:#1f4068; margin-bottom:8px;">
-                        Color List <span id="colorCount" class="tip-text" style="margin-left:8px; font-weight:400;">0 colors</span>
-                    </div>
+                    <div class="preview-head">Color List</div>
 
                     <div class="filter-box" style="margin-bottom:10px; gap:10px;">
                         <button class="btn btn-sm" id="resetAllBtn">Reset All to Original Colors</button>
@@ -152,9 +151,7 @@
                 </div>
 
                 <div class="recolor-right">
-                    <div style="font-weight:500; color:#1f4068; margin-bottom:8px;">
-                        Live Preview <span id="previewInfo" class="tip-text" style="margin-left:8px; font-weight:400;"></span>
-                    </div>
+                    <div class="preview-head">Live Preview</div>
 
                     <div class="result-toolbar" style="margin-top:0;">
                         <button class="btn" id="copyBtn" disabled>Copy SVG Source</button>
@@ -177,6 +174,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

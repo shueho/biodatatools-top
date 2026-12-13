@@ -23,10 +23,8 @@
         .batch-thumb { width: 64px; height: 64px; border: 1px solid #eef2f6; background: #fff; }
         .comp-preview { display: block; max-width: 100%; max-height: 520px; border: 1px solid #eef2f6; background: #fff; margin-bottom: 10px; }
         .param-item label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -38,7 +36,7 @@
             <p>使用序列与结构表达式直接绘制tRNA二级结构图。布局算法按ViennaRNA RNAplot源码复现，既可导出与RNAplot一致的原始SVG，也能直接生成美化组图与反密码子标注。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入tRNA表格</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -57,13 +55,12 @@
                 <strong>注意：</strong>本工具只面向tRNA；序列长度必须与结构串等长，结构串只允许<span class="mono-num">. ( ) [ ] { } &lt; &gt;</span>，尖括号两种方向都能自动识别。<br>
                 <strong>算法参考：</strong><a href="https://github.com/ViennaRNA/ViennaRNA" target="_blank">github.com/ViennaRNA/ViennaRNA</a>的<span class="mono-num">naview.c</span>、<span class="mono-num">layouts.c</span>、<span class="mono-num">svg.c</span>。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" onclick="loadTable()">加载表格</button>
                 <button class="btn" onclick="loadSample()">加载示例</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
-            <div id="previewWrap" style="display:none">
-                <p><strong>原始数据预览：</strong></p>
+            <div class="preview-block" id="previewWrap" style="display:none">
                 <div class="result-item table-compact">
                     <div class="table-scroll">
                         <table id="originTable"></table>
@@ -243,7 +240,7 @@
             <div id="runTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第四步：结果下载</div>
             <div id="resTip" class="tip-text"></div>
             <div id="resultContainer" class="res-card-list">
@@ -291,6 +288,7 @@ tRNA-F	GCCCACAUAGCUUAACCCAAAGCAUGACACUGAAGAUGUUAAGAUGGUACCCAUACUACCUGUGGACA	(.((
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

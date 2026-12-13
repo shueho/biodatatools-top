@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="../COMMON/global.css">
 
 
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -30,7 +31,7 @@
             <p>将比对好的 FASTA文件或文本转换为AXT成对比对格式。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
 
             <div class="mode-tabs">
@@ -60,7 +61,7 @@
                 使用说明：支持 .fasta、.fa、.fna、.ffn、.faa、.txt 等纯文本文件，可一次选择多个文件或整个文件夹；文本模式下每条序列以 > 开头，序列内容可跨行，可粘贴多条序列。
             </div>
 
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="importBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -70,24 +71,23 @@
             <div id="fileListWrap" style="display:none; margin-top:12px;">
                 <div class="file-list" id="fileList"></div>
                 <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="fileCount">共 0 个 FASTA 文件</span>
                     <button class="btn btn-sm btn-del" id="clearFilesBtn" style="margin-left:12px;">清空</button>
                 </div>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第二步：转换参数与结果</div>
 
-            <div class="info-box">
-                记录头格式：勾选时在每个记录名后追加 |文件名（形如 seq1&seq2|filename），不勾选时仅保留记录名（形如 seq1&seq2）。
-            </div>
             <div class="filter-box">
                 <label>
                     <input type="checkbox" id="includeName" checked>
                     记录头包含文件名
                 </label>
                 <button class="btn" id="convertBtn" disabled>开始转换</button>
+            </div>
+            <div class="info-box">
+                记录头格式：勾选时在每个记录名后追加 |文件名（形如 seq1&seq2|filename），不勾选时仅保留记录名（形如 seq1&seq2）。
             </div>
             <div id="paramTip" class="tip-text"></div>
 
@@ -100,9 +100,15 @@
                     <button class="btn" id="downloadMergeBtn">下载</button>
                 </div>
 
-                <div style="margin-top:12px;">
-                    <span style="font-weight:500;">各文件单独下载：</span>
-                    <div id="singleDownloadList" style="margin-top:6px;"></div>
+                <div class="res-card batch-card" data-batch data-empty-tip="⚠️ 请先勾选需要下载的文件">
+                    <div class="res-title">各文件单独下载（可以勾选批量下载）</div>
+                    <div class="batch-container">
+                        <div class="batch-head">
+                            <label class="batch-all"><input type="checkbox" data-batch-all>全选</label>
+                            <button class="btn btn-sm" data-batch-download>批量下载选中项</button>
+                        </div>
+                        <div class="batch-list" id="singleDownloadList"></div>
+                    </div>
                 </div>
                 <div id="toolbarTip" class="tip-text"></div>
             </div>
@@ -116,6 +122,8 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/batch-download.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

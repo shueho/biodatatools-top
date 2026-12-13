@@ -72,7 +72,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "036");
             let headerRow = [];
             let dataRows = [];
             let classColIndex = -1;
-            let labelColIndex = -1;
             let nodeColorMap = {};
             let taxonColorMap = {};
             let currentSvgString = '';

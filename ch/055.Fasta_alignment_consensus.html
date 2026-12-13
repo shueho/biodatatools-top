@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>导入已比对的FASTA序列（DNA/RNA/氨基酸均可），按位点统计各字母的组成，转换为一行带注释的序列，用于绘制序列Logo或后续分析。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA比对文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
@@ -50,14 +44,14 @@
             <div class="info-box">
                 所有序列必须已比对（长度一致）；gap字符（<code>-</code>、<code>.</code>、<code>?</code> 等）按原样作为一个字母参与统计；字母大小写统一按大写统计。
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第二步：结果预览与导出</div>
             <div class="param-panel">
                 <div class="param-panel-title">显示参数</div>
@@ -79,13 +73,13 @@
                     </div>
                 </div>
             </div>
-            <div class="info-box">
-                <strong>说明：</strong> 显示阈值按频率过滤，0表示存在即展示，0.5表示仅显示占比 &gt; 0.5的字母。
-            </div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" disabled>复制结果</button>
                 <button class="btn" id="downloadBtn" disabled>导出表格</button>
                 <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong> 显示阈值按频率过滤，0表示存在即展示，0.5表示仅显示占比 &gt; 0.5的字母。
             </div>
             <div id="summary" class="tip-text" style="color:#1f4068; margin-bottom:8px;"></div>
             <div id="motifBox">
@@ -100,6 +94,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

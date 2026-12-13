@@ -328,7 +328,7 @@ const toolConfig = [
         ]
     },
     {
-        categoryName: "Plotting & Visualization",
+        categoryName: "Plotting & Statistical Analysis",
         categoryIcon: "📈",
         tools: [
 {
@@ -376,6 +376,17 @@ const toolConfig = [
     toolName: "tRNAscan-SE Figure Extractor and Mosaic",
     toolDesc: "Pull the tRNA structure SVG, type and anticodon out of saved tRNAscan-SE result pages, label every figure with its gene name and assemble a mosaic; download single figures or the whole mosaic.",
     link: "en/059.tRNAscan_svg_extractor.html"
+},
+
+{
+    toolName: "qPCR ΔΔCt Analysis Tool",
+    toolDesc: "Calculate qPCR relative expression with the ΔΔCt method, choose the sample, gene, Ct and group columns, average technical replicates and report fold change.",
+    link: "en/061.qPCR_ddct_analysis.html"
+},
+{
+    toolName: "qPCR Standard Curve Analysis Tool",
+    toolDesc: "Perform linear regression on qPCR standard curve data and calculate slope, intercept, R² and amplification efficiency.",
+    link: "en/062.qPCR_standard_curve.html"
 },
         ]
     },

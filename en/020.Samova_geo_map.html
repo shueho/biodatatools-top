@@ -27,6 +27,7 @@
         .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; align-items: center; }
         textarea[readonly] { background-color: #f5f7fa; cursor: default; }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -38,7 +39,7 @@
             <p>Upload or paste the SAMOVA-generated HTML file or source code to preview sampling site grouping.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import SAMOVA Google Maps Data</div>
 
             <div class="mode-tabs">
@@ -72,7 +73,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 2: Preview & Export</div>
             <div id="mapInfo" style="display:none; margin-bottom:8px;">
                 <span class="stat-badge">Markers: <strong id="markerCount">0</strong></span>
@@ -96,6 +97,7 @@
     </script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

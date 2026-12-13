@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["034"] = { zh: {"s1":"未解析到有效FASTA序列","s2":"所有序列长度不一致，请确保已比对。","s3":"成功加载 ","s4":" 条序列，长度 ","s5":" bp","s6":"已加载 ","s7":" 条序列","s8":"请选择文件","s9":"请粘贴FASTA内容","s10":"请先导入序列","s11":"未检测到任何变异位点（所有位点均一致）。","s12":"\n... (截断)","s13":"（共 ","s14":" 条序列，变异位点数 ","s15":"，原始长度 ","s16":" bp）","s17":"提取完成，共保留 ","s18":" 个变异位点","s19":"提取完成","s20":"无内容可复制","s21":"已复制FASTA内容","s22":"已复制","s23":"已复制FASTA内容","s24":"已复制","s25":"复制失败，请手动复制","s26":"无内容可下载","s27":"已下载variant_sites.fasta","s28":"已下载","s29":"请选择文件或粘贴数据"}, en: {"s1":"No valid FASTA sequences found.","s2":"Sequences have different lengths. Please align them first.","s3":"Successfully loaded ","s4":" sequences, length ","s5":" bp.","s6":"Loaded ","s7":" sequences.","s8":"Please select a file.","s9":"Please paste FASTA content.","s10":"Please load sequences first.","s11":"No variant sites found (all sites are identical).","s12":"\n... (truncated)","s13":"(","s14":" sequences, ","s15":" variant sites, original length ","s16":" bp)","s17":"Extraction complete. ","s18":" variant sites retained.","s19":"Extraction complete.","s20":"No content to copy.","s21":"FASTA content copied.","s22":"Copied.","s23":"FASTA content copied.","s24":"Copied.","s25":"Copy failed. Please copy manually.","s26":"No content to download.","s27":"Downloaded variant_sites.fasta","s28":"Downloaded.","s29":"Please select a file or paste data."} };
+window.__SITE_I18N_DICT["034"] = { zh: {"s1":"未解析到有效FASTA序列","s2":"所有序列长度不一致，请确保已比对。","s3":"成功加载 ","s4":" 条序列，长度 ","s5":" bp","s6":"已加载 ","s7":" 条序列","s8":"请选择文件","s9":"请粘贴FASTA内容","s10":"请先导入序列","s11":"未检测到任何变异位点（所有位点均一致）。","s12":"\n... (截断)","s17":"提取完成，共保留 ","s18":" 个变异位点","s19":"提取完成","s20":"无内容可复制","s21":"已复制FASTA内容","s22":"已复制","s23":"已复制FASTA内容","s24":"已复制","s25":"复制失败，请手动复制","s26":"无内容可下载","s27":"已下载variant_sites.fasta","s28":"已下载","s29":"请选择文件或粘贴数据"}, en: {"s1":"No valid FASTA sequences found.","s2":"Sequences have different lengths. Please align them first.","s3":"Successfully loaded ","s4":" sequences, length ","s5":" bp.","s6":"Loaded ","s7":" sequences.","s8":"Please select a file.","s9":"Please paste FASTA content.","s10":"Please load sequences first.","s11":"No variant sites found (all sites are identical).","s12":"\n... (truncated)","s17":"Extraction complete. ","s18":" variant sites retained.","s19":"Extraction complete.","s20":"No content to copy.","s21":"FASTA content copied.","s22":"Copied.","s23":"FASTA content copied.","s24":"Copied.","s25":"Copy failed. Please copy manually.","s26":"No content to download.","s27":"Downloaded variant_sites.fasta","s28":"Downloaded.","s29":"Please select a file or paste data."} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "034");
 (function() {
@@ -19,7 +19,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "034");
             const resultArea = document.getElementById('resultArea');
             const emptyResult = document.getElementById('emptyResult');
             const resultBox = document.getElementById('resultBox');
-            const resultStats = document.getElementById('resultStats');
             const copyResultBtn = document.getElementById('copyResultBtn');
             const downloadResultBtn = document.getElementById('downloadResultBtn');
             const resultMsg = document.getElementById('resultMsg');
@@ -165,7 +164,6 @@ ATGCAAGCTAGCTAGCTAGCTAGATAGCTAGCTAGCTAGATAGCTAGCTAGCTAGCTAG`;
                 emptyResult.style.display = 'none';
                 const preview = fasta.length > 1000 ? fasta.slice(0, 1000) + __i18nT('s12') : fasta;
                 resultBox.textContent = preview;
-                resultStats.textContent = `${__i18nT('s13')}${newSeqs.length}${__i18nT('s14')}${newSeqs[0].seq.length}${__i18nT('s15')}${sequences[0].seq.length}${__i18nT('s16')}`;
                 copyResultBtn.disabled = false;
                 downloadResultBtn.disabled = false;
                 showMsg(extractMsg, `${__i18nT('s17')}${newSeqs[0].seq.length}${__i18nT('s18')}`, 'success');
@@ -229,7 +227,6 @@ ATGCAAGCTAGCTAGCTAGCTAGATAGCTAGCTAGCTAGATAGCTAGCTAGCTAGCTAG`;
                 copyResultBtn.disabled = true;
                 downloadResultBtn.disabled = true;
                 resultBox.textContent = '';
-                resultStats.textContent = '';
                 resultMsg.innerHTML = '';
             }
 

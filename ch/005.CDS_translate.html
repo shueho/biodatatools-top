@@ -28,6 +28,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -39,7 +40,7 @@
             <p>将蛋白编码基因序列翻译为氨基酸序列（支持简并/混合碱基智能翻译）。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入CDS序列（FASTA）</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传FASTA文件</label>
@@ -47,17 +48,17 @@
             </div>
             <div class="file-input"><input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.txt"></div>
             <div class="text-input"><textarea id="fastaText" placeholder="粘贴标准FASTA CDS序列（支持IUPAC简并碱基）" disabled></textarea></div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
-                <button class="btn" id="importBtn">导入序列</button>
-                <button class="btn" id="exampleBtn">加载示例</button>
-            </div>
             <div class="info-box">
                 <strong>使用说明：</strong> 粘贴标准的FASTA格式的CDS序列即可，注意设置正确的密码子表。
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="importBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：翻译参数设置</div>
             <div class="param-group">
                 <label>密码子表</label>
@@ -76,7 +77,7 @@
                 <div id="customInner" class="hide">
                     <p>格式：密码子 氨基酸，终止密码子填TER，每一行一组对应（仅精确密码子）</p>
                     <textarea id="customCodonText" placeholder="示例：UUU F"></textarea>
-                    <div style="margin-top:8px;display:flex;gap:10px;">
+                    <div class="btn-row">
                         <button class="btn" id="loadCustomBtn">加载</button>
                         <button class="btn" id="clearCustomBtn">清空</button>
                     </div>
@@ -91,7 +92,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：翻译结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyProteinBtn" disabled>复制蛋白序列</button>
@@ -110,10 +111,10 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 
-
 
     <script src="../COMMON/sms_genetic_codes.js"></script>
     <script src="../COMMON/codon_config.js"></script>

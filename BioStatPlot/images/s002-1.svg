@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" width="700" height="700">
+  <rect width="700" height="700" fill="#ffffff"/>
+
+  <g stroke="#e2ebf3" stroke-width="1.2" stroke-dasharray="3 7">
+    <line x1="100" y1="180" x2="620" y2="180"/>
+    <line x1="100" y1="285" x2="620" y2="285"/>
+    <line x1="100" y1="390" x2="620" y2="390"/>
+    <line x1="100" y1="495" x2="620" y2="495"/>
+    <line x1="230" y1="90" x2="230" y2="600"/>
+    <line x1="360" y1="90" x2="360" y2="600"/>
+    <line x1="490" y1="90" x2="490" y2="600"/>
+  </g>
+
+  <line x1="100" y1="600" x2="620" y2="600" stroke="#1f4068" stroke-width="3" stroke-linecap="round"/>
+  <line x1="100" y1="600" x2="100" y2="90" stroke="#1f4068" stroke-width="3" stroke-linecap="round"/>
+
+  <line x1="120" y1="545" x2="600" y2="145" stroke="#e67700" stroke-width="5" stroke-linecap="round"/>
+
+  <g fill="#5b8bd0" stroke="#ffffff" stroke-width="3">
+    <circle cx="140" cy="537" r="10"/>
+    <circle cx="210" cy="462" r="10"/>
+    <circle cx="280" cy="418" r="10"/>
+    <circle cx="350" cy="346" r="10"/>
+    <circle cx="420" cy="303" r="10"/>
+    <circle cx="490" cy="228" r="10"/>
+    <circle cx="560" cy="183" r="10"/>
+    <circle cx="590" cy="149" r="10"/>
+  </g>
+</svg>

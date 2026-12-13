@@ -48,6 +48,7 @@
             word-break: break-all;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -59,7 +60,7 @@
             <p>从ARWEN输出结果中提取tRNA二级结构式，方便后续绘图。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入ARWEN输出文本</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -75,12 +76,12 @@
                 <strong>使用说明：</strong> 上传或粘贴ARWEN程序的完整输出文本，若不知如何下载/编译/使用ARWEN软件，可参考视频教程。
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="parseBtn">解析提取</button>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第二步：提取结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyTableBtn" disabled>复制结果</button>
@@ -103,9 +104,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px;font-size:0.85rem;color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">解析完成后，结果将在此处展示</div>
         </div>
@@ -120,6 +118,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

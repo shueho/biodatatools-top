@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>按染色体和特征类型从GFF文件提取子集，导出精简后的GFF文件。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入GFF文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -52,7 +46,7 @@
                 <a href="043.GFF_simplify.html" target="_blank">GFF/GTF属性精简工具</a>
                 进行简化/转换后再导入。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入并解析</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -88,8 +82,8 @@
                 <button class="btn btn-sm" id="selectAllChromBtn">全选</button>
                 <button class="btn btn-sm" id="selectNoneChromBtn">取消全选</button>
             </div>
-            <div id="chromGrid" class="result-item"
-                 style="display:flex; flex-wrap:wrap; gap:8px 20px; max-height:200px; overflow-y:auto; padding:12px;">
+            <div id="chromGrid" class="result-item check-grid"
+                >
                 <span class="empty-hint">请先导入GFF文件</span>
             </div>
 
@@ -100,8 +94,8 @@
                 <button class="btn btn-sm" id="selectAllFeatureBtn">全选</button>
                 <button class="btn btn-sm" id="selectNoneFeatureBtn">取消全选</button>
             </div>
-            <div id="featureGrid" class="result-item"
-                 style="display:flex; flex-wrap:wrap; gap:8px 20px; max-height:240px; overflow-y:auto; padding:12px;">
+            <div id="featureGrid" class="result-item check-grid"
+                >
                 <span class="empty-hint">请先导入GFF文件</span>
             </div>
 
@@ -121,7 +115,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：筛选结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" disabled>复制结果</button>
@@ -129,11 +123,7 @@
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="margin-bottom:6px; font-weight:500; color:#1f4068;">
-                    结果预览 <span id="resultStats" style="font-weight:400; color:#6c757d; font-size:0.85rem;"></span>
-                </div>
-                <div class="result-item" id="resultBox"
-                     style="max-height:500px; overflow:auto; white-space:pre-wrap; word-break:break-all; font-family:Consolas,monospace; font-size:13px; line-height:1.7;"></div>
+                <div class="result-box" id="resultBox"></div>
             </div>
             <div id="emptyResult" class="empty-tip">执行筛选后，结果将在此处显示</div>
         </div>
@@ -145,6 +135,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

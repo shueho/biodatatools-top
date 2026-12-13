@@ -19,24 +19,6 @@
     <link rel="stylesheet" href="../COMMON/global.css">
 
     <style>
-        .col-check-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px 18px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-        .col-check-grid label {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-weight: 400;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-        .col-check-grid label:hover {
-            background: #eef2f7;
-        }
 
         .inline-tip {
             font-size: 0.85rem;
@@ -52,10 +34,8 @@
             margin-top: 6px;
         }
 
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -67,7 +47,7 @@
             <p>Flexibly convert table data between wide format (multiple columns) and long format (variable-value pairs).</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Table Data</div>
 
             <div class="mode-tabs">
@@ -100,19 +80,12 @@
                 <span id="loadMsg" class="tip-text" style="margin:0;"></span>
             </div>
 
-            <div id="previewArea" style="display:none; margin-top:14px;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center;">
-                    <span style="font-weight:500;">Data Preview <span id="previewDim" class="inline-tip"></span></span>
-                    <span style="font-size:0.85rem; color:#6c757d;" id="previewInfo"></span>
-                </div>
+            <div id="previewArea" class="preview-block" style="display:none;">
                 <div class="table-container" id="previewTableWrap">
                     <table id="previewTable">
                         <thead id="previewHead"></thead>
                         <tbody id="previewBody"></tbody>
                     </table>
-                </div>
-                <div style="margin-top:4px; font-size:0.8rem; color:#999;">
-                    Showing first 1000 rows; all data will be used for conversion
                 </div>
             </div>
             <div id="emptyPreview" class="empty-hint">Import data to preview</div>
@@ -134,7 +107,7 @@
                 </div>
                 <div class="param-panel">
                     <div class="param-panel-title">Columns to Convert</div>
-                    <div id="colCheckList" class="col-check-grid">
+                    <div id="colCheckList" class="check-grid">
                         <span class="empty-hint" style="padding:4px 0;">Please import data first</span>
                     </div>
                     <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:10px;">
@@ -144,7 +117,7 @@
                         <span class="inline-tip" id="selectedCount">0 columns selected</span>
                     </div>
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div style="margin-top:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                     <button class="btn" id="execWide2LongBtn" disabled>Convert</button>
                     <span id="w2lMsg" class="tip-text" style="margin-left:12px;"></span>
                 </div>
@@ -157,7 +130,7 @@
                 </div>
                 <div class="param-panel">
                     <div class="param-panel-title">Identifier Columns</div>
-                    <div id="idColCheckList" class="col-check-grid">
+                    <div id="idColCheckList" class="check-grid">
                         <span class="empty-hint" style="padding:4px 0;">Please import data first</span>
                     </div>
                     <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:10px;">
@@ -183,7 +156,7 @@
                         </div>
                     </div>
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div style="margin-top:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                     <button class="btn" id="execLong2WideBtn" disabled>Convert</button>
                     <span id="l2wMsg" class="tip-text" style="margin-left:12px;"></span>
                 </div>
@@ -192,7 +165,7 @@
             <div id="convertMsg" class="tip-text" style="margin-top:8px;"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Conversion Result</div>
 
             <div id="resultArea" style="display:none;">
@@ -218,6 +191,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

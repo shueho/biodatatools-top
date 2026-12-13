@@ -1,18 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="BioDataTools blog">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#16304f"/>
-      <stop offset="100%" stop-color="#4773aa"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="675" fill="url(#bg)"/>
-  <circle cx="1030" cy="140" r="230" fill="#ffffff" opacity="0.06"/>
-  <circle cx="140" cy="600" r="170" fill="#ffffff" opacity="0.05"/>
-  <text x="1090" y="640" text-anchor="end" font-family="Segoe UI, Arial, sans-serif"
-        font-size="260" font-weight="800" fill="#ffffff" fill-opacity="0.07">BIO</text>
-  <text x="90" y="300" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="58"
-        font-weight="700" fill="#ffffff">地上飞猪的博客</text>
-  <rect x="90" y="340" width="96" height="6" rx="3" fill="#7aa7d6"/>
-  <text x="90" y="405" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="26"
-        fill="#c7dcef" letter-spacing="4">BIODATATOOLS · BLOG</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Paper and sprout doodle">
+  <rect width="1200" height="675" fill="#f9fbf7"/>
+
+  <circle cx="985" cy="155" r="46" fill="#fdeec9"/>
+  <g stroke="#f0d79d" stroke-width="7" stroke-linecap="round">
+    <path d="M985 89 V69 M985 221 V241 M919 155 H899 M1051 155 H1071 M939 109 L925 95 M1031 201 L1045 215 M939 201 L925 215 M1031 109 L1045 95"/>
+  </g>
+
+  <path d="M252 508 c-34 0 -58 -20 -58 -45 c0 -25 21 -43 49 -44 c8 -33 39 -54 74 -51 c33 3 56 26 59 54 c29 -3 54 16 54 42 c0 25 -22 44 -51 44 Z"
+        fill="#eaf3f7" stroke="#bcd3e1" stroke-width="6" stroke-linejoin="round"/>
+
+  <path d="M352 155 H792 L852 215 V548 H352 Z" fill="#ffffff" stroke="#a8c4d2" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M792 155 V215 H852" fill="none" stroke="#a8c4d2" stroke-width="8" stroke-linejoin="round"/>
+  <g fill="none" stroke="#d5e4e7" stroke-width="7" stroke-linecap="round">
+    <path d="M410 268 C490 260 570 262 640 270"/>
+    <path d="M410 318 C490 310 570 312 640 320"/>
+    <path d="M410 368 C490 360 560 362 620 370"/>
+  </g>
+
+  <path d="M600 548 C598 500 601 468 600 430" fill="none" stroke="#9bc4a9" stroke-width="9" stroke-linecap="round"/>
+  <path d="M600 470 C560 462 535 440 530 408 C566 405 592 430 600 470 Z" fill="#d9eddd" stroke="#a8cfb5" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M600 448 C640 440 666 416 670 386 C634 384 608 408 600 448 Z" fill="#e3f1e4" stroke="#a8cfb5" stroke-width="6" stroke-linejoin="round"/>
+
+  <g fill="none" stroke="#c5d9dc" stroke-width="6" stroke-linecap="round">
+    <path d="M170 250 l0 24 M158 262 l24 0"/>
+    <path d="M1000 420 l0 22 M989 431 l22 0"/>
+  </g>
 </svg>

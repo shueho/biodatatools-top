@@ -18,6 +18,7 @@
 window.BLOG_DATA = {
     posts: [
         'posts/00001.md',
+        'posts/00002.md',
         'posts/hello-blog.md',
         'posts/style-demo.md'
     ],

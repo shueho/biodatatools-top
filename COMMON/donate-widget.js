@@ -11,7 +11,8 @@
         image: 'https://www.biodatatools.top/images/donate.png',
         helpImage: 'https://www.biodatatools.top/images/weixin.png',
         label: '',
-        lang: 'auto'
+        lang: 'auto',
+        helpDocUrl: ''
     }, window.donateWidgetConfig || {});
 
     function detectLang() {
@@ -39,18 +40,38 @@
             dialogLabel: '赞赏支持',
             imgAlt: '赞赏二维码',
             paras: [
-                'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请点击【获取帮助】按钮。'
+                'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。'
             ],
-            citeLabel: '若本工具对您的研究有所帮助，欢迎引用（<strong>点击复制</strong>）：',
-            citeText: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
+            parasPlain: 'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。',
+            citeFallbackLabel: '引用格式：',
+            citeJumpLine: '如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。',
+            citeMethodsLabel: '材料方法（根据实际情况改写，选取其中之一即可，网址可以省略）：',
+            citeMethods: [
+                '1. 使用BioDataTools（https://www.biodatatools.cn/）进行XXX分析/格式转换/绘图。',
+                '2. 使用BioDataTools（https://www.biodatatools.top/）进行XXX分析/格式转换/绘图。',
+                '3. 使用BioDataTools（https://github.com/shueho/BioDataTools）进行XXX分析/格式转换/绘图。'
+            ],
+            citeRefLead: '如需引用：',
+            citeRefs: [
+                { show: '1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
+                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709' },
+                { show: '2. 用于毕业论文：薛浩. 大石鸡（<i>Alectoris magna</i>）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.',
+                  copy: '薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.' }
+            ],
+            citeHelpLabel: '帮助文档：',
+            citeHelpLink: '查看图文帮助文档 →',
+            citeHelpNone: '暂无帮助文档。',
+            citeCopyHint: '点击复制',
+            citeCopied: '已复制',
+            citeFail: '复制失败，请手动选中复制',
             supportLabel: '期待您助力平台的持续维护：',
             helpButton: '获取帮助',
             helpTitle: '获取帮助',
             helpDialogLabel: '获取帮助',
             helpImgAlt: '微信公众号二维码',
             helpParas: [
-                '部分工具附带视频教程，点击工具页中的【当前工具使用教程视频】按钮可查看详细演示。',
-                '各工具图文教程将持续更新，欢迎关注公众号并发送工具名称，查看对应帮助文档。'
+                '部分工具有视频教程，点击页面上方【当前工具使用教程视频】可查看详细演示。',
+                '图文教程将持续更新，欢迎关注公众号并发送工具名称，查看帮助文档。'
             ]
         },
         en: {
@@ -60,18 +81,38 @@
             dialogLabel: 'Support this project',
             imgAlt: 'Donation QR code',
             paras: [
-                'BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source. To cite the tools, click the "Get Help" button.'
+                'BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source. To cite the tools, click <a href="#bdt-cite-card" class="bdt-jump">here</a> to view the citation format.'
             ],
-            citeLabel: 'If these tools have contributed to your research, please cite them as follows (<strong>click to copy</strong>):',
-            citeText: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
+            parasPlain: 'BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source.',
+            citeFallbackLabel: 'Citation format: ',
+            citeJumpLine: 'To cite the tools, click <a href="#bdt-cite-card" class="bdt-jump">here</a> to view the citation format.',
+            citeMethodsLabel: 'Materials and Methods (rewrite as appropriate; choose one; the URL may be omitted):',
+            citeMethods: [
+                '1. Analyses, format conversions or plotting were performed using BioDataTools (https://www.biodatatools.cn/).',
+                '2. Analyses, format conversions or plotting were performed using BioDataTools (https://www.biodatatools.top/).',
+                '3. Analyses, format conversions or plotting were performed using BioDataTools (https://github.com/shueho/BioDataTools).'
+            ],
+            citeRefLead: 'To cite:',
+            citeRefs: [
+                { show: '1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
+                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709' },
+                { show: '2. For a thesis: Xue, H. (2024). Genome structure and comparative genomic analysis of the rusty-necklaced partridge (<i>Alectoris magna</i>) [D]. Yantai: Yantai University. (in Chinese)',
+                  copy: 'Xue, H. (2024). Genome structure and comparative genomic analysis of the rusty-necklaced partridge (Alectoris magna) [D]. Yantai: Yantai University. (in Chinese)' }
+            ],
+            citeHelpLabel: 'Help documentation:',
+            citeHelpLink: 'View the illustrated guide →',
+            citeHelpNone: 'No help document available yet.',
+            citeCopyHint: 'Click to copy',
+            citeCopied: 'Copied',
+            citeFail: 'Copy failed, please select the text manually',
             supportLabel: 'Your support helps us maintain this platform:',
             helpButton: 'Get Help',
             helpTitle: 'Get Help',
             helpDialogLabel: 'Get help',
             helpImgAlt: 'WeChat Official Account QR code',
             helpParas: [
-                'Some tools come with video tutorials. Click the "Tutorial video for this tool" button on the tool page to view a detailed demonstration.',
-                'Illustrated guides for each tool will be updated continuously. Follow our WeChat Official Account and send us the tool name to view its help documentation.'
+                'Some tools have video tutorials. Click the "Tutorial video for this tool" button at the top of the tool page for a detailed demonstration.',
+                'Illustrated guides will be updated continuously. Follow our WeChat Official Account and send the tool name to view the help documentation.'
             ]
         }
     };
@@ -245,29 +286,50 @@
     .bdt-donate-text a:hover {
         text-decoration: underline;
     }
-
-    
-    .bdt-cite {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-        margin: 0 0 12px;
-        padding: 9px 11px 8px;
-        background: #f5f8fc;
-        border: 1px dashed #b8d4f0;
-        border-radius: 8px;
-        font-family: inherit;
-        font-size: 12.5px;
-        line-height: 1.65;
-        color: #1f4068;
-        text-align: left;
-        word-break: break-word;
-        cursor: pointer;
-        transition: background .2s, border-color .2s;
+    .bdt-donate-text a.bdt-jump {
+        color: #c0392b;
+        font-weight: 700;
+        white-space: nowrap;
     }
-    .bdt-cite:hover {
-        background: #eaf2fb;
-        border-color: #4773AA;
+    .bdt-cite-toast {
+        position: fixed;
+        left: 18px;
+        bottom: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 8px;
+        max-width: min(400px, calc(100vw - 36px));
+        padding: 8px 14px 8px 12px;
+        border: 1px solid #cfdff2;
+        border-left: 3px solid #3aa76d;
+        border-radius: 8px;
+        background: #edf4fd;
+        color: #1f4068;
+        font-size: .85rem;
+        line-height: 1.55;
+        box-shadow: 0 6px 16px rgba(31, 64, 104, .12);
+        word-break: break-word;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity .2s ease, transform .2s ease;
+    }
+    .bdt-cite-toast.is-on {
+        opacity: 1;
+        transform: none;
+    }
+    .bdt-cite-toast.is-err {
+        border-left-color: #d9534f;
+    }
+    .bdt-cite-toast__icon {
+        flex: 0 0 auto;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #2f9e5f;
+    }
+    .bdt-cite-toast.is-err .bdt-cite-toast__icon {
+        color: #d9534f;
     }
 
     .bdt-donate-img {
@@ -306,6 +368,82 @@
         }
         .bdt-donate-img {
             max-height: 180px;
+        }
+    }
+
+    .bdt-cite-card {
+        box-sizing: border-box;
+        padding: 1.2rem 2rem 1.3rem;
+        margin: 0 0 2.5rem;
+        background: #fff;
+        border: 2px dashed #1f4068;
+        border-radius: 12px;
+        font-family: "Segoe UI", "Microsoft Yahei", sans-serif;
+        scroll-margin-top: 90px;
+        transition: box-shadow .25s ease;
+    }
+    .bdt-cite-card.is-flash {
+        box-shadow: 0 0 0 3px rgba(31, 64, 104, .22);
+    }
+    .bdt-cite-sub {
+        margin: 14px 0 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #e8edf2;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.7;
+        color: #1f4068;
+    }
+    .bdt-cite-sub:first-child {
+        margin-top: 0;
+    }
+    .bdt-cite-item {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 5px 10px;
+        margin: 0 0 4px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #1f4068;
+        text-align: left;
+        word-break: break-word;
+        cursor: pointer;
+        -webkit-user-select: text;
+        user-select: text;
+        transition: background .2s ease, border-color .2s ease;
+    }
+    .bdt-cite-item:last-of-type {
+        margin-bottom: 0;
+    }
+    .bdt-cite-item:hover {
+        background: #f5f8fc;
+        border-color: #e8edf2;
+    }
+    .bdt-cite-help-row {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+    .bdt-cite-help {
+        color: #4773AA;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .bdt-cite-help:hover {
+        text-decoration: underline;
+    }
+    .bdt-cite-none {
+        color: #9aa4b5;
+    }
+
+    @media (max-width: 768px) {
+        .bdt-cite-card {
+            padding: 1.1rem 1.1rem 1.2rem;
         }
     }
     `;
@@ -358,17 +496,57 @@
         return legacyCopy(text);
     }
 
+    var toastTimer = 0;
+    function notify(msg, ok) {
+        if (window.__bdtDanmakuReady && typeof window.showToast === 'function') {
+            window.showToast(msg);
+            return;
+        }
+        var tip = document.getElementById('bdt-cite-toast');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.id = 'bdt-cite-toast';
+            tip.className = 'bdt-cite-toast';
+            tip.innerHTML = '<span class="bdt-cite-toast__icon"></span><span class="bdt-cite-toast__text"></span>';
+            document.body.appendChild(tip);
+        }
+        tip.querySelector('.bdt-cite-toast__icon').textContent = ok ? '✓' : '✖';
+        tip.querySelector('.bdt-cite-toast__text').textContent = msg.replace(/^[✅❌✔✖⚠]\uFE0F?\s*/, '');
+        tip.classList.toggle('is-err', !ok);
+        tip.classList.add('is-on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { tip.classList.remove('is-on'); }, 1800);
+    }
+
+    function jumpToCite() {
+        var card = document.getElementById('bdt-cite-card');
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('is-flash');
+        setTimeout(function () { card.classList.remove('is-flash'); }, 1600);
+    }
+
     function buildTextHtml(paras) {
         return '<div class="bdt-donate-text">' +
             paras.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
             '</div>';
     }
 
-    function buildCiteHtml() {
-        return '<div class="bdt-donate-text"><p class="bdt-cite-label">' + T.citeLabel + '</p></div>' +
-            '<button type="button" class="bdt-cite" data-cite="' + escapeAttr(T.citeText) + '">' +
-                '<span class="bdt-cite-text">' + escapeAttr(T.citeText) + '</span>' +
-            '</button>';
+    var HAS_CITE_CARD = false;
+
+    function citeFallbackHtml() {
+        return T.citeFallbackLabel + T.citeRefs[0].copy;
+    }
+
+    function buildParasHtml() {
+        if (HAS_CITE_CARD) return buildTextHtml(T.paras);
+        return buildTextHtml([T.parasPlain, citeFallbackHtml()]);
+    }
+
+    function buildJumpHtml() {
+        return '<div class="bdt-donate-text"><p>' +
+            (HAS_CITE_CARD ? T.citeJumpLine : citeFallbackHtml()) +
+            '</p></div>';
     }
 
     function createWidget() {
@@ -380,7 +558,7 @@
             '<div class="bdt-donate-panel bdt-donate-panel--donate" role="dialog" aria-label="' + escapeAttr(T.dialogLabel) + '">' +
                 '<button type="button" class="bdt-donate-close" aria-label="' + escapeAttr(T.closeLabel) + '">&times;</button>' +
                 '<div class="bdt-donate-title">' + T.title + '</div>' +
-                buildTextHtml(T.paras) +
+                buildParasHtml() +
                 '<div class="bdt-donate-text"><p>' + T.supportLabel + '</p></div>' +
                 '<img class="bdt-donate-img" src="' + escapeAttr(CFG.image) + '" alt="' + escapeAttr(T.imgAlt) + '" loading="lazy">' +
             '</div>' +
@@ -388,7 +566,7 @@
                 '<button type="button" class="bdt-donate-close" aria-label="' + escapeAttr(T.closeLabel) + '">&times;</button>' +
                 '<div class="bdt-donate-title">' + T.helpTitle + '</div>' +
                 buildTextHtml(T.helpParas) +
-                buildCiteHtml() +
+                buildJumpHtml() +
                 '<img class="bdt-donate-img" src="' + escapeAttr(CFG.helpImage) + '" alt="' + escapeAttr(T.helpImgAlt) + '" loading="lazy">' +
             '</div>' +
             '<button type="button" class="bdt-donate-btn bdt-donate-btn--donate" aria-expanded="false" aria-label="' + escapeAttr(T.button) + '">' +
@@ -452,13 +630,14 @@
             });
         });
 
-        var citeBlock = wrap.querySelector('.bdt-cite');
-        if (citeBlock) {
-            citeBlock.addEventListener('click', function (e) {
+        wrap.querySelectorAll('.bdt-jump').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
                 e.stopPropagation();
-                copyText(citeBlock.getAttribute('data-cite') || '');
+                closeAll();
+                jumpToCite();
             });
-        }
+        });
 
         wrap.querySelectorAll('.bdt-donate-panel').forEach(function (panel) {
             panel.addEventListener('click', function (e) {
@@ -517,8 +696,81 @@
         setTimeout(update, 500);
     }
 
+    function resolveHelpUrl(value) {
+        var v = String(value || '').trim();
+        if (!v) return '';
+        if (/\.html?(?:[?#]|$)/i.test(v)) return v;
+        if (/^https?:\/\//i.test(v)) {
+            return /\.md(?:[?#]|$)/i.test(v)
+                ? '../blog/post.html?p=' + encodeURIComponent(v)
+                : v;
+        }
+        if (v.charAt(0) === '/' || v.charAt(0) === '.') return v;
+        var name = v.replace(/^posts\//i, '').replace(/\.md$/i, '');
+        return '../blog/post.html?p=' + encodeURIComponent('posts/' + name + '.md');
+    }
+
+    function mountCiteCard() {
+        var main = document.querySelector('.main');
+        if (!main || main.id === 'mainWrap' || main.querySelector('.bdt-cite-card')) return;
+
+        var helpUrl = resolveHelpUrl(CFG.helpDocUrl);
+        var card = document.createElement('section');
+        card.className = 'bdt-cite-card';
+        card.id = 'bdt-cite-card';
+        card.setAttribute('lang', LANG === 'zh' ? 'zh-CN' : 'en');
+        card.innerHTML =
+            '<p class="bdt-cite-sub">' + T.citeMethodsLabel + '</p>' +
+            '<div class="bdt-cite-methods"></div>' +
+            '<p class="bdt-cite-sub">' + T.citeRefLead + '</p>' +
+            '<div class="bdt-cite-refs"></div>' +
+            '<p class="bdt-cite-sub">' + T.citeHelpLabel + '</p>' +
+            '<p class="bdt-cite-help-row">' +
+                (helpUrl
+                    ? '<a class="bdt-cite-help" href="' + escapeAttr(helpUrl) + '" target="_blank" rel="noopener">' + T.citeHelpLink + '</a>'
+                    : '<span class="bdt-cite-none">' + T.citeHelpNone + '</span>') +
+            '</p>';
+
+        function addItem(container, show, copy) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bdt-cite-item';
+            btn.innerHTML = show;
+            btn.title = T.citeCopyHint;
+            btn.setAttribute('data-copy', copy);
+            container.appendChild(btn);
+        }
+        var methodsBox = card.querySelector('.bdt-cite-methods');
+        T.citeMethods.forEach(function (text) {
+            addItem(methodsBox, text, text.replace(/^\d+\.\s*/, ''));
+        });
+        var refsBox = card.querySelector('.bdt-cite-refs');
+        T.citeRefs.forEach(function (ref) {
+            addItem(refsBox, ref.show, ref.copy);
+        });
+
+        card.querySelectorAll('.bdt-cite-item').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                copyText(btn.getAttribute('data-copy') || '').then(function () {
+                    notify('✅ ' + T.citeCopied, true);
+                }, function () {
+                    notify('❌ ' + T.citeFail, false);
+                });
+            });
+        });
+
+        var cards = main.querySelectorAll('.step-card');
+        if (cards.length) {
+            cards[cards.length - 1].insertAdjacentElement('afterend', card);
+        } else {
+            main.appendChild(card);
+        }
+    }
+
     function init() {
         injectStyle();
+        mountCiteCard();
+        HAS_CITE_CARD = !!document.getElementById('bdt-cite-card');
         var wrap = createWidget();
         document.body.appendChild(wrap);
         bindEvents(wrap);

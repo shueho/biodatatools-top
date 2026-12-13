@@ -25,6 +25,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -36,7 +37,7 @@
             <p>将多个FASTA文件合并为一个文件，并在序列ID前添加来源文件名前缀。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA文件</div>
 
             <div class="mode-tabs">
@@ -67,18 +68,14 @@
             <div id="fileListWrap" style="display:none; margin-top:12px;">
                 <div class="file-list" id="fileList"></div>
                 <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="fileCount">共0个FASTA文件</span>
                     <button class="btn btn-sm btn-del" id="clearFilesBtn" style="margin-left:12px;">清空</button>
                 </div>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第二步：合并参数与结果</div>
 
-            <div class="info-box">
-                前缀格式：勾选后在序列ID前拼接来源文件名，a.fasta中的 &gt;gene会变为 &gt;a-gene；连接符可在「使用分隔符」后的输入框修改；不勾选则保持原样。
-            </div>
             <div class="filter-box">
                 <label>
                     <input type="checkbox" id="addPrefix" checked>
@@ -91,6 +88,9 @@
                 <button class="btn" id="mergeBtn" disabled>开始合并</button>
             </div>
             <div id="paramTip" class="tip-text"></div>
+            <div class="info-box">
+                前缀格式：勾选后在序列ID前拼接来源文件名，a.fasta中的 &gt;gene会变为 &gt;a-gene；连接符可在「使用分隔符」后的输入框修改；不勾选则保持原样。
+            </div>
 
             <div id="resultArea" style="display:none; margin-top:15px;">
                 <div class="result-toolbar">
@@ -106,10 +106,7 @@
                     </div>
                 </div>
 
-                <div style="margin-top:12px;">
-                    <span style="font-weight:500;">合并结果预览（前10000字符）：</span>
-                    <div id="previewBox" class="result-box" style="margin-top:6px;">等待合并…</div>
-                </div>
+                <div id="previewBox" class="result-box" style="margin-top:8px;">等待合并…</div>
             </div>
             <div id="emptyResult" class="empty-tip" style="margin-top:15px;">合并完成后将显示结果！</div>
         </div>
@@ -121,6 +118,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

@@ -26,10 +26,8 @@
         .single-item { border: 1px solid #eef2f6; border-radius: 4px; padding: 8px; background: #fff; }
         .single-item img { display: block; width: 100%; height: auto; }
         .single-name { font-size: 13px; font-weight: 600; color: #1f4068; margin-bottom: 6px; word-break: break-all; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -41,7 +39,7 @@
             <p>Take the structure SVG, type and anticodon of every tRNA out of saved tRNAscan-SE result pages, label each figure with its gene name and assemble a mosaic.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import tRNAscan-SE result pages</div>
             <div class="mode-tabs">
                 <label>
@@ -141,13 +139,13 @@
                 <strong>Duplicate names:</strong> the same gene name appearing more than once gets a running number, e.g. <span class="mono-num">tRNA-S1, tRNA-S2</span>.<br>
                 <strong>Legend:</strong> taken straight from the result page (exactly as it looks there), enlarged by the scale factor and appended once at the bottom of the mosaic.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" onclick="runAll()">Extract and mosaic</button>
             </div>
             <div id="parseTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-image">
             <div class="step-title">Step 3: Download</div>
             <div class="result-toolbar">
                 <button class="btn" id="compBtn" onclick="downloadComposite()" disabled>Download mosaic</button>
@@ -186,6 +184,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

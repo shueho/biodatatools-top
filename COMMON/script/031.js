@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["031"] = { zh: {"s1":"<option value=\"\">请先导入数据</option>","s2":"请先导入表格","s3":"请选择要展开的列","s4":"列不存在","s5":"共 ","s6":" 行 × ","s7":" 列","s8":"展开完成，共 ","s9":" 行","s10":"展开完成","s11":"无结果可复制","s12":"已复制结果","s13":"已复制","s14":"已复制结果","s15":"已复制","s16":"复制失败，请手动复制","s17":"无结果可导出","s18":"CSV已导出","s19":"已导出","s20":"表格解析失败，请检查格式","s21":"表格加载成功：","s22":"行 × ","s23":"列","s24":"表格加载成功","s25":"请选择文件或粘贴数据","s26":"请粘贴数据"}, en: {"s1":"<option value=\"\">Import Data First</option>","s2":"Please import table first","s3":"Please select a column to explode","s4":"Column not found","s5":"Total ","s6":" rows × ","s7":" columns","s8":"Explode complete, ","s9":" rows generated","s10":"Explode complete","s11":"No result to copy","s12":"Result copied","s13":"Copied","s14":"Result copied","s15":"Copied","s16":"Copy failed, please copy manually","s17":"No result to export","s18":"CSV exported","s19":"Exported","s20":"Failed to parse table, please check format","s21":"Table loaded: ","s22":" rows × ","s23":" columns","s24":"Table loaded","s25":"Please select a file or paste data","s26":"Please paste data"} };
+window.__SITE_I18N_DICT["031"] = { zh: {"s1":"<option value=\"\">请先导入数据</option>","s2":"请先导入表格","s3":"请选择要展开的列","s4":"列不存在","s8":"展开完成，共 ","s9":" 行","s10":"展开完成","s11":"无结果可复制","s12":"已复制结果","s13":"已复制","s14":"已复制结果","s15":"已复制","s16":"复制失败，请手动复制","s17":"无结果可导出","s18":"CSV已导出","s19":"已导出","s20":"表格解析失败，请检查格式","s21":"表格加载成功：","s22":"行 × ","s23":"列","s24":"表格加载成功","s25":"请选择文件或粘贴数据","s26":"请粘贴数据"}, en: {"s1":"<option value=\"\">Import Data First</option>","s2":"Please import table first","s3":"Please select a column to explode","s4":"Column not found","s8":"Explode complete, ","s9":" rows generated","s10":"Explode complete","s11":"No result to copy","s12":"Result copied","s13":"Copied","s14":"Result copied","s15":"Copied","s16":"Copy failed, please copy manually","s17":"No result to export","s18":"CSV exported","s19":"Exported","s20":"Failed to parse table, please check format","s21":"Table loaded: ","s22":" rows × ","s23":" columns","s24":"Table loaded","s25":"Please select a file or paste data","s26":"Please paste data"} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "031");
 (function() {
@@ -22,7 +22,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "031");
             const emptyResult = document.getElementById('emptyResult');
             const resultHead = document.getElementById('resultHead');
             const resultBody = document.getElementById('resultBody');
-            const rowCount = document.getElementById('rowCount');
             const copyResultBtn = document.getElementById('copyResultBtn');
             const exportBtn = document.getElementById('exportBtn');
             const resultMsg = document.getElementById('resultMsg');
@@ -130,7 +129,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "031");
                 resultArea.style.display = 'block';
                 emptyResult.style.display = 'none';
                 renderTable(resultHead, resultBody, newHeader, newData);
-                rowCount.textContent = __i18nT('s5') + newData.length + __i18nT('s6') + newHeader.length + __i18nT('s7');
                 currentResultText = newHeader.join('\t') + '\n' + newData.map(row => row.join('\t')).join('\n');
                 copyResultBtn.disabled = false;
                 exportBtn.disabled = false;
@@ -231,7 +229,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "031");
                 currentResultText = '';
                 copyResultBtn.disabled = true;
                 exportBtn.disabled = true;
-                rowCount.textContent = '';
             }
 
             tableFile.addEventListener('change', function(e) {

@@ -30,12 +30,8 @@
         .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
         .badge { background: #eef2ff; border-radius: 20px; padding: 2px 8px; font-size: 11px; }
         .desc { font-size: 12px; color: #4b5563; margin-top: 4px; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -47,7 +43,7 @@
         <p>用于展示基因排布及基因重排，支持区分正负链及非编码区的可视化。</p>
     </div>
 
-    <div class="step-card">
+    <div class="step-card import-box">
         <div class="step-title">第一步：导入基因排列文件</div>
         <div class="mode-tabs">
             <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件 (.txt/.tab)</label>
@@ -131,12 +127,12 @@
                 </div>
             </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+        <div class="btn-row">
             <button class="btn" id="drawSvgBtn">生成基因排序</button>
         </div>
     </div>
 
-    <div class="step-card">
+    <div class="step-card result-block result-items">
         <div class="step-title">第五步：SVG 预览与导出</div>
         <div id="svgPreview" class="preview-svg" style="text-align:center; color:#6c757d;">等待生成...</div>
         <div class="result-toolbar">
@@ -159,6 +155,7 @@
 
 <script src="../COMMON/utils.js"></script>
 
+<script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/script/i18n.js"></script>
     <script src="../COMMON/script/008.js"></script>
 </body>

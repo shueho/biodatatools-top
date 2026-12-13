@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>导入FASTA序列，指定ID前缀与编号位数，按顺序生成新ID。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
@@ -47,14 +41,14 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="粘贴标准FASTA格式内容" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：设置命名规则与对照表</div>
 
             <div class="param-panel">
@@ -69,7 +63,7 @@
                         <input type="number" id="digitsInput" value="3" min="1" max="10">
                     </div>
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                     <button class="btn btn-sm" id="regenBtn">重新生成</button>
                 </div>
             </div>
@@ -84,30 +78,23 @@
             <div class="info-box">
                 对照表用法：第一列为原始ID，第二列为新ID；可点“复制表格”粘贴到Excel、修改第二列后再粘回此处，然后点“应用修改”生效。
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
-                <button class="btn" id="copyIdBtn">复制表格</button>
+            <div class="btn-row">
                 <button class="btn" id="applyBtn" disabled>应用修改</button>
+                <button class="btn" id="copyIdBtn">复制表格</button>
                 <button class="btn" id="resetBtn">清空所有</button>
             </div>
             <div id="applyTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
-            <div class="step-title">第三步：导出修改后的FASTA</div>
+        <div class="step-card result-block result-items">
+            <div class="step-title">第三步：导出结果</div>
             <div id="resultArea" style="display:none;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px;">
-                    <span><strong>新FASTA文件预览</strong></span>
-                </div>
-                <textarea id="resultFastaPreview" readonly style="min-height:150px; background:#f0f2f5; color:#1f4068;"></textarea>
-                <div class="info-box">
-                    预览框可滚动查看，完整结果请用下方按钮下载或复制。
-                </div>
-
-                <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+                <div class="result-toolbar">
                     <button class="btn" id="downloadBtn">下载FASTA</button>
                     <button class="btn" id="copyResultBtn">复制FASTA</button>
+                    <span id="resultTip" class="tip-text"></span>
                 </div>
-                <div id="resultTip" class="tip-text"></div>
+                <div class="result-box" id="resultFastaPreview" style="min-height:150px;"></div>
             </div>
             <div id="emptyResult" class="empty-tip">应用修改后，结果将在此处显示</div>
         </div>
@@ -119,6 +106,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

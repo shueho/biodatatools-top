@@ -17,18 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        .flex-btns {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 10px 0;
-        }
-
-        .flex-btns .btn {
-            margin-top: 0;
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -40,7 +29,7 @@
             <p>导入蛋白/氨基酸序列，在网页中批量计算Expasy Protparam可以得到的所有参数。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传FASTA文件</label>
@@ -53,22 +42,19 @@
                 <textarea id="fastaText" placeholder="粘贴标准FASTA内容（序列标识第一个空格前的内容将作为序列名称）" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button id="loadAndComputeBtn" class="btn">导入并计算</button>
                 <button id="exampleBtn" class="btn">加载示例</button>
             </div>
         </div>
 
-        <div class="step-card" id="resultArea">
+        <div class="step-card result-block result-tables" id="resultArea">
             <div class="step-title">第二步：导出结果</div>
-            <div class="flex-btns">
+            <div class="result-title">一、蛋白质参数汇总表</div>
+            <div class="result-toolbar">
                 <button id="copySummaryBtn" class="btn" disabled>复制汇总表</button>
                 <button id="downloadSummaryBtn" class="btn" disabled>下载汇总表</button>
-                <button id="copyMatrixBtn" class="btn" disabled>复制频数矩阵</button>
-                <button id="downloadMatrixBtn" class="btn" disabled>下载频数矩阵</button>
             </div>
-
-            <h4>1. 蛋白质参数汇总表</h4>
             <div class="table-container table-compact">
                 <table id="summaryTable">
                     <thead id="summaryHeader"></thead>
@@ -76,16 +62,19 @@
                 </table>
             </div>
 
-            <h4 style="margin-top:20px;">2. 氨基酸组成频数矩阵 (20种标准氨基酸)</h4>
+            <div class="result-title">二、氨基酸组成频数矩阵 (20种标准氨基酸)</div>
+            <div class="result-toolbar">
+                <button id="copyMatrixBtn" class="btn" disabled>复制频数矩阵</button>
+                <button id="downloadMatrixBtn" class="btn" disabled>下载频数矩阵</button>
+            </div>
             <div class="table-container table-compact">
                 <table id="matrixTable">
                     <thead id="matrixHeader"></thead>
                     <tbody id="matrixBody"></tbody>
                 </table>
             </div>
-
             <div class="ref-card">
-                <h4><strong>参数说明</strong></h4>
+                <div class="result-title">参数说明</div>
                 <p>
                 <strong>分子质量</strong>：提供两个值，其中分子量列数据与Expasy Protparam结果完全一致；分子量(原子组成) 列是通过化学式计算得来的。<br><br>
                 <strong>不稳定指数 (II)</strong>：采用从 
@@ -112,6 +101,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

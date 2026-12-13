@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Compute gene density from a GFF annotation file using a sliding-window approach.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import GFF File</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>Note:</strong> This tool supports GFF3 only. If your file is in GTF format, or column 9 is too verbose and parses slowly, please use the <a href="043.GFF_simplify.html" target="_blank">GFF/GTF Attribute Trimmer</a> to simplify or convert it first.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import &amp; Parse</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -137,8 +131,8 @@
                 <button class="btn btn-sm" id="selectNoneFeatureBtn">Clear All</button>
                 <button class="btn btn-sm" id="selectDefaultFeatureBtn">Restore Default (CDS)</button>
             </div>
-            <div id="featureGrid" class="result-item"
-                 style="display:flex; flex-wrap:wrap; gap:8px 20px; max-height:240px; overflow-y:auto; padding:12px;">
+            <div id="featureGrid" class="result-item check-grid"
+                >
                 <span class="empty-hint">Please import a GFF file first</span>
             </div>
 
@@ -158,10 +152,10 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-tables">
             <div class="step-title">Step 3: Results</div>
 
-            <div style="font-weight:500; color:#1f4068; margin-bottom:6px;">Chromosome Lengths</div>
+            <div class="result-subtitle">Chromosome Lengths</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyChromBtn" disabled>Copy</button>
                 <button class="btn" id="exportChromBtn" disabled>Export Table</button>
@@ -190,9 +184,6 @@
                         <tbody id="densityBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="densityStats"></span>
-                </div>
             </div>
             <div id="emptyDensity" class="empty-tip">Sliding-window gene density will appear here after computation.</div>
         </div>
@@ -204,6 +195,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

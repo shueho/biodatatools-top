@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>将长表格中同一ID的多条注释记录合并为一行，生成可用于本工具集绘图的表达式（如 <code>SP=1-25|TM=120-155|Kinase=200-420</code>）。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入表格</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -50,14 +44,13 @@
             <div class="info-box">
                 <strong>说明：</strong> 每一行是一条注释记录（如一个域、外显子、UTR、基序等），同一ID（如基因）可有多行注释信息。首行为表头时会自动识别。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="importBtn">导入表格</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
 
-            <div id="previewArea" style="display:none; margin-top:14px;">
-                <div style="font-weight:500; margin-bottom:6px;">数据预览（前100行）</div>
+            <div id="previewArea" class="preview-block" style="display:none;">
                 <div class="table-container" id="previewTableWrap">
                     <table id="previewTable">
                         <thead id="previewHead"></thead>
@@ -103,7 +96,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：生成结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>复制结果</button>
@@ -111,9 +104,6 @@
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="margin-bottom:6px; font-weight:500; color:#1f4068;">
-                    结果预览 <span id="resultStats" style="font-weight:400; color:#6c757d; font-size:0.85rem;"></span>
-                </div>
                 <div class="table-container" style="max-height:500px;">
                     <table id="resultTable">
                         <thead id="resultHead"></thead>
@@ -131,6 +121,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

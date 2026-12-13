@@ -183,6 +183,7 @@
             margin-top: 6px;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -194,7 +195,7 @@
             <p>Merge DnaSP-generated ARP and HAP files into a single ARP file for import into SAMOVA.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import ARP File</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="arpMode" value="file" checked onchange="switchArpInput()"> Upload ARP File</label>
@@ -209,7 +210,7 @@
             <div id="arpMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Import HAP File (Haplotype Sequences)</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="hapMode" value="file" checked onchange="switchHapInput()"> Upload HAP File</label>
@@ -228,7 +229,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Merge Results (Filter Populations)</div>
             <div id="resultPanel" style="display:none;">
                 <div class="result-summary" id="resultSummary"></div>
@@ -262,26 +263,26 @@
             <div id="resultEmpty" class="empty-tip">Please import ARP and HAP files first, then click "Import Data"</div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-side">
             <div class="step-title">Step 4: Preview & Export</div>
             <div id="previewPanel" style="display:none;">
                 <div class="flex-previews">
                     <div class="preview-col">
-                        <p>① Merged ARP File Content</p>
-                        <div class="preview-box" id="previewArpContent"></div>
+                        <div class="result-title">I. Merged ARP File Content</div>
                         <div class="btn-row">
                             <button class="btn" id="downloadBtn">Download merged.arp</button>
                             <button class="btn" id="copyArpBtn">Copy ARP Content</button>
                             <span id="downloadMsg" class="tip-text"></span>
                         </div>
+                        <div class="preview-box" id="previewArpContent"></div>
                     </div>
                     <div class="preview-col">
-                        <p>② Merge Order (Population Names)</p>
-                        <textarea class="order-textarea" id="orderTextArea" readonly></textarea>
+                        <div class="result-title">II. Merge Order (Population Names)</div>
                         <div class="btn-row">
                             <button class="btn" id="copyOrderBtn">Copy Population List</button>
                             <span id="copyOrderMsg" class="tip-text"></span>
                         </div>
+                        <textarea class="order-textarea" id="orderTextArea" readonly></textarea>
                     </div>
                 </div>
             </div>
@@ -294,6 +295,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

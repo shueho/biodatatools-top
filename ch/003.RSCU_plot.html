@@ -28,13 +28,9 @@
             background-color: #e9ecef;
             cursor: not-allowed;
         }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
 
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -46,7 +42,7 @@
             <p>支持单序列/多基因/多物种RSCU柱形图绘制。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入表格数据</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -64,13 +60,12 @@
                 单序列模式的物种/基因列需要填充为任意相同值，可以参考教学视频中的使用方法。<br>
                 <strong>推荐：</strong>使用本工具集另外一个绘图工具<a href="../BioStatPlot/ch/033.html" target="_blank" rel="noopener" style="color:#c0392b; font-weight:bold;">新版RSCU密码子堆叠图</a>，支持多基因勾选、轴参数自定义与密码子方框对齐，效果更好。
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+            <div class="btn-row">
                 <button class="btn" id="importBtn">导入并预览原始数据</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
             <div id="msgTip1" class="tip-text"></div>
-            <div id="originTableWrap" style="display:none;">
-                <p><strong>原始数据预览：</strong></p>
+            <div id="originTableWrap" class="preview-block" style="display:none;">
                 <div class="result-item">
                     <div class="table-scroll">
                         <table id="originTable"></table>
@@ -108,7 +103,7 @@
                         <label>RSCU值列</label>
                         <select id="colRscu"></select>
                     </div>
-                    <div class="param-item">
+                    <div class="param-item span-2">
                         <label>终止氨基酸（多个空格分隔）</label>
                         <input type="text" id="stopAminoInput" value="TER">
                     </div>
@@ -117,12 +112,11 @@
                     </div>
                 </div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;">
+            <div class="btn-row">
                 <button class="btn" id="makePlotTableBtn">生成绘图表格</button>
             </div>
             <div id="msgTip2" class="tip-text"></div>
-            <div id="plotTableWrap" style="display:none;">
-                <p><strong>待绘图数据表（已过滤终止氨基酸）：</strong></p>
+            <div id="plotTableWrap" class="preview-block" style="display:none;">
                 <div class="result-item">
                     <div class="table-scroll">
                         <table id="plotTable"></table>
@@ -192,7 +186,7 @@
                         <label>纵坐标最大值</label>
                         <input type="number" id="yMaxValue" value="8" placeholder="如：2.0">
                     </div>
-                    <div class="param-item">
+                    <div class="param-item span-2">
                         <label style="color:red; font-weight:bold;">基因/物种顺序(已自动填充，可自行修改)</label>
                         <input type="text" id="speciesOrder">
                     </div>
@@ -264,6 +258,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

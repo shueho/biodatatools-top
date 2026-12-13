@@ -27,10 +27,8 @@
         .example-picker { display: inline-flex; align-items: center; gap: 6px; }
         .example-picker select { padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; }
         .param-item select, .param-item input[type=number] { max-width: 100%; }
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
-        }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -42,7 +40,7 @@
             <p>Convert between common biological sequence text formats.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import a sequence</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload file</label>
@@ -180,7 +178,7 @@
             <div id="parseTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 3: Preview and download</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" disabled>Copy result</button>
@@ -206,6 +204,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

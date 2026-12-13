@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>支持左合并、右合并、内合并、外合并、水平拼接五种方式。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入左表</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="leftMode" value="file" checked onchange="switchLeftInput()"> 上传文件</label>
@@ -50,14 +44,14 @@
             <div class="info-box">
                 <strong>说明：</strong> 第一行为列名。支持制表符、逗号或空格分隔。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="leftLoadBtn">导入左表</button>
                 <button class="btn" id="leftExampleBtn">加载示例</button>
             </div>
             <div id="leftMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：导入右表</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="rightMode" value="file" checked onchange="switchRightInput()"> 上传文件</label>
@@ -72,7 +66,7 @@
             <div class="info-box">
                 <strong>说明：</strong> 第一行为列名。支持制表符、逗号或空格分隔。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="rightLoadBtn">导入右表</button>
                 <button class="btn" id="rightExampleBtn">加载示例</button>
             </div>
@@ -121,13 +115,13 @@
                 <strong>外合并：</strong> 保留两表所有匹配键值，缺失填NA（并集）。<br>
                 <strong>结果列说明：</strong> 左表全部列保持原列名，右表全部列若与左表列名重复，则自动添加 <code>_R</code> 后缀。
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="mergeBtn" disabled>执行合并</button>
             </div>
             <div id="mergeMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第四步：合并结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>复制结果</button>
@@ -141,9 +135,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">请先导入两个表格并点击“执行合并”</div>
         </div>
@@ -155,6 +146,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

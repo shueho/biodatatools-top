@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标准曲线拟合 - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/plot-common.css">
+    <style>
+        .s002-line { font-size: 15px; margin-bottom: 8px; color: #1f4068; }
+        .s002-key { color: #64748b; font-weight: 600; }
+        .s002-val { color: #1f4068; font-size: 16px; font-weight: 700; font-family: Consolas, monospace; }
+        .s002-meta { color: #94a3b8; font-size: 12px; margin-left: 8px; }
+        .s002-sub { font-weight: 600; color: #1f4068; margin: 16px 0 8px; }
+        .s002-area { width: 100%; min-height: 100px; padding: 10px; border: 1px solid #d8e2ec; border-radius: 6px;
+                     background: #fff; font-family: Consolas, monospace; font-size: 13px; line-height: 1.55;
+                     resize: vertical; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>标准曲线拟合</h2>
+            <p>对两列或多列数据做线性、对数、指数或幂函数拟合，输出方程与决定系数R²，并预测未知X对应的Y值。</p>
+        </div>
+
+        <div id="importPanel"></div>
+
+        <div class="step-card">
+            <div class="step-title">第二步：选择列与拟合类型</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">列与拟合类型</div>
+                <div class="param-grid cols-3">
+                    <div class="param-item">
+                        <label>X列（自变量）</label>
+                        <select id="xColSel" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>Y列（因变量）</label>
+                        <select id="yColSel" disabled><option>— 请先导入数据 —</option></select>
+                    </div>
+                    <div class="param-item">
+                        <label>拟合类型</label>
+                        <select id="fitTypeSel">
+                            <option value="linear" selected>线性 (y = a + bx)</option>
+                            <option value="log">对数 (y = a + b·lnx)</option>
+                            <option value="exp">指数 (y = a·e^(bx))</option>
+                            <option value="power">幂函数 (y = a·x^b)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">预测未知值</div>
+                <div class="param-item" style="display:block;">
+                    <label>输入待预测的X值（空格 / 换行 / 制表符分隔，留空则使用拟合数据的X值）</label>
+                    <textarea id="predictX" class="s002-area" spellcheck="false"></textarea>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>公式：</strong>线性y = a + bx；对数y = a + b·ln(x)；指数y = a·e^(bx)；幂函数y = a·x^b。系数计算：令u为x（线性/指数）或ln x（对数/幂函数），v为y（线性/对数）或ln y（指数/幂函数），则b = Σ(uᵢ − ū)(vᵢ − v̄) / Σ(uᵢ − ū)²，a = v̄ − b·ū；指数和幂函数展示的系数A = e^a。R² = 1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²，按原始Y值计算。对数/幂函数要求X大于0，指数/幂函数要求Y大于0，不满足条件时会提示错误。
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="fitBtn">拟合与预测</button>
+            </div>
+            <div id="msgTip3" class="tip-text"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：结果与导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="exportCsvBtn" disabled>导出结果表格</button>
+                <button class="btn" id="copyTableBtn" disabled>复制结果</button>
+                <span class="spacer"></span>
+                <span id="toolbarTip" class="tip-text"></span>
+            </div>
+
+            <div id="emptyTip" class="empty-tip">尚未拟合，请先在第一步导入数据，再在第二步点击“拟合与预测”。</div>
+
+            <div id="resWrap" style="display:none">
+                <div class="s002-line" id="eqLine"></div>
+                <div class="s002-line" id="r2Line"></div>
+                <div id="fitTableWrap"></div>
+                <div id="predTableWrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/script/plot-bootstrap.js"></script>
+    <script src="../COMMON/script/plot-header.js"></script>
+    <script src="../COMMON/script/plot-footer.js"></script>
+    <script src="../COMMON/donate-widget-left.js"></script>
+
+    <script src="../COMMON/script/plot-common.js"></script>
+    <script src="../COMMON/script/plot-i18n.js"></script>
+    <script src="../COMMON/script/stat-common.js"></script>
+    <script src="../COMMON/script/stat-fitting.js"></script>
+    <script src="../COMMON/script/s002.js"></script>
+</body>
+</html>

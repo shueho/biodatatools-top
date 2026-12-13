@@ -33,10 +33,6 @@ const ATOM_AVG_MASS = { C:12.011, H:1.0079, N:14.0067, O:15.9994, S:32.065, Se:7
         const AMBIGUOUS_MASS = { B: 114.6532, Z: 128.7473, X: 111.3306 };
         const RESIDUE_MASS_ALL = { ...MY_RESIDUE_MASS, ...AMBIGUOUS_MASS };
         
-        const STANDARD_AAS_LIST = ['A','R','N','D','C','Q','E','G','H','I','L','K','M','F','P','S','T','W','Y','V'];
-        let sumStd = 0;
-        for (const aa of STANDARD_AAS_LIST) sumStd += MY_RESIDUE_MASS[aa];
-        const AVG_STD_RESIDUE_MASS = sumStd / STANDARD_AAS_LIST.length;
         const WATER_MW = 18.01528;
 
         const NTERM_PKA_SPECIFIC = { A:7.59, M:7.0, S:6.93, P:8.36, T:6.82, V:7.44, E:7.7 };

@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Split classification strings in abundance tables (e.g., d__Bacteria;k__Bacteria;p__Proteobacteria;...) into Domain, Kingdom, Phylum, Class, Order, Family, Genus, and Species. Aggregate by a selected rank, supports relative abundance calculation and missing-rank imputation.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Data</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>Note:</strong> First row must contain column headers; first column is the taxonomy string (e.g., "d__Bacteria;k__Bacteria;p__Proteobacteria;..."); remaining columns are sample abundance values. Supports tab, comma, or space delimiters.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Data</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -106,13 +100,13 @@
                 <strong>Merge Domain into Kingdom:</strong> Kingdom uses k__ first; Domain is used when missing.
             </div>
 
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="processBtn" disabled>Parse & Aggregate</button>
             </div>
             <div id="processMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Export Results</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>Copy Result</button>
@@ -120,9 +114,6 @@
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="margin-bottom:6px; font-weight:500; color:#1f4068;">
-                    Result Preview <span id="resultStats" style="font-weight:400; color:#6c757d; font-size:0.85rem;"></span>
-                </div>
                 <div class="table-container" style="max-height:450px; overflow-y:auto;">
                     <table id="resultTable">
                         <thead id="resultHead"></thead>
@@ -140,6 +131,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

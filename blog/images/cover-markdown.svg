@@ -1,34 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Markdown guide">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#152e4b"/>
-      <stop offset="60%" stop-color="#1f4068"/>
-      <stop offset="100%" stop-color="#2f6b5e"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Open book and pencil doodle">
+  <rect width="1200" height="675" fill="#f6faf8"/>
 
-  <rect width="1200" height="675" fill="url(#bg)"/>
-  <circle cx="1010" cy="520" r="230" fill="#4fb286" opacity="0.10"/>
-  <circle cx="950" cy="130" r="6" fill="#4fb286"/>
-
-  <text x="90" y="150" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="24"
-        fill="#a8c9c0" letter-spacing="9">WRITING GUIDE</text>
-
-  <text x="86" y="300" font-family="Consolas, Menlo, monospace" font-size="92"
-        font-weight="700" fill="#ffffff">Markdown</text>
-
-  <rect x="92" y="350" width="96" height="6" rx="3" fill="#4fb286"/>
-
-  <text x="90" y="425" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="28"
-        fill="#cfe4dc">标题 · 表格 · 代码 · 提示框</text>
-  <text x="90" y="470" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="22"
-        fill="#8fb0b6" letter-spacing="2">CONTENTS BUILT FROM HEADINGS</text>
-
-  <g font-family="Consolas, Menlo, monospace" fill="#ffffff" fill-opacity="0.16">
-    <text x="860" y="330" font-size="220" font-weight="700">#</text>
-    <text x="1030" y="330" font-size="150" font-weight="700">*</text>
+  <circle cx="950" cy="140" r="48" fill="#fceccf"/>
+  <g stroke="#f0d49d" stroke-width="7" stroke-linecap="round">
+    <path d="M950 72 V54 M950 208 V226 M882 140 H864 M1018 140 H1036 M902 92 L888 78 M998 188 L1012 202 M902 188 L888 202 M998 92 L1012 78"/>
   </g>
 
-  <text x="90" y="512" font-family="Segoe UI, Microsoft Yahei, sans-serif" font-size="21"
-        fill="#8fb0b6" letter-spacing="2">地上飞猪　HAO XUE</text>
+  <path d="M180 500 C168 438 186 396 216 366 C250 392 262 440 246 500 Z" fill="#dcefe2" stroke="#a9cfb8" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M216 500 C216 450 216 410 216 372" fill="none" stroke="#a9cfb8" stroke-width="6" stroke-linecap="round"/>
+
+  <g fill="#ffffff" stroke="#a4c8b8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M600 190 C520 178 441 186 376 206 L376 506 C447 488 524 489 600 508 Z"/>
+    <path d="M600 190 C680 178 759 186 824 206 L824 506 C753 488 676 489 600 508 Z"/>
+  </g>
+  <path d="M600 194 C596 276 596 424 600 506" fill="none" stroke="#b4d4c6" stroke-width="6" stroke-linecap="round"/>
+
+  <g fill="none" stroke="#d3e7dd" stroke-width="7" stroke-linecap="round">
+    <path d="M412 278 C470 270 530 272 574 280"/>
+    <path d="M412 330 C470 322 530 324 574 332"/>
+    <path d="M412 382 C470 374 530 376 574 384"/>
+  </g>
+
+  <g fill="none" stroke="#9fc6b4" stroke-width="9" stroke-linecap="round">
+    <path d="M672 272 L640 356 M744 272 L712 356"/>
+    <path d="M644 300 H760 M632 334 H748"/>
+  </g>
+
+  <g transform="translate(852 380) rotate(145)">
+    <rect x="-24" y="0" width="26" height="28" rx="7" fill="#dbe9f2" stroke="#a8c4d7" stroke-width="6"/>
+    <rect x="0" y="0" width="170" height="28" rx="7" fill="#f6dcb4" stroke="#d9b17e" stroke-width="6"/>
+    <path d="M170 0 L206 14 L170 28 Z" fill="#f1cda1" stroke="#d9b17e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M206 14 l13 0" stroke="#8fa9bb" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <g fill="none" stroke="#c4dfd0" stroke-width="6" stroke-linecap="round">
+    <path d="M280 545 l0 24 M268 557 l24 0"/>
+    <path d="M1050 540 l0 20 M1040 550 l20 0"/>
+  </g>
 </svg>

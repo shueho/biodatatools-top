@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["009"] = { zh: {"s1":"<span class=\"success\">✅ 已读取：","s2":"✅ 文件 ","s3":" 加载成功","s4":"❌ 请先上传或粘贴序列","s5":"❌ 未解析到有效序列","s6":"✅ 加载 ","s7":" 条序列，统计完成","s8":"✅ 统计完成，共 ","s9":" 条序列","s10":"序列名称","s11":"长度(bp)","s12":"其他","s13":"共 ","s14":" 条序列","s15":"序列名称","s16":"长度(bp)","s17":"其他","s18":"❌ 无数据","s19":"✅ 已复制","s20":"✅ 已复制","s21":"✅ 已复制","s22":"✅ 已复制","s23":"❌ 复制失败","s24":"❌ 无数据","s25":"✅ CSV已导出","s26":"✅ CSV已导出"}, en: {"s1":"<span class=\"success\">✅ Loaded: ","s2":"✅ File ","s3":" loaded successfully","s4":"❌ Please upload or paste sequences first.","s5":"❌ No valid sequences parsed.","s6":"✅ Loaded ","s7":" sequences, calculation complete.","s8":"✅ Calculation complete: ","s9":" sequences","s10":"Sequence Name","s11":"Length (bp)","s12":"Other","s13":"Total: ","s14":" sequences","s15":"Sequence Name","s16":"Length (bp)","s17":"Other","s18":"❌ No data","s19":"✅ Copied","s20":"✅ Copied","s21":"✅ Copied","s22":"✅ Copied","s23":"❌ Copy failed","s24":"❌ No data","s25":"✅ CSV exported","s26":"✅ CSV exported"} };
+window.__SITE_I18N_DICT["009"] = { zh: {"s1":"<span class=\"success\">✅ 已读取：","s2":"✅ 文件 ","s3":" 加载成功","s4":"❌ 请先上传或粘贴序列","s5":"❌ 未解析到有效序列","s6":"✅ 加载 ","s7":" 条序列，统计完成","s10":"序列名称","s11":"长度(bp)","s12":"其他","s15":"序列名称","s16":"长度(bp)","s17":"其他","s18":"❌ 无数据","s19":"✅ 已复制","s20":"✅ 已复制","s21":"✅ 已复制","s22":"✅ 已复制","s23":"❌ 复制失败","s24":"❌ 无数据","s25":"✅ CSV已导出","s26":"✅ CSV已导出"}, en: {"s1":"<span class=\"success\">✅ Loaded: ","s2":"✅ File ","s3":" loaded successfully","s4":"❌ Please upload or paste sequences first.","s5":"❌ No valid sequences parsed.","s6":"✅ Loaded ","s7":" sequences, calculation complete.","s10":"Sequence Name","s11":"Length (bp)","s12":"Other","s15":"Sequence Name","s16":"Length (bp)","s17":"Other","s18":"❌ No data","s19":"✅ Copied","s20":"✅ Copied","s21":"✅ Copied","s22":"✅ Copied","s23":"❌ Copy failed","s24":"❌ No data","s25":"✅ CSV exported","s26":"✅ CSV exported"} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "009");
 (function() {
@@ -18,8 +18,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "009");
             const emptyResult = document.getElementById('emptyResult');
             const resultHead = document.getElementById('resultHead');
             const resultBody = document.getElementById('resultBody');
-            const rowCount = document.getElementById('rowCount');
-
             let sequences = [];
             let results = [];
 
@@ -127,7 +125,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "009");
                 copyBtn.disabled = false;
                 exportBtn.disabled = false;
                 showMsg(msgTip, __i18nT('s6') + sequences.length + __i18nT('s7'), 'success');
-                toast(__i18nT('s8') + sequences.length + __i18nT('s9'));
             }
 
             function renderResults(mode) {
@@ -174,7 +171,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "009");
                     tbody += '</tr>';
                 });
                 resultBody.innerHTML = tbody;
-                rowCount.textContent = __i18nT('s13') + results.length + __i18nT('s14');
             }
 
             function escapeHtml(s) {
@@ -197,7 +193,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "009");
                 exportBtn.disabled = true;
                 resultHead.innerHTML = '';
                 resultBody.innerHTML = '';
-                rowCount.textContent = '';
                 toolbarTip.innerHTML = '';
             }
 

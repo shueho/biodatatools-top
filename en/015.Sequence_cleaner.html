@@ -18,11 +18,6 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
         .param-label {
             font-size: 14px;
             color: #555;
@@ -39,6 +34,7 @@
         .badge-delete { background: #f8d7da; color: #721c24; }
         .badge-replace { background: #d4edda; color: #155724; }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -50,7 +46,7 @@
             <p>Batch clean DNA/RNA/protein FASTA sequences, remove or replace non‑allowed characters.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Sequences</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload FASTA File</label>
@@ -62,7 +58,7 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="Paste standard FASTA format content (multiple sequences supported)" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -103,6 +99,14 @@
                     <label class="param-item" id="replaceCharGroup" style="grid-column: span 2;">
                         <span class="param-label">Replace with</span><input type="text" id="replaceChar" value="N" maxlength="1" style="width:56px; text-align:center;">
                     </label>
+                    <div class="param-item span-2">
+                        <label>Min length</label>
+                        <input type="number" id="minLen" min="0" step="1" placeholder="No limit">
+                    </div>
+                    <div class="param-item span-2">
+                        <label>Max length</label>
+                        <input type="number" id="maxLen" min="0" step="1" placeholder="No limit">
+                    </div>
                 </div>
                 <div class="param-inline" style="margin:4px 0 0;">
                     <label><input type="checkbox" id="stripSpaces"> Remove spaces (incl. tabs and newlines)</label>
@@ -113,30 +117,21 @@
                 </div>
             </div>
             <div class="info-box" style="margin-top:12px;">
-                <strong>Cleaning rules:</strong> remove spaces/digits first (optional), then filter by the allowed character set (case-insensitive).<br>
+                <strong>Cleaning rules:</strong> remove spaces/digits first (optional), then filter by the allowed character set (case-insensitive). Set a min/max length to drop sequences whose cleaned length falls outside the range (leave blank for no limit).<br>
                 <strong>Note:</strong> keeping asterisk, hyphen and question mark are independent options: checked keeps them, unchecked treats them as other characters.
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="cleanBtn" disabled>Clean Sequences</button>
             </div>
             <div id="paramTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Results</div>
 
             <div id="resultArea" style="display:none;">
-                <div class="result-toolbar">
-                    <button class="btn" id="copyResultBtn" disabled>Copy FASTA</button>
-                    <button class="btn" id="downloadResultBtn" disabled>Download FASTA</button>
-                    <span id="toolbarTip" class="tip-text" style="margin:0;"></span>
-                </div>
-
-                <div style="margin-top:12px;">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                        <span style="font-weight:500;">Cleaning Statistics</span>
-                        <span style="font-size:0.85rem; color:#6c757d;" id="statSummary"></span>
-                    </div>
+                <div>
+                    <div class="result-title">I. Cleaning Statistics <span class="count" id="statSummary"></span></div>
                     <div class="table-container">
                         <table id="statTable">
                             <thead><tr><th>Sequence Name</th><th>Original Length</th><th>Cleaned Length</th><th>Characters Processed</th><th>Action</th></tr></thead>
@@ -145,14 +140,14 @@
                     </div>
                 </div>
 
-                <div style="margin-top:16px;">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                        <span style="font-weight:500;">Cleaned FASTA</span>
-                        <span style="font-size:0.85rem; color:#6c757d;" id="fastaSizeInfo"></span>
+                <div>
+                    <div class="result-title">II. Cleaned FASTA <span class="count" id="fastaSizeInfo"></span></div>
+                    <div class="result-toolbar">
+                        <button class="btn" id="copyResultBtn" disabled>Copy FASTA</button>
+                        <button class="btn" id="downloadResultBtn" disabled>Download FASTA</button>
+                        <span id="toolbarTip" class="tip-text" style="margin:0;"></span>
                     </div>
-                    <div class="result-item">
-                        <div class="seq-area" id="resultFastaBox" style="max-height:300px; overflow-y:auto; white-space:pre-wrap; font-family:Consolas,monospace;"></div>
-                    </div>
+                    <div class="result-box" id="resultFastaBox"></div>
                 </div>
             </div>
 
@@ -167,6 +162,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

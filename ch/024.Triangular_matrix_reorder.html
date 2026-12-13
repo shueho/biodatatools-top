@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
     <div id="common-header"></div>
@@ -25,7 +26,7 @@
             <h2>三角矩阵重排工具</h2>
             <p>导入左下三角矩阵，调整行/列顺序或选取子集，生成新的下三角矩阵及长格式数据。</p>
         </div>
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入三角矩阵</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
@@ -41,31 +42,28 @@
             <div class="info-box">
                 <strong>第一行第一列必须填写标签（如“ID”或“#”），不可留空，否则导入时列名会错位。</strong> 示例中行列名不同仅为演示，实际使用的方阵中二者往往一致。
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="loadBtn">导入数据</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
-            <div id="previewArea" style="display:none; margin-top:12px;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
-                    <span><strong>数据预览</strong> <span id="previewDim" class="tip-text" style="display:inline;"></span></span>
-                </div>
+            <div id="previewArea" class="preview-block" style="display:none;">
                 <div class="table-container" id="previewTableWrap">
                     <table id="previewTable"><tbody></tbody></table>
                 </div>
             </div>
             <div id="emptyPreview" class="empty-tip">请导入数据</div>
         </div>
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：调整行/列顺序</div>
             <p>在下方文本框中编辑顺序（每行一个），可调整顺序或选取子集。修改后点击“应用顺序”。</p>
             <textarea id="orderText" rows="10" style="width:100%; font-family:Consolas,monospace;"></textarea>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div style="margin-top:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                 <button class="btn" id="applyOrderBtn" disabled>应用顺序</button>
                 <button class="btn" id="resetOrderBtn" disabled>重置为原始顺序</button>
                 <span id="orderMsg" class="tip-text"></span>
             </div>
         </div>
-        <div class="step-card">
+        <div class="step-card result-block result-tables">
             <div class="step-title">第三步：转换结果</div>
             <div id="resultArea" style="display:none;">
                 <div class="result-toolbar">
@@ -74,11 +72,11 @@
                     <button class="btn" id="exportBtn">导出全部</button>
                     <span id="resultMsg" class="tip-text"></span>
                 </div>
-                <h4>新矩阵</h4>
+                <div class="result-title">一、新矩阵</div>
                 <div class="table-container" id="newMatrixWrap">
                     <table id="newMatrixTable"><tbody></tbody></table>
                 </div>
-                <h4>三列表格式（行名-列名-值）</h4>
+                <div class="result-title">二、三列表格式（行名-列名-值）</div>
                 <div class="table-container" id="longTableWrap">
                     <table id="longTable"><tbody></tbody></table>
                 </div>
@@ -92,6 +90,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

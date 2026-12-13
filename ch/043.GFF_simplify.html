@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>提取GFF/GTF文件属性列中指定的字段，去除不需要的信息，减小文件体积。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入GFF/GTF文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>说明：</strong> 数据行以制表符分隔，第9列为属性列（如 <code>ID=xxx;Parent=yyy;Name=...</code>）。以 <code>#</code> 开头的注释行可在第二步选择是否输出，输出时保持其在原始文件中的位置。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入并解析</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -99,8 +93,8 @@
                 <button class="btn btn-sm" id="selectDefaultBtn">恢复默认</button>
                 <span id="attrCount" class="tip-text" style="margin:0;">0个属性</span>
             </div>
-            <div id="attrGrid" class="result-item"
-                 style="display:flex; flex-wrap:wrap; gap:8px 20px; max-height:280px; overflow-y:auto; padding:12px;">
+            <div id="attrGrid" class="result-item check-grid"
+                >
                 <span class="empty-hint">请先导入GFF/GTF文件</span>
             </div>
             <div style="margin-top:14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
@@ -119,7 +113,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：简化结果</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" disabled>复制结果</button>
@@ -127,11 +121,7 @@
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="margin-bottom:6px; font-weight:500; color:#1f4068;">
-                    结果预览 <span id="resultStats" style="font-weight:400; color:#6c757d; font-size:0.85rem;"></span>
-                </div>
-                <div class="result-item" id="resultBox"
-                     style="max-height:500px; overflow:auto; white-space:pre-wrap; word-break:break-all; font-family:Consolas,monospace; font-size:13px; line-height:1.7;"></div>
+                <div class="result-box" id="resultBox"></div>
             </div>
             <div id="emptyResult" class="empty-tip">执行简化后，结果将在此处显示</div>
         </div>
@@ -143,6 +133,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

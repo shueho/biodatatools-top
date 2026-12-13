@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>导入Newick/NEXUS格式进化树文件，批量修改叶标签（tips）名称，并按所选格式导出。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入树文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
@@ -43,7 +44,7 @@
             <div class="info-box">
                 <strong>使用说明：</strong> 支持Newick与NEXUS；NEXUS会读取第一条tree，并自动套用translate块里的名称。标签可用单引号包裹（如 'Danio rerio'），支持率、枝长与元数据会被保留。
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入树文件</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -51,7 +52,7 @@
             <div id="treeInfo" class="tip-text" style="color:#1f4068;"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：编辑标签对照表</div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
                 <span><strong>标签对照表</strong>
@@ -63,7 +64,7 @@
             <div class="info-box" style="margin-top:12px;">
                 <strong>使用说明：</strong> 第一列为原标签，第二列为新标签，用制表符分隔；新标签留空表示不修改。导入后会先自动生成只有第一列的内容，可复制到Excel/文本编辑器填写第二列，再整段粘回本框，点“应用修改”。
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="copyMapBtn">复制表格</button>
                 <button class="btn" id="applyBtn" disabled>应用修改</button>
                 <button class="btn" id="resetMapBtn">恢复原标签</button>
@@ -71,7 +72,7 @@
             <div id="applyTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：选择输出格式并导出</div>
             <div class="filter-box" style="gap:20px;">
                 <label>输出格式 <select id="outFormat">
@@ -82,18 +83,12 @@
                 </label>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin:12px 0 6px;">
-                    <span><strong>输出预览</strong></span>
-                </div>
-                <textarea id="resultText" readonly spellcheck="false" style="min-height:180px; background:#f0f2f5; color:#1f4068; font-family:Consolas,monospace;"></textarea>
-                <div class="info-box" style="margin-top:12px;">
-                    预览框可滚动查看，完整结果请用下方按钮下载或复制。
-                </div>
-                <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+                <div class="result-toolbar">
                     <button class="btn" id="downloadBtn">下载结果</button>
                     <button class="btn" id="copyResultBtn">复制结果</button>
+                    <span id="resultTip" class="tip-text"></span>
                 </div>
-                <div id="resultTip" class="tip-text"></div>
+                <textarea id="resultText" readonly spellcheck="false" class="result-box" style="min-height:180px; resize:none;"></textarea>
             </div>
             <div id="emptyResult" class="empty-tip">应用修改后，结果将在此处显示</div>
         </div>
@@ -105,6 +100,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

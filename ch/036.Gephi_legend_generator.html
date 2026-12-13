@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>从Gephi导出的网络图SVG中提取节点颜色，生成图例。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入节点数据表格</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="tableInputMode" value="file" checked onchange="switchTableInput()"> 上传文件</label>
@@ -53,7 +47,7 @@
             <div id="tableMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：导入网络图SVG文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="svgInputMode" value="file" checked onchange="switchSvgInput()"> 上传文件</label>
@@ -71,7 +65,7 @@
             <div id="svgMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第三步：设置参数</div>
 
             <div class="param-panel">
@@ -150,7 +144,7 @@
                     <textarea id="taxaListText" rows="6" placeholder="每行输入一个分类名称，图例将按此顺序显示"></textarea>
                 </div>
                 <div id="taxaMsg" class="tip-text"></div>
-                <div id="colorPreviewGrid" class="result-item" style="display:flex; flex-wrap:wrap; gap:8px 16px; max-height:150px; overflow-y:auto;">
+                <div id="colorPreviewGrid" class="result-item check-grid">
                     <span class="empty-hint">暂无分类-颜色映射</span>
                 </div>
             </div>
@@ -240,7 +234,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第四步：预览与导出</div>
             <div class="result-toolbar">
                 <button class="btn" id="previewFullBtn">在新窗口预览结果</button>
@@ -267,6 +261,7 @@
         };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

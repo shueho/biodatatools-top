@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Calculate pairwise transitions, transversions, total differences, and the R ratio from aligned sequences, with support for count/frequency output.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA alignment</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload FASTA file</label>
@@ -47,7 +41,7 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="Paste aligned FASTA sequences (all sequences must be equal length)" disabled></textarea>
             </div>
-            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -94,13 +88,13 @@
                 <strong>Frequency mode</strong>: the denominator can be either the full alignment length (including gaps) or the number of valid sites (excluding gaps). In complete deletion mode, all sequence pairs use the same denominator; in pairwise deletion mode, each pair uses its own number of valid sites.<br>
                 <strong>R is a ratio</strong> and is not affected by count/frequency mode.
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="calcBtn" disabled>Calculate</button>
             </div>
             <div id="paramTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Preview and export results</div>
             <div id="resultArea" style="display:none;">
                 <div class="result-toolbar">
@@ -127,6 +121,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

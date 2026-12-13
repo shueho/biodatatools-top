@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-<style>
-    @media (min-width: 1200px) {
-        .param-grid.cols-4 {
-            grid-template-columns: repeat(4, minmax(200px, 1fr));
-        }
-    }
-</style>
+<link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Upload a GenBank file or paste GenBank text to extract sequences of genes, CDS, mRNA, introns, etc.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import GenBank annotation</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload GenBank file</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>Instructions:</strong> After uploading or pasting a <strong>complete</strong> GenBank file/text, select the features you wish to extract in Step 2. If the feature you need is not listed, please contact the author.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="importBtn">Import GenBank</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -76,12 +70,12 @@
                     <div class="param-item"><label><input type="checkbox" value="misc_feature"> misc_feature</label></div>
                 </div>
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" onclick="parseGB()">Start extraction</button>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 3: Results</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyAllBtn" onclick="copyAllFasta()" disabled>Copy all sequences</button>
@@ -100,8 +94,12 @@
         window.headerConfig = {
             author: 'Original script by Paul Stothard, University of Alberta, Canada (modified by Xue Hao)',
         };
+        window.donateWidgetConfig = {
+            helpDocUrl: '00002'
+        };
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

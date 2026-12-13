@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>Relative Synonymous Codon Usage (RSCU) calculation.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA sequences</div>
             <div class="mode-tabs">
                 <label>
@@ -44,19 +45,19 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="Paste standard FASTA content (Note: content before the first space in sequence ID will be used as gene name, rename duplicates in advance!)" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
-                <button class="btn" id="loadSeqBtn">Import Sequences</button>
-                <button class="btn" id="exampleBtn">Load Example</button>
-            </div>
             <div class="info-box">
                 <strong>Instructions:</strong> Paste the CDS sequences of protein-coding genes (can be extracted using the GenBank Feature Extractor tool), then select the correct codon table. <strong>No warning will be given for incorrect codon table selection.</strong><br>
                 <strong>Note:</strong> For better data presentation, the content before the first space in sequence ID will be used as gene name. Please rename duplicates in advance!<br>
                 You can either merge all sequences for RSCU calculation or calculate each sequence individually.
             </div>
+            <div class="btn-row">
+                <button class="btn" id="loadSeqBtn">Import Sequences</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
+            </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Parameter settings</div>
             <div class="param-group">
                 <label>Codon table</label>
@@ -77,7 +78,7 @@
                 <div id="customInner" class="hide">
                     <p>Format: codon amino_acid, use TER for stop codons, one correspondence per line</p>
                     <textarea id="customCodonText" placeholder="Example: UUU F"></textarea>
-                    <div style="margin-top:8px;display:flex;gap:10px;">
+                    <div class="btn-row">
                         <button class="btn" id="loadCustomBtn">Load</button>
                         <button class="btn" id="clearCustomBtn">Clear</button>
                     </div>
@@ -92,7 +93,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 3: Results</div>
             <div class="result-top">
                 <button class="btn" id="copyResultBtn" disabled>Copy results</button>
@@ -112,10 +113,10 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 
-
 
     <script src="../COMMON/sms_genetic_codes.js"></script>
     <script src="../COMMON/codon_config-en.js"></script>

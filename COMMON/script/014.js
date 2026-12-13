@@ -186,7 +186,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "014");
 
                 resultArea.style.display = 'block';
                 emptyResult.style.display = 'none';
-                resultFastaPreview.value = newFastaContent;
+                resultFastaPreview.textContent = newFastaContent;
 
                 showMsg(applyTip, __i18nT('s17') + rawSequences.length + __i18nT('s18'), 'success');
                 toast(__i18nT('s19'));

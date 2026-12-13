@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Import a matrix, perform row/column standardization, and calculate relative values.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Matrix Data</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>Note:</strong> First row is column names, first column is row names. Supports tab, comma, or space delimiters.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Matrix</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -108,14 +102,14 @@
                 <strong>Note:</strong> Please select the appropriate direction (row/column) according to your analysis needs.
             </div>
 
-            <div style="display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="transformBtn" disabled>Run Standardization</button>
             </div>
             <div id="transformMsg" class="tip-text"></div>
         </div>
 
         
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Results</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>Copy Result</button>
@@ -129,9 +123,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">Results will appear here after standardization.</div>
         </div>
@@ -143,6 +134,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

@@ -18,11 +18,6 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
         .codon-config-row {
             display: flex;
             flex-direction: column;
@@ -102,6 +97,7 @@
         .num { font-family: "Consolas", monospace; text-align: right; }
         .error-badge { color: #dc3545; font-weight: bold; margin-left: 4px; }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -113,7 +109,7 @@
             <p>Calculate A/T/G/C base frequencies or counts at each of the three codon positions, with codon filtering support.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import CDS Sequences (FASTA)</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload FASTA File</label>
@@ -126,7 +122,7 @@
                 <textarea id="fastaText" placeholder="Paste standard FASTA CDS sequences (multiple sequences supported)" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -167,21 +163,18 @@
                         <label><input type="checkbox" id="keepStop" checked> Keep stop codons</label>
                     </div>
                 </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                     <button class="btn" id="runBtn" disabled>Run Statistics</button>
                 </div>
             </div>            <div id="tableViewTip" class="tip-text"></div>
 
             <div style="margin-top:15px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-                    <span style="font-weight:500; color:#1f4068;">Codon Table Preview (red = excluded)</span>
-                    <span style="font-size:0.85rem; color:#6c757d;">Stop codons participate in filtering</span>
-                </div>
+                <div class="preview-head">Codon Table Preview (red = excluded)</div>
                 <div id="codonTableViz" class="codon-viz-grid"></div>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">Step 3: Results</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>Copy Results (TSV)</button>
@@ -196,7 +189,6 @@
                     </table>
                 </div>
                 <div style="margin-top:6px;font-size:0.85rem;color:#6c757d;">
-                    <span id="rowCount"></span>
                     <span id="errorSummary" style="margin-left:16px;color:#dc3545;"></span>
                 </div>
             </div>
@@ -211,6 +203,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

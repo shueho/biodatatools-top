@@ -24,6 +24,7 @@
         .seq-name-col { max-width: 200px; }
         .result-toolbar .btn { margin-right: 0; }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +36,7 @@
             <p>批量统计FASTA序列的碱基频数、GC/AT含量及Skew值。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -48,13 +49,13 @@
                 <textarea id="fastaText" placeholder="粘贴FASTA格式序列（支持多条）" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="loadBtn">导入并统计</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第二步：统计结果</div>
             <div id="resultArea" style="display:none;">
                 <div class="result-toolbar result-params">
@@ -73,9 +74,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">等待统计…</div>
         </div>
@@ -87,6 +85,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

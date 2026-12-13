@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["015"] = { zh: {"s1":"❌ 请先加载序列","s2":"❌ 请指定允许的字符集","s3":"❌ 请指定替换字符","s4":"删除","s5":"替换","s6":"✅ 清洗完成！共处理 ","s7":" 条序列，","s8":" 个字符被","s9":"","s10":"删除","s11":"替换","s12":"✅ 清洗完成","s13":"删除","s14":"总计：","s15":" 条序列，原始总长 ","s16":" bp，清洗后 ","s17":" bp，","s18":" 个字符被处理","s19":"共 ","s20":" 字符","s21":"❌ 未解析到有效FASTA序列","s22":"✅ 成功加载 ","s23":" 条序列","s24":"✅ 已加载 ","s25":" 条序列","s26":"<span class=\"success\">✅ 已读取：","s27":"✅ 文件 ","s28":" 加载成功","s29":"❌ 请选择FASTA文件","s30":"❌ 请粘贴FASTA内容","s31":"❌ 无内容可复制","s32":"✅ 已复制FASTA内容","s33":"✅ 已复制","s34":"✅ 已复制FASTA内容","s35":"✅ 已复制","s36":"❌ 复制失败，请手动复制","s37":"❌ 无内容可下载","s38":"✅ 已下载cleaned_sequences.fasta","s39":"✅ 已下载"}, en: {"s1":"❌ Please load sequences first.","s2":"❌ Please specify allowed characters.","s3":"❌ Please specify a replacement character.","s4":"Delete","s5":"Replace","s6":"✅ Cleaning complete! Processed ","s7":" sequence(s), ","s8":" character(s) ","s9":".","s10":"deleted","s11":"replaced","s12":"✅ Cleaning complete.","s13":"Delete","s14":"Total: ","s15":" sequence(s), original length ","s16":" bp, cleaned ","s17":" bp, ","s18":" character(s) processed.","s19":"Total ","s20":" characters.","s21":"❌ Failed to parse valid FASTA sequences.","s22":"✅ Successfully loaded ","s23":" sequence(s).","s24":"✅ Loaded ","s25":" sequence(s).","s26":"<span class=\"success\">✅ Loaded: ","s27":"✅ File ","s28":" loaded successfully.","s29":"❌ Please select a FASTA file.","s30":"❌ Please paste FASTA content.","s31":"❌ No content to copy.","s32":"✅ FASTA content copied.","s33":"✅ Copied.","s34":"✅ FASTA content copied.","s35":"✅ Copied.","s36":"❌ Copy failed. Please copy manually.","s37":"❌ No content to download.","s38":"✅ Downloaded cleaned_sequences.fasta.","s39":"✅ Downloaded."} };
+window.__SITE_I18N_DICT["015"] = { zh: {"s1":"❌ 请先加载序列","s2":"❌ 请指定允许的字符集","s3":"❌ 请指定替换字符","s4":"删除","s5":"替换","s6":"✅ 清洗完成！共处理 ","s7":" 条序列，","s8":" 个字符被","s9":"","s10":"删除","s11":"替换","s12":"✅ 清洗完成","s13":"删除","s14":"总计：","s15":" 条序列，原始总长 ","s16":" bp，清洗后 ","s17":" bp，","s18":" 个字符被处理","s19":"共 ","s20":" 字符","s21":"❌ 未解析到有效FASTA序列","s22":"✅ 成功加载 ","s23":" 条序列","s24":"✅ 已加载 ","s25":" 条序列","s26":"<span class=\"success\">✅ 已读取：","s27":"✅ 文件 ","s28":" 加载成功","s29":"❌ 请选择FASTA文件","s30":"❌ 请粘贴FASTA内容","s31":"❌ 无内容可复制","s32":"✅ 已复制FASTA内容","s33":"✅ 已复制","s34":"✅ 已复制FASTA内容","s35":"✅ 已复制","s36":"❌ 复制失败，请手动复制","s37":"❌ 无内容可下载","s38":"✅ 已下载cleaned_sequences.fasta","s39":"✅ 已下载","s40":"❌ 最短长度不能大于最长长度","s41":"；已按长度范围过滤掉 ","s42":" 条序列","s43":"❌ 所有序列的长度都不在设定范围内"}, en: {"s1":"❌ Please load sequences first.","s2":"❌ Please specify allowed characters.","s3":"❌ Please specify a replacement character.","s4":"Delete","s5":"Replace","s6":"✅ Cleaning complete! Processed ","s7":" sequence(s), ","s8":" character(s) ","s9":".","s10":"deleted","s11":"replaced","s12":"✅ Cleaning complete.","s13":"Delete","s14":"Total: ","s15":" sequence(s), original length ","s16":" bp, cleaned ","s17":" bp, ","s18":" character(s) processed.","s19":"Total ","s20":" characters.","s21":"❌ Failed to parse valid FASTA sequences.","s22":"✅ Successfully loaded ","s23":" sequence(s).","s24":"✅ Loaded ","s25":" sequence(s).","s26":"<span class=\"success\">✅ Loaded: ","s27":"✅ File ","s28":" loaded successfully.","s29":"❌ Please select a FASTA file.","s30":"❌ Please paste FASTA content.","s31":"❌ No content to copy.","s32":"✅ FASTA content copied.","s33":"✅ Copied.","s34":"✅ FASTA content copied.","s35":"✅ Copied.","s36":"❌ Copy failed. Please copy manually.","s37":"❌ No content to download.","s38":"✅ Downloaded cleaned_sequences.fasta.","s39":"✅ Downloaded.","s40":"❌ Minimum length cannot be greater than maximum length.","s41":"; filtered out ","s42":" sequence(s) outside the length range","s43":"❌ All sequences fall outside the specified length range."} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "015");
 (function() {
@@ -17,6 +17,8 @@ const __i18nT = window.SITE_I18N.t.bind(null, "015");
             const actionMode = document.getElementById('actionMode');
             const replaceChar = document.getElementById('replaceChar');
             const replaceCharGroup = document.getElementById('replaceCharGroup');
+            const minLenInput = document.getElementById('minLen');
+            const maxLenInput = document.getElementById('maxLen');
             const stripSpaces = document.getElementById('stripSpaces');
             const stripDigits = document.getElementById('stripDigits');
             const keepStar = document.getElementById('keepStar');
@@ -94,7 +96,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "015");
                     if (!trimmed) continue;
                     if (trimmed.startsWith('>')) {
                         if (name && seq) seqs.push({ name, seq });
-                        
+
                         name = trimmed.slice(1).trim() || 'Unnamed';
                         seq = '';
                     } else {
@@ -170,6 +172,15 @@ const __i18nT = window.SITE_I18N.t.bind(null, "015");
                     replChar = '';
                 }
 
+                const minRaw = minLenInput.value.trim();
+                const maxRaw = maxLenInput.value.trim();
+                const minLenVal = minRaw === '' ? null : Math.max(0, parseInt(minRaw, 10));
+                const maxLenVal = maxRaw === '' ? null : Math.max(0, parseInt(maxRaw, 10));
+                if (minLenVal !== null && maxLenVal !== null && minLenVal > maxLenVal) {
+                    showMsg(paramTip, __i18nT('s40'), 'error');
+                    return;
+                }
+
                 const stripSpacesFlag = stripSpaces.checked;
                 const stripDigitsFlag = stripDigits.checked;
                 const keepStarFlag = keepStar.checked;
@@ -177,12 +188,17 @@ const __i18nT = window.SITE_I18N.t.bind(null, "015");
                 const keepQuestionFlag = keepQuestion.checked;
 
                 cleanedResult = [];
-                let totalOrig = 0, totalClean = 0, totalProcessed = 0;
+                let totalOrig = 0, totalClean = 0, totalProcessed = 0, filteredCount = 0;
                 for (const seqItem of sequences) {
                     const origLen = seqItem.seq.length;
                     const { cleanSeq, processed } = cleanSequence(seqItem.seq, allowed, action, replChar,
                         stripSpacesFlag, stripDigitsFlag, keepStarFlag, keepDashFlag, keepQuestionFlag);
                     const cleanLen = cleanSeq.length;
+                    if ((minLenVal !== null && cleanLen < minLenVal) ||
+                        (maxLenVal !== null && cleanLen > maxLenVal)) {
+                        filteredCount++;
+                        continue;
+                    }
                     totalOrig += origLen;
                     totalClean += cleanLen;
                     totalProcessed += processed;
@@ -199,14 +215,17 @@ const __i18nT = window.SITE_I18N.t.bind(null, "015");
                 let fastaLines = [];
                 for (const r of cleanedResult) {
                     fastaLines.push('>' + r.name);
-                    
                     fastaLines.push(r.cleanSeq);
-
                 }
                 cleanedFasta = fastaLines.join('\n');
 
                 renderResults();
-                showMsg(paramTip, `${__i18nT('s6')}${sequences.length}${__i18nT('s7')}${totalProcessed}${__i18nT('s8')}${action === 'delete' ? __i18nT('s10') : __i18nT('s11')}${__i18nT('s9')}`, 'success');
+                if (cleanedResult.length === 0) {
+                    showMsg(paramTip, __i18nT('s43'), 'error');
+                    return;
+                }
+                const filterNote = filteredCount > 0 ? `${__i18nT('s41')}${filteredCount}${__i18nT('s42')}` : '';
+                showMsg(paramTip, `${__i18nT('s6')}${cleanedResult.length}${__i18nT('s7')}${totalProcessed}${__i18nT('s8')}${action === 'delete' ? __i18nT('s10') : __i18nT('s11')}${__i18nT('s9')}${filterNote}`, 'success');
                 toast(__i18nT('s12'));
             }
 
@@ -240,7 +259,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "015");
                 statSummary.textContent =
                     `${__i18nT('s14')}${cleanedResult.length}${__i18nT('s15')}${totalOrig}${__i18nT('s16')}${totalClean}${__i18nT('s17')}${totalProcessed}${__i18nT('s18')}`;
 
-                
+
                 resultFastaBox.textContent = cleanedFasta;
                 fastaSizeInfo.textContent = `${__i18nT('s19')}${cleanedFasta.length}${__i18nT('s20')}`;
             }

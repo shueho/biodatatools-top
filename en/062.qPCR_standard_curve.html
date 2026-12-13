@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qPCR Standard Curve Analysis Tool - BioDataTools</title>
+    <meta name="description" content="Perform linear regression on qPCR standard curve data and calculate slope, intercept, R² and amplification efficiency.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/062.qPCR_standard_curve.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/062.qPCR_standard_curve.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/062.qPCR_standard_curve.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/062.qPCR_standard_curve.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="qPCR Standard Curve Analysis Tool - BioDataTools">
+    <meta property="og:description" content="Perform linear regression on qPCR standard curve data and calculate slope, intercept, R² and amplification efficiency.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/062.qPCR_standard_curve.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+        .res-line { font-size: 15px; margin-bottom: 8px; color: #1f4068; font-family: Consolas, monospace; }
+        .res-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: Consolas, monospace; }
+        .res-table th, .res-table td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: right; }
+        .res-table th { background: #f1f5f9; color: #334155; text-align: right; }
+        .res-table tbody tr:nth-child(even) { background: #f8fafc; }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>qPCR Standard Curve Analysis Tool</h2>
+            <p>Perform linear regression on qPCR standard curve data and calculate slope, intercept, R² and amplification efficiency.</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 1: Import data and analyze</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload file</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInputMode()"> Paste text</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="dataFile" accept=".txt,.csv,.tsv,.dat">
+            </div>
+            <div class="text-input">
+                <textarea id="dataText" placeholder="Paste standard curve data in the format: dilution, Ct. Tab, comma, semicolon or space separated. The first row can be English column names. Lines starting with # are ignored" disabled></textarea>
+            </div>
+            <div class="info-box">
+                <strong>Formulas:</strong> using log10(dilution) as X and Ct as Y, a least-squares line is fitted: Ct=slope·log10(dilution)+intercept; slope b=Σ(x<sub>i</sub>−x̄)(y<sub>i</sub>−ȳ)/Σ(x<sub>i</sub>−x̄)², intercept a=ȳ−b·x̄; R²=1−Σ(y<sub>i</sub>−ŷ<sub>i</sub>)²/Σ(y<sub>i</sub>−ȳ)²; efficiency E=10<sup>−1/slope</sup>−1, reported as a percentage. Dilution must be greater than 0, and at least 2 points with distinct X values are required.
+            </div>
+            <div class="action-bar">
+                <button class="btn" id="loadBtn">Analyze</button>
+                <button class="btn" id="exampleBtn">Example data</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card result-block result-items">
+            <div class="step-title">Step 2: Results and export</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>Copy result</button>
+                <button class="btn" id="downloadBtn" disabled>Export result table</button>
+            </div>
+            <div id="emptyTip" class="empty-tip">No analysis yet. Import data in step 1 and click Analyze.</div>
+            <div id="resWrap" style="display:none">
+                <div class="res-line" id="summaryLine"></div>
+                <div id="resultTableWrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/062.js"></script>
+</body>
+</html>

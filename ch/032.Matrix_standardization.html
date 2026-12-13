@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>导入矩阵数据，按行/列进行标准化及相对值的计算。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入矩阵表格</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>说明：</strong> 第一行为列名，第一列为行名。支持制表符、逗号或空格分隔。
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入矩阵</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -108,13 +102,13 @@
                 <strong>注意：请按照需求正确选择按列或按行进行标准化！</strong> 
             </div>
 
-            <div style="display:flex; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="transformBtn" disabled>执行标准化</button>
             </div>
             <div id="transformMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：结果导出</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyResultBtn" disabled>复制结果</button>
@@ -128,9 +122,6 @@
                         <tbody id="resultBody"></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.85rem; color:#6c757d;">
-                    <span id="rowCount"></span>
-                </div>
             </div>
             <div id="emptyResult" class="empty-tip">执行标准化后，结果将在此处显示</div>
         </div>
@@ -142,6 +133,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

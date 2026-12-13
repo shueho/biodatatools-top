@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Import aligned FASTA sequences (DNA/RNA/protein), compute the per-position letter composition, and convert the alignment into a single annotated consensus sequence for sequence logo plotting or downstream analysis.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Alignment</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> Upload File</label>
@@ -50,14 +44,14 @@
             <div class="info-box">
                 All sequences must be aligned (equal length). Gap characters (<code>-</code>, <code>.</code>, <code>?</code>, etc.) are treated as a letter and counted as-is. Letters are case-insensitive and counted in uppercase.
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 2: Preview and Export</div>
             <div class="param-panel">
                 <div class="param-panel-title">Display Parameters</div>
@@ -79,13 +73,13 @@
                     </div>
                 </div>
             </div>
-            <div class="info-box">
-                <strong>Note:</strong> The display threshold filters by frequency; 0 shows any observed letter, 0.5 shows only letters with frequency &gt; 0.5.
-            </div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" disabled>Copy Result</button>
                 <button class="btn" id="downloadBtn" disabled>Export Table</button>
                 <span id="toolbarTip" class="tip-text"></span>
+            </div>
+            <div class="info-box">
+                <strong>Note:</strong> The display threshold filters by frequency; 0 shows any observed letter, 0.5 shows only letters with frequency &gt; 0.5.
             </div>
             <div id="summary" class="tip-text" style="color:#1f4068; margin-bottom:8px;"></div>
             <div id="motifBox">
@@ -100,6 +94,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

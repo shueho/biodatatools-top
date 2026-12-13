@@ -18,11 +18,6 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
         .sequence-list {
             margin: 15px 0;
             border: 1px solid #eee;
@@ -43,6 +38,7 @@
             border-bottom: none;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -54,7 +50,7 @@
             <p>核酸（DNA/RNA）和蛋白质序列清洗拼接。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传FASTA文件</label>
@@ -67,7 +63,7 @@
                 <textarea id="fastaText" placeholder="粘贴标准FASTA内容（序列标识第一个空格前的内容将作为基因名称）" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button id="loadBtn" class="btn">导入序列</button>
                 <button id="exampleBtn" class="btn">加载示例</button>
             </div>
@@ -142,26 +138,26 @@
         <div id="resultWrap" class="step-card">
             <div class="step-title">第三步：拼接结果</div>
 
-            <h4>1. 完整拼接序列</h4>
-            <div class="result-box" id="finalSeq"></div>
-            <div style="margin:8px 0;">
+            <div class="result-title">一、完整拼接序列</div>
+            <div class="btn-row">
                 <button id="copySeqBtn" class="btn" disabled>复制序列</button>
                 <button id="exportSeqBtn" class="btn" disabled>导出FASTA文件</button>
+                <span id="resultTip" class="tip-text hide"></span>
             </div>
+            <div class="result-box" id="finalSeq"></div>
 
-            <div id="resultTip" class="tip-text hide"></div> 
-            <h4 style="margin-top:20px;">2. 各基因位置对照表</h4>
+            <div class="result-title">二、各基因位置对照表</div>
+            <div class="btn-row">
+                <button id="copyTableBtn" class="btn" disabled>复制位置表</button>
+                <button id="exportTableBtn" class="btn" disabled>导出位置表</button>
+                <span id="tableCopyTip" class="tip-text hide"></span>
+            </div>
             <table id="posTable">
                 <thead>
                     <tr><th>序号</th><th>基因名称</th><th>原始长度</th><th>处理后长度</th><th>起始位置</th><th>结束位置</th></tr>
                 </thead>
                 <tbody id="posTableBody"></tbody>
             </table>
-            <div style="margin:8px 0;">
-                <button id="copyTableBtn" class="btn" disabled>复制位置表</button>
-                <button id="exportTableBtn" class="btn" disabled>导出位置表</button>
-            </div>
-            <div id="tableCopyTip" class="tip-text hide"></div> 
         </div>
     </main>
 
@@ -172,6 +168,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

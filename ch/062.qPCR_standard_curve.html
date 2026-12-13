@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qPCR标准曲线分析工具 - BioDataTools</title>
+    <meta name="description" content="对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/062.qPCR_standard_curve.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/062.qPCR_standard_curve.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/062.qPCR_standard_curve.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/062.qPCR_standard_curve.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="qPCR标准曲线分析工具 - BioDataTools">
+    <meta property="og:description" content="对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/062.qPCR_standard_curve.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+        .res-line { font-size: 15px; margin-bottom: 8px; color: #1f4068; font-family: Consolas, monospace; }
+        .res-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: Consolas, monospace; }
+        .res-table th, .res-table td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: right; }
+        .res-table th { background: #f1f5f9; color: #334155; text-align: right; }
+        .res-table tbody tr:nth-child(even) { background: #f8fafc; }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main">
+        <div class="page-intro">
+            <h2>qPCR标准曲线分析工具</h2>
+            <p>对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">第一步：导入数据并分析</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInputMode()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInputMode()"> 粘贴文本</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="dataFile" accept=".txt,.csv,.tsv,.dat">
+            </div>
+            <div class="text-input">
+                <textarea id="dataText" placeholder="粘贴标准曲线数据，格式：稀释倍数、Ct值。支持Tab、逗号、分号或空格分隔，首行可为英文列名，以#开头的行会被忽略" disabled></textarea>
+            </div>
+            <div class="info-box">
+                <strong>公式：</strong>以log10(稀释倍数)为X、Ct值为Y做最小二乘线性回归：Ct=斜率·log10(稀释倍数)+截距；斜率b=Σ(x<sub>i</sub>−x̄)(y<sub>i</sub>−ȳ)/Σ(x<sub>i</sub>−x̄)²，截距a=ȳ−b·x̄；决定系数R²=1−Σ(y<sub>i</sub>−ŷ<sub>i</sub>)²/Σ(y<sub>i</sub>−ȳ)²；扩增效率E=10<sup>−1/斜率</sup>−1，结果以百分比显示。稀释倍数需大于0，数据点至少2个且X值不全相同。
+            </div>
+            <div class="action-bar">
+                <button class="btn" id="loadBtn">开始分析</button>
+                <button class="btn" id="exampleBtn">示例数据</button>
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+        </div>
+
+        <div class="step-card result-block result-items">
+            <div class="step-title">第二步：结果与导出</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>复制结果</button>
+                <button class="btn" id="downloadBtn" disabled>导出结果表格</button>
+            </div>
+            <div id="emptyTip" class="empty-tip">尚未分析，请先在第一步导入数据并点击“开始分析”。</div>
+            <div id="resWrap" style="display:none">
+                <div class="res-line" id="summaryLine"></div>
+                <div id="resultTableWrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            returnHomeUrl: '../index-ch.html'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/062.js"></script>
+</body>
+</html>

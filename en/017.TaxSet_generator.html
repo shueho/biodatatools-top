@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,20 +29,20 @@
             <p>Quickly generate TaxSet statements for sequence grouping in DnaSP, reducing the manual effort of grouping.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import Sample Order</div>
             <div style="margin-bottom:8px; font-weight:500;">Paste sample list (one sample name per line)</div>
             <div class="text-input" id="textInputWrap" style="display:block;">
                 <textarea id="sampleListInput" placeholder="One sample name per line (can be copied directly from the TAXLABELS block of a .nex file exported from DnaSP).&#10;For example:&#10;AN01&#10;AN02&#10;AN03"></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+            <div class="btn-row">
                 <button class="btn" id="loadSampleBtn">Import Samples</button>
                 <button class="btn" id="loadExampleBtn">Load Example</button>
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 2: Define Groups</div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px;">
                 <span><strong>Sample → Group Mapping</strong> <span class="tip-text" style="display:inline; margin-left:10px;" id="sampleCount">0 samples</span></span>
@@ -51,7 +52,7 @@
             <div class="info-box" style="margin-top:12px;">
                 <strong>Note:</strong> Column 1 is the sample name and column 2 is the group name; click "Copy Table" to paste it into Excel, edit the groups, paste it back here, then click "Generate TaxSet Block".
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+            <div class="btn-row">
                 <button class="btn" id="copyMappingBtn">Copy Table</button>
                 <button class="btn" id="applyMappingBtn">Generate TaxSet Block</button>
                 <button class="btn" id="clearAllBtn">Clear All</button>
@@ -62,11 +63,10 @@
         <div class="step-card">
             <div class="step-title">Step 3: TaxSet Block</div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
-                <span id="resultStats" style="font-size:0.9rem; color:#6c757d;"></span>
                 <span style="flex:1;"></span>
                 <button class="btn" id="copyResultBtn">Copy Result</button>
             </div>
-            <div class="result-item" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px 20px; font-family:Consolas,monospace; font-size:14px; line-height:1.8; white-space:pre-wrap; word-break:break-all; max-height:400px; overflow-y:auto; color:#6c757d;">
+            <div class="result-box" id="resultBox">
                 No data yet. Please load samples and generate TaxSet block.
             </div>
             <div id="resultTip" class="tip-text"></div>
@@ -79,6 +79,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

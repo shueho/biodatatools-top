@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["032"] = { zh: {"s1":"请先导入矩阵","s2":"共 ","s3":" 行 × ","s4":" 列","s5":"标准化完成","s6":"标准化完成","s7":"无结果可复制","s8":"已复制结果","s9":"已复制","s10":"已复制结果","s11":"已复制","s12":"复制失败，请手动复制","s13":"无结果可导出","s14":"CSV已导出","s15":"已导出","s16":"矩阵解析失败，请检查格式","s17":"矩阵加载成功：","s18":"行 × ","s19":"列","s20":"矩阵加载成功","s21":"请选择文件或粘贴数据","s22":"请粘贴数据"}, en: {"s1":"Please import a matrix first","s2":"Total: ","s3":" rows × ","s4":" columns","s5":"Standardization completed","s6":"Standardization completed","s7":"No result to copy","s8":"Result copied","s9":"Copied","s10":"Result copied","s11":"Copied","s12":"Copy failed, please copy manually","s13":"No result to export","s14":"CSV exported","s15":"Exported","s16":"Failed to parse matrix. Please check format.","s17":"Matrix loaded: ","s18":" rows × ","s19":" columns","s20":"Matrix loaded","s21":"Please select a file or paste data","s22":"Please paste data"} };
+window.__SITE_I18N_DICT["032"] = { zh: {"s1":"请先导入矩阵","s5":"标准化完成","s6":"标准化完成","s7":"无结果可复制","s8":"已复制结果","s9":"已复制","s10":"已复制结果","s11":"已复制","s12":"复制失败，请手动复制","s13":"无结果可导出","s14":"CSV已导出","s15":"已导出","s16":"矩阵解析失败，请检查格式","s17":"矩阵加载成功：","s18":"行 × ","s19":"列","s20":"矩阵加载成功","s21":"请选择文件或粘贴数据","s22":"请粘贴数据"}, en: {"s1":"Please import a matrix first","s5":"Standardization completed","s6":"Standardization completed","s7":"No result to copy","s8":"Result copied","s9":"Copied","s10":"Result copied","s11":"Copied","s12":"Copy failed, please copy manually","s13":"No result to export","s14":"CSV exported","s15":"Exported","s16":"Failed to parse matrix. Please check format.","s17":"Matrix loaded: ","s18":" rows × ","s19":" columns","s20":"Matrix loaded","s21":"Please select a file or paste data","s22":"Please paste data"} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "032");
 (function() {
@@ -24,7 +24,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "032");
             const emptyResult = document.getElementById('emptyResult');
             const resultHead = document.getElementById('resultHead');
             const resultBody = document.getElementById('resultBody');
-            const rowCount = document.getElementById('rowCount');
             const copyResultBtn = document.getElementById('copyResultBtn');
             const exportBtn = document.getElementById('exportBtn');
             const resultMsg = document.getElementById('resultMsg');
@@ -204,7 +203,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "032");
                 }
                 resultBody.innerHTML = tbody;
 
-                rowCount.textContent = __i18nT('s2') + resultData.length + __i18nT('s3') + matrixData.headers.length + __i18nT('s4');
                 currentResultText = ['', ...matrixData.headers].join('\t') + '\n' +
                     resultData.map((row, i) => [matrixData.rowNames[i], ...row.map(v => formatVal(v))].join('\t')).join('\n');
 
@@ -288,7 +286,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "032");
                 currentResultText = '';
                 copyResultBtn.disabled = true;
                 exportBtn.disabled = true;
-                rowCount.textContent = '';
             }
 
             matrixFile.addEventListener('change', function(e) {

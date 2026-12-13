@@ -17,6 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
             <p>相对同义密码子使用度计算（RSCU）。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
             <div class="mode-tabs">
                 <label>
@@ -44,19 +45,19 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="粘贴标准FASTA内容（注意：序列标识第一个空格前的内容将作为基因名称，如有重名请提前修改！）" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px;">
-                <button class="btn" id="loadSeqBtn">导入序列</button>
-                <button class="btn" id="exampleBtn">加载示例</button>
-            </div>
             <div class="info-box">
                 <strong>使用说明：</strong> 粘贴需要分析的蛋白编码基因的CDS序列（可以使用本网页的GenBank特征序列提取工具完成），随后选择正确的密码子表。<strong>密码子表使用错误本网页不会进行提醒</strong>。<br>
                 <strong>注意：</strong> 为了更好的展示数据序列标识第一个空格前的内容将作为基因名称，如有重名请提前修改！<br>
                 可以选择合并所有序列进行RSCU计算或对每一个序列进行分别计算。
             </div>
+            <div class="btn-row">
+                <button class="btn" id="loadSeqBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+            </div>
             <div id="msgTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：参数设置</div>
             <div class="param-group">
                 <label>密码子表</label>
@@ -77,7 +78,7 @@
                 <div id="customInner" class="hide">
                     <p>格式：密码子 氨基酸，终止密码子填TER，每一行是一组对应</p>
                     <textarea id="customCodonText" placeholder="示例：UUU F"></textarea>
-                    <div style="margin-top:8px;display:flex;gap:10px;">
+                    <div class="btn-row">
                         <button class="btn" id="loadCustomBtn">加载</button>
                         <button class="btn" id="clearCustomBtn">清空</button>
                     </div>
@@ -92,7 +93,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">第三步：计算结果</div>
             <div class="result-top">
                 <button class="btn" id="copyResultBtn" disabled>复制结果</button>
@@ -113,11 +114,10 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 
-
-
 
     <script src="../COMMON/sms_genetic_codes.js"></script>
     <script src="../COMMON/codon_config.js"></script>

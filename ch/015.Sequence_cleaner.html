@@ -18,11 +18,6 @@
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
         .param-label {
             font-size: 14px;
             color: #555;
@@ -40,6 +35,7 @@
         .badge-replace { background: #d4edda; color: #155724; }
 
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -51,7 +47,7 @@
             <p>批量清洗DNA/RNA/蛋白质FASTA序列，可删除或替换非允许字符。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入FASTA序列</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传FASTA文件</label>
@@ -63,7 +59,7 @@
             <div class="text-input">
                 <textarea id="fastaText" placeholder="粘贴标准FASTA格式内容（支持多条序列）" disabled></textarea>
             </div>
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
             </div>
@@ -104,6 +100,14 @@
                     <label class="param-item" id="replaceCharGroup" style="grid-column: span 2;">
                         <span class="param-label">替换为</span><input type="text" id="replaceChar" value="N" maxlength="1" style="width:56px; text-align:center;">
                     </label>
+                    <div class="param-item span-2">
+                        <label>最短长度</label>
+                        <input type="number" id="minLen" min="0" step="1" placeholder="不限">
+                    </div>
+                    <div class="param-item span-2">
+                        <label>最长长度</label>
+                        <input type="number" id="maxLen" min="0" step="1" placeholder="不限">
+                    </div>
                 </div>
                 <div class="param-inline" style="margin:4px 0 0;">
                     <label><input type="checkbox" id="stripSpaces"> 删除空格（含制表符、换行）</label>
@@ -114,30 +118,21 @@
                 </div>
             </div>
             <div class="info-box" style="margin-top:12px;">
-                <strong>清洗规则：</strong> 先删除空格/数字（可选），再按字符集过滤（不区分大小写）。<br>
+                <strong>清洗规则：</strong> 先删除空格/数字（可选），再按字符集过滤（不区分大小写）；可设置最短/最长长度，清洗后长度超出范围的序列会被过滤掉（留空表示不限）。<br>
                 <strong>注意：</strong> 星号、连字符、问号是否保留为独立控制项，勾选即保留，不勾选则按其他字符处理。
             </div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button class="btn" id="cleanBtn" disabled>开始清洗</button>
             </div>
             <div id="paramTip" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：清洗结果</div>
 
             <div id="resultArea" style="display:none;">
-                <div class="result-toolbar">
-                    <button class="btn" id="copyResultBtn" disabled>复制FASTA</button>
-                    <button class="btn" id="downloadResultBtn" disabled>下载FASTA</button>
-                    <span id="toolbarTip" class="tip-text" style="margin:0;"></span>
-                </div>
-
-                <div style="margin-top:12px;">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                        <span style="font-weight:500;">清洗统计</span>
-                        <span style="font-size:0.85rem; color:#6c757d;" id="statSummary"></span>
-                    </div>
+                <div>
+                    <div class="result-title">一、清洗统计 <span class="count" id="statSummary"></span></div>
                     <div class="table-container">
                         <table id="statTable">
                             <thead><tr><th>序列名称</th><th>原始长度</th><th>清洗后长度</th><th>处理字符数</th><th>处理方式</th></tr></thead>
@@ -146,14 +141,14 @@
                     </div>
                 </div>
 
-                <div style="margin-top:16px;">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                        <span style="font-weight:500;">清洗后FASTA</span>
-                        <span style="font-size:0.85rem; color:#6c757d;" id="fastaSizeInfo"></span>
+                <div>
+                    <div class="result-title">二、清洗后FASTA <span class="count" id="fastaSizeInfo"></span></div>
+                    <div class="result-toolbar">
+                        <button class="btn" id="copyResultBtn" disabled>复制FASTA</button>
+                        <button class="btn" id="downloadResultBtn" disabled>下载FASTA</button>
+                        <span id="toolbarTip" class="tip-text" style="margin:0;"></span>
                     </div>
-                    <div class="result-item">
-                        <div class="seq-area" id="resultFastaBox" style="max-height:300px; overflow-y:auto; white-space:pre-wrap; font-family:Consolas,monospace;"></div>
-                    </div>
+                    <div class="result-box" id="resultFastaBox"></div>
                 </div>
             </div>
 
@@ -168,6 +163,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

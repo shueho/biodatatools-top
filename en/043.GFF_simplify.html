@@ -17,13 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        @media (min-width: 1200px) {
-            .param-grid.cols-4 {
-                grid-template-columns: repeat(4, minmax(200px, 1fr));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -35,7 +29,7 @@
             <p>Extract only the specified fields from the attribute column of a GFF/GTF file to reduce file size.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import GFF/GTF File</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
@@ -50,7 +44,7 @@
             <div class="info-box">
                 <strong>Note:</strong> Data lines are tab-separated, and column 9 is the attribute column (e.g. <code>ID=xxx;Parent=yyy;Name=...</code>). Lines starting with <code>#</code> can be kept or dropped in Step 2, and their original position is preserved in the output.
             </div>
-            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="btn-row">
                 <button class="btn" id="loadBtn">Import &amp; Parse</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
             </div>
@@ -99,8 +93,8 @@
                 <button class="btn btn-sm" id="selectDefaultBtn">Restore Default</button>
                 <span id="attrCount" class="tip-text" style="margin:0;">0 attributes</span>
             </div>
-            <div id="attrGrid" class="result-item"
-                 style="display:flex; flex-wrap:wrap; gap:8px 20px; max-height:280px; overflow-y:auto; padding:12px;">
+            <div id="attrGrid" class="result-item check-grid"
+                >
                 <span class="empty-hint">Please import a GFF/GTF file first</span>
             </div>
             <div style="margin-top:14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
@@ -119,7 +113,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-items">
             <div class="step-title">Step 3: Simplification Result</div>
             <div class="result-toolbar">
                 <button class="btn" id="copyBtn" disabled>Copy Result</button>
@@ -127,11 +121,7 @@
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
             <div id="resultArea" style="display:none;">
-                <div style="margin-bottom:6px; font-weight:500; color:#1f4068;">
-                    Preview <span id="resultStats" style="font-weight:400; color:#6c757d; font-size:0.85rem;"></span>
-                </div>
-                <div class="result-item" id="resultBox"
-                     style="max-height:500px; overflow:auto; white-space:pre-wrap; word-break:break-all; font-family:Consolas,monospace; font-size:13px; line-height:1.7;"></div>
+                <div class="result-box" id="resultBox"></div>
             </div>
             <div id="emptyResult" class="empty-tip">The result will be displayed here after simplification.</div>
         </div>
@@ -143,6 +133,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>

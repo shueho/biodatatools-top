@@ -183,6 +183,7 @@
             margin-top: 6px;
         }
     </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -194,7 +195,7 @@
             <p>将DnaSP生成的ARP文件和HAP文件合并为单个ARP文件，可以用于导入SAMOVA软件。</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第一步：导入ARP文件</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="arpMode" value="file" checked onchange="switchArpInput()"> 上传ARP文件</label>
@@ -209,7 +210,7 @@
             <div id="arpMsg" class="tip-text"></div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">第二步：导入HAP文件（单倍型序列）</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="hapMode" value="file" checked onchange="switchHapInput()"> 上传HAP文件</label>
@@ -228,7 +229,7 @@
             </div>
         </div>
 
-        <div class="step-card">
+        <div class="step-card result-block result-table">
             <div class="step-title">第三步：合并结果（筛选群体）</div>
             <div id="resultPanel" style="display:none;">
                 <div class="result-summary" id="resultSummary"></div>
@@ -263,26 +264,26 @@
         </div>
 
         
-        <div class="step-card">
+        <div class="step-card result-block result-side">
             <div class="step-title">第四步：预览与导出</div>
             <div id="previewPanel" style="display:none;">
                 <div class="flex-previews">
                     <div class="preview-col">
-                        <p>① 合并后的ARP文件内容</p>
-                        <div class="preview-box" id="previewArpContent"></div>
+                        <div class="result-title">一、合并后的ARP文件内容</div>
                         <div class="btn-row">
                             <button class="btn" id="downloadBtn">下载merged.arp</button>
                             <button class="btn" id="copyArpBtn">复制ARP内容</button>
                             <span id="downloadMsg" class="tip-text"></span>
                         </div>
+                        <div class="preview-box" id="previewArpContent"></div>
                     </div>
                     <div class="preview-col">
-                        <p>② 合并顺序（群体名称列表）</p>
-                        <textarea class="order-textarea" id="orderTextArea" readonly></textarea>
+                        <div class="result-title">二、合并顺序（群体名称列表）</div>
                         <div class="btn-row">
                             <button class="btn" id="copyOrderBtn">复制群体列表</button>
                             <span id="copyOrderMsg" class="tip-text"></span>
                         </div>
+                        <textarea class="order-textarea" id="orderTextArea" readonly></textarea>
                     </div>
                 </div>
             </div>
@@ -295,6 +296,7 @@
         window.headerConfig = {};
     </script>
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 

@@ -17,17 +17,7 @@
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
-    <style>
-        .flex-btns {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 10px 0;
-        }
-        .flex-btns .btn {
-            margin-top: 0;
-        }
-    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
 </head>
 <body>
 
@@ -39,7 +29,7 @@
             <p>Import protein/amino acid sequences and batch-calculate all parameters available from Expasy Protparam.</p>
         </div>
 
-        <div class="step-card">
+        <div class="step-card import-box">
             <div class="step-title">Step 1: Import FASTA Sequences</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload FASTA File</label>
@@ -52,22 +42,19 @@
                 <textarea id="fastaText" placeholder="Paste standard FASTA content (the part before the first space in the sequence ID will be used as sequence name)" disabled></textarea>
             </div>
             <div id="msgTip" class="tip-text"></div>
-<div style="margin-top:px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+<div class="btn-row">
                 <button id="loadAndComputeBtn" class="btn">Import & Compute</button>
                 <button id="exampleBtn" class="btn">Load Example</button>
             </div>
         </div>
 
-        <div class="step-card" id="resultArea">
+        <div class="step-card result-block result-tables" id="resultArea">
             <div class="step-title">Step 2: Export Results</div>
-            <div class="flex-btns">
+            <div class="result-title">I. Protein Parameter Summary Table</div>
+            <div class="result-toolbar">
                 <button id="copySummaryBtn" class="btn" disabled>Copy Summary Table</button>
-                <button id="downloadSummaryBtn" class="btn" disabled>	Download Summary Table</button>
-                <button id="copyMatrixBtn" class="btn" disabled>Copy Frequency Matrix</button>
-                <button id="downloadMatrixBtn" class="btn" disabled>Download Frequency Matrix</button>
+                <button id="downloadSummaryBtn" class="btn" disabled>Download Summary Table</button>
             </div>
-
-            <h4>1. Protein Parameter Summary Table</h4>
             <div class="table-container table-compact">
                 <table id="summaryTable">
                     <thead id="summaryHeader"></thead>
@@ -75,7 +62,11 @@
                 </table>
             </div>
 
-            <h4 style="margin-top:20px;">2. Amino Acid Composition Frequency Matrix (20 Standard Amino Acids)</h4>
+            <div class="result-title">II. Amino Acid Composition Frequency Matrix (20 Standard Amino Acids)</div>
+            <div class="result-toolbar">
+                <button id="copyMatrixBtn" class="btn" disabled>Copy Frequency Matrix</button>
+                <button id="downloadMatrixBtn" class="btn" disabled>Download Frequency Matrix</button>
+            </div>
             <div class="table-container table-compact">
                 <table id="matrixTable">
                     <thead id="matrixHeader"></thead>
@@ -84,7 +75,7 @@
             </div>
 
             <div class="ref-card">
-                <h4><strong>Parameter Notes</strong></h4>
+                <div class="result-title">Parameter Notes</div>
                 <p>
                 <strong>Molecular Weight</strong>: Two values are provided. The molecular weight column is fully consistent with Expasy Protparam results. The molecular weight (atom-based) column is calculated from the molecular formula.<br><br>
                 <strong>Instability Index (II)</strong>: Uses the DIWV matrix (dipeptide instability weight values) obtained from 
@@ -111,6 +102,7 @@
     </script>
 
     <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer-en.js"></script>
 <script src="../COMMON/donate-widget.js"></script> 
