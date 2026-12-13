@@ -246,7 +246,7 @@
         exampleData: EX_DATA,
         importInfo: EN
             ? 'Must include a header row with a <strong>numeric X column</strong> and a <strong>numeric Y column</strong>; a <strong>group column</strong> is optional.'
-            : '需包含表头，至少包含一个 <strong>数值 X 列</strong> 和一个 <strong>数值 Y 列</strong>；<strong>分组列</strong> 可选。',
+            : '需包含表头，至少包含一个 <strong>数值X列</strong> 和一个 <strong>数值Y列</strong>；<strong>分组列</strong> 可选。',
 
         stateExtra: (function () {
             const base = BarCommon.createStateExtra();

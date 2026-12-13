@@ -5,14 +5,14 @@
     const DICT = {
         zh: {
             importTitle: '第一步：导入数据',
-            importInfo: '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴 Excel 内容。',
+            importInfo: '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴Excel内容。',
             noData: '❌ 请先导入数据',
-            selectColumns: '❌ 请在第 2 步选择分类列和数值列',
+            selectColumns: '❌ 请在第2步选择分类列和数值列',
             noValidData: '❌ 未能生成有效绘图数据，请检查数值列',
             drawDone: '✅ 图表绘制完成',
-            svgOk: '✅ SVG 导出成功',
-            pngOk: '✅ PNG 导出成功',
-            pngFail: '❌ PNG 导出失败',
+            svgOk: '✅ SVG导出成功',
+            pngOk: '✅ PNG导出成功',
+            pngFail: '❌ PNG导出失败',
             placeholder: '导入数据并完成设置后，点击“绘制图表”查看结果',
             colorEmpty: '选择分类列后将在此处显示每个类别的颜色',
             notSelected: '— 请先导入数据 —'

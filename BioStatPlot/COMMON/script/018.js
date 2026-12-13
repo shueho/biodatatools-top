@@ -17,7 +17,7 @@
             ? 'Must include a header row with an <strong>X column</strong> (numeric or text), a <strong>numeric Y column</strong>, and an optional <strong>group column</strong>.'
               + '<br>If your data is in <strong>wide format</strong>, please convert it first using the '
               + '<a href="../../en/022.Wide_long_table_reshaping.html" target="_blank" style="color:#1f4068;font-weight:600;">Wide-to-Long Table Converter</a>.'
-            : '需包含表头，至少包含一个 <strong>X 列</strong>（数值或文本）和一个 <strong>数值Y列</strong>；<strong>分组列</strong> 可选。'
+            : '需包含表头，至少包含一个 <strong>X列</strong>（数值或文本）和一个 <strong>数值Y列</strong>；<strong>分组列</strong> 可选。'
               + '<br>若您的数据为<strong>宽表</strong>形式，请先使用 '
               + '<a href="../../ch/022.Wide_long_table_reshaping.html" target="_blank" style="color:#1f4068;font-weight:600;">宽长表转换工具</a> 转换后再导入。'
     };

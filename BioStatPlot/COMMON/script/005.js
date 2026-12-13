@@ -6,7 +6,7 @@
     const T = {
         importInfo: EN
             ? 'Must include a header row with a <strong>category column</strong>, a <strong>value column</strong>, and columns for error bars (<strong>Lower/Upper</strong> for range bars, or <strong>Error</strong> for error-value bars). You can paste directly from Excel.'
-            : '需包含表头，至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>，以及误差棒所需的列（<strong>上下限</strong> 用于范围棒，或 <strong>误差值</strong> 用于误差值棒）。可直接粘贴 Excel 内容。'
+            : '需包含表头，至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>，以及误差棒所需的列（<strong>上下限</strong> 用于范围棒，或 <strong>误差值</strong> 用于误差值棒）。可直接粘贴Excel内容。'
     };
 
     const EX_COMBO =

@@ -1783,7 +1783,7 @@ function showMsg(id, text, cls) {
 function buildUI() {
   const leftHost = document.getElementById('leftImportHost');
   leftHost.innerHTML = importPanelHtml('left', '.nwk,.tre,.tree,.nex,.nexus,.xml,.txt',
-    LANG === 'en' ? 'Paste Newick / NEXUS / PhyloXML text here' : '在此粘贴 Newick / NEXUS / PhyloXML 文本');
+    LANG === 'en' ? 'Paste Newick / NEXUS / PhyloXML text here' : '在此粘贴Newick / NEXUS / PhyloXML文本');
   attachImportPanel(leftHost, 'left',
     (text, name, err) => {
       if (err) { showMsg('leftMsg', '❌ ' + err, 'error'); return; }
@@ -1804,7 +1804,7 @@ function buildUI() {
 
   const rightHost = document.getElementById('rightImportHost');
   rightHost.innerHTML = importPanelHtml('right', '.nwk,.tre,.tree,.nex,.nexus,.xml,.txt',
-    LANG === 'en' ? 'Paste Newick / NEXUS / PhyloXML text here' : '在此粘贴 Newick / NEXUS / PhyloXML 文本');
+    LANG === 'en' ? 'Paste Newick / NEXUS / PhyloXML text here' : '在此粘贴Newick / NEXUS / PhyloXML文本');
   attachImportPanel(rightHost, 'right',
     (text, name, err) => {
       if (err) { showMsg('rightMsg', '❌ ' + err, 'error'); return; }

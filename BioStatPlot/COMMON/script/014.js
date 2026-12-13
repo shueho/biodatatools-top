@@ -11,7 +11,7 @@
             ? 'Headers required. <strong>Category (X-axis)</strong>, <strong>Group</strong> (exactly 2 unique values) and <strong>Value</strong> are mandatory.'
               + '<br>If your data is in <strong>wide format</strong>, please convert it first using the '
               + '<a href="../../en/022.Wide_long_table_reshaping.html" target="_blank" style="color:#1f4068;font-weight:600;">Wide-to-Long Table Converter</a>.'
-            : '需包含表头。<strong>分类列（X轴）</strong>、<strong>分组列</strong>（必须恰好 2 个唯一值）和 <strong>数值列</strong> 必填。'
+            : '需包含表头。<strong>分类列（X轴）</strong>、<strong>分组列</strong>（必须恰好2个唯一值）和 <strong>数值列</strong> 必填。'
               + '<br>若您的数据为<strong>宽表</strong>形式，请先使用 '
               + '<a href="../../ch/022.Wide_long_table_reshaping.html" target="_blank" style="color:#1f4068;font-weight:600;">宽长表转换工具</a> 转换后再导入。',
         noData: EN ? '❌ Import data first' : '❌ 请先导入数据',
@@ -20,7 +20,7 @@
         needGroup: EN ? '❌ Group column is required for split violin' : '❌ 分裂小提琴图必须选择分组列',
         needTwoGroups: EN
             ? '❌ Group column must have exactly 2 unique values (currently {n})'
-            : '❌ 分组列必须恰好有 2 个唯一取值（当前为 {n} 个）',
+            : '❌ 分组列必须恰好有2个唯一取值（当前为 {n} 个）',
         colorEmpty: EN ? 'Group colors will be shown here after selecting data columns' : '选择数据列后将在此处显示每个分组的颜色',
         noGroup: EN ? 'None' : '无',
         noDataPlaceholder: EN ? '— Please import data first —' : '— 请先导入数据 —'

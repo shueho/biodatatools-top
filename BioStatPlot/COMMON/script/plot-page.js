@@ -67,7 +67,8 @@
         stattest: ['stat-test'],
         fitting: ['stat-fitting'],
 
-        palette: ['plot-continuous-palette', 'plot-color-bar']
+        palette: ['plot-continuous-palette', 'plot-color-bar'],
+        paletteOnly: ['plot-continuous-palette']
     };
 
     const PAGES = {
@@ -99,7 +100,7 @@
 
         '023': ['shapes', 'axis', 'core'],
         '024': ['axis', 'core'],
-        '025': ['coreLite'],
+        '025': ['coreLite', 'paletteOnly'],
         '026': ['core'],
         '027': ['core'],
         '028': ['axis', 'core'],

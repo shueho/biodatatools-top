@@ -7,11 +7,11 @@
     const T = {
         importInfo: EN
             ? 'Usage is the same as the <a href="../../en/003.RSCU_plot.html" target="_blank" rel="noopener">RSCU codon plot</a>. If you have no RSCU values, compute them with MEGA or the <a href="../../en/002.RSCU.html" target="_blank" rel="noopener">RSCU calculator</a>, then paste the result table here.'
-            : '用法与 <a href="../../ch/003.RSCU_plot.html" target="_blank" rel="noopener">RSCU密码子图</a>相同。如果没有 RSCU 值，可以用 MEGA 或者 <a href="../../ch/002.RSCU.html" target="_blank" rel="noopener">RSCU计算工具</a>算好再整块粘贴。',
+            : '用法与 <a href="../../ch/003.RSCU_plot.html" target="_blank" rel="noopener">RSCU密码子图</a>相同。如果没有RSCU值，可以用MEGA或者 <a href="../../ch/002.RSCU.html" target="_blank" rel="noopener">RSCU计算工具</a>算好再整块粘贴。',
         noData: EN ? '❌ Please import data first' : '❌ 请先导入数据',
-        selectCols: EN ? '❌ Please select the amino acid, codon and RSCU columns' : '❌ 请在第2步选择氨基酸、密码子和 RSCU 值列',
-        noValid: EN ? '❌ No valid plot data. Please check the amino acid / codon / RSCU columns' : '❌ 未能生成有效绘图数据，请检查氨基酸、密码子与 RSCU 值列',
-        sameCol: EN ? '❌ The amino acid, codon and RSCU columns must be three different columns' : '❌ 氨基酸列、密码子列与 RSCU 值列不能选成同一列',
+        selectCols: EN ? '❌ Please select the amino acid, codon and RSCU columns' : '❌ 请在第2步选择氨基酸、密码子和RSCU值列',
+        noValid: EN ? '❌ No valid plot data. Please check the amino acid / codon / RSCU columns' : '❌ 未能生成有效绘图数据，请检查氨基酸、密码子与RSCU值列',
+        sameCol: EN ? '❌ The amino acid, codon and RSCU columns must be three different columns' : '❌ 氨基酸列、密码子列与RSCU值列不能选成同一列',
         colorEmpty: EN ? 'Colors will be shown here after data is imported' : '导入数据后将在此处显示配色',
         noGroup: EN ? '— none (single sequence) —' : '— 不使用（单序列） —',
         noGene: EN ? 'Import data to pick genes' : '导入数据后可勾选基因',

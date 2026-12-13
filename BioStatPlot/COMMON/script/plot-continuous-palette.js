@@ -4,6 +4,10 @@
     const VERSION = '1.6.1';
 
     function getInterpFn(name) {
+        if (global.PlotCommon && typeof global.PlotCommon.getCustomGradientInterpolator === 'function') {
+            const custom = global.PlotCommon.getCustomGradientInterpolator(name);
+            if (custom) return custom;
+        }
         if (!global.d3) return function () { return '#cccccc'; };
         const key = 'interpolate' + name.charAt(0).toUpperCase() + name.slice(1);
         const f = global.d3[key];
@@ -62,6 +66,9 @@
         GROUPS.forEach(function (g) {
             g.items.forEach(function (it) { out.push(it.id); });
         });
+        if (global.PlotCommon && typeof global.PlotCommon.exportCustomGradients === 'function') {
+            global.PlotCommon.exportCustomGradients().forEach(function (def) { out.push(def.name); });
+        }
         return out;
     }
 
@@ -70,6 +77,25 @@
             .replace(/&/g, '&amp;').replace(/</g, '&lt;')
             .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+    }
+    function tt(key) {
+        return (global.PlotCommon && typeof global.PlotCommon.PT === 'function')
+            ? global.PlotCommon.PT(key) : key;
+    }
+    function normalizeHex(value) {
+        if (global.PlotCommon && typeof global.PlotCommon.normalizeHexColor === 'function') {
+            return global.PlotCommon.normalizeHexColor(value);
+        }
+        let s = String(value == null ? '' : value).trim().replace('#', '');
+        if (!/^[0-9a-f]{6}$/i.test(s)) return '';
+        return '#' + s.toLowerCase();
+    }
+    function displayName(name) {
+        if (/^customGrad\d+$/.test(String(name))) {
+            const label = tt('groupCustomGradient');
+            return label + (/[\u4e00-\u9fff]$/.test(label) ? '' : ' ') + (parseInt(String(name).slice(10), 10) || '');
+        }
+        return name;
     }
 
     function buildGradientCss(id) {
@@ -113,9 +139,97 @@
             '.ctp-option .ctp-name{font-size:13px;flex-shrink:0;min-width:80px;}',
             '.ctp-option .ctp-desc{color:#999;font-size:11px;}',
             '.ctp-check{margin-left:auto;color:#1f4068;font-weight:700;font-size:12px;visibility:hidden;}',
-            '.ctp-option.active .ctp-check{visibility:visible;}'
+            '.ctp-option.active .ctp-check{visibility:visible;}',
+            '.ctp-action-plus{width:110px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px dashed #99c7bf;border-radius:3px;color:#0f766e;font-size:14px;line-height:1;background:#f0fdfa;}',
+            '.ctp-cg-overlay{display:none;position:fixed;inset:0;z-index:3000;align-items:center;justify-content:center;background:rgba(15,35,60,.35);}',
+            '.ctp-cg-dialog{width:min(420px,calc(100vw - 40px));padding:18px;background:#fff;border-radius:8px;box-shadow:0 16px 40px rgba(15,35,60,.25);box-sizing:border-box;}',
+            '.ctp-cg-title{font-size:15px;font-weight:700;color:#333;margin-bottom:10px;}',
+            '.ctp-cg-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}',
+            '.ctp-cg-row label{width:56px;font-size:12px;color:#555;}',
+            '.ctp-cg-color{width:38px;height:28px;padding:0;border:1px solid #cbd5e1;border-radius:4px;background:#fff;cursor:pointer;}',
+            '.ctp-cg-hex{flex:1;min-width:0;height:28px;box-sizing:border-box;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:12px;}',
+            '.ctp-cg-preview{height:22px;margin:10px 0 4px;border:1px solid rgba(0,0,0,.08);border-radius:3px;}',
+            '.ctp-cg-hint{min-height:18px;font-size:12px;color:#c92a2a;}',
+            '.ctp-cg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}',
+            '.ctp-cg-actions button{height:30px;padding:0 14px;border-radius:4px;font-size:12px;cursor:pointer;}',
+            '.ctp-cg-cancel{border:1px solid #cbd5e1;background:#fff;color:#333;}',
+            '.ctp-cg-apply{border:1px solid #1f6feb;background:#1f6feb;color:#fff;}',
+            '.ctp-cg-apply:hover{background:#1858c4;}'
         ].join('');
         document.head.appendChild(s);
+    }
+
+    function showCustomGradientDialog(count, onApply) {
+        const defaults = ['#e41a1c', '#377eb8', '#4daf4a'];
+        const labels = [tt('customGradientStart'), tt('customGradientMid'), tt('customGradientEnd')];
+        let overlay = document.getElementById('ctp-custom-gradient-dialog');
+        if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        overlay = document.createElement('div');
+        overlay.id = 'ctp-custom-gradient-dialog';
+        overlay.className = 'ctp-cg-overlay';
+        let rows = '';
+        for (let i = 0; i < count; i++) {
+            const label = count === 2 ? labels[i === 0 ? 0 : 2] : labels[i];
+            rows += '<div class="ctp-cg-row"><label>' + escapeHtml(label) + '</label>' +
+                '<input type="color" class="ctp-cg-color" value="' + defaults[i] + '">' +
+                '<input type="text" class="ctp-cg-hex" value="' + defaults[i] + '" spellcheck="false"></div>';
+        }
+        overlay.innerHTML =
+            '<div class="ctp-cg-dialog">' +
+            '<div class="ctp-cg-title">' + escapeHtml(tt('customGradientTitle')) + '</div>' +
+            rows +
+            '<div class="ctp-cg-preview"></div>' +
+            '<div class="ctp-cg-hint"></div>' +
+            '<div class="ctp-cg-actions">' +
+            '<button type="button" class="ctp-cg-cancel">' + escapeHtml(tt('customGradientCancel')) + '</button>' +
+            '<button type="button" class="ctp-cg-apply">' + escapeHtml(tt('customGradientApply')) + '</button>' +
+            '</div></div>';
+        document.body.appendChild(overlay);
+        const colorInputs = Array.prototype.slice.call(overlay.querySelectorAll('.ctp-cg-color'));
+        const hexInputs = Array.prototype.slice.call(overlay.querySelectorAll('.ctp-cg-hex'));
+        const preview = overlay.querySelector('.ctp-cg-preview');
+        const hint = overlay.querySelector('.ctp-cg-hint');
+        function readColors() {
+            return hexInputs.map(function (input, i) {
+                const value = normalizeHex(input.value) || normalizeHex(colorInputs[i].value);
+                if (value) {
+                    input.value = value;
+                    colorInputs[i].value = value;
+                }
+                return value;
+            });
+        }
+        function updatePreview() {
+            const colors = readColors();
+            preview.style.background = colors.length === count && colors.every(Boolean)
+                ? 'linear-gradient(to right, ' + colors.join(',') + ')'
+                : 'none';
+        }
+        colorInputs.forEach(function (input, i) {
+            input.addEventListener('input', function () { hexInputs[i].value = input.value; updatePreview(); });
+        });
+        hexInputs.forEach(function (input) {
+            input.addEventListener('input', updatePreview);
+        });
+        overlay.querySelector('.ctp-cg-cancel').addEventListener('click', function () {
+            overlay.style.display = 'none';
+        });
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) overlay.style.display = 'none';
+        });
+        overlay.querySelector('.ctp-cg-apply').addEventListener('click', function () {
+            const colors = readColors();
+            if (colors.length !== count || colors.some(function (c) { return !c; })) {
+                hint.textContent = tt('customGradientEmpty');
+                return;
+            }
+            overlay.style.display = 'none';
+            onApply(colors);
+        });
+        overlay.style.display = 'flex';
+        updatePreview();
+        hexInputs[0].focus();
+        hexInputs[0].select();
     }
 
     function render(container, opts) {
@@ -135,11 +249,66 @@
         trigger.className = 'ctp-trigger';
         trigger.innerHTML =
             '<div class="ctp-preview" style="background:' + buildGradientCss(cur) + '"></div>' +
-            '<span class="ctp-name">' + escapeHtml(cur) + '</span>' +
+            '<span class="ctp-name">' + escapeHtml(displayName(cur)) + '</span>' +
             '<span class="ctp-caret">▼</span>';
 
         const dropdown = document.createElement('div');
         dropdown.className = 'ctp-dropdown';
+
+        const customDefs = (global.PlotCommon && typeof global.PlotCommon.exportCustomGradients === 'function')
+            ? global.PlotCommon.exportCustomGradients() : [];
+        if (global.PlotCommon) {
+            const groupLabel = document.createElement('div');
+            groupLabel.className = 'ctp-group';
+            groupLabel.style.color = '#0f766e';
+            groupLabel.textContent = tt('groupCustomGradient');
+            dropdown.appendChild(groupLabel);
+
+            [
+                { label: tt('customGradient2'), count: 2 },
+                { label: tt('customGradient3'), count: 3 }
+            ].forEach(function (action) {
+                const opt = document.createElement('div');
+                opt.className = 'ctp-option';
+                opt.innerHTML =
+                    '<div class="ctp-action-plus">＋</div>' +
+                    '<span class="ctp-name" style="color:#0f766e;">' + escapeHtml(action.label) + '</span>' +
+                    '<span class="ctp-check">✓</span>';
+                opt.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    container.classList.remove('open');
+                    showCustomGradientDialog(action.count, function (colors) {
+                        const name = global.PlotCommon.registerCustomGradient(colors);
+                        if (!name) return;
+                        render(container, Object.assign({}, opts, { selected: name }));
+                        if (opts.onSelect) opts.onSelect(name, { group: 'custom' });
+                    });
+                });
+                dropdown.appendChild(opt);
+            });
+
+            customDefs.forEach(function (def) {
+                const opt = document.createElement('div');
+                opt.className = 'ctp-option' + (cur === def.name ? ' active' : '');
+                opt.dataset.value = def.name;
+                const grad = buildGradientCss(def.name);
+                opt.innerHTML =
+                    '<div class="ctp-preview" style="background:' + grad + '"></div>' +
+                    '<span class="ctp-name" style="color:#0f766e;">' + escapeHtml(displayName(def.name)) + '</span>' +
+                    '<span class="ctp-desc">' + escapeHtml(def.colors.join(' → ')) + '</span>' +
+                    '<span class="ctp-check">✓</span>';
+                opt.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    dropdown.querySelectorAll('.ctp-option').forEach(function (el) { el.classList.remove('active'); });
+                    opt.classList.add('active');
+                    trigger.querySelector('.ctp-name').textContent = displayName(def.name);
+                    trigger.querySelector('.ctp-preview').style.background = grad;
+                    container.classList.remove('open');
+                    if (opts.onSelect) opts.onSelect(def.name, { group: 'custom' });
+                });
+                dropdown.appendChild(opt);
+            });
+        }
 
         GROUPS.forEach(function (group) {
             const gl = document.createElement('div');

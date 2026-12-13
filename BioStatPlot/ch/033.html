@@ -14,7 +14,7 @@
     <div class="main">
         <div class="page-intro">
             <h2>RSCU密码子堆叠图</h2>
-            <p>按氨基酸分组、把同义密码子的 RSCU 值堆叠成柱，柱下直接标注密码子；单序列与多基因自动识别。</p>
+            <p>按氨基酸分组、把同义密码子的RSCU值堆叠成柱，柱下直接标注密码子；单序列与多基因自动识别。</p>
         </div>
 
         <div id="importPanel"></div>
@@ -57,17 +57,17 @@
                 <div class="param-grid cols-3">
                     <div class="param-item">
                         <label title="属于终止密码子的氨基酸名，逗号或空格分隔，可留空">终止氨基酸</label>
-                        <input type="text" id="stopAminoInput" value="TER,Stop,*" placeholder="如 TER,Stop,*">
+                        <input type="text" id="stopAminoInput" value="TER,Stop,*" placeholder="如TER,Stop,*">
                     </div>
                     <div class="param-item">
                         <label>氨基酸顺序</label>
-                        <input type="text" id="aminoOrderInput" placeholder="留空按字母顺序，如 Leu,Ser,Arg,Phe">
+                        <input type="text" id="aminoOrderInput" placeholder="留空按字母顺序，如Leu,Ser,Arg,Phe">
                     </div>
                     <div class="param-item">
                         <label class="mini-check" title="按密码子前两位拆分子组"><input type="checkbox" id="enableGroup" checked>按密码子前两位分组</label>
                     </div>
                 </div>
-                <div class="info-box">勾选后 Leu、Ser 等六重简并氨基酸会拆成 Leu1、Leu2 这类子组，RSCU 逐组归一，与 RSCU 密码子图一致。</div>
+                <div class="info-box">勾选后Leu、Ser等六重简并氨基酸会拆成Leu1、Leu2这类子组，RSCU逐组归一，与RSCU密码子图一致。</div>
             </div>
         </div>
 
@@ -164,11 +164,11 @@
                 </div>
                 <div class="param-grid cols-4" style="margin-top:10px;">
                     <div class="param-item" style="grid-column:span 4;">
-                        <label title="勾选第三位碱基对齐后生效，T 与 U 等价">第三位碱基顺序</label>
-                        <input type="text" id="thirdBaseOrder" value="UCAG" placeholder="如 UCAG" disabled>
+                        <label title="勾选第三位碱基对齐后生效，T与U等价">第三位碱基顺序</label>
+                        <input type="text" id="thirdBaseOrder" value="UCAG" placeholder="如UCAG" disabled>
                     </div>
                 </div>
-                <div class="info-box">第三位碱基对齐：把每个簇的密码子按第三位碱基排到固定行，默认第一行都是第三位为 U 的密码子、第二行 C、第三行 A、第四行 G，某一行没有密码子就留空，颜色也按行分配；不勾选时按密码子出现顺序自上而下铺满。方框反向：把行的先后倒过来，不勾选对齐时第一个密码子落到最下面一行、再逐行往上填，勾选对齐时 U 那行排到最下面。方框宽度、高度、间距、字号、圆角与离坐标轴的距离都在上面直接调。</div>
+                <div class="info-box">第三位碱基对齐：把每个簇的密码子按第三位碱基排到固定行，默认第一行都是第三位为U的密码子、第二行C、第三行A、第四行G，某一行没有密码子就留空，颜色也按行分配；不勾选时按密码子出现顺序自上而下铺满。方框反向：把行的先后倒过来，不勾选对齐时第一个密码子落到最下面一行、再逐行往上填，勾选对齐时U那行排到最下面。方框宽度、高度、间距、字号、圆角与离坐标轴的距离都在上面直接调。</div>
             </div>
 
             <div class="btn-group">

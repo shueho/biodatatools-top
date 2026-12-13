@@ -70,7 +70,7 @@
             tickRotate: '旋转(°)',
             tickValueAuto: '自动',
             tickValueCustom: '自定义',
-            tickValueCustomTip: '逗号分隔，如 0,5,10,15',
+            tickValueCustomTip: '逗号分隔，如0,5,10,15',
             tickLabelPosLabel: '位置',
             tickLabelPosOutside: '轴外',
             tickLabelPosInside: '轴内',

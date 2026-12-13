@@ -68,7 +68,8 @@ function renderGroupPaletteDropdown(container, opts) {
     if (name === pal.EXTERNAL_IMPORT) return I.t('paletteImportExternal');
     if (name === pal.EXTERNAL_RANDOM) return I.t('paletteUniquePerGroup');
     if (pal.exportCustomPalettes().some(def => def.name === name)) {
-      return I.t('paletteGroupExternal') + ' ' + (parseInt(String(name).slice(8), 10) || '');
+      const label = I.t('paletteGroupExternal');
+      return label + (/[\u4e00-\u9fff]$/.test(label) ? '' : ' ') + (parseInt(String(name).slice(8), 10) || '');
     }
     return name;
   }

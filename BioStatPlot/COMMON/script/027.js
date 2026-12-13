@@ -10,12 +10,12 @@
     const T = {
         importInfo: EN
             ? 'Each column is a <strong>set</strong>; the values in a column are the elements of that set. A header row is required. Up to 5 sets are supported. You can paste directly from Excel.'
-            : '每一列代表一个<strong>集合</strong>，列中的值即为该集合的元素。需包含表头，最多支持 5 个集合。可直接粘贴 Excel 内容。',
+            : '每一列代表一个<strong>集合</strong>，列中的值即为该集合的元素。需包含表头，最多支持5个集合。可直接粘贴Excel内容。',
         noData: EN ? '❌ Please import data first' : '❌ 请先导入数据',
         selectSets: EN ? '❌ Please select at least one set column' : '❌ 请至少选择一个集合列',
         sampleTip: EN ? 'Import data to select sets' : '导入数据后可选择',
         colorEmpty: EN ? 'Set colors will be shown here after selecting set columns' : '选择集合列后将在此处显示每个集合的颜色',
-        tooMany: EN ? '❌ Up to 5 sets are supported' : '❌ 最多支持 5 个集合',
+        tooMany: EN ? '❌ Up to 5 sets are supported' : '❌ 最多支持5个集合',
         emptySet: EN ? 'Selected columns contain no valid elements' : '所选列中没有有效元素'
     };
 

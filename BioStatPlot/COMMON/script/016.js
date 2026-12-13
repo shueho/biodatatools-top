@@ -623,7 +623,7 @@
         exampleData: EX_DATA,
         importInfo: EN
             ? 'Must include a header row with at least a <strong>numeric column</strong>. You can paste directly from Excel.'
-            : '需包含表头，且至少包含 <strong>数值列</strong>。可直接粘贴 Excel 内容。',
+            : '需包含表头，且至少包含 <strong>数值列</strong>。可直接粘贴Excel内容。',
 
         stateExtra: (function () {
             const base = BarCommon.createStateExtra();

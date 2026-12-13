@@ -109,7 +109,7 @@ function organizeTrackPanels(box) {
   const DATA_P = new Set(['column','featureInputMode','featureLengthColumn','featureColumn','geneInputMode','msaInputMode','msaColumn','msaSeqType','connectSourceColumn','connectTargetColumn','connectColorColumn']);
   const PALETTE_P = new Set(['gradientMin','gradientMax','gradientReverse']);
   const NUM_P = new Set(['featureMin','featureMax','featureTickInterval','axisMin','axisMax','axisInterval','barAxisValue','showAxisNumbers','percentMode','heatNormalize','heatNormStd','heatNormDirection']);
-  const PALETTE_A = new Set(['data-palette-continuous','data-track-palette-host','data-cw-palette','data-bar-palette-host','data-msa-palette-host','data-customgrad','data-tmode','data-tgrad','data-tcustom']);
+  const PALETTE_A = new Set(['data-palette-continuous','data-track-palette-host','data-cw-palette','data-bar-palette-host','data-msa-palette-host']);
   const DATA_A = new Set(['data-feature-apply','data-feature-file','data-feature-random','data-feature-table-textarea','data-feature-table-wrap','data-feature-upload','data-feature-hint','data-gene-apply','data-gene-upload','data-gene-sample','data-gene-autoassign','data-gene-file','data-gene-textarea','data-connect-apply','data-connect-upload','data-connect-genrandom','data-connect-textarea','data-tcol','data-cname','data-gene-assign','data-gt-add','data-gt-del','data-msa-apply','data-msa-upload','data-msa-sample','data-msa-file','data-msa-textarea','data-msa-reset-colors']);
   const LEGEND_A = new Set(['data-lgfield','data-add-legend-item','data-del-legend-item','data-lgtid','data-lgidx','data-legend-text-host','data-legend-title-host']);
   const NUM_A = new Set(['data-add-refline','data-rlprop','data-rlidx','data-del-refline']);
@@ -279,32 +279,6 @@ function legendBlock(t, opts) {
 }
 
 
-const GRAD_DEFAULT_THREE = ['#2166ac', '#ffffff', '#b2182b'];
-const GRAD_DEFAULT_TWO = ['#ffffff', '#b2182b'];
-function defaultGradientStops(three) {
-  return (three ? GRAD_DEFAULT_THREE : GRAD_DEFAULT_TWO).slice();
-}
-function sameStops(a, b) {
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-  return a.every((c, i) => String(c).toLowerCase() === String(b[i]).toLowerCase());
-}
-function gradientEditor(t, stops) {
-  const three = stops.length >= 3;
-  const right = stops[three ? 2 : 1] || stops[stops.length - 1] || GRAD_DEFAULT_TWO[1];
-  return `
-          <div class="param-item grad-editor" style="grid-column:1/-1;">
-            <div class="grad-cells">
-              <div class="grad-cell"><label>${I.t('trackGradientMode')}</label>
-                <select data-tmode="${t.id}">
-                  <option value="two" ${three ? '' : 'selected'}>${I.t('trackGradientTwo')}</option>
-                  <option value="three" ${three ? 'selected' : ''}>${I.t('trackGradientThree')}</option>
-                </select></div>
-              <div class="grad-cell"><label>${I.t('trackLeftColor')}</label><input type="color" data-tgrad="0" data-tid="${t.id}" value="${stops[0]||GRAD_DEFAULT_THREE[0]}"></div>
-              ${three ? `<div class="grad-cell"><label>${I.t('trackMidColor')}</label><input type="color" data-tgrad="1" data-tid="${t.id}" value="${stops[1]||GRAD_DEFAULT_THREE[1]}"></div>` : ''}
-              <div class="grad-cell"><label>${I.t('trackRightColor')}</label><input type="color" data-tgrad="${three ? 2 : 1}" data-tid="${t.id}" value="${right}"></div>
-            </div>
-          </div>`;
-}
 function heatValueOptions(t) {
   const single = t.type === 'heatstrip';
   let m = t.heatNormalize || 'none';
@@ -841,8 +815,6 @@ function refreshTrackList(container) {
     if (t.type === 'legend') {
       const items = t.legendItems || [];
       const gradMode = t.legendMode === 'gradient';
-      const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
-      const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
       
       const legendItemsSection = gradMode ? '' : `
         ${subTitle(I.t('legendItemsTitle'))}
@@ -881,7 +853,6 @@ function refreshTrackList(container) {
           <div class="info-box" style="margin:6px 0;font-size:12px;line-height:1.6;">${I.t('legendGradientHint')}</div>
           <div class="param-grid cols-4">
             <div class="param-item" style="grid-column:span 2;"><label>${I.t('trackContinuousPalette')}</label><div class="palette-slot" data-palette-continuous="${t.id}"></div></div>
-            <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
             <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
             <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${t.gradientMin!=null?t.gradientMin:0}" step="any"></div>
             <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${t.gradientMax!=null?t.gradientMax:1}" step="any"></div>
@@ -895,9 +866,6 @@ function refreshTrackList(container) {
             <div class="param-item"><label>${I.t('heatLegendTickDecimals')}</label><input type="number" data-tprop="legendTickDecimals" data-tid="${t.id}" value="${t.legendTickDecimals!=null?t.legendTickDecimals:2}" min="0" max="6" step="1"></div>
             <div class="param-item"><label>${I.t('legendBarLengthLabel')}</label><input type="number" data-tprop="legendBarLength" data-tid="${t.id}" value="${t.legendBarLength>0?t.legendBarLength:''}" min="0" step="1" placeholder="80"></div>
             <div class="param-item"><label>${I.t('legendBarWidthLabel')}</label><input type="number" data-tprop="legendBarWidth" data-tid="${t.id}" value="${t.legendBarWidth>0?t.legendBarWidth:''}" min="0" step="1" placeholder="12"></div>
-          </div>
-          <div class="param-grid cols-4" style="${useCustom?'':'display:none;'}" data-customgrad="${t.id}">
-${gradientEditor(t, stops)}
           </div>
         ` : ''}
         ${legendItemsSection}
@@ -957,14 +925,11 @@ ${gradientEditor(t, stops)}
         <div data-track-shape-host></div>
         ${legendBlock(t)}`;
     } else if (t.type === 'heatstrip') {
-      const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
-      const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
       body = `
         <div class="param-grid cols-4">
           <div class="param-item"><label>${I.t('trackDataColumn')}</label><select data-tprop="column" data-tid="${t.id}">${colOpts(t.column)}</select></div>
           <div class="param-item"><label>${I.t('trackNameLabel')}</label><input type="text" data-tprop="name" data-tid="${t.id}" value="${escA(t.name)}" placeholder="${escA(trackNamePlaceholder(t))}"></div>
           <div class="param-item" style="grid-column: span 2;"><label>${I.t('trackContinuousPalette')}</label><div class="palette-slot" data-palette-continuous="${t.id}"></div></div>
-          <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="showBorder" data-tid="${t.id}" ${t.showBorder!==false?'checked':''}> ${I.t('trackShowBorder')}</label></div>
           <div class="param-item"><label>${I.t('trackStripWidth')}</label><input type="number" data-tprop="width" data-tid="${t.id}" value="${widthVal(t)}" min="4" max="80"></div>
           <div class="param-item"><label>${I.t('trackOffsetLabel')}</label><input type="number" data-tprop="offset" data-tid="${t.id}" value="${t.offset}" step="1"></div>
@@ -976,9 +941,6 @@ ${gradientEditor(t, stops)}
           <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMin')}"></div>
           <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMax')}"></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
-        </div>
-        <div class="param-grid cols-4" style="${useCustom?'':'display:none;'}" data-customgrad="${t.id}">
-${gradientEditor(t, stops)}
         </div>
         ${heatValueOptions(t)}
         ${legendBlock(t, { heatLike: true })}`;
@@ -1282,8 +1244,6 @@ ${gradientEditor(t, stops)}
         <div class="style-box" style="margin-top:8px;">${styleBoxTitle('groupPaletteLabel')}<div data-track-palette-host></div></div>
         ${legendBlock(t)}`;
     } else if (t.type === 'multiheatmap') {
-      const useCustom = !!(t.gradientStops && t.gradientStops.length >= 2);
-      const stops = useCustom ? t.gradientStops : defaultGradientStops(true);
       body = `
         <div class="param-grid cols-4">
           <div class="param-item" style="grid-column: span 2;"><label>${I.t('trackMultiColData')}</label>
@@ -1316,10 +1276,6 @@ ${gradientEditor(t, stops)}
           <div class="param-item"><label>${I.t('trackMinValue')}</label><input type="number" data-tprop="gradientMin" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMin')}"></div>
           <div class="param-item"><label>${I.t('trackMaxValue')}</label><input type="number" data-tprop="gradientMax" data-tid="${t.id}" value="${autoDisplay(t, 'gradientMax')}"></div>
           <div class="param-item"><label class="mini-check"><input type="checkbox" data-tprop="gradientReverse" data-tid="${t.id}" ${t.gradientReverse?'checked':''}> ${I.t('trackReverse')}</label></div>
-          <div class="param-item"><label class="mini-check"><input type="checkbox" data-tcustom="${t.id}" ${useCustom?'checked':''}> ${I.t('trackCustomGradient')}</label></div>
-        </div>
-        <div class="param-grid cols-4" style="${useCustom?'':'display:none;'}" data-customgrad="${t.id}">
-${gradientEditor(t, stops)}
         </div>
         ${heatValueOptions(t)}
         ${legendBlock(t, { heatLike: true })}`;
@@ -1407,54 +1363,6 @@ ${gradientEditor(t, stops)}
       if (!t.excludedValues.includes(val)) t.excludedValues.push(val);
       if (t.customColors) delete t.customColors[val];
       t._colorCache = null; t._barColorMap = null;
-      refreshTrackList(container);
-      global.TreeRenderer.draw();
-    });
-  });
-  box.querySelectorAll('[data-tcustom]').forEach(el => {
-    el.addEventListener('change', e => {
-      const id = Number(el.dataset.tcustom);
-      const t = TT.tracks.find(x => x.id === id);
-      if (!t) return;
-      if (el.checked) {
-        TT.updateCustomTrack(id, { gradientStops: defaultGradientStops(true) });
-      } else TT.updateCustomTrack(id, { gradientStops: null });
-      refreshTrackList(container);
-      global.TreeRenderer.draw();
-    });
-  });
-  box.querySelectorAll('[data-tgrad]').forEach(el => {
-    el.addEventListener('input', e => {
-      const id = Number(el.dataset.tid);
-      const idx = Number(el.dataset.tgrad);
-      const t = TT.tracks.find(x => x.id === id);
-      if (!t) return;
-      const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : defaultGradientStops(true);
-      cur[idx] = e.target.value;
-      t.gradientStops = cur;
-      global.TreeRenderer.draw();
-    });
-  });
-  box.querySelectorAll('[data-tmode]').forEach(el => {
-    el.addEventListener('change', e => {
-      const id = Number(el.dataset.tmode);
-      const t = TT.tracks.find(x => x.id === id);
-      if (!t) return;
-      const cur = (t.gradientStops && t.gradientStops.length >= 2) ? t.gradientStops.slice() : defaultGradientStops(true);
-      let next;
-      if (e.target.value === 'two') {
-        
-        if (sameStops(cur, GRAD_DEFAULT_THREE)) next = defaultGradientStops(false);
-        else next = cur.length >= 3 ? [cur[0], cur[cur.length - 1]] : cur.slice(0, 2);
-      } else if (cur.length >= 3) {
-        next = cur.slice(0, 3);
-      } else if (sameStops(cur, GRAD_DEFAULT_TWO)) {
-        
-        next = defaultGradientStops(true);
-      } else {
-        next = [cur[0], global.TreePalette.mixColor(cur[0], cur[1], 0.5), cur[1]];
-      }
-      t.gradientStops = next;
       refreshTrackList(container);
       global.TreeRenderer.draw();
     });

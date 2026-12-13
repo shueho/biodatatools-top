@@ -47,6 +47,8 @@ const EXTERNAL_IMPORT = '__external_import__';
 const EXTERNAL_RANDOM = '__external_random__';
 const CUSTOM_PALETTES = {};
 let customPaletteSeq = 0;
+const CUSTOM_GRADIENTS = {};
+let customGradientSeq = 0;
 
 function hexToRgb(hex) {
   let h = String(hex == null ? '' : hex).trim();
@@ -136,6 +138,40 @@ function restoreCustomPalettes(defs) {
     }
   });
 }
+function registerCustomGradient(colors) {
+  const list = (colors || []).map(normalizeHexColor).filter(Boolean);
+  if (list.length !== 2 && list.length !== 3) return '';
+  const name = 'customGrad' + (++customGradientSeq);
+  CUSTOM_GRADIENTS[name] = list;
+  return name;
+}
+function exportCustomGradients() {
+  return Object.keys(CUSTOM_GRADIENTS).map(name => ({ name: name, colors: CUSTOM_GRADIENTS[name].slice() }));
+}
+function restoreCustomGradients(defs) {
+  if (!Array.isArray(defs)) return;
+  defs.forEach(def => {
+    if (!def || !Array.isArray(def.colors)) return;
+    const colors = def.colors.map(normalizeHexColor).filter(Boolean);
+    if (colors.length !== 2 && colors.length !== 3) return;
+    const name = String(def.name || '');
+    if (/^customGrad\d+$/.test(name)) {
+      CUSTOM_GRADIENTS[name] = colors;
+      customGradientSeq = Math.max(customGradientSeq, parseInt(name.slice(10), 10) || 0);
+    } else {
+      registerCustomGradient(colors);
+    }
+  });
+}
+function getCustomGradientColors(name) {
+  const colors = CUSTOM_GRADIENTS[name];
+  return colors && colors.length ? colors : null;
+}
+function getCustomGradientInterpolator(name) {
+  const colors = getCustomGradientColors(name);
+  if (!colors) return null;
+  return t => sampleStops(colors, t);
+}
 function mixColor(c1, c2, t) {
   const a = hexToRgb(c1), b = hexToRgb(c2);
   return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
@@ -149,8 +185,9 @@ function sampleStops(stops, t) {
   return mixColor(stops[i], stops[i + 1], pos - i);
 }
 function getContinuousInterpolator(name, reverse) {
+  const custom = getCustomGradientInterpolator(name);
   const key = 'interpolate' + String(name).charAt(0).toUpperCase() + String(name).slice(1);
-  const f = (global.d3 && typeof global.d3[key] === 'function') ? global.d3[key] : (() => '#cccccc');
+  const f = custom || ((global.d3 && typeof global.d3[key] === 'function') ? global.d3[key] : (() => '#cccccc'));
   return reverse ? (t => f(1 - t)) : f;
 }
 function getContinuousColors(name, n, reverse) {
@@ -180,6 +217,10 @@ function getCategoricalColors(name, n, opts) {
   if (typeof opts === 'boolean') reverse = opts;
   else { reverse = !!opts.reverse; cycle = !!opts.cycle; }
   const base = getCategoricalScheme(name);
+  if (name === EXTERNAL_RANDOM && n > base.length) {
+    const grown = buildRandomDistinctPalette(n);
+    return reverse ? grown.reverse() : grown;
+  }
   let result;
   if (!n || n <= 0) result = base.slice();
   else if (n <= base.length) result = base.slice(0, n);
@@ -199,6 +240,8 @@ const api = {
   hexToRgb, rgbToHex, normalizeHexColor, parseExternalColors, mixColor, sampleStops,
   getCategoricalScheme, getCategoricalColors,
   registerCustomPalette, exportCustomPalettes, restoreCustomPalettes,
+  registerCustomGradient, exportCustomGradients, restoreCustomGradients,
+  getCustomGradientColors, getCustomGradientInterpolator,
   EXTERNAL_IMPORT, EXTERNAL_RANDOM,
   getContinuousInterpolator, getContinuousColors
 };

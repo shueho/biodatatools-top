@@ -162,16 +162,6 @@
         });
     }
 
-    function updatePaletteModeVisibility(app) {
-        const preset = app.$('presetPaletteWrap');
-        const c2 = app.$('custom2PaletteWrap');
-        const c3 = app.$('custom3PaletteWrap');
-        if (!preset || !c2 || !c3) return;
-        preset.style.display = (state.paletteMode === 'preset') ? '' : 'none';
-        c2.style.display = (state.paletteMode === 'custom2') ? '' : 'none';
-        c3.style.display = (state.paletteMode === 'custom3') ? '' : 'none';
-    }
-
     function renderHeatmap(app) {
         HC.refreshCorrHeatmap(app, state);
     }
@@ -192,11 +182,6 @@
         state.method = val('corrMethod', state.method);
         state.tableDecimals = parseInt(val('tableDecimals', state.tableDecimals), 10) || 2;
         state.reverseColors = chk('reverseColors', state.reverseColors);
-        state.custom2Low = val('custom2Low', state.custom2Low);
-        state.custom2High = val('custom2High', state.custom2High);
-        state.custom3Low = val('custom3Low', state.custom3Low);
-        state.custom3Mid = val('custom3Mid', state.custom3Mid);
-        state.custom3High = val('custom3High', state.custom3High);
     }
 
     function bindParamEvents(app) {
@@ -228,17 +213,6 @@
             });
         }
 
-        ['custom2Low', 'custom2High', 'custom3Low', 'custom3Mid', 'custom3High']
-            .forEach(function (id) {
-                const el = app.$(id);
-                if (!el) return;
-                el.addEventListener('input', function () {
-                    syncOtherFromDom(app);
-                    HC.updateColorPreview(app, state);
-                    renderHeatmap(app);
-                });
-            });
-
         const decEl = app.$('tableDecimals');
         if (decEl) {
             decEl.addEventListener('change', function () {
@@ -249,16 +223,6 @@
                 });
             });
         }
-
-        document.querySelectorAll('input[name="paletteMode"]').forEach(function (r) {
-            r.addEventListener('change', function () {
-                if (!this.checked) return;
-                state.paletteMode = this.value;
-                updatePaletteModeVisibility(app);
-                HC.updateColorPreview(app, state);
-                renderHeatmap(app);
-            });
-        });
 
         const exportBtn = app.$('exportTableBtn');
         if (exportBtn) {
@@ -293,7 +257,7 @@
               '① <strong>原始数据</strong>（行=样本，列=变量），将在本网页中计算相关系数。<br>' +
               '② <strong>已算好的相关系数矩阵</strong>（第一行与第一列为变量名），勾选第二步开头的“导入的是相关系数矩阵”。<br>' +
               '内置示例基于 <strong>mtcars</strong> 数据集。左下角数据将被识别为相关性系数，右上角被识别为显著性结果，<strong>如果输入错误将不能得到正确的结果</strong>。<br>' +
-              '<strong>如果没有显著性 p 值（例如右上三角为空），仍可正常绘制热图，但图中不会显示显著性相关信息（星号 / p 值 / 显著性色块）。</strong>',
+              '<strong>如果没有显著性p值（例如右上三角为空），仍可正常绘制热图，但图中不会显示显著性相关信息（星号 / p值 / 显著性色块）。</strong>',
 
         stateExtra: {
             roles: { category: '', value: '' },
@@ -328,6 +292,16 @@
             app.state.colorBar = state.colorBar;
             app.state.display = state.display;
 
+            if (state.paletteMode && state.paletteMode !== 'preset') {
+                const colors = state.paletteMode === 'custom2'
+                    ? [state.custom2Low, state.custom2High]
+                    : [state.custom3Low, state.custom3Mid, state.custom3High];
+                const name = window.PlotCommon && typeof window.PlotCommon.registerCustomGradient === 'function'
+                    ? window.PlotCommon.registerCustomGradient(colors) : '';
+                if (name) { state.paletteName = name; app.state.paletteName = name; }
+            }
+            state.paletteMode = 'preset';
+
             if (window.HeatmapCommon) {
                 window.HeatmapCommon.renderDisplayPanel('heatmapDisplayContainer', state.display);
                 window.HeatmapCommon.bindDisplayPanel('heatmapDisplayContainer', state.display, function () {
@@ -357,13 +331,11 @@
             if (window.PlotBootstrap && PlotBootstrap.ensureD3) {
                 PlotBootstrap.ensureD3().then(function () {
                     initPaletteDropdown(app);
-                    updatePaletteModeVisibility(app);
                     HC.updateColorPreview(app, state);
                     renderHeatmap(app);
                 });
             } else {
                 initPaletteDropdown(app);
-                updatePaletteModeVisibility(app);
                 HC.updateColorPreview(app, state);
                 renderHeatmap(app);
             }
@@ -440,12 +412,7 @@
 
             setMatrixModeLock(app, !!state.inputIsMatrix);
             initPaletteDropdown(app);
-            updatePaletteModeVisibility(app);
             HC.updateColorPreview(app, state);
-
-            document.querySelectorAll('input[name="paletteMode"]').forEach(function (r) {
-                r.checked = (r.value === state.paletteMode);
-            });
 
             renderHeatmap(app);
         },

@@ -17,7 +17,7 @@
             ? 'A header row is required. Optionally one column as <strong>Sequence ID</strong> (text) and one column as <strong>aligned sequence</strong>. All sequences must have <strong>equal length</strong>; use <code>-</code> or <code>.</code> for gaps. Unequal lengths will raise an error.'
                 + '<br>Have a FASTA file? Convert it to a table first with the <a href="../../en/041.FASTA_Table_converter.html" target="_blank" rel="noopener">FASTA / Table Converter</a>.'
             : '需包含表头。可选一列作为 <strong>序列ID</strong>（文本），一列为<strong>比对序列</strong>。所有序列必须<strong>等长</strong>，空缺用 <code>-</code> 或 <code>.</code> 表示；长度不一致会直接报错。'
-                + '<br>如果是 FASTA 格式，可先用 <a href="../../ch/041.FASTA_Table_converter.html" target="_blank" rel="noopener">FASTA / 表格转换工具</a> 转成表格后再导入。'
+                + '<br>如果是FASTA格式，可先用 <a href="../../ch/041.FASTA_Table_converter.html" target="_blank" rel="noopener">FASTA / 表格转换工具</a> 转成表格后再导入。'
     };
 
     const EX_DATA = 'Sequence_ID\tSequence\n' +

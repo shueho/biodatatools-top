@@ -27,7 +27,7 @@
             <summary>导入节点数据</summary>
             <div style="padding:10px 12px;">
                 <div class="info-box" style="margin-bottom:8px;line-height:1.7;">
-                    第一列为节点 <b>ID</b>（不区分大小写）；否则按 Label / UID 匹配，重复只取第一个。其余列作为 meta 合并，<b>不改动</b>标签、枝长、支持率。
+                    第一列为节点 <b>ID</b>（不区分大小写）；否则按Label / UID匹配，重复只取第一个。其余列作为meta合并，<b>不改动</b>标签、枝长、支持率。
                 </div>
                 <textarea id="nodeMetaText" class="import-text" spellcheck="false" placeholder="第一列：节点ID或Label&#10;其余列：meta数据"></textarea>
                 <div class="btn-group" style="margin-top:8px;">
@@ -62,7 +62,7 @@
     <div class="step-card" id="step2">
         <div class="step-title">第二步：导入叶标签数据表格</div>
         <div class="info-box">
-            为叶节点<b>关联数据或重命名标签</b>：可上传 Excel 整理的表，或用下方折叠区生成新列；结果见页面底部表格。若第一步用了示例数据，可<a href="https://www.biodatatools.top/BioStatPlot/COMMON/tree/data.txt" target="_blank" rel="noopener noreferrer">点击此处下载示例表格</a>。
+            为叶节点<b>关联数据或重命名标签</b>：可上传Excel整理的表，或用下方折叠区生成新列；结果见页面底部表格。若第一步用了示例数据，可<a href="https://www.biodatatools.top/BioStatPlot/COMMON/tree/data.txt" target="_blank" rel="noopener noreferrer">点击此处下载示例表格</a>。
         </div>
         <details class="param-panel">
             <summary>① 导入外部数据（也可以生成数据示例）</summary>
@@ -114,7 +114,7 @@
             <summary>④ 按聚类分组</summary>
             <div style="padding:10px 12px;">
                 <div class="param-grid cols-4">
-                    <div class="param-item"><label>聚类分组数目 N</label><input type="number" id="clusterN" value="5" min="2" max="20"></div>
+                    <div class="param-item"><label>聚类分组数目N</label><input type="number" id="clusterN" value="5" min="2" max="20"></div>
                 </div>
                 <div class="btn-group" style="margin-top:8px;">
                     <button class="btn" id="applyClusterBtn" type="button">生成聚类列</button>
@@ -127,7 +127,7 @@
                 <div class="param-grid cols-4">
                     <div class="param-item"><label>选择要加前缀的列</label><select id="customPrefixColumn"></select></div>
                     <div class="param-item"><label>前缀内容</label><input type="text" id="customPrefixInput" value="Sample_"></div>
-                    <div class="param-item" style="grid-column: span 2;"><label>新列名（留空自动生成）</label><input type="text" id="customPrefixNewCol" placeholder="例如 Sample_col1"></div>
+                    <div class="param-item" style="grid-column: span 2;"><label>新列名（留空自动生成）</label><input type="text" id="customPrefixNewCol" placeholder="例如Sample_col1"></div>
                 </div>
                 <div class="info-box" style="margin-top:8px;">最右侧新建一列 = <b>前缀 + 原值</b>，原列不变。</div>
                 <div class="btn-group" style="margin-top:8px;">

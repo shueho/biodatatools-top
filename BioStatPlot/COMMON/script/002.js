@@ -97,7 +97,7 @@
         exampleData: 'Category\tValue\nA\t35\nB\t30\nC\t20\nD\t15\n',
         importInfo: PlotI18N.lang() === 'en'
             ? 'Must include a header row with at least a <strong>category column</strong> and a <strong>value column</strong>. You can paste directly from Excel.'
-            : '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴 Excel 内容。',
+            : '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴Excel内容。',
 
         stateExtra: {
             shapeMode: 'uniform',

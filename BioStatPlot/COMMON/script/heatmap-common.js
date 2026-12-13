@@ -9,14 +9,14 @@
 
     const I18N = {
         zh: {
-            secFormat: '格式', secA: '区域 A', secB: '区域 B', secCell: '色块',
+            secFormat: '格式', secA: '区域A', secB: '区域B', secCell: '色块',
             secMark: '格子内文字', secTh: '标记显示阈值', secDiag: '对角线',
             secLab: '外围标签', secOrder: '顺序',
 
             diagDir: '对角线方向', fmtBLTR: '左下右上（主对角线分割）', fmtTLBR: '左上右下（副对角线分割）',
             colorBlock: '色块', markLabel: '标记',
             none: '不显示', corr: '相关系数色块', sig: '显著性色块',
-            valR: '相关系数值', valStars: '显著水平标记', valP: '显著水平 p 值',
+            valR: '相关系数值', valStars: '显著水平标记', valP: '显著水平p值',
 
             sizeMode: '大小模式', sizeUniform: '等大（占满单元格）', sizeByCorr: '与 |r| 成正比',
             shape: '形状', square: '方形', circle: '圆形',
@@ -26,7 +26,7 @@
             fontSize: '字号', bold: '粗', italic: '斜', decimals: '小数位数',
             textColor: '文字颜色',
             sameAsCorrFill: '同相关系数色块',
-            sameAsSigFill: '同 p 值色块',
+            sameAsSigFill: '同p值色块',
             colorCustom: '自定义',
             customColor: '自定义颜色',
 
@@ -38,7 +38,7 @@
             top: '上', bottom: '下', left: '左', right: '右',
             rotTop: '上角度', rotBottom: '下角度', rotLeft: '左角度', rotRight: '右角度',
 
-            orderLabel: '自定义顺序', orderPlaceholder: '留空使用默认顺序；或如 mpg,disp,hp'
+            orderLabel: '自定义顺序', orderPlaceholder: '留空使用默认顺序；或如mpg,disp,hp'
         },
         en: {
             secFormat: 'Format', secA: 'Area A', secB: 'Area B', secCell: 'Cell shape',
@@ -407,18 +407,8 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
 
-    function resolveCustomColors(state) {
-        let arr;
-        if (state.paletteMode === 'custom2') arr = [state.custom2Low, state.custom2High];
-        else arr = [state.custom3Low, state.custom3Mid, state.custom3High];
-        if (state.reverseColors) arr = arr.slice().reverse();
-        return arr;
-    }
     function resolveLegendStops(state) {
-        if (state.paletteMode === 'preset') {
-            return global.ContinuousPalette.getStops(state.paletteName, 11, state.reverseColors);
-        }
-        return resolveCustomColors(state);
+        return global.ContinuousPalette.getStops(state.paletteName, 11, state.reverseColors);
     }
     function resolveLegendGradient(state) {
         return 'linear-gradient(to right, ' + resolveLegendStops(state).join(',') + ')';
@@ -438,20 +428,11 @@
         return { min: Math.min(mn, -0.01), max: Math.max(mx, 0.01) };
     }
     function resolveColorScale(state, range) {
-        if (state.paletteMode === 'preset') {
-            return global.ContinuousPalette.getColorScale(state.paletteName, range.min, range.max, state.reverseColors);
-        }
-        const colors = resolveCustomColors(state);
-        if (colors.length === 2) return d3.scaleLinear().domain([range.min, range.max]).range(colors).clamp(true);
-        const mid = (range.min + range.max) / 2;
-        return d3.scaleLinear().domain([range.min, mid, range.max]).range(colors).clamp(true);
+        return global.ContinuousPalette.getColorScale(state.paletteName, range.min, range.max, state.reverseColors);
     }
     function updateColorPreview(app, state) {
         const grad = resolveLegendGradient(state);
-        let el;
-        if (state.paletteMode === 'preset') el = app.$('colorPreview');
-        else if (state.paletteMode === 'custom2') el = app.$('custom2Preview');
-        else el = app.$('custom3Preview');
+        const el = app.$('colorPreview');
         if (el) el.style.background = grad;
     }
 
@@ -1311,7 +1292,6 @@
         pToStars: pToStars, formatP: formatP, formatR: formatR,
         sigColor: sigColor, textColorOn: textColorOn,
         renderCorrTable: renderCorrTable, exportCorrTableCsv: exportCorrTableCsv,
-        resolveCustomColors: resolveCustomColors,
         resolveLegendStops: resolveLegendStops,
         resolveLegendGradient: resolveLegendGradient,
         computeDataRange: computeDataRange, resolveColorScale: resolveColorScale,

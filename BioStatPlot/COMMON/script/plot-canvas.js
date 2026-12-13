@@ -133,7 +133,7 @@
 
         const text = isEn
             ? '<strong>Tip:</strong> The dashed frame is the export area — exported SVG / PNG matches it exactly. <strong>Drag any edge</strong> to resize the canvas (the chart stays put). Use the <strong>buttons on the left of the preview</strong>: <em>frame</em> to show / hide the chart frame, <em>center</em> to center the chart, <em>fill</em> to fill the canvas, <em>board</em> to set background color &amp; opacity; then drag its handles to resize or reposition it. <strong>Scroll to zoom</strong>, drag blank space to pan. <strong>Drag the legend</strong> to move it, <strong>scroll over it</strong> to resize it.'
-            : '<strong>提示：</strong>虚线框内即导出范围，导出的 SVG / PNG 与框内画面完全一致。<strong>拖动上/下/左/右边界</strong>可调整画布大小，图形位置不变；用<strong>预览框左侧的方块按钮</strong>可显示/隐藏图形框、图形居中、图形铺满、设置画板背景颜色与透明度，再拖动手柄调整图形大小与位置；<strong>滚轮缩放</strong>，空白处拖动平移；若图表含图例，可<strong>拖动图例</strong>调整位置，在图例上<strong>滚动滚轮</strong>可缩放图例。';
+            : '<strong>提示：</strong>虚线框内即导出范围，导出的SVG / PNG与框内画面完全一致。<strong>拖动上/下/左/右边界</strong>可调整画布大小，图形位置不变；用<strong>预览框左侧的方块按钮</strong>可显示/隐藏图形框、图形居中、图形铺满、设置画板背景颜色与透明度，再拖动手柄调整图形大小与位置；<strong>滚轮缩放</strong>，空白处拖动平移；若图表含图例，可<strong>拖动图例</strong>调整位置，在图例上<strong>滚动滚轮</strong>可缩放图例。';
 
         const box = document.createElement('div');
         box.id = 'canvasInfoBox';

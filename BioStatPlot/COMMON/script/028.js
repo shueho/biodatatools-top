@@ -516,7 +516,7 @@ groupColorNonSig: false,
             + '<div class="param-grid cols-4">'
             + '  <div class="param-item" style="grid-column: span 2;"><label>' + (EN ? 'Selection' : '选择方式') + '</label>'
             + '    <select class="vp-label-mode">'
-            + '      <option value="top" ' + (v.labelMode === 'top' ? 'selected' : '') + '>' + (EN ? 'Auto Top N of significant points' : '自动 Top N（显著点）') + '</option>'
+            + '      <option value="top" ' + (v.labelMode === 'top' ? 'selected' : '') + '>' + (EN ? 'Auto Top N of significant points' : '自动Top N（显著点）') + '</option>'
             + '      <option value="custom" ' + (v.labelMode === 'custom' ? 'selected' : '') + '>' + (EN ? 'Custom gene names' : '自定义基因名称') + '</option>'
             + (hasGroupCol ? '<option value="group" ' + (v.labelMode === 'group' ? 'selected' : '') + '>' + (EN ? 'All significant group points' : '所有显著的分组点') + '</option>' : '')
             + (hasGroupCol ? '<option value="groupName" ' + (v.labelMode === 'groupName' ? 'selected' : '') + '>' + (EN ? 'By group name(s)' : '按分组名称') + '</option>' : '')
@@ -529,7 +529,7 @@ groupColorNonSig: false,
             + (v.labelItalic ? 'checked' : '') + '>' + (EN ? 'Italic' : '斜体') + '</label></div>'
             + '</div>'
             + '<div class="param-grid cols-4 vp-label-topn-item" style="' + (v.labelMode === 'top' ? '' : 'display:none;') + '">'
-            + '  <div class="param-item" style="grid-column: span 4;"><label>' + (EN ? 'Top N per direction' : '每方向 Top N') + '</label>'
+            + '  <div class="param-item" style="grid-column: span 4;"><label>' + (EN ? 'Top N per direction' : '每方向Top N') + '</label>'
             + '    <input type="number" class="vp-label-topn" value="' + v.labelTopN + '" min="1" max="100" step="1"></div>'
             + '</div>'
             + '<div class="param-grid cols-4 vp-label-custom-item" style="' + (v.labelMode === 'custom' ? '' : 'display:none;') + '">'

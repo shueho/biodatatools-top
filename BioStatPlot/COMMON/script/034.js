@@ -7,11 +7,11 @@
     const T = {
         importInfo: EN
             ? 'Table with a header row: <strong>GC3s</strong> (0–1), <strong>ENC</strong>, an optional <strong>group column</strong> for colouring and an optional <strong>name column</strong> for labelling. ENC values can be computed with CodonW or the <a href="../../en/012.CodonW_indices.html" target="_blank" rel="noopener">CodonW indices tool</a>.'
-            : '表格需含表头：<strong>GC3s</strong>（0–1）、<strong>ENC</strong>，可选<strong>分组列</strong>用于着色、可选<strong>名称列</strong>用于标注。ENC 可用 CodonW 或本站的 <a href="../../ch/012.CodonW_indices.html" target="_blank" rel="noopener">CodonW指数工具</a> 计算。',
+            : '表格需含表头：<strong>GC3s</strong>（0–1）、<strong>ENC</strong>，可选<strong>分组列</strong>用于着色、可选<strong>名称列</strong>用于标注。ENC可用CodonW或本站的 <a href="../../ch/012.CodonW_indices.html" target="_blank" rel="noopener">CodonW指数工具</a> 计算。',
         noData: EN ? '❌ Please import data first' : '❌ 请先导入数据',
-        selectCols: EN ? '❌ Please select the GC3s and ENC columns' : '❌ 请在第2步选择 GC3s 列与 ENC 值列',
-        sameCol: EN ? '❌ The GC3s and ENC columns must be different' : '❌ GC3s 列与 ENC 列不能是同一列',
-        noValid: EN ? '❌ No valid points. Please check the GC3s / ENC values' : '❌ 未能生成有效数据，请检查 GC3s 与 ENC 的数值',
+        selectCols: EN ? '❌ Please select the GC3s and ENC columns' : '❌ 请在第2步选择GC3s列与ENC值列',
+        sameCol: EN ? '❌ The GC3s and ENC columns must be different' : '❌ GC3s列与ENC列不能是同一列',
+        noValid: EN ? '❌ No valid points. Please check the GC3s / ENC values' : '❌ 未能生成有效数据，请检查GC3s与ENC的数值',
         noGroup: EN ? '— none —' : '— 不使用 —',
         colorEmpty: EN ? 'Colors will be shown here after selecting a group column' : '选择分组列后将在此处显示每个分组的颜色',
         globalColorName: EN ? 'Points' : '散点',

@@ -19,7 +19,7 @@
         exampleData: 'Category\tValue\nA\t320\nB\t280\nC\t240\nD\t200\nE\t160\nF\t120\nG\t80',
         importInfo: PlotI18N.lang() === 'en'
             ? 'Must include a header row with at least a <strong>category column</strong> and a <strong>value column</strong>. You can paste directly from Excel.'
-            : '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴 Excel 内容。',
+            : '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴Excel内容。',
 
         syncLegendTitle: function (app) {
             const input = app.$('legendTitle');

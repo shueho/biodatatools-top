@@ -35,8 +35,8 @@
             fitShowStats: '显示拟合统计',
             fitExtend: '延伸比例',
             fitCI: '显示置信区间',
-            fitCIAlpha: 'CI 透明度',
-            fitCIOutline: 'CI 轮廓线',
+            fitCIAlpha: 'CI透明度',
+            fitCIOutline: 'CI轮廓线',
             globalColorName: '散点'
         },
         en: {

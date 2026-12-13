@@ -33,7 +33,7 @@ function fontOptionsHTML(selectedValue) {
             colorTitle: '类别颜色（点击色块单独修改）',
             colorReset: '↺ 重置全部',
             importTitle: '第一步：导入数据',
-            importInfo: '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴 Excel 内容。',
+            importInfo: '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴Excel内容。',
             modeFile: ' 上传文件',
             modeText: ' 粘贴表格',
             importPlaceholder: '请粘贴逗号/制表符分隔的表格（第一行为表头）',
@@ -48,10 +48,10 @@ function fontOptionsHTML(selectedValue) {
             placeholderImport: '— 请先导入数据 —',
             inputOrder: '输入顺序',
             notSelected: '— 未选择 —',
-            noSvg: '❌ 没有可导出的 SVG',
-            corrEmpty: '选择至少 2 个数值列后将在此处显示相关系数表',
+            noSvg: '❌ 没有可导出的SVG',
+            corrEmpty: '选择至少2个数值列后将在此处显示相关系数表',
             noDataPlaceholder: '导入数据并完成设置后，热图将在此处自动生成',
-            noColsPlaceholder: '选择至少 2 个数值列后将在此处显示热图',
+            noColsPlaceholder: '选择至少2个数值列后将在此处显示热图',
             noValidPlaceholder: '未能生成有效数据'
         },
         en: {
@@ -95,6 +95,16 @@ function fontOptionsHTML(selectedValue) {
             externalOk: '外部色板已应用',
             externalPickerHint: '不知道颜色代码？可以从图片取色：',
             externalPickerLink: '图片取色与配色提取工具',
+            groupCustomGradient: '自定义渐变',
+            customGradient2: '自定义双色渐变',
+            customGradient3: '自定义三色渐变',
+            customGradientTitle: '设置渐变颜色',
+            customGradientStart: '起始色',
+            customGradientMid: '中间色',
+            customGradientEnd: '结束色',
+            customGradientApply: '应用',
+            customGradientCancel: '取消',
+            customGradientEmpty: '请输入有效的十六进制颜色',
             groupD3:      'D3配色',
             groupGgsci:   'GGSCI配色',
             groupOther:   '其他配色',
@@ -111,6 +121,16 @@ function fontOptionsHTML(selectedValue) {
             externalOk: 'External palette applied',
             externalPickerHint: 'Need color codes? Extract them from an image:',
             externalPickerLink: 'Image Color Picker & Palette Extractor',
+            groupCustomGradient: 'Custom Gradients',
+            customGradient2: 'Custom 2-color gradient',
+            customGradient3: 'Custom 3-color gradient',
+            customGradientTitle: 'Set gradient colors',
+            customGradientStart: 'Start color',
+            customGradientMid: 'Middle color',
+            customGradientEnd: 'End color',
+            customGradientApply: 'Apply',
+            customGradientCancel: 'Cancel',
+            customGradientEmpty: 'Enter valid hex colors',
             groupD3:      'D3 Palette',
             groupGgsci:   'GGSCI Palette',
             groupOther:   'Other Palette',
@@ -160,6 +180,8 @@ function fontOptionsHTML(selectedValue) {
     const EXTERNAL_RANDOM = '__external_random__';
     const CUSTOM_PALETTES = {};
     let customPaletteSeq = 0;
+    const CUSTOM_GRADIENTS = {};
+    let customGradientSeq = 0;
 
     const GGSCI_SCHEMES = {
         npg:          ['#E64B35', '#4DBBD5', '#00A087', '#3C5488', '#F39B7F', '#8491B4', '#91D1C2', '#DC0000', '#7E6148', '#B09C85'],
@@ -213,7 +235,7 @@ function fontOptionsHTML(selectedValue) {
         return Object.prototype.hasOwnProperty.call(OTHER_SCHEMES, name);
     }
     function isContinuousName(name) {
-        return CONTINUOUS_LIST.indexOf(name) !== -1;
+        return CONTINUOUS_LIST.indexOf(name) !== -1 || !!CUSTOM_GRADIENTS[name];
     }
 
     function hexToRgb(hex) {
@@ -302,6 +324,43 @@ function fontOptionsHTML(selectedValue) {
             }
         });
     }
+    function registerCustomGradient(colors) {
+        const list = (colors || []).map(normalizeHexColor).filter(Boolean);
+        if (list.length !== 2 && list.length !== 3) return '';
+        const name = 'customGrad' + (++customGradientSeq);
+        CUSTOM_GRADIENTS[name] = list;
+        return name;
+    }
+    function exportCustomGradients() {
+        return Object.keys(CUSTOM_GRADIENTS).map(name => ({
+            name: name,
+            colors: CUSTOM_GRADIENTS[name].slice()
+        }));
+    }
+    function restoreCustomGradients(defs) {
+        if (!Array.isArray(defs)) return;
+        defs.forEach(def => {
+            if (!def || !Array.isArray(def.colors)) return;
+            const colors = def.colors.map(normalizeHexColor).filter(Boolean);
+            if (colors.length !== 2 && colors.length !== 3) return;
+            const name = String(def.name || '');
+            if (/^customGrad\d+$/.test(name)) {
+                CUSTOM_GRADIENTS[name] = colors;
+                customGradientSeq = Math.max(customGradientSeq, parseInt(name.slice(10), 10) || 0);
+            } else {
+                registerCustomGradient(colors);
+            }
+        });
+    }
+    function getCustomGradientColors(name) {
+        const colors = CUSTOM_GRADIENTS[name];
+        return colors && colors.length ? colors : null;
+    }
+    function getCustomGradientInterpolator(name) {
+        const colors = getCustomGradientColors(name);
+        if (!colors) return null;
+        return function (t) { return sampleStops(colors, t); };
+    }
     function mixColor(c1, c2, t) {
         const a = hexToRgb(c1), b = hexToRgb(c2);
         return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
@@ -330,8 +389,9 @@ function fontOptionsHTML(selectedValue) {
     }
 
     function getContinuousInterpolator(name, reverse) {
+        const custom = getCustomGradientInterpolator(name);
         const key = 'interpolate' + name.charAt(0).toUpperCase() + name.slice(1);
-        const f = (global.d3 && typeof global.d3[key] === 'function') ? global.d3[key] : (() => '#cccccc');
+        const f = custom || ((global.d3 && typeof global.d3[key] === 'function') ? global.d3[key] : (() => '#cccccc'));
         return reverse ? (t => f(1 - t)) : f;
     }
     function getContinuousColors(name, n, reverse) {
@@ -382,6 +442,11 @@ function fontOptionsHTML(selectedValue) {
         else { reverse = !!opts.reverse; cycle = !!opts.cycle; }
 
         const base = getCategoricalScheme(name);
+
+        if (name === EXTERNAL_RANDOM && n > base.length) {
+            const grown = buildRandomDistinctPalette(n);
+            return reverse ? grown.reverse() : grown;
+        }
 
         let result;
         if (!n || n <= 0) {
@@ -634,7 +699,8 @@ function fontOptionsHTML(selectedValue) {
             if (name === EXTERNAL_IMPORT) return PT('importExternal');
             if (name === EXTERNAL_RANDOM) return PT('uniquePerGroup');
             if (CUSTOM_PALETTES[name]) {
-                return PT('groupExternal') + ' ' + (parseInt(name.slice(8), 10) || '');
+                const label = PT('groupExternal');
+                return label + (/[\u4e00-\u9fff]$/.test(label) ? '' : ' ') + (parseInt(name.slice(8), 10) || '');
             }
             return name;
         }
@@ -1881,6 +1947,8 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         hexToRgb, rgbToHex, normalizeHexColor, parseExternalColors, mixColor, sampleStops, expandScheme,
         getCategoricalScheme,
         registerCustomPalette, exportCustomPalettes, restoreCustomPalettes,
+        registerCustomGradient, exportCustomGradients, restoreCustomGradients,
+        getCustomGradientColors, getCustomGradientInterpolator,
         EXTERNAL_IMPORT, EXTERNAL_RANDOM,
         isGgsciName, getGgsciScheme,
         isOtherName, getOtherScheme,

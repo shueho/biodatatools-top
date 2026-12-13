@@ -6,7 +6,7 @@
     const T = {
         importInfo: EN
             ? 'The first column is the <strong>indicator / variable name</strong>; the remaining columns are numeric values for each sample. You can paste directly from Excel.'
-            : '第一列为<strong>指标/变量名</strong>，其余列为各样本的数值。可直接粘贴 Excel 内容。',
+            : '第一列为<strong>指标/变量名</strong>，其余列为各样本的数值。可直接粘贴Excel内容。',
         noData: EN ? '❌ Please import data first' : '❌ 请先导入数据',
         selectCols: EN ? '❌ Please select an indicator column and at least one sample column' : '❌ 请在第二步选择指标列和至少一个样本列',
         noValid: EN ? '❌ Could not generate valid plot data. Please check the indicator column' : '❌ 未能生成有效绘图数据，请检查指标列',

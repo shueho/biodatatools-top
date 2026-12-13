@@ -6,7 +6,7 @@
     const T = {
         importInfo: EN
             ? 'Must include a header row with a <strong>category column</strong>, a <strong>value column</strong>, and optionally a <strong>group column</strong> and error-bar columns (<strong>Lower/Upper</strong> or <strong>Error</strong>). You can paste directly from Excel.'
-            : '需包含表头，至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>，可选 <strong>分组列</strong> 及误差棒列（<strong>上下限</strong> 或 <strong>误差值</strong>）。可直接粘贴 Excel 内容。',
+            : '需包含表头，至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>，可选 <strong>分组列</strong> 及误差棒列（<strong>上下限</strong> 或 <strong>误差值</strong>）。可直接粘贴Excel内容。',
         noData: EN ? '❌ Please import data first' : '❌ 请先导入数据',
         selectCols: EN ? '❌ Please select the category and value columns' : '❌ 请选择分类列与数值列',
         noValid: EN ? '❌ Could not generate valid plot data. Please check the value column' : '❌ 未能生成有效绘图数据，请检查数值列',

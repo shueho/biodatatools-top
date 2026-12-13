@@ -399,7 +399,7 @@
                 const box = document.getElementById('chartPreview');
                 const msg = PlotI18N.lang() === 'en'
                     ? 'Failed to load d3. Please check your network and refresh.'
-                    : '无法加载 d3，请检查网络后刷新';
+                    : '无法加载d3，请检查网络后刷新';
                 showTip('msgTip3', msg, 'error');
                 if (box) box.innerHTML = '<div class="placeholder" style="color:#c00;">' + msg + '</div>';
             });
@@ -449,7 +449,8 @@
                 exportName: cfg.exportName || 'chart',
                 form: collectFormState(),
                 state: stateCopy,
-                customPalettes: PlotCommon.exportCustomPalettes ? PlotCommon.exportCustomPalettes() : []
+                customPalettes: PlotCommon.exportCustomPalettes ? PlotCommon.exportCustomPalettes() : [],
+                customGradients: PlotCommon.exportCustomGradients ? PlotCommon.exportCustomGradients() : []
             };
         }
 
@@ -477,6 +478,7 @@
                 state[k] = data.state[k];
             });
             if (PlotCommon.restoreCustomPalettes) PlotCommon.restoreCustomPalettes(data.customPalettes);
+            if (PlotCommon.restoreCustomGradients) PlotCommon.restoreCustomGradients(data.customGradients);
             applyFormState(data.form);
 
             if (cfg.onStateRestored) {

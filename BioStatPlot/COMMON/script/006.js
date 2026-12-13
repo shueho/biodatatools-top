@@ -8,7 +8,7 @@
         exampleData: 'Category\tValue\nA\t420\nB\t120\nC\t300\nD\t80\nE\t380\nF\t160\nG\t240',
         importInfo: PlotI18N.lang() === 'en'
             ? 'Must include a header row with at least a <strong>category column</strong> and a <strong>value column</strong>. You can paste directly from Excel.'
-            : '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴 Excel 内容。',
+            : '需包含表头，且至少包含 <strong>分类列</strong> 和 <strong>数值列</strong>。可直接粘贴Excel内容。',
 
 
         syncLegendTitle: function (app) {

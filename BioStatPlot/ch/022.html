@@ -28,13 +28,13 @@
                 导入的是相关系数矩阵
             </label>
             <div id="inputIsMatrixHint" style="font-size:12px;color:#92400e;margin-top:6px;line-height:1.7;display:none;">
-                勾选后其他设置锁定，直接用导入矩阵。格式：首行首列为变量名；<b>左下三角</b>为相关系数，<b>右上三角</b>为 p 值，对角线为 1。无 p 值时仍可绘图，但不显示显著性。
+                勾选后其他设置锁定，直接用导入矩阵。格式：首行首列为变量名；<b>左下三角</b>为相关系数，<b>右上三角</b>为p值，对角线为1。无p值时仍可绘图，但不显示显著性。
             </div>
         </div>
 
         <div id="step2Rest">
             <div class="param-panel">
-                <div class="param-panel-title">分析列（至少选择 2 个数值列）</div>
+                <div class="param-panel-title">分析列（至少选择2个数值列）</div>
                 <div id="colSelectBox" style="display:flex;flex-wrap:wrap;gap:10px 18px;padding:6px 0;"></div>
             </div>
 
@@ -64,7 +64,7 @@
 
             <div class="param-panel-title" style="margin-top:16px;">相关系数表（左下：相关系数，右上：显著性p值）</div>
             <div id="corrTableWrap" class="table-wrap">
-                <div class="empty-tip">选择至少 2 个数值列后将在此处显示相关系数表</div>
+                <div class="empty-tip">选择至少2个数值列后将在此处显示相关系数表</div>
             </div>
         </div>
     </div>
@@ -72,47 +72,15 @@
     <div class="step-card">
         <div class="step-title">第三步：选择色板与颜色</div>
 
-        <div class="param-panel">
-            <div class="param-panel-title">色板模式</div>
-            <div class="param-inline">
-                <label><input type="radio" name="paletteMode" value="preset" checked> 预设连续色板</label>
-                <label><input type="radio" name="paletteMode" value="custom2"> 自定义二色渐变</label>
-                <label><input type="radio" name="paletteMode" value="custom3"> 自定义三色渐变</label>
-                <label class="mini-check"><input type="checkbox" id="reverseColors"> 反转色板顺序</label>
-            </div>
-        </div>
-
         <div class="param-panel" id="presetPaletteWrap">
-            <div class="param-panel-title">预设连续色板</div>
-            <div id="paletteDropdownContainer"></div>
+            <div class="param-panel-title">连续色板</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div id="paletteDropdownContainer" style="flex:1;"></div>
+                <label class="mini-check" style="flex-shrink:0;"><input type="checkbox" id="reverseColors"> 反转色板顺序</label>
+            </div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
                 <span style="font-size:12px;color:#000;">预览：</span>
                 <div id="colorPreview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
-            </div>
-        </div>
-
-        <div class="param-panel" id="custom2PaletteWrap" style="display:none;">
-            <div class="param-panel-title">自定义二色渐变</div>
-            <div class="param-inline">
-                <label>低值颜色 <input type="color" id="custom2Low" value="#ffffff"></label>
-                <label>高值颜色 <input type="color" id="custom2High" value="#d73027"></label>
-            </div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#000;">预览：</span>
-                <div id="custom2Preview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
-            </div>
-        </div>
-
-        <div class="param-panel" id="custom3PaletteWrap" style="display:none;">
-            <div class="param-panel-title">自定义三色渐变</div>
-            <div class="param-inline">
-                <label>低值颜色 <input type="color" id="custom3Low" value="#4575b4"></label>
-                <label>中间颜色 <input type="color" id="custom3Mid" value="#ffffff"></label>
-                <label>高值颜色 <input type="color" id="custom3High" value="#d73027"></label>
-            </div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#000;">预览：</span>
-                <div id="custom3Preview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
             </div>
         </div>
     </div>

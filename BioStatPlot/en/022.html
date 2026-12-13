@@ -72,47 +72,15 @@
     <div class="step-card">
         <div class="step-title">Step 3: Select palette and colors</div>
 
-        <div class="param-panel">
-            <div class="param-panel-title">Palette mode</div>
-            <div class="param-inline">
-                <label><input type="radio" name="paletteMode" value="preset" checked> Preset continuous palette</label>
-                <label><input type="radio" name="paletteMode" value="custom2"> Custom two-color gradient</label>
-                <label><input type="radio" name="paletteMode" value="custom3"> Custom three-color gradient</label>
-                <label class="mini-check"><input type="checkbox" id="reverseColors"> Reverse palette order</label>
-            </div>
-        </div>
-
         <div class="param-panel" id="presetPaletteWrap">
-            <div class="param-panel-title">Preset continuous palette</div>
-            <div id="paletteDropdownContainer"></div>
+            <div class="param-panel-title">Continuous palette</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div id="paletteDropdownContainer" style="flex:1;"></div>
+                <label class="mini-check" style="flex-shrink:0;"><input type="checkbox" id="reverseColors"> Reverse palette order</label>
+            </div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
                 <span style="font-size:12px;color:#000;">Preview:</span>
                 <div id="colorPreview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
-            </div>
-        </div>
-
-        <div class="param-panel" id="custom2PaletteWrap" style="display:none;">
-            <div class="param-panel-title">Custom two-color gradient</div>
-            <div class="param-inline">
-                <label>Low color <input type="color" id="custom2Low" value="#ffffff"></label>
-                <label>High color <input type="color" id="custom2High" value="#d73027"></label>
-            </div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#000;">Preview:</span>
-                <div id="custom2Preview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
-            </div>
-        </div>
-
-        <div class="param-panel" id="custom3PaletteWrap" style="display:none;">
-            <div class="param-panel-title">Custom three-color gradient</div>
-            <div class="param-inline">
-                <label>Low color <input type="color" id="custom3Low" value="#4575b4"></label>
-                <label>Middle color <input type="color" id="custom3Mid" value="#ffffff"></label>
-                <label>High color <input type="color" id="custom3High" value="#d73027"></label>
-            </div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:#000;">Preview:</span>
-                <div id="custom3Preview" style="height:22px;flex:1;max-width:440px;border:1px solid #ccc;border-radius:3px;"></div>
             </div>
         </div>
     </div>

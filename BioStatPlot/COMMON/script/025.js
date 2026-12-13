@@ -24,6 +24,7 @@
             'chrColor.palette': '离散色板',
             'chrColor.uniform': '统一颜色',
             'chrColor.empty': '导入数据后可单独调整每条染色体的颜色',
+            'densityColor.palette': '连续色板',
             'densityColor.mode': '色板模式',
             'densityColor.modePreset': '预设色板',
             'densityColor.mode2': '自定义双色',
@@ -73,7 +74,7 @@
             'axis.max': '最大值',
             'axis.step': '间隔',
             'axis.customList': '自定义刻度值（逗号分隔，单位同上）',
-            'axis.customPlaceholder': '如 0,50,100,150',
+            'axis.customPlaceholder': '如0,50,100,150',
             'axis.fontSize': '字号',
             'axis.tickBold': '刻度值加粗',
             'axis.tickColor': '刻度颜色',
@@ -98,7 +99,7 @@
             'colorbar.tickCustom': '自定义',
             'colorbar.tickCount': '刻度数量',
             'colorbar.customList': '自定义刻度值（逗号分隔）',
-            'colorbar.customPlaceholder': '如 0,5,10',
+            'colorbar.customPlaceholder': '如0,5,10',
             'colorbar.decimals': '小数位数',
             'colorbar.labelFontSize': '刻度字号',
             'colorbar.titleFontSize': '标题字号',
@@ -131,7 +132,7 @@
             'import.genomeInfo': '需包含表头，至少包含 <strong>染色体编号列</strong> 和 <strong>染色体长度列</strong>；<strong>着丝粒位置列</strong>可选。',
             'import.densityTitle': '基因密度文件（可选）',
             'import.densityInfo': '需包含表头，至少包含 <strong>染色体编号列</strong>、<strong>起始列</strong>、<strong>终止列</strong>、<strong>数值列</strong>。',
-            'err.d3': 'd3 加载失败，请刷新页面重试。',
+            'err.d3': 'd3加载失败，请刷新页面重试。',
             'err.png': 'PNG导出失败，请使用SVG导出。',
             'style.load': '加载样式',
             'style.export': '导出样式',
@@ -161,6 +162,7 @@
             'chrColor.palette': 'Categorical palette',
             'chrColor.uniform': 'Uniform color',
             'chrColor.empty': 'Import data to customize the color of each chromosome',
+            'densityColor.palette': 'Continuous palette',
             'densityColor.mode': 'Palette mode',
             'densityColor.modePreset': 'Preset palette',
             'densityColor.mode2': 'Custom two-color',
@@ -803,29 +805,10 @@
         if (domLo === domHi) { domLo -= 1; domHi += 1; }
         if (domLo > domHi) { const t = domLo; domLo = domHi; domHi = t; }
 
-        let colorScale;
         const C = state.colors;
-        if (C.densityPaletteMode === 'custom2') {
-            const lo = C.densityCustom2Low;
-            const hi = C.densityCustom2High;
-            colorScale = d3.scaleLinear()
-                .domain([domLo, domHi])
-                .range(C.densityReverse ? [hi, lo] : [lo, hi])
-                .clamp(true);
-        } else if (C.densityPaletteMode === 'custom3') {
-            const lo = C.densityCustom3Low;
-            const mid = C.densityCustom3Mid;
-            const hi = C.densityCustom3High;
-            const midV = (domLo + domHi) / 2;
-            colorScale = d3.scaleLinear()
-                .domain([domLo, midV, domHi])
-                .range(C.densityReverse ? [hi, mid, lo] : [lo, mid, hi])
-                .clamp(true);
-        } else {
-            const interp = PC.getContinuousInterpolator(C.densityPalette, C.densityReverse);
-            colorScale = d3.scaleSequential(interp)
-                .domain([domLo, domHi]);
-        }
+        const interp = PC.getContinuousInterpolator(C.densityPalette, C.densityReverse);
+        const colorScale = d3.scaleSequential(interp)
+            .domain([domLo, domHi]);
 
         const items = chromosomes.map(function (c, i) {
             const col = isV ? (i % perLine) : Math.floor(i / perLine);
@@ -1568,37 +1551,17 @@
         const box = document.getElementById('densityColorPanel');
         if (!box) return;
         const C = state.colors;
-        const mode = C.densityPaletteMode || 'preset';
 
         box.innerHTML =
             '<div class="param-grid cols-4">' +
-            '  <div class="param-item"><label>' + escapeXml(t('densityColor.mode')) + '</label>' +
-            '    <select id="sel-density-palette-mode">' +
-            '      <option value="preset"' + (mode === 'preset' ? ' selected' : '') + '>' + escapeXml(t('densityColor.modePreset')) + '</option>' +
-            '      <option value="custom2"' + (mode === 'custom2' ? ' selected' : '') + '>' + escapeXml(t('densityColor.mode2')) + '</option>' +
-            '      <option value="custom3"' + (mode === 'custom3' ? ' selected' : '') + '>' + escapeXml(t('densityColor.mode3')) + '</option>' +
-            '    </select></div>' +
-            '  <div class="param-item"><label class="mini-check"><input type="checkbox" id="chk-density-reverse"' +
-            (C.densityReverse ? ' checked' : '') + '>' + escapeXml(t('densityColor.reverse')) + '</label></div>' +
-            '  <div class="param-item" style="grid-column: span 2;"><label class="mini-check"><input type="checkbox" id="chk-show-density"' +
+            '  <div class="param-item" style="grid-column: span 4;"><label class="mini-check"><input type="checkbox" id="chk-show-density"' +
             (C.showDensity !== false ? ' checked' : '') + '>' + escapeXml(t('densityColor.showDensity')) + '</label></div>' +
             '</div>' +
-            '<div class="dp-preset-item" style="margin-top:8px;' + (mode === 'preset' ? '' : 'display:none;') + '">' +
-            '  <div id="densityPaletteDropdown"></div>' +
-            '</div>' +
-            '<div class="dp-custom2-item param-grid cols-4" style="margin-top:8px;' + (mode === 'custom2' ? '' : 'display:none;') + '">' +
-            '  <div class="param-item"><label>' + escapeXml(t('densityColor.low')) + '</label>' +
-            '    <input type="color" id="inp-density-c2-low" value="' + C.densityCustom2Low + '"></div>' +
-            '  <div class="param-item"><label>' + escapeXml(t('densityColor.high')) + '</label>' +
-            '    <input type="color" id="inp-density-c2-high" value="' + C.densityCustom2High + '"></div>' +
-            '</div>' +
-            '<div class="dp-custom3-item param-grid cols-4" style="margin-top:8px;' + (mode === 'custom3' ? '' : 'display:none;') + '">' +
-            '  <div class="param-item"><label>' + escapeXml(t('densityColor.low')) + '</label>' +
-            '    <input type="color" id="inp-density-c3-low" value="' + C.densityCustom3Low + '"></div>' +
-            '  <div class="param-item"><label>' + escapeXml(t('densityColor.mid')) + '</label>' +
-            '    <input type="color" id="inp-density-c3-mid" value="' + C.densityCustom3Mid + '"></div>' +
-            '  <div class="param-item"><label>' + escapeXml(t('densityColor.high')) + '</label>' +
-            '    <input type="color" id="inp-density-c3-high" value="' + C.densityCustom3High + '"></div>' +
+            '<div style="display:flex;align-items:center;gap:12px;margin-top:8px;">' +
+            '  <span style="font-size:12px;color:#666;flex-shrink:0;">' + escapeXml(t('densityColor.palette')) + '</span>' +
+            '  <div id="densityPaletteDropdown" style="flex:1;"></div>' +
+            '  <label class="mini-check" style="flex-shrink:0;"><input type="checkbox" id="chk-density-reverse"' +
+            (C.densityReverse ? ' checked' : '') + '>' + escapeXml(t('densityColor.reverse')) + '</label>' +
             '</div>';
 
         PC.renderPaletteDropdown(document.getElementById('densityPaletteDropdown'), {
@@ -1607,18 +1570,6 @@
             onSelect: function (name) { C.densityPalette = name; scheduleDraw(); }
         });
 
-        function updateVis() {
-            const m = C.densityPaletteMode;
-            box.querySelector('.dp-preset-item').style.display = (m === 'preset') ? '' : 'none';
-            box.querySelector('.dp-custom2-item').style.display = (m === 'custom2') ? '' : 'none';
-            box.querySelector('.dp-custom3-item').style.display = (m === 'custom3') ? '' : 'none';
-        }
-
-        document.getElementById('sel-density-palette-mode').addEventListener('change', function (e) {
-            C.densityPaletteMode = e.target.value;
-            updateVis();
-            scheduleDraw();
-        });
         document.getElementById('chk-density-reverse').addEventListener('change', function (e) {
             C.densityReverse = e.target.checked;
             scheduleDraw();
@@ -1626,21 +1577,6 @@
         document.getElementById('chk-show-density').addEventListener('change', function (e) {
             C.showDensity = e.target.checked;
             scheduleDraw();
-        });
-        document.getElementById('inp-density-c2-low').addEventListener('input', function (e) {
-            C.densityCustom2Low = e.target.value; scheduleDraw();
-        });
-        document.getElementById('inp-density-c2-high').addEventListener('input', function (e) {
-            C.densityCustom2High = e.target.value; scheduleDraw();
-        });
-        document.getElementById('inp-density-c3-low').addEventListener('input', function (e) {
-            C.densityCustom3Low = e.target.value; scheduleDraw();
-        });
-        document.getElementById('inp-density-c3-mid').addEventListener('input', function (e) {
-            C.densityCustom3Mid = e.target.value; scheduleDraw();
-        });
-        document.getElementById('inp-density-c3-high').addEventListener('input', function (e) {
-            C.densityCustom3High = e.target.value; scheduleDraw();
         });
     }
 
@@ -2213,7 +2149,8 @@
             exportName: 'chromosome-view',
             form: collectFormState(),
             state: copy,
-            customPalettes: PC.exportCustomPalettes ? PC.exportCustomPalettes() : []
+            customPalettes: PC.exportCustomPalettes ? PC.exportCustomPalettes() : [],
+            customGradients: PC.exportCustomGradients ? PC.exportCustomGradients() : []
         };
     }
 
@@ -2255,6 +2192,16 @@
             state[k] = data.state[k];
         });
         if (PC.restoreCustomPalettes) PC.restoreCustomPalettes(data.customPalettes);
+        if (PC.restoreCustomGradients) PC.restoreCustomGradients(data.customGradients);
+
+        const cs = state.colors;
+        if (cs && cs.densityPaletteMode && cs.densityPaletteMode !== 'preset') {
+            const oldColors = cs.densityPaletteMode === 'custom2'
+                ? [cs.densityCustom2Low, cs.densityCustom2High]
+                : [cs.densityCustom3Low, cs.densityCustom3Mid, cs.densityCustom3High];
+            const gname = PC.registerCustomGradient ? PC.registerCustomGradient(oldColors) : '';
+            if (gname) cs.densityPalette = gname;
+        }
 
         if (!state.colorbar.offset) state.colorbar.offset = { dx: 0, dy: 0 };
         if (!state.labels) state.labels = {};
