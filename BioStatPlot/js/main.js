@@ -333,7 +333,7 @@ function renderSideNav() {
         const catId = `cat-${catIdx}`;
         const li = document.createElement('li');
         li.innerHTML = `
-            <a class="parent-item" onclick="toggleCategory('${catId}'); scrollToCategory(${catIdx});">${cat[LANG] || ''}</a>
+            <a class="parent-item" href="#cat-${catIdx}" onclick="toggleCategory('${catId}')">${cat[LANG] || ''}</a>
             <ul class="sub-menu open" id="${catId}"></ul>
         `;
         navList.appendChild(li);
@@ -343,7 +343,7 @@ function renderSideNav() {
         if (cat.tools && cat.tools.length) {
             cat.tools.forEach(tool => {
                 const toolLi = document.createElement('li');
-                toolLi.innerHTML = `<a onclick="scrollToTool('${tool.id}')">${tool[LANG] || ''}</a>`;
+                toolLi.innerHTML = `<a href="${getToolUrl(tool)}" target="_blank">${tool[LANG] || ''}</a>`;
                 subMenu.appendChild(toolLi);
             });
             return;
@@ -353,7 +353,7 @@ function renderSideNav() {
             const subId = `sub-${catIdx}-${subIdx}`;
             const subLi = document.createElement('li');
             subLi.innerHTML = `
-                <a class="sub-parent" onclick="toggleSubCategory('${subId}'); scrollToSubCategory(${catIdx}, ${subIdx});">${sub[LANG] || ''}</a>
+                <a class="sub-parent" href="#sub-${catIdx}-${subIdx}" onclick="toggleSubCategory('${subId}')">${sub[LANG] || ''}</a>
                 <ul class="sub-sub-menu" id="${subId}"></ul>
             `;
             subMenu.appendChild(subLi);
@@ -361,7 +361,7 @@ function renderSideNav() {
             const subSubMenu = document.getElementById(subId);
             (sub.tools || []).forEach(tool => {
                 const toolLi = document.createElement('li');
-                toolLi.innerHTML = `<a onclick="scrollToTool('${tool.id}')">${tool[LANG] || ''}</a>`;
+                toolLi.innerHTML = `<a href="${getToolUrl(tool)}" target="_blank">${tool[LANG] || ''}</a>`;
                 subSubMenu.appendChild(toolLi);
             });
         });
@@ -415,26 +415,30 @@ function makeToolCard(tool) {
     const wrapper = document.createElement('div');
     wrapper.className = 'tool-item-wrapper';
 
+    const isAvailable = !!(tool.id && tool.id !== 'xxx');
+    const href = isAvailable ? getToolUrl(tool) : '#';
+
     const card = document.createElement('a');
     card.className = 'plot-card';
     card.id = `tool-${tool.id}`;
+    card.href = href;
+    if (isAvailable) card.target = '_blank';
     card.innerHTML = buildCardIconHtml(tool.id);
 
-    const nameSpan = document.createElement('div');
+    const nameSpan = document.createElement('a');
     nameSpan.className = 'tool-name';
+    nameSpan.href = href;
+    if (isAvailable) nameSpan.target = '_blank';
     nameSpan.textContent = tool[LANG] || '';
 
-    const handleClick = () => {
-        if (!tool.id || tool.id === 'xxx') {
+    if (!isAvailable) {
+        const comingSoon = (e) => {
+            e.preventDefault();
             alert(langConfig[LANG].comingSoon);
-            return;
-        }
-        window.open(getToolUrl(tool), '_blank');
-    };
-    card.addEventListener('click', handleClick);
-    nameSpan.addEventListener('click', handleClick);
-    card.style.cursor = 'pointer';
-    nameSpan.style.cursor = 'pointer';
+        };
+        card.addEventListener('click', comingSoon);
+        nameSpan.addEventListener('click', comingSoon);
+    }
 
     wrapper.appendChild(card);
     wrapper.appendChild(nameSpan);
@@ -520,6 +524,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('toolSearchInput');
     if (searchInput) {
         searchInput.addEventListener('input', e => filterTools(e.target.value));
+        const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
+        if (initialQuery) {
+            searchInput.value = initialQuery;
+            filterTools(initialQuery);
+        }
     }
 
     const toggleSideBtn = document.getElementById('toggleSideBtn');

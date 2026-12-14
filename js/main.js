@@ -17,7 +17,7 @@ function renderSideNav() {
         const categoryItem = document.createElement('li');
         const subMenuId = `submenu-${catIndex}`;
         categoryItem.innerHTML = `
-            <a class="parent-item" onclick="toggleSubMenu(${catIndex}); scrollToCategory(${catIndex})">
+            <a class="parent-item" href="#category-${catIndex}" onclick="toggleSubMenu(${catIndex})">
                 ${category.categoryIcon} ${category.categoryName}
             </a>
             <ul class="sub-menu" id="${subMenuId}"></ul>
@@ -29,7 +29,7 @@ function renderSideNav() {
             const toolId = `tool-${catIndex}-${toolIndex}`;
             const toolItem = document.createElement('li');
             let iconText = (tool.toolIcon && typeof tool.toolIcon === 'string' && !tool.toolIcon.includes('images/')) ? tool.toolIcon : '';
-            toolItem.innerHTML = `<a onclick="scrollToTool('${toolId}')">${iconText} ${tool.toolName}</a>`;
+            toolItem.innerHTML = `<a href="${tool.link}" target="_blank">${iconText} ${tool.toolName}</a>`;
             subMenu.appendChild(toolItem);
         });
     });
@@ -90,9 +90,11 @@ function renderToolList() {
         const grid = document.getElementById(`grid-${catIndex}`);
         category.tools.forEach((tool, toolIndex) => {
             const toolId = `tool-${catIndex}-${toolIndex}`;
-            const card = document.createElement('div');
+            const card = document.createElement('a');
             card.className = 'sub-tool-card';
             card.id = toolId;
+            card.href = tool.link;
+            card.target = '_blank';
             card.title = `${tool.toolName}\n${tool.toolDesc}`;
 
             card.innerHTML = `
@@ -101,7 +103,6 @@ function renderToolList() {
                     <p>${tool.toolDesc}</p>
                 </div>
             `;
-            card.onclick = () => window.open(tool.link, '_blank');
 
             grid.appendChild(card);
             allCardElements.push({
@@ -162,6 +163,11 @@ window.addEventListener('DOMContentLoaded', function () {
         searchInput.addEventListener('input', (e) => {
             filterToolsByKeyword(e.target.value);
         });
+        const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
+        if (initialQuery) {
+            searchInput.value = initialQuery;
+            filterToolsByKeyword(initialQuery);
+        }
     }
 
     initLanguageSwitch();
