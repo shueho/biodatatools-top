@@ -343,7 +343,7 @@
                             <div class="link-column right-col">
                                 <h4>Suggested Citation</h4>
                                 <ul>
-                                    <li class="cite-ref">Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25181758" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.25181758</a></li>
+                                    <li class="cite-ref">Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24653708" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24653708</a></li>
                                 </ul>
                             </div>
                         </div>

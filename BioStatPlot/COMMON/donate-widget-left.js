@@ -55,8 +55,8 @@
             ],
             citeRefLead: '如需引用：',
             citeRefs: [
-                { show: '1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758',
-                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758' },
+                { show: '1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708',
+                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708' },
                 { show: '2. 用于毕业论文：薛浩. 大石鸡（<i>Alectoris magna</i>）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.',
                   copy: '薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.' }
             ],
@@ -98,8 +98,8 @@
             ],
             citeRefLead: 'To cite:',
             citeRefs: [
-                { show: '1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758',
-                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758' },
+                { show: '1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708',
+                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708' },
                 { show: '2. For a thesis: Xue, H. (2024). Genome structure and comparative genomic analysis of the rusty-necklaced partridge (<i>Alectoris magna</i>) [D]. Yantai: Yantai University. (in Chinese)',
                   copy: 'Xue, H. (2024). Genome structure and comparative genomic analysis of the rusty-necklaced partridge (Alectoris magna) [D]. Yantai: Yantai University. (in Chinese)' }
             ],

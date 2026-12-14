@@ -1,8 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "BioDataTools: a suite of browser-based utilities for sequence files, codon usage, annotation tables, population-genetic formats, and charting"
-version: "v1.1"
-doi: "10.5281/zenodo.25181758"
+doi: "10.5281/zenodo.24653708"
 date-released: "2026-11-29"
 authors:
   - family-names: Xue
