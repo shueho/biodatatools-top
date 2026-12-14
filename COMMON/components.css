@@ -620,6 +620,40 @@
 .param-inline > label:has(> input) > input,
 .check-grid > label > input { margin: 0; flex: 0 0 auto; }
 
+.param-grid:not(.filter-box) > .param-item > label:has(> input[type="checkbox"]),
+.param-wrap > .param-item > label:has(> input[type="checkbox"]),
+.param-panel > .param-item > label:has(> input[type="checkbox"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--bdt-text);
+    font-size: .92rem;
+    font-weight: inherit;
+    cursor: pointer;
+}
+.param-grid:not(.filter-box) > .param-item > label:has(> input[type="checkbox"]:checked),
+.param-wrap > .param-item > label:has(> input[type="checkbox"]:checked),
+.param-panel > .param-item > label:has(> input[type="checkbox"]:checked) {
+    border: 0;
+    background: transparent;
+    color: var(--bdt-text);
+    font-weight: inherit;
+}
+.param-grid:not(.filter-box) > .param-item > label:has(> input[type="checkbox"]):hover,
+.param-wrap > .param-item > label:has(> input[type="checkbox"]):hover,
+.param-panel > .param-item > label:has(> input[type="checkbox"]):hover {
+    border: 0;
+    background: transparent;
+}
+
 .param-item input[type="checkbox"],
 .param-item input[type="radio"],
 .filter-box input[type="checkbox"],
