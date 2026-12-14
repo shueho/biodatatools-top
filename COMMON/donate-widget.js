@@ -45,7 +45,7 @@
             parasPlain: 'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。',
             citeFallbackLabel: '引用格式：',
             citeJumpLine: '如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。',
-            copyrightLabel: '版权说明：',
+            copyrightLabel: '使用说明：',
             copyrightText: 'BioDataTools全部工具免费开放使用，网页源码同步开源发布。所有数据分析在浏览器本地执行，数据不会上传服务器，页面加载完成后断网也可正常使用。少量工具基于其他开源项目改写，原作者及项目信息已在页面标注，相应版权归原作者所有。<strong>用户通过本网站得到的分析结果可自由使用。</strong>若本工具对您的研究有所帮助，欢迎在科研成果中提及，提及与否不作强制要求。',
             citeMethodsLabel: '方法章节（根据实际情况改写，选取其中之一即可，网址可以省略）：',
             citeMethods: [
@@ -55,8 +55,8 @@
             ],
             citeRefLead: '如需引用：',
             citeRefs: [
-                { show: '1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
-                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709' },
+                { show: '1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758',
+                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758' },
                 { show: '2. 用于毕业论文：薛浩. 大石鸡（<i>Alectoris magna</i>）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.',
                   copy: '薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.' }
             ],
@@ -88,7 +88,7 @@
             parasPlain: 'BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source.',
             citeFallbackLabel: 'Citation format: ',
             citeJumpLine: 'To cite the tools, click <a href="#bdt-cite-card" class="bdt-jump">here</a> to view the citation format.',
-            copyrightLabel: 'Copyright notice:',
+            copyrightLabel: 'Usage notes:',
             copyrightText: 'All BioDataTools tools are free to use, and the website source code is openly released. All data analysis runs locally in the browser, so no data is uploaded to any server, and the pages continue to work offline once loaded. A few tools are adapted from other open-source projects; the original authors and project information are credited on the corresponding pages, and the copyright remains with the original authors. <strong>You are free to use the analysis results obtained from this website.</strong> If a tool has helped your research, you are welcome to mention it in your publications, but mentioning is not required.',
             citeMethodsLabel: 'Methods section (rewrite as appropriate; choose one; the URL may be omitted):',
             citeMethods: [
@@ -98,8 +98,8 @@
             ],
             citeRefLead: 'To cite:',
             citeRefs: [
-                { show: '1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709',
-                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653709' },
+                { show: '1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758',
+                  copy: 'Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25181758' },
                 { show: '2. For a thesis: Xue, H. (2024). Genome structure and comparative genomic analysis of the rusty-necklaced partridge (<i>Alectoris magna</i>) [D]. Yantai: Yantai University. (in Chinese)',
                   copy: 'Xue, H. (2024). Genome structure and comparative genomic analysis of the rusty-necklaced partridge (Alectoris magna) [D]. Yantai: Yantai University. (in Chinese)' }
             ],
@@ -386,6 +386,9 @@
         scroll-margin-top: 90px;
         transition: box-shadow .25s ease;
     }
+    .bdt-cite-card--standalone {
+        margin-top: 2.5rem;
+    }
     .bdt-cite-card.is-flash {
         box-shadow: 0 0 0 3px rgba(31, 64, 104, .22);
     }
@@ -395,7 +398,7 @@
         border-bottom: 1px solid #e8edf2;
         font-size: 13px;
         font-weight: 700;
-        line-height: 1.7;
+        line-height: 1.75;
         color: #1f4068;
     }
     .bdt-cite-sub:first-child {
@@ -404,7 +407,7 @@
     .bdt-cite-copyright {
         margin: 0 0 6px;
         font-size: 12.5px;
-        line-height: 1.8;
+        line-height: 1.75;
         color: #44566b;
         text-align: justify;
     }
@@ -412,14 +415,14 @@
         display: block;
         width: 100%;
         box-sizing: border-box;
-        padding: 5px 10px;
-        margin: 0 0 4px;
+        padding: 3px 10px;
+        margin: 0 0 2px;
         background: transparent;
         border: 1px solid transparent;
         border-radius: 8px;
         font-family: inherit;
         font-size: 13px;
-        line-height: 1.7;
+        line-height: 1.75;
         color: #1f4068;
         text-align: left;
         word-break: break-word;
@@ -438,7 +441,7 @@
     .bdt-cite-help-row {
         margin: 0;
         font-size: 13px;
-        line-height: 1.7;
+        line-height: 1.75;
     }
     .bdt-cite-help {
         color: #4773AA;
@@ -776,6 +779,7 @@
         if (cards.length) {
             cards[cards.length - 1].insertAdjacentElement('afterend', card);
         } else {
+            card.classList.add('bdt-cite-card--standalone');
             main.appendChild(card);
         }
     }

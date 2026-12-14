@@ -108,7 +108,7 @@
                 white-space: normal;
             }
             .pd-link-column.pd-right .pd-cite-ref {
-                line-height: 1.7;
+                line-height: 1.75;
                 word-break: break-word;
                 color: #dce8f7;
             }
@@ -265,7 +265,7 @@
                             <div class="pd-link-column pd-right">
                                 <h4>Suggested Citation</h4>
                                 <ul>
-                                    <li class="pd-cite-ref">Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24653709" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24653709</a></li>
+                                    <li class="pd-cite-ref">Xue, H. (2026). BioDataTools (https://www.biodatatools.top)/ (Version v1.1) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25181758" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.25181758</a></li>
                                 </ul>
                             </div>
                         </div>

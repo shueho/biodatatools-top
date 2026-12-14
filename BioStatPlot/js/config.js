@@ -20,6 +20,16 @@
                 ]
             },
             {
+                zh: '结构示意图',
+                en: 'structural scheme',
+                tools: [
+                    { id: '023', zh: '结构域/基序示意图（无方向）', en: 'Structural Domain / Motif Diagram (No Direction)' },
+                    { id: '026', zh: '序列Logo图', en: 'Sequence Logo', ext: 'jpg' },
+                    { id: '031', zh: '多序列比对图', en: 'Multiple Sequence Alignment Plot', ext: 'jpg' },
+
+                ]
+            },
+            {
                 zh: '火山图',
                 en: 'Volcano Plot',
                 tools: [
@@ -102,16 +112,6 @@
                     { id: '022', zh: '相关性热图', en: 'Correlation Heatmap' },
                     { id: '025', zh: '染色体定位与特征密度图', en: 'Chromosome Mapping & Feature Density', ext: 'jpg' },
 
-
-                ]
-            },
-            {
-                zh: '结构示意图',
-                en: 'structural scheme',
-                tools: [
-                    { id: '023', zh: '结构域/基序示意图（无方向）', en: 'Structural Domain / Motif Diagram (No Direction)' },
-                    { id: '026', zh: '序列Logo图', en: 'Sequence Logo', ext: 'jpg' },
-                    { id: '031', zh: '多序列比对图', en: 'Multiple Sequence Alignment Plot', ext: 'jpg' },
 
                 ]
             },
