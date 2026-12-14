@@ -83,8 +83,6 @@ const I18N = {
 };
 function T(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key; }
 
-const BRANCH_WIDTH = 1.2;
-
 const EXAMPLE_DIR = 'shueho/biodatatools-top@main/BioStatPlot/COMMON/tree';
 const EXAMPLE_DIR_RAW = 'https://raw.githubusercontent.com/shueho/biodatatools-top/main/BioStatPlot/COMMON/tree';
 function exampleCandidates(filename) {
@@ -140,6 +138,7 @@ const state = {
   linkMatchBranch: false,
   linkDashed: false,
   labelOffset: 0,
+  branchWidth: 1.8,
   history: [],
 
   topoHighlight: true,
@@ -865,7 +864,7 @@ function drawTree(root, dir, side, branchLayer, nodeLayer, labelLayer) {
     el('line', {
       x1: root._x - dir * stemLen, y1: root._y,
       x2: root._x, y2: root._y,
-      stroke: '#333', 'stroke-width': BRANCH_WIDTH, 'pointer-events': 'none'
+      stroke: '#333', 'stroke-width': state.branchWidth, 'pointer-events': 'none'
     }, branchLayer);
   }
   (function rec(n) {
@@ -881,19 +880,19 @@ function drawTree(root, dir, side, branchLayer, nodeLayer, labelLayer) {
         if (!arr.length) {
           el('path', {
             d: `M ${n._x} ${n._y} L ${n._x} ${c._y} L ${c._x} ${c._y}`,
-            fill: 'none', stroke: '#333', 'stroke-width': BRANCH_WIDTH,
+            fill: 'none', stroke: '#333', 'stroke-width': state.branchWidth,
             'pointer-events': 'none'
           }, branchLayer);
         } else if (arr.length === 1) {
           el('path', {
             d: `M ${n._x} ${n._y} L ${n._x} ${c._y} L ${c._x} ${c._y}`,
-            fill: 'none', stroke: arr[0], 'stroke-width': BRANCH_WIDTH + 1,
+            fill: 'none', stroke: arr[0], 'stroke-width': state.branchWidth + 1,
             'pointer-events': 'none'
           }, branchLayer);
         } else {
           const seg = 8;
           const period = seg * arr.length;
-          const multiW = BRANCH_WIDTH + 2;
+          const multiW = state.branchWidth + 2;
           [vd, hd].forEach(pd => {
             arr.forEach((col, i) => {
               el('path', {
@@ -925,7 +924,7 @@ function drawTree(root, dir, side, branchLayer, nodeLayer, labelLayer) {
               d: `M ${n._x} ${n._y} L ${n._x} ${c._y} L ${c._x} ${c._y}`,
               fill: 'none',
               stroke: byId || hl.color || '#dc3545',
-              'stroke-width': BRANCH_WIDTH + 1.8,
+              'stroke-width': state.branchWidth + 1.8,
               'stroke-linecap': 'round',
               'pointer-events': 'none',
               'data-hl-path': '1'
@@ -1896,6 +1895,7 @@ function buildUI() {
   bindNum('tgLinkMatchBranch', 'linkMatchBranch', 'bool');
   bindNum('tgLinkDashed', 'linkDashed', 'bool');
   bindNum('tgLabelOffset', 'labelOffset');
+  bindNum('tgBranchWidth', 'branchWidth');
   bindNum('tgLabelBold', 'labelBold', 'bool');
   bindNum('tgLabelItalic', 'labelItalic', 'bool');
   bindNum('tgMergeMatched', 'centerMatchedLabels', 'bool');

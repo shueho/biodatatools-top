@@ -16,7 +16,8 @@
                 en: 'Phylogenetic Tree',
                 tools: [
                     { id: 't001', zh: '进化树可视化', en: 'Phylogenetic Tree Visualization', ext: 'png' },
-                    { id: 't002', zh: '进化树对比图（纠缠图）', en: 'Tree Comparison (Tanglegram Plot)' }
+                    { id: 't002', zh: '进化树对比图（纠缠图）', en: 'Tree Comparison (Tanglegram Plot)' },
+                    { id: 't003', zh: '环形进化树纠缠图', en: 'Circular Tanglegram (Tree Comparison)' }
                 ]
             },
             {
