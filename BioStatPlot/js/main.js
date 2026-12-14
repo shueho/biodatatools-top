@@ -99,10 +99,10 @@ async function resolveIconFiles(id, forcedExt) {
     return files;
 }
 
-async function preloadAllIcons() {
-    if (typeof toolCategories === 'undefined') return;
+const iconExtMap = new Map();
 
-    const toolMap = new Map();
+function collectIconExts() {
+    if (typeof toolCategories === 'undefined') return;
 
     const collect = (tools) => {
         (tools || []).forEach(t => {
@@ -122,8 +122,8 @@ async function preloadAllIcons() {
                     : s.toLowerCase().replace(/^\./, '');
             }
 
-            if (!toolMap.has(t.id)) {
-                toolMap.set(t.id, ext);
+            if (!iconExtMap.has(t.id)) {
+                iconExtMap.set(t.id, ext);
             }
         });
     };
@@ -132,15 +132,19 @@ async function preloadAllIcons() {
         collect(cat.tools);
         (cat.subcategories || []).forEach(sub => collect(sub.tools));
     });
+}
 
-    await Promise.all(Array.from(toolMap.entries()).map(async ([id, ext]) => {
-        if (iconFileCache.has(id)) return;
-        if (!iconLoadingPromises.has(id)) {
-            iconLoadingPromises.set(id, resolveIconFiles(id, ext));
-        }
-        const files = await iconLoadingPromises.get(id);
-        iconFileCache.set(id, files);
-    }));
+function getIconFiles(id) {
+    if (iconFileCache.has(id)) return Promise.resolve(iconFileCache.get(id));
+    if (!iconLoadingPromises.has(id)) {
+        iconLoadingPromises.set(id, resolveIconFiles(id, iconExtMap.get(id)));
+    }
+    return iconLoadingPromises.get(id)
+        .catch(() => [])
+        .then(files => {
+            iconFileCache.set(id, files);
+            return files;
+        });
 }
 
 function iconImgTag(filename, cls = '', style = '') {
@@ -172,36 +176,55 @@ function buildCardIconHtml(id) {
                   style="display:block;width:100%;height:100%;"></span>`;
 }
 
-function fillIconSlots() {
-    document.querySelectorAll('.icon-slot').forEach(slot => {
-        const id   = slot.dataset.iconId;
-        const kind = slot.dataset.iconKind;
-        const size = slot.dataset.iconSize;
-        const files = iconFileCache.get(id) || [];
+async function fillIconSlot(slot) {
+    if (!slot || !slot.isConnected) return;
 
-        let html = '';
+    const id   = slot.dataset.iconId;
+    const kind = slot.dataset.iconKind;
+    const size = slot.dataset.iconSize;
+    const files = id ? await getIconFiles(id) : [];
 
-        if (!files.length) {
-            html = (kind === 'card')
-                ? `<div class="icon" style="width:100%;height:100%;"></div>`
-                : '';
-        } else if (files.length === 1) {
-            if (kind === 'card') {
-                html = iconImgTag(files[0], 'icon',
-                                  'width:100%;height:100%;object-fit:contain;');
-            } else {
-                html = iconImgTag(files[0], 'icon-img',
-                                  `width:${size}px;height:${size}px;object-fit:contain;`);
-            }
+    if (!slot.isConnected) return;
+
+    let html = '';
+
+    if (!files.length) {
+        html = (kind === 'card')
+            ? `<div class="icon" style="width:100%;height:100%;"></div>`
+            : '';
+    } else if (files.length === 1) {
+        if (kind === 'card') {
+            html = iconImgTag(files[0], 'icon',
+                              'width:100%;height:100%;object-fit:contain;');
         } else {
-            html = `<span class="icon-rotator"
-                          data-icon-key="${id}" data-current="0"
-                          style="display:block;width:100%;height:100%;">
-                        ${buildSlidesHtml(files)}
-                    </span>`;
+            html = iconImgTag(files[0], 'icon-img',
+                              `width:${size}px;height:${size}px;object-fit:contain;`);
         }
-        slot.outerHTML = html;
-    });
+    } else {
+        html = `<span class="icon-rotator"
+                      data-icon-key="${id}" data-current="0"
+                      style="display:block;width:100%;height:100%;">
+                    ${buildSlidesHtml(files)}
+                </span>`;
+    }
+
+    if (!html) {
+        slot.remove();
+        return;
+    }
+
+    const holder = document.createElement('div');
+    holder.innerHTML = html;
+    const node = holder.firstElementChild;
+    if (!node) {
+        slot.remove();
+        return;
+    }
+
+    slot.replaceWith(node);
+    if (node.classList && node.classList.contains('icon-rotator')) {
+        scheduleNextRotation(node);
+    }
 }
 
 function pickNextIndex(total, current) {
@@ -257,12 +280,22 @@ function stopIconRotators() {
     rotatorTimers.clear();
 }
 
-function startIconRotators() {
-    stopIconRotators();
-    document.querySelectorAll('.icon-rotator').forEach(el => {
+function observeIconSlots() {
+    const slots = document.querySelectorAll('.icon-slot');
+    if (!('IntersectionObserver' in window)) {
+        slots.forEach(fillIconSlot);
+        return;
+    }
 
-        scheduleNextRotation(el);
-    });
+    const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            obs.unobserve(entry.target);
+            fillIconSlot(entry.target);
+        });
+    }, { root: null, rootMargin: '200px 0px', threshold: 0 });
+
+    slots.forEach(slot => observer.observe(slot));
 }
 
 const langConfig = {
@@ -333,7 +366,7 @@ function renderSideNav() {
         const catId = `cat-${catIdx}`;
         const li = document.createElement('li');
         li.innerHTML = `
-            <a class="parent-item" href="#cat-${catIdx}" onclick="toggleCategory('${catId}')">${cat[LANG] || ''}</a>
+            <a class="parent-item" href="#cat-sec-${catIdx}" onclick="toggleCategory('${catId}'); return jumpToSection(event, 'cat-sec-${catIdx}');">${cat[LANG] || ''}</a>
             <ul class="sub-menu open" id="${catId}"></ul>
         `;
         navList.appendChild(li);
@@ -353,7 +386,7 @@ function renderSideNav() {
             const subId = `sub-${catIdx}-${subIdx}`;
             const subLi = document.createElement('li');
             subLi.innerHTML = `
-                <a class="sub-parent" href="#sub-${catIdx}-${subIdx}" onclick="toggleSubCategory('${subId}')">${sub[LANG] || ''}</a>
+                <a class="sub-parent" href="#sub-sec-${catIdx}-${subIdx}" onclick="toggleSubCategory('${subId}'); return jumpToSection(event, 'sub-sec-${catIdx}-${subIdx}');">${sub[LANG] || ''}</a>
                 <ul class="sub-sub-menu" id="${subId}"></ul>
             `;
             subMenu.appendChild(subLi);
@@ -385,6 +418,20 @@ window.toggleSubCategory = function (id) {
       });
 
     el.classList.toggle('open', willOpen);
+};
+
+window.jumpToSection = function(event, targetId) {
+    event.preventDefault();
+    const target = document.getElementById(targetId);
+    if (!target) return false;
+    const header = document.querySelector('header');
+    const headerHeight = header ? header.offsetHeight : 100;
+    const offsetTop = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
+    window.scrollTo({ top: Math.max(0, offsetTop), behavior: 'smooth' });
+    if (window.history && history.replaceState) {
+        history.replaceState(null, '', '#' + targetId);
+    }
+    return false;
 };
 
 window.scrollToTool = function(toolId) {
@@ -565,8 +612,6 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(updateNavPosition, 200);
     })();
 
-    preloadAllIcons().then(() => {
-        fillIconSlots();
-        startIconRotators();
-    });
+    collectIconExts();
+    observeIconSlots();
 });

@@ -7,6 +7,30 @@ const I = global.TreeI18N;
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
 function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
 
+function randomPaletteHslToHex(h, s, l) {
+  s /= 100;
+  l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => {
+    const v = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return Math.round(255 * v).toString(16).padStart(2, '0');
+  };
+  return '#' + f(0) + f(8) + f(4);
+}
+
+function buildRandomPaletteText(count) {
+  const start = Math.random() * 360;
+  const colors = [];
+  for (let i = 0; i < count; i++) {
+    const hue = (start + i * 360 / count + (Math.random() * 20 - 10) + 360) % 360;
+    const saturation = 55 + Math.floor(Math.random() * 25);
+    const lightness = 42 + Math.floor(Math.random() * 16);
+    colors.push(randomPaletteHslToHex(hue, saturation, lightness));
+  }
+  return colors.join(' ');
+}
+
 function showExternalPaletteDialog(initialValue, onApply) {
   let overlay = document.getElementById('tree-external-palette-dialog');
   if (!overlay) {
@@ -15,20 +39,28 @@ function showExternalPaletteDialog(initialValue, onApply) {
       : '../../ch/063.Image_color_extractor.html';
     overlay = document.createElement('div');
     overlay.id = 'tree-external-palette-dialog';
-    overlay.className = 'tree-external-dialog-overlay';
-    overlay.innerHTML = `<div class="tree-external-dialog"><div class="tree-external-dialog-title">${escapeHtml(I.t('paletteImportExternal'))}</div><textarea class="tree-external-dialog-input" rows="4" placeholder="${escapeHtml(I.t('paletteExternalPlaceholder'))}"></textarea><div class="tree-external-dialog-picker">${escapeHtml(I.t('paletteExternalPickerHint'))}<a href="${pickerUrl}" target="_blank" rel="noopener">${escapeHtml(I.t('paletteExternalPickerLink'))}</a></div><div class="tree-external-dialog-hint"></div><div class="tree-external-dialog-actions"><button type="button" class="tree-external-dialog-cancel">${escapeHtml(I.t('paletteExternalCancel'))}</button><button type="button" class="tree-external-dialog-apply">${escapeHtml(I.t('paletteExternalApply'))}</button></div></div>`;
+    overlay.className = 'bdt-modal-overlay';
+    overlay.innerHTML = `<div class="bdt-modal-content"><div class="bdt-modal-header"><span>${escapeHtml(I.t('paletteImportExternal'))}</span><button type="button" class="bdt-modal-close" aria-label="Close">×</button></div><div class="bdt-modal-body"><textarea class="bdt-modal-input" rows="4" placeholder="${escapeHtml(I.t('paletteExternalPlaceholder'))}"></textarea><div class="bdt-modal-picker">${escapeHtml(I.t('paletteExternalPickerHint'))}<a href="${pickerUrl}" target="_blank" rel="noopener">${escapeHtml(I.t('paletteExternalPickerLink'))}</a></div><div class="bdt-modal-hint"></div></div><div class="bdt-modal-footer"><button type="button" class="btn btn-modal-outline bdt-modal-btn-random">${escapeHtml(I.t('paletteExternalRandom'))}</button><div class="bdt-modal-actions"><button type="button" class="btn btn-modal-outline bdt-modal-btn-cancel">${escapeHtml(I.t('paletteExternalCancel'))}</button><button type="button" class="btn bdt-modal-btn-primary">${escapeHtml(I.t('paletteExternalApply'))}</button></div></div></div>`;
     document.body.appendChild(overlay);
-    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.style.display = 'none'; });
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay || e.target.classList.contains('bdt-modal-close')) overlay.style.display = 'none';
+    });
   }
-  const input = overlay.querySelector('.tree-external-dialog-input');
-  const hint = overlay.querySelector('.tree-external-dialog-hint');
-  const cancelBtn = overlay.querySelector('.tree-external-dialog-cancel');
-  const applyBtn = overlay.querySelector('.tree-external-dialog-apply');
+  const input = overlay.querySelector('.bdt-modal-input');
+  const hint = overlay.querySelector('.bdt-modal-hint');
+  const randomBtn = overlay.querySelector('.bdt-modal-btn-random');
+  const cancelBtn = overlay.querySelector('.bdt-modal-btn-cancel');
+  const applyBtn = overlay.querySelector('.bdt-modal-btn-primary');
   input.value = initialValue || '';
   hint.textContent = '';
   overlay.style.display = 'flex';
   input.focus();
   input.select();
+  randomBtn.onclick = () => {
+    input.value = buildRandomPaletteText(8);
+    hint.textContent = '';
+    input.focus();
+  };
   cancelBtn.onclick = () => { overlay.style.display = 'none'; };
   applyBtn.onclick = () => {
     const colors = global.TreePalette.parseExternalColors(input.value);

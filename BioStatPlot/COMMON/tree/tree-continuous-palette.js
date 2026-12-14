@@ -115,20 +115,6 @@ function injectStyle() {
     '.ctp-check{margin-left:auto;color:#1f4068;font-weight:700;font-size:12px;visibility:hidden;flex-shrink:0;}',
     '.ctp-option.active .ctp-check{visibility:visible;}',
     '.ctp-action-plus{width:80px;min-width:60px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px dashed #99c7bf;border-radius:3px;color:#0f766e;font-size:14px;line-height:1;background:#f0fdfa;}',
-    '.ctp-cg-overlay{display:none;position:fixed;inset:0;z-index:3000;align-items:center;justify-content:center;background:rgba(15,35,60,.35);}',
-    '.ctp-cg-dialog{width:min(420px,calc(100vw - 40px));padding:18px;background:#fff;border-radius:8px;box-shadow:0 16px 40px rgba(15,35,60,.25);box-sizing:border-box;}',
-    '.ctp-cg-title{font-size:15px;font-weight:700;color:#333;margin-bottom:10px;}',
-    '.ctp-cg-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}',
-    '.ctp-cg-row label{width:56px;font-size:12px;color:#555;}',
-    '.ctp-cg-color{width:38px;height:28px;padding:0;border:1px solid #cbd5e1;border-radius:4px;background:#fff;cursor:pointer;}',
-    '.ctp-cg-hex{flex:1;min-width:0;height:28px;box-sizing:border-box;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:12px;}',
-    '.ctp-cg-preview{height:22px;margin:10px 0 4px;border:1px solid rgba(0,0,0,.08);border-radius:3px;}',
-    '.ctp-cg-hint{min-height:18px;font-size:12px;color:#c92a2a;}',
-    '.ctp-cg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}',
-    '.ctp-cg-actions button{height:30px;padding:0 14px;border-radius:4px;font-size:12px;cursor:pointer;}',
-    '.ctp-cg-cancel{border:1px solid #cbd5e1;background:#fff;color:#333;}',
-    '.ctp-cg-apply{border:1px solid #1f6feb;background:#1f6feb;color:#fff;}',
-    '.ctp-cg-apply:hover{background:#1858c4;}'
   ].join('');
   document.head.appendChild(s);
 }
@@ -139,29 +125,33 @@ function showCustomGradientDialog(count, onApply) {
   if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
   overlay = document.createElement('div');
   overlay.id = 'ctp-custom-gradient-dialog';
-  overlay.className = 'ctp-cg-overlay';
+  overlay.className = 'bdt-modal-overlay';
   let rows = '';
   for (let i = 0; i < count; i++) {
     const label = count === 2 ? labels[i === 0 ? 0 : 2] : labels[i];
-    rows += '<div class="ctp-cg-row"><label>' + escapeHtml(label) + '</label>' +
-      '<input type="color" class="ctp-cg-color" value="' + defaults[i] + '">' +
-      '<input type="text" class="ctp-cg-hex" value="' + defaults[i] + '" spellcheck="false"></div>';
+    rows += '<div class="bdt-cg-row"><label>' + escapeHtml(label) + '</label>' +
+      '<input type="color" class="bdt-cg-color" value="' + defaults[i] + '">' +
+      '<input type="text" class="bdt-cg-hex" value="' + defaults[i] + '" spellcheck="false"></div>';
   }
   overlay.innerHTML =
-    '<div class="ctp-cg-dialog">' +
-    '<div class="ctp-cg-title">' + escapeHtml(tr('paletteCustomGradientTitle')) + '</div>' +
+    '<div class="bdt-modal-content">' +
+    '<div class="bdt-modal-header"><span>' + escapeHtml(tr('paletteCustomGradientTitle')) + '</span>' +
+    '<button type="button" class="bdt-modal-close" aria-label="Close">×</button></div>' +
+    '<div class="bdt-modal-body">' +
     rows +
-    '<div class="ctp-cg-preview"></div>' +
-    '<div class="ctp-cg-hint"></div>' +
-    '<div class="ctp-cg-actions">' +
-    '<button type="button" class="ctp-cg-cancel">' + escapeHtml(tr('paletteCustomGradientCancel')) + '</button>' +
-    '<button type="button" class="ctp-cg-apply">' + escapeHtml(tr('paletteCustomGradientApply')) + '</button>' +
-    '</div></div>';
+    '<div class="bdt-cg-preview"></div>' +
+    '</div>' +
+    '<div class="bdt-modal-footer">' +
+    '<span class="bdt-modal-hint"></span>' +
+    '<div class="bdt-modal-actions">' +
+    '<button type="button" class="btn btn-modal-outline bdt-modal-btn-cancel">' + escapeHtml(tr('paletteCustomGradientCancel')) + '</button>' +
+    '<button type="button" class="btn bdt-modal-btn-primary">' + escapeHtml(tr('paletteCustomGradientApply')) + '</button>' +
+    '</div></div></div>';
   document.body.appendChild(overlay);
-  const colorInputs = Array.prototype.slice.call(overlay.querySelectorAll('.ctp-cg-color'));
-  const hexInputs = Array.prototype.slice.call(overlay.querySelectorAll('.ctp-cg-hex'));
-  const preview = overlay.querySelector('.ctp-cg-preview');
-  const hint = overlay.querySelector('.ctp-cg-hint');
+  const colorInputs = Array.prototype.slice.call(overlay.querySelectorAll('.bdt-cg-color'));
+  const hexInputs = Array.prototype.slice.call(overlay.querySelectorAll('.bdt-cg-hex'));
+  const preview = overlay.querySelector('.bdt-cg-preview');
+  const hint = overlay.querySelector('.bdt-modal-hint');
   function readColors() {
     return hexInputs.map(function (input, i) {
       const value = normalizeHex(input.value) || normalizeHex(colorInputs[i].value);
@@ -184,13 +174,13 @@ function showCustomGradientDialog(count, onApply) {
   hexInputs.forEach(function (input) {
     input.addEventListener('input', updatePreview);
   });
-  overlay.querySelector('.ctp-cg-cancel').addEventListener('click', function () {
+  overlay.querySelector('.bdt-modal-btn-cancel').addEventListener('click', function () {
     overlay.style.display = 'none';
   });
   overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) overlay.style.display = 'none';
+    if (e.target === overlay || e.target.classList.contains('bdt-modal-close')) overlay.style.display = 'none';
   });
-  overlay.querySelector('.ctp-cg-apply').addEventListener('click', function () {
+  overlay.querySelector('.bdt-modal-btn-primary').addEventListener('click', function () {
     const colors = readColors();
     if (colors.length !== count || colors.some(function (c) { return !c; })) {
       hint.textContent = tr('paletteCustomGradientEmpty');

@@ -95,6 +95,7 @@ function fontOptionsHTML(selectedValue) {
             externalOk: '外部色板已应用',
             externalPickerHint: '不知道颜色代码？可以从图片取色：',
             externalPickerLink: '图片取色与配色提取工具',
+            externalRandom: '随机生成8个颜色',
             groupCustomGradient: '自定义渐变',
             customGradient2: '自定义双色渐变',
             customGradient3: '自定义三色渐变',
@@ -121,6 +122,7 @@ function fontOptionsHTML(selectedValue) {
             externalOk: 'External palette applied',
             externalPickerHint: 'Need color codes? Extract them from an image:',
             externalPickerLink: 'Image Color Picker & Palette Extractor',
+            externalRandom: 'Generate 8 random colors',
             groupCustomGradient: 'Custom Gradients',
             customGradient2: 'Custom 2-color gradient',
             customGradient3: 'Custom 3-color gradient',
@@ -605,34 +607,32 @@ function fontOptionsHTML(selectedValue) {
                 color: #0f766e; font-size: 14px; line-height: 1;
                 background: #f0fdfa;
             }
-            .plot-external-dialog-overlay {
-                display: none; position: fixed; inset: 0; z-index: 3000;
-                align-items: center; justify-content: center;
-                background: rgba(15, 35, 60, .35);
-            }
-            .plot-external-dialog {
-                width: min(520px, calc(100vw - 40px));
-                padding: 18px; background: #fff; border-radius: 8px;
-                box-shadow: 0 16px 40px rgba(15,35,60,.25);
-                box-sizing: border-box;
-            }
-            .plot-external-dialog-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
-            .plot-external-dialog-input {
-                width: 100%; min-height: 92px; box-sizing: border-box;
-                padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px;
-                font-family: var(--mono); font-size: 13px; color: var(--text); resize: vertical;
-            }
-            .plot-external-dialog-hint { min-height: 18px; margin-top: 6px; font-size: 12px; color: #c92a2a; }
-            .plot-external-dialog-picker { margin-top: 8px; font-size: 12px; color: var(--text-muted); }
-            .plot-external-dialog-picker a { color: #1f6feb; text-decoration: none; }
-            .plot-external-dialog-picker a:hover { text-decoration: underline; }
-            .plot-external-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-            .plot-external-dialog-actions button { height: 30px; padding: 0 14px; border-radius: 4px; font-size: 12px; cursor: pointer; }
-            .plot-external-dialog-cancel { border: 1px solid #cbd5e1; background: #fff; color: var(--text); }
-            .plot-external-dialog-apply { border: 1px solid #1f6feb; background: #1f6feb; color: #fff; }
-            .plot-external-dialog-apply:hover { background: #1858c4; }
         `;
         document.head.appendChild(style);
+    }
+
+    function randomPaletteHslToHex(h, s, l) {
+        s /= 100;
+        l /= 100;
+        const k = n => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = n => {
+            const v = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return Math.round(255 * v).toString(16).padStart(2, '0');
+        };
+        return '#' + f(0) + f(8) + f(4);
+    }
+
+    function buildRandomPaletteText(count) {
+        const start = Math.random() * 360;
+        const colors = [];
+        for (let i = 0; i < count; i++) {
+            const hue = (start + i * 360 / count + (Math.random() * 20 - 10) + 360) % 360;
+            const saturation = 55 + Math.floor(Math.random() * 25);
+            const lightness = 42 + Math.floor(Math.random() * 16);
+            colors.push(randomPaletteHslToHex(hue, saturation, lightness));
+        }
+        return colors.join(' ');
     }
 
     function showExternalPaletteDialog(initialValue, onApply) {
@@ -643,33 +643,48 @@ function fontOptionsHTML(selectedValue) {
                 : '../../ch/063.Image_color_extractor.html';
             overlay = document.createElement('div');
             overlay.id = 'plot-external-palette-dialog';
-            overlay.className = 'plot-external-dialog-overlay';
+            overlay.className = 'bdt-modal-overlay';
             overlay.innerHTML = `
-                <div class="plot-external-dialog">
-                    <div class="plot-external-dialog-title">${escapeHtml(PT('importExternal'))}</div>
-                    <textarea class="plot-external-dialog-input" rows="4" placeholder="${escapeHtml(PT('externalPlaceholder'))}"></textarea>
-                    <div class="plot-external-dialog-picker">${escapeHtml(PT('externalPickerHint'))}<a href="${pickerUrl}" target="_blank" rel="noopener">${escapeHtml(PT('externalPickerLink'))}</a></div>
-                    <div class="plot-external-dialog-hint"></div>
-                    <div class="plot-external-dialog-actions">
-                        <button type="button" class="plot-external-dialog-cancel">${escapeHtml(PT('externalCancel'))}</button>
-                        <button type="button" class="plot-external-dialog-apply">${escapeHtml(PT('externalApply'))}</button>
+                <div class="bdt-modal-content">
+                    <div class="bdt-modal-header">
+                        <span>${escapeHtml(PT('importExternal'))}</span>
+                        <button type="button" class="bdt-modal-close" aria-label="Close">×</button>
+                    </div>
+                    <div class="bdt-modal-body">
+                        <textarea class="bdt-modal-input" rows="4" placeholder="${escapeHtml(PT('externalPlaceholder'))}"></textarea>
+                        <div class="bdt-modal-picker">${escapeHtml(PT('externalPickerHint'))}<a href="${pickerUrl}" target="_blank" rel="noopener">${escapeHtml(PT('externalPickerLink'))}</a></div>
+                        <div class="bdt-modal-hint"></div>
+                    </div>
+                    <div class="bdt-modal-footer">
+                        <button type="button" class="btn btn-modal-outline bdt-modal-btn-random">${escapeHtml(PT('externalRandom'))}</button>
+                        <div class="bdt-modal-actions">
+                            <button type="button" class="btn btn-modal-outline bdt-modal-btn-cancel">${escapeHtml(PT('externalCancel'))}</button>
+                            <button type="button" class="btn bdt-modal-btn-primary">${escapeHtml(PT('externalApply'))}</button>
+                        </div>
                     </div>
                 </div>
             `;
             document.body.appendChild(overlay);
+            const close = () => { overlay.style.display = 'none'; };
             overlay.addEventListener('click', e => {
-                if (e.target === overlay) overlay.style.display = 'none';
+                if (e.target === overlay || e.target.classList.contains('bdt-modal-close')) close();
             });
         }
-        const input = overlay.querySelector('.plot-external-dialog-input');
-        const hint = overlay.querySelector('.plot-external-dialog-hint');
-        const cancelBtn = overlay.querySelector('.plot-external-dialog-cancel');
-        const applyBtn = overlay.querySelector('.plot-external-dialog-apply');
+        const input = overlay.querySelector('.bdt-modal-input');
+        const hint = overlay.querySelector('.bdt-modal-hint');
+        const randomBtn = overlay.querySelector('.bdt-modal-btn-random');
+        const cancelBtn = overlay.querySelector('.bdt-modal-btn-cancel');
+        const applyBtn = overlay.querySelector('.bdt-modal-btn-primary');
         input.value = initialValue || '';
         hint.textContent = '';
         overlay.style.display = 'flex';
         input.focus();
         input.select();
+        randomBtn.onclick = () => {
+            input.value = buildRandomPaletteText(8);
+            hint.textContent = '';
+            input.focus();
+        };
         cancelBtn.onclick = () => { overlay.style.display = 'none'; };
         applyBtn.onclick = () => {
             const colors = parseExternalColors(input.value);
