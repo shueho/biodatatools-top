@@ -20,6 +20,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "037");
             const horizGap = document.getElementById('horizGap');
             const vertGap = document.getElementById('vertGap');
             const scaleFactor = document.getElementById('scaleFactor');
+            const stripExt = document.getElementById('stripExt');
             const previewArea = document.getElementById('previewArea');
             const emptyPreview = document.getElementById('emptyPreview');
             const previewContainer = document.getElementById('previewContainer');
@@ -79,12 +80,49 @@ const __i18nT = window.SITE_I18N.t.bind(null, "037");
                         loaded++;
                         if (loaded === total) {
                             updateFileListUI();
+                            autoScale();
                             showMsg(msgTip, `${__i18nT('s4')}${svgFiles.length}${__i18nT('s5')}`, 'success');
                             window.showToast(`${__i18nT('s6')}${svgFiles.length}${__i18nT('s7')}`);
                             mergeBtn.disabled = false;
                         }
                     };
                     reader.readAsText(file);
+                }
+            }
+
+            function autoScale() {
+                let maxW = 0;
+                let maxH = 0;
+                for (const f of svgFiles) {
+                    if (f.width > maxW) maxW = f.width;
+                    if (f.height > maxH) maxH = f.height;
+                }
+                if (maxW <= 0 || maxH <= 0) return;
+                const target = 400;
+                const s = Math.min(target / maxW, target / maxH, 3);
+                scaleFactor.value = Math.max(0.1, Math.round(s * 100) / 100);
+            }
+
+            function measureBBox(svg) {
+                try {
+                    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    tmp.setAttribute('style', 'position:absolute;left:-99999px;top:0;width:1000px;height:1000px;visibility:hidden;overflow:visible');
+                    const vb = svg.getAttribute('viewBox');
+                    if (vb) tmp.setAttribute('viewBox', vb);
+                    const wAttr = svg.getAttribute('width');
+                    const hAttr = svg.getAttribute('height');
+                    if (wAttr) tmp.setAttribute('width', wAttr);
+                    if (hAttr) tmp.setAttribute('height', hAttr);
+                    for (const child of svg.childNodes) {
+                        if (child.nodeType === 1) tmp.appendChild(child.cloneNode(true));
+                    }
+                    document.body.appendChild(tmp);
+                    let box = null;
+                    try { box = tmp.getBBox(); } catch (e) { box = null; }
+                    document.body.removeChild(tmp);
+                    return box;
+                } catch (e) {
+                    return null;
                 }
             }
 
@@ -95,34 +133,41 @@ const __i18nT = window.SITE_I18N.t.bind(null, "037");
                     const svg = doc.querySelector('svg');
                     if (!svg) return null;
 
-                    let viewBox = svg.getAttribute('viewBox');
+                    let x0 = 0;
+                    let y0 = 0;
                     let width = parseFloat(svg.getAttribute('width'));
                     let height = parseFloat(svg.getAttribute('height'));
 
-                    if (viewBox) {
-                        const parts = viewBox.split(/\s+/).map(Number);
-                        if (parts.length === 4) {
-                            const w = parts[2];
-                            const h = parts[3];
-                            if (w > 0 && h > 0) {
-                                width = w;
-                                height = h;
-                            }
-                        } else {
-                            viewBox = null;
+                    const viewBoxAttr = svg.getAttribute('viewBox');
+                    if (viewBoxAttr) {
+                        const parts = viewBoxAttr.trim().split(/[\s,]+/).map(Number);
+                        if (parts.length === 4 && parts.every(n => !isNaN(n)) && parts[2] > 0 && parts[3] > 0) {
+                            x0 = parts[0];
+                            y0 = parts[1];
+                            width = parts[2];
+                            height = parts[3];
                         }
                     }
-                    if (!viewBox) {
-                        if (!width || !height || isNaN(width) || isNaN(height)) {
-                            width = 400;
-                            height = 400;
-                        }
-                        viewBox = `0 0 ${width} ${height}`;
+                    if (!(width > 0) || !(height > 0)) {
+                        width = 400;
+                        height = 400;
+                    }
+
+                    const box = measureBBox(svg);
+                    if (box && box.width > 0 && box.height > 0) {
+                        const nx0 = Math.min(x0, box.x);
+                        const ny0 = Math.min(y0, box.y);
+                        const nx1 = Math.max(x0 + width, box.x + box.width);
+                        const ny1 = Math.max(y0 + height, box.y + box.height);
+                        x0 = nx0;
+                        y0 = ny0;
+                        width = nx1 - nx0;
+                        height = ny1 - ny0;
                     }
 
                     return {
                         doc: doc,
-                        viewBox: viewBox,
+                        viewBox: `${x0} ${y0} ${width} ${height}`,
                         width: width,
                         height: height
                     };
@@ -242,35 +287,38 @@ const __i18nT = window.SITE_I18N.t.bind(null, "037");
                 }
                 totalHeight = rowHeights.reduce((a, b) => a + b, 0) + (rows - 1) * vGap;
 
+                const pad = 20;
+                const canvasWidth = totalWidth + pad * 2;
+                const canvasHeight = totalHeight + pad * 2;
                 const svgNS = 'http://www.w3.org/2000/svg';
                 const svgRoot = document.createElementNS(svgNS, 'svg');
                 svgRoot.setAttribute('xmlns', svgNS);
-                svgRoot.setAttribute('width', totalWidth);
-                svgRoot.setAttribute('height', totalHeight);
-                svgRoot.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
+                svgRoot.setAttribute('width', canvasWidth);
+                svgRoot.setAttribute('height', canvasHeight);
+                svgRoot.setAttribute('viewBox', `0 0 ${canvasWidth} ${canvasHeight}`);
                 const bg = document.createElementNS(svgNS, 'rect');
                 bg.setAttribute('width', '100%');
                 bg.setAttribute('height', '100%');
                 bg.setAttribute('fill', '#ffffff');
                 svgRoot.appendChild(bg);
 
-                let yPos = 0;
+                let yPos = pad;
                 for (let r = 0; r < rowItems.length; r++) {
                     const row = rowItems[r];
                     const rowH = rowHeights[r];
-                    let xPos = 0;
+                    let xPos = pad;
                     for (const item of row) {
                         const g = document.createElementNS(svgNS, 'g');
                         g.setAttribute('transform', `translate(${xPos}, ${yPos})`);
 
                         const label = document.createElementNS(svgNS, 'text');
-                        label.setAttribute('x', '4');
-                        label.setAttribute('y', '18');
+                        label.setAttribute('x', (4 * scale).toFixed(2));
+                        label.setAttribute('y', (18 * scale).toFixed(2));
                         label.setAttribute('font-family', 'Times New Roman');
                         label.setAttribute('font-weight', 'bold');
                         label.setAttribute('fill', '#000000');
-                        label.setAttribute('font-size', '16');
-                        label.textContent = item.name;
+                        label.setAttribute('font-size', (16 * scale).toFixed(2));
+                        label.textContent = stripExt.checked ? item.name.replace(/\.svg$/i, '') : item.name;
                         g.appendChild(label);
 
                         const contentG = document.createElementNS(svgNS, 'g');
@@ -280,6 +328,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "037");
                         innerSvg.setAttribute('viewBox', item.viewBox);
                         innerSvg.setAttribute('width', item.origWidth);
                         innerSvg.setAttribute('height', item.origHeight);
+                        innerSvg.setAttribute('overflow', 'visible');
 
                         const originalSvg = item.doc.querySelector('svg');
                         if (originalSvg) {
@@ -308,7 +357,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "037");
                 previewContainer.innerHTML = svgString;
                 previewArea.style.display = 'block';
                 emptyPreview.style.display = 'none';
-                previewInfo.textContent = `${__i18nT('s15')}${totalWidth.toFixed(0)} × ${totalHeight.toFixed(0)}${__i18nT('s16')}${total}${__i18nT('s17')}`;
+                previewInfo.textContent = `${__i18nT('s15')}${canvasWidth.toFixed(0)} × ${canvasHeight.toFixed(0)}${__i18nT('s16')}${total}${__i18nT('s17')}`;
                 downloadBtn.disabled = false;
                 copySvgBtn.disabled = false;
                 showMsg(mergeMsg, __i18nT('s18'), 'success');
