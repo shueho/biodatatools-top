@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["046"] = { zh: {"s1":"SVG 解析失败：","s2":"未找到 <svg> 根元素","s3":"❌ 内容为空，请选择文件或粘贴SVG源码。","s4":"✅ 已解析SVG：原始尺寸 ","s5":"已解析 SVG","s6":"❌ 请选择文件。","s7":"❌ 文件读取失败。","s11":"（物理尺寸约 ","s12":" pt）","s13":"（DPI：","s14":"）","s15":"导出像素：","s16":"SVG图像渲染失败","s17":"Canvas导出失败","s18":"❌ 请先导入SVG。","s19":"❌ 导出尺寸过大（","s20":"），请减小尺寸后重试。","s21":"❌ 单边尺寸不能超过16384 px。","s22":"导出中...","s23":"未能生成导出文件","s24":"，DPI ","s25":"✅ 已导出 ","s26":"（","s27":"）","s28":"已导出 ","s29":"❌ 导出失败：","s30":"❌ 请选择文件或粘贴SVG源码。"}, en: {"s1":"SVG parsing failed: ","s2":"<svg> root element not found","s3":"❌ Content is empty. Please choose a file or paste SVG source.","s4":"✅ SVG parsed: original size ","s5":"SVG parsed","s6":"❌ Please choose a file.","s7":"❌ File read failed.","s11":" (physical size approx. ","s12":" pt)","s13":" (DPI: ","s14":")","s15":"Export pixels: ","s16":"SVG image rendering failed","s17":"Canvas export failed","s18":"❌ Please import an SVG first.","s19":"❌ Export size is too large (","s20":"). Please reduce the size and try again.","s21":"❌ Each side must not exceed 16384 px.","s22":"Exporting...","s23":"Failed to generate export file","s24":", DPI ","s25":"✅ Exported ","s26":" (","s27":")","s28":"Exported ","s29":"❌ Export failed: ","s30":"❌ Please choose a file or paste SVG source."} };
+window.__SITE_I18N_DICT["046"] = { zh: {"s1":"SVG解析失败：","s2":"未找到 <svg> 根元素","s3":"❌ 内容为空，请选择文件或粘贴SVG源码。","s4":"✅ 已解析SVG：原始尺寸 ","s5":"已解析SVG","s6":"❌ 请选择文件。","s7":"❌ 文件读取失败。","s11":"（物理尺寸约 ","s12":" pt）","s13":"（DPI：","s14":"）","s15":"导出像素：","s16":"SVG图像渲染失败","s17":"Canvas导出失败","s18":"❌ 请先导入SVG。","s19":"❌ 导出尺寸过大（","s20":"），请减小尺寸后重试。","s21":"❌ 单边尺寸不能超过16384 px。","s22":"导出中...","s23":"未能生成导出文件","s24":"，DPI ","s25":"✅ 已导出","s26":"（","s27":"）","s28":"已导出","s29":"❌ 导出失败：","s30":"❌ 请选择文件或粘贴SVG源码。","s31":"该SVG含暂不支持的元素（滤镜/位图/引用），已改为位图PDF：","s34":"在线库加载失败或该SVG不兼容，已改用内置矢量模式："}, en: {"s1":"SVG parsing failed: ","s2":"<svg> root element not found","s3":"❌ Content is empty. Please choose a file or paste SVG source.","s4":"✅ SVG parsed: original size ","s5":"SVG parsed","s6":"❌ Please choose a file.","s7":"❌ File read failed.","s11":" (physical size approx. ","s12":" pt)","s13":" (DPI: ","s14":")","s15":"Export pixels: ","s16":"SVG image rendering failed","s17":"Canvas export failed","s18":"❌ Please import an SVG first.","s19":"❌ Export size is too large (","s20":"). Please reduce the size and try again.","s21":"❌ Each side must not exceed 16384 px.","s22":"Exporting...","s23":"Failed to generate export file","s24":", DPI ","s25":"✅ Exported ","s26":" (","s27":")","s28":"Exported ","s29":"❌ Export failed: ","s30":"❌ Please choose a file or paste SVG source.","s31":"The SVG contains unsupported elements (filters/raster/references); exported as raster PDF: ","s34":"Online library failed to load or the SVG is incompatible; used the built-in vector mode instead: "} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "046");
 (function () {
@@ -254,6 +254,111 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 };
             }
 
+            const PDF_LIB_SOURCES = {
+                jspdf: [
+                    'https://cdn.jsdmirror.com/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
+                    'https://cdn.bootcdn.net/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js',
+                    'https://cdn.staticfile.org/jspdf/2.5.2/jspdf.umd.min.js'
+                ],
+                svg2pdf: [
+                    'https://cdn.jsdmirror.com/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js',
+                    'https://unpkg.com/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js',
+                    'https://cdn.jsdmirror.com/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.js'
+                ]
+            };
+
+            function loadScriptTag(url) {
+                return new Promise(function (resolve, reject) {
+                    const tag = document.createElement('script');
+                    tag.src = url;
+                    tag.async = true;
+                    tag.onload = function () { resolve(); };
+                    tag.onerror = function () { reject(new Error('load failed: ' + url)); };
+                    document.head.appendChild(tag);
+                });
+            }
+
+            async function loadFromMirrors(urls) {
+                let lastError = null;
+                for (let i = 0; i < urls.length; i++) {
+                    try {
+                        await loadScriptTag(urls[i]);
+                        return;
+                    } catch (e) {
+                        lastError = e;
+                    }
+                }
+                throw lastError || new Error('load failed');
+            }
+
+            let libPromise = null;
+
+            function ensurePdfLibs() {
+                if (window.jspdf && window.jspdf.jsPDF && window.svg2pdf) return Promise.resolve();
+                if (!libPromise) {
+                    libPromise = (async function () {
+                        if (!(window.jspdf && window.jspdf.jsPDF)) {
+                            await loadFromMirrors(PDF_LIB_SOURCES.jspdf);
+                        }
+                        if (!window.svg2pdf) {
+                            await loadFromMirrors(PDF_LIB_SOURCES.svg2pdf);
+                        }
+                    })();
+                    libPromise.catch(function () {
+                        libPromise = null;
+                    });
+                }
+                return libPromise;
+            }
+
+            async function buildPdfWithLibs(svgText, wPt, hPt, bg) {
+                const host = document.createElement('div');
+                host.setAttribute('style', 'position:fixed;left:-100000px;top:0;width:' + wPt +
+                    'pt;height:' + hPt + 'pt;opacity:0;pointer-events:none;overflow:hidden;');
+                host.innerHTML = svgText;
+                document.body.appendChild(host);
+                try {
+                    const el = host.querySelector('svg');
+                    if (!el) throw new Error(__i18nT('s2'));
+                    const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null);
+                    let tn = walker.nextNode();
+                    while (tn) {
+                        if (/[\u2212\u2010\u2011\u2012\u2013\u2014]/.test(tn.nodeValue)) {
+                            tn.nodeValue = tn.nodeValue.replace(/[\u2212\u2010\u2011\u2012\u2013\u2014]/g, '-');
+                        }
+                        tn = walker.nextNode();
+                    }
+                    el.setAttribute('width', wPt + 'pt');
+                    el.setAttribute('height', hPt + 'pt');
+                    const Ctor = window.jspdf.jsPDF;
+                    const doc = new Ctor({
+                        orientation: wPt > hPt ? 'landscape' : 'portrait',
+                        unit: 'pt',
+                        format: [wPt, hPt],
+                        compress: true
+                    });
+                    if (doc.internal.pageSize.width !== wPt || doc.internal.pageSize.height !== hPt) {
+                        doc.internal.pageSize.width = wPt;
+                        doc.internal.pageSize.height = hPt;
+                    }
+                    if (bg) {
+                        doc.setFillColor(bg);
+                        doc.rect(0, 0, wPt, hPt, 'F');
+                    }
+                    const svg2pdfFn = window.svg2pdf && (window.svg2pdf.svg2pdf || window.svg2pdf.default);
+                    const convert = typeof svg2pdfFn === 'function' ? svg2pdfFn : window.svg2pdf;
+                    if (typeof convert !== 'function') throw new Error('svg2pdf unavailable');
+                    await convert(el, doc, { x: 0, y: 0, width: wPt, height: hPt });
+                    return doc.output('blob');
+                } finally {
+                    document.body.removeChild(host);
+                }
+            }
+
+            function isPdfFormat(f) {
+                return f === 'pdf' || f === 'pdfjs';
+            }
+
             function refreshSizePreview() {
                 if (!state.svgText) {
                     sizePreview.textContent = '';
@@ -262,7 +367,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 const size = calcExportSize();
                 const format = formatSelect.value;
                 let extra = '';
-                if (format === 'pdf' || format === 'eps') {
+                if (isPdfFormat(format) || format === 'eps') {
                     const p = calcPhysicalSize(size.w, size.h);
                     extra = __i18nT('s11') + p.wPt.toFixed(1) + ' × ' + p.hPt.toFixed(1) + __i18nT('s12');
                 } else if (format === 'png' || format === 'jpg') {
@@ -274,14 +379,14 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
             function onFormatChange() {
                 const f = formatSelect.value;
                 const isRaster = (f === 'png' || f === 'jpg' || f === 'webp');
-                const isPDFEPS = (f === 'pdf' || f === 'eps');
+                const isPDF = isPdfFormat(f);
                 const supportsTransparent = (f === 'png' || f === 'webp');
-                const supportsDpi = (f === 'png' || f === 'jpg' || f === 'pdf' || f === 'eps');
+                const supportsDpi = (f === 'png' || f === 'jpg' || isPDF || f === 'eps');
 
                 dpiLabel.style.display = supportsDpi ? 'inline-flex' : 'none';
                 transparentLabel.style.display = supportsTransparent ? 'inline-flex' : 'none';
                 if (!supportsTransparent) transparentBg.checked = false;
-                bgLabel.style.display = isRaster || isPDFEPS ? 'inline-flex' : 'none';
+                bgLabel.style.display = isRaster || isPDF || f === 'eps' ? 'inline-flex' : 'none';
 
                 refreshSizePreview();
             }
@@ -477,23 +582,72 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 return new Blob(chunks, { type: 'application/pdf' });
             }
 
+            function ascii85Encode(bytes) {
+                const lines = [];
+                let line = '';
+                const push = function (s) {
+                    if (line === '' && s.charAt(0) === '%') line = ' ';
+                    line += s;
+                    if (line.length >= 72) {
+                        lines.push(line);
+                        line = '';
+                    }
+                };
+                let i = 0;
+                for (; i + 4 <= bytes.length; i += 4) {
+                    const n = bytes[i] * 16777216 + bytes[i + 1] * 65536 + bytes[i + 2] * 256 + bytes[i + 3];
+                    if (n === 0) {
+                        push('z');
+                        continue;
+                    }
+                    let v = n;
+                    let chunk = '';
+                    for (let k = 0; k < 5; k++) {
+                        chunk = String.fromCharCode(v % 85 + 33) + chunk;
+                        v = Math.floor(v / 85);
+                    }
+                    push(chunk);
+                }
+                const rem = bytes.length - i;
+                if (rem > 0) {
+                    const b = [0, 0, 0, 0];
+                    for (let k = 0; k < rem; k++) b[k] = bytes[i + k];
+                    let v = b[0] * 16777216 + b[1] * 65536 + b[2] * 256 + b[3];
+                    let chunk = '';
+                    for (let k = 0; k < 5; k++) {
+                        chunk = String.fromCharCode(v % 85 + 33) + chunk;
+                        v = Math.floor(v / 85);
+                    }
+                    push(chunk.slice(0, rem + 1));
+                }
+                lines.push(line + '~>');
+                return lines.join('\n');
+            }
+
             function createEPS(jpegBytes, imgW, imgH, pageW, pageH) {
                 const sx = pageW / imgW;
                 const sy = pageH / imgH;
                 const header =
                     '%!PS-Adobe-3.0 EPSF-3.0\n' +
+                    '%%Creator: BioDataTools\n' +
                     '%%BoundingBox: 0 0 ' + Math.ceil(pageW) + ' ' + Math.ceil(pageH) + '\n' +
+                    '%%HiResBoundingBox: 0 0 ' + pageW.toFixed(4) + ' ' + pageH.toFixed(4) + '\n' +
+                    '%%LanguageLevel: 2\n' +
+                    '%%DocumentData: Clean7Bit\n' +
                     '%%EndComments\n' +
+                    '%%BeginProlog\n' +
+                    '%%EndProlog\n' +
+                    '%%Page: 1 1\n' +
                     'gsave\n' +
                     sx.toFixed(6) + ' ' + sy.toFixed(6) + ' scale\n' +
                     '<< /ImageType 1 /Width ' + imgW + ' /Height ' + imgH +
                     ' /BitsPerComponent 8 /Decode [0 1 0 1 0 1]' +
                     ' /ImageMatrix [' + imgW + ' 0 0 -' + imgH + ' 0 ' + imgH + ']' +
-                    ' /ColorTransform 0 /DataSource currentfile /DCTDecode filter >> image\n';
-                const footer = '\ngrestore\nshowpage\n%%EOF\n';
-                const enc = new TextEncoder();
-                return new Blob([enc.encode(header), jpegBytes, enc.encode(footer)],
-                    { type: 'application/postscript' });
+                    ' /ColorTransform 0 /Filter [/ASCII85Decode /DCTDecode]' +
+                    ' /DataSource currentfile >> image\n';
+                const body = ascii85Encode(jpegBytes);
+                const footer = '\ngrestore\n%%PageTrailer\n%%Trailer\n%%EOF\n';
+                return new Blob([header, body, footer], { type: 'application/postscript' });
             }
 
             async function doExport() {
@@ -521,29 +675,58 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 resultMsg.innerHTML = '';
 
                 try {
-                    const canvas = await renderToCanvas(size.w, size.h);
+                    const phys = calcPhysicalSize(size.w, size.h);
+
                     let blob = null;
-                    const filename = 'converted.' + format;
+                    let vectorNote = '';
+                    const ext = isPdfFormat(format) ? 'pdf' : format;
+                    const filename = 'converted.' + ext;
                     const dpi = getDpi();
 
-                    if (format === 'png') {
-                        blob = await canvasToBlob(canvas, 'image/png');
-                        blob = await applyPngDpi(blob, dpi);
-                    } else if (format === 'jpg') {
-                        blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-                        blob = await applyJpegDpi(blob, dpi);
-                    } else if (format === 'webp') {
-                        blob = await canvasToBlob(canvas, 'image/webp', 0.92);
-                    } else if (format === 'pdf') {
-                        const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-                        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-                        const p = calcPhysicalSize(size.w, size.h);
-                        blob = createPDF(jpegBytes, size.w, size.h, p.wPt, p.hPt);
-                    } else if (format === 'eps') {
-                        const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-                        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-                        const p = calcPhysicalSize(size.w, size.h);
-                        blob = createEPS(jpegBytes, size.w, size.h, p.wPt, p.hPt);
+                    if (format === 'pdfjs') {
+                        try {
+                            await ensurePdfLibs();
+                            blob = await buildPdfWithLibs(state.svgText, phys.wPt, phys.hPt, bgColorInput.value || '#ffffff');
+                        } catch (libErr) {
+                            console.warn(libErr);
+                            vectorNote = __i18nT('s34');
+                        }
+                    }
+
+                    if (!blob && (format === 'pdf' || format === 'pdfjs') && window.SvgToPdf) {
+                        try {
+                            const bytes = window.SvgToPdf.convert(state.svgText, {
+                                widthPt: phys.wPt,
+                                heightPt: phys.hPt,
+                                background: bgColorInput.value || '#ffffff'
+                            });
+                            blob = new Blob([bytes], { type: 'application/pdf' });
+                        } catch (ve) {
+                            console.warn(ve);
+                            vectorNote = __i18nT('s31');
+                        }
+                    }
+
+                    if (!blob) {
+                        const canvas = await renderToCanvas(size.w, size.h);
+
+                        if (format === 'png') {
+                            blob = await canvasToBlob(canvas, 'image/png');
+                            blob = await applyPngDpi(blob, dpi);
+                        } else if (format === 'jpg') {
+                            blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+                            blob = await applyJpegDpi(blob, dpi);
+                        } else if (format === 'webp') {
+                            blob = await canvasToBlob(canvas, 'image/webp', 0.92);
+                        } else if (format === 'pdf' || format === 'pdfjs') {
+                            const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+                            const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+                            blob = createPDF(jpegBytes, size.w, size.h, phys.wPt, phys.hPt);
+                        } else if (format === 'eps') {
+                            const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+                            const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+                            blob = createEPS(jpegBytes, size.w, size.h, phys.wPt, phys.hPt);
+                        }
                     }
 
                     if (!blob) throw new Error(__i18nT('s23'));
@@ -561,9 +744,9 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                     if (format === 'png' || format === 'jpg') {
                         extra = __i18nT('s24') + dpi;
                     }
-                    showMsg(resultMsg, __i18nT('s25') + filename + __i18nT('s26') + size.w + ' × ' +
-                        size.h + ' px' + extra + __i18nT('s27'), 'success');
-                    toast(__i18nT('s28') + format.toUpperCase());
+                    showMsg(resultMsg, vectorNote + __i18nT('s25') + filename + __i18nT('s26') + size.w + ' × ' +
+                        size.h + ' px' + extra + __i18nT('s27'), vectorNote ? 'error' : 'success');
+                    toast(__i18nT('s28') + ext.toUpperCase());
                 } catch (e) {
                     console.error(e);
                     showMsg(resultMsg, __i18nT('s29') + (e.message || e), 'error');

@@ -63,7 +63,8 @@
                             <option value="png" selected>PNG</option>
                             <option value="jpg">JPG</option>
                             <option value="webp">WEBP</option>
-                            <option value="pdf">PDF</option>
+                            <option value="pdf">PDF (built-in)</option>
+                            <option value="pdfjs">PDF (svg2pdf.js)</option>
                             <option value="eps">EPS</option>
                         </select>
                     </div>
@@ -100,7 +101,8 @@
                 <strong>Note:</strong><br>
                 <strong>PNG/WEBP:</strong> Supports transparent background, suitable for web and further layout.<br>
                 <strong>JPG:</strong> Does not support transparent background; transparent areas will be filled with the background color.<br>
-                <strong>PDF / EPS:</strong> Uses bitmap embedding; rendering resolution is determined by pixel size and DPI. For vector PDF/EPS, use professional software such as Illustrator.<br>
+                <strong>PDF (built-in):</strong> Curves, fills and text stay editable; Chinese is output as editable text. SVGs using filters, raster images or references fall back to a raster PDF automatically.<br>
+                <strong>EPS:</strong> Uses bitmap embedding; for vector output use PDF or professional software.<br>
                 <strong>Size:</strong> In scale mode, export pixels = original size × scale factor. In target width mode, height is calculated automatically from the original aspect ratio.
             </div>
 
@@ -134,6 +136,7 @@
     <script src="../COMMON/donate-widget.js"></script>
 
         <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/svg-pdf.js"></script>
     <script src="../COMMON/script/046.js"></script>
 </body>
 </html>

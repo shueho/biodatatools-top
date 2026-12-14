@@ -807,7 +807,9 @@ const __i18nT = window.SITE_I18N.t.bind(null, "057");
     out.push('  </g>');
     out.push('</svg>');
 
-    return { ok: true, svg: out.join('\n') + '\n', x: X, y: yy, pt: pt, n: n, scale: scale };
+    var svgText = out.join('\n') + '\n';
+    svgText = padSvgCanvas(svgText, true);
+    return { ok: true, svg: svgText, x: X, y: yy, pt: pt, n: n, scale: scale };
   }
 
   var API = {
@@ -1069,6 +1071,50 @@ function getOpts() {
   };
 }
 
+function padSvgCanvas(svgText, whiteBg) {
+  if (!svgText || typeof document === 'undefined') return svgText;
+  var openMatch = svgText.match(/<svg[^>]*>/i);
+  var closeAt = svgText.lastIndexOf('</svg>');
+  if (!openMatch || closeAt < 0) return svgText;
+  var host = document.createElement('div');
+  host.setAttribute('style', 'position:fixed;left:-100000px;top:0;width:1200px;height:1200px;visibility:hidden;');
+  host.innerHTML = svgText;
+  document.body.appendChild(host);
+  var root = host.getElementsByTagName('svg')[0];
+  if (!root) { document.body.removeChild(host); return svgText; }
+  var W = parseFloat(root.getAttribute('width')) || 452;
+  var H = parseFloat(root.getAttribute('height')) || 452;
+  var kids = root.children;
+  var rects = [];
+  for (var i = 0; i < kids.length; i++) {
+    if (kids[i].tagName.toLowerCase() === 'rect') rects.push(kids[i]);
+  }
+  for (var r = 0; r < rects.length; r++) root.removeChild(rects[r]);
+  var box = null;
+  try { box = root.getBBox(); } catch (e) { box = null; }
+  document.body.removeChild(host);
+  if (!box || !isFinite(box.width) || !isFinite(box.height)) return svgText;
+
+  var gap = 10;
+  var overT = Math.max(0, -box.y);
+  var overR = Math.max(0, box.x + box.width - W);
+  var overB = Math.max(0, box.y + box.height - H);
+  var needL = Math.max(0, 24 - box.x);
+  if (needL < 0.5 && overR < 0.5 && overT < 0.5 && overB < 0.5) return svgText;
+
+  var dx = needL > 0.5 ? Math.ceil(needL) : 0;
+  var dy = overT > 0.5 ? Math.ceil(overT + gap) : 0;
+  var nw = W + dx + (overR > 0.5 ? Math.ceil(overR + gap) : 0);
+  var nh = H + dy + (overB > 0.5 ? Math.ceil(overB + gap) : 0);
+
+  var openTag = openMatch[0];
+  var newOpen = openTag.replace(/width="[^"]*"/i, 'width="' + nw + '"').replace(/height="[^"]*"/i, 'height="' + nh + '"');
+  var inner = svgText.slice(svgText.indexOf(openTag) + openTag.length, closeAt);
+  var bg = whiteBg ? '<rect x="0" y="0" width="' + nw + '" height="' + nh + '" fill="#ffffff"/>' : '';
+  return svgText.slice(0, svgText.indexOf(openTag)) + newOpen + bg +
+         '<g transform="translate(' + dx + ',' + dy + ')">' + inner + '</g></svg>';
+}
+
 function extractTextInfo(svgStr) {
   var regText = /<text\b[^>]*x="([^"]+)"[^>]*y="([^"]+)"[^>]*>(.*?)<\/text>/g;
   var textList = [];
@@ -1181,7 +1227,7 @@ function buildBeautified(rawSvg, name, row, o) {
             inner + '\n  </g>\n';
   }
   head += '</svg>';
-  return { name: 'modified_' + sanitize(name) + '.svg', content: head };
+  return { name: 'modified_' + sanitize(name) + '.svg', content: padSvgCanvas(head, false) };
 }
 
 function removeXmlDecl(svg) { return svg.replace(/<\?xml[^>]*\?>\s*/gi, ''); }
