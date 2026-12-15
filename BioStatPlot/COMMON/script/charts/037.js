@@ -56,7 +56,7 @@
             scaleTickFontSize: 10,
             scaleTickColor: '#000000',
             scaleLineColor: '#000000',
-            scaleKb: 2,
+            scaleLength: 2000,
             scaleColor: '#000000',
             scaleTextFontSize: 12,
             scaleLegendOffsetX: 0,
@@ -373,7 +373,7 @@
         st.scaleTickFontSize = num('#gcScaleTickFontSize', st.scaleTickFontSize);
         st.scaleTickColor = val('#gcScaleTickColor', st.scaleTickColor);
         st.scaleLineColor = val('#gcScaleLineColor', st.scaleLineColor);
-        st.scaleKb = num('#gcScaleKb', st.scaleKb);
+        st.scaleLength = num('#gcScaleLength', st.scaleLength);
         st.scaleColor = val('#gcScaleColor', st.scaleColor);
         st.scaleTextFontSize = num('#gcScaleTextFontSize', st.scaleTextFontSize);
         st.tickCount = num('#gcTickCount', st.tickCount);
@@ -415,30 +415,48 @@
         return st;
     }
 
+    function injectClusterPanelStyle() {
+        if (document.getElementById('gc-panel-style')) return;
+        const s = document.createElement('style');
+        s.id = 'gc-panel-style';
+        s.textContent = `
+#clusterPanelContainer .axis-subsection {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary, #1f4068);
+    margin: 14px 0 8px 0;
+}
+#clusterPanelContainer .param-panel-title + .axis-subsection { margin-top: 6px; }
+#clusterPanelContainer .param-grid { row-gap: 10px; }
+`;
+        document.head.appendChild(s);
+    }
+
     function renderSettingsPanels(app) {
         const container = app.$('clusterPanelContainer');
         if (!container) return;
+        injectClusterPanelStyle();
         const c = normalizeCluster(app.state.cluster);
         const ls = normalizeLayerStyle(app.state.layerStyle);
         const bk = normalizeBreakStyle(app.state.breakStyle);
         app.state.cluster = c;
         app.state.layerStyle = ls;
         app.state.breakStyle = bk;
+        container.className = 'param-panel';
         container.innerHTML = `
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Gene Arrow Style' : '基因箭头样式'}</div>
-            <div class="param-grid cols-4">
+          <div class="param-panel-title">${EN ? 'Gene Cluster Settings' : '基因簇设置'}</div>
+
+          <div class="axis-subsection">${EN ? 'Gene Arrows' : '基因箭头'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label>${EN ? 'Arrow head size' : '箭头大小'}</label><input type="number" id="gcArrowHead" value="${c.arrowHead}" min="0.1" max="1" step="0.02" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Stroke color' : '描边色'}</label><input type="color" id="gcStrokeColor" value="${c.strokeColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Stroke width' : '描边宽'}</label><input type="number" id="gcStrokeWidth" value="${c.strokeWidth}" min="0" max="6" step="0.1" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Opacity' : '填充透明度'}</label><input type="number" id="gcOpacity" value="${c.opacity}" min="0" max="1" step="0.05" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Arrow height ratio' : '箭头高度比例'}</label><input type="number" id="gcHeightRatio" value="${c.heightRatio}" min="0.1" max="1" step="0.05" data-redraw></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Backbone' : '骨架线'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Backbone' : '骨架线'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcBackboneShow" ${c.backboneShow !== false ? 'checked' : ''} data-redraw> ${EN ? 'Show backbone' : '显示骨架线'}</label></div>
               <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcBackboneColor" value="${c.backboneColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Width' : '线宽'}</label><input type="number" id="gcBackboneWidth" value="${c.backboneWidth}" min="0.1" max="6" step="0.1" data-redraw></div>
@@ -448,24 +466,20 @@
                   <option value="global" ${(c.backboneEnd || 'global') === 'global' ? 'selected' : ''}>${EN ? 'Longest cluster (global)' : '对齐最长基因簇'}</option>
                   <option value="self" ${c.backboneEnd === 'self' ? 'selected' : ''}>${EN ? 'Own length' : '对齐自身长度'}</option>
                 </select></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Gene Label Style' : '基因标签样式'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Gene Labels' : '基因标签'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label>${EN ? 'Font size' : '字号'}</label><input type="number" id="gcLabelFontSize" value="${c.labelFontSize}" min="4" max="40" step="1" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcLabelColor" value="${c.labelColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Max chars' : '最多字符'}</label><input type="number" id="gcLabelMax" value="${c.labelMax}" min="1" max="60" step="1" data-redraw></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelBold" ${c.labelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '粗体'}</label></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelItalic" ${c.labelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelTruncate" ${c.labelTruncate !== false ? 'checked' : ''} data-redraw> ${EN ? 'Truncate if too long' : '过长时截断'}</label></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Alignment and Scale Axis' : '对齐与比例尺轴'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Alignment and Scale' : '对齐与比例尺'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcGlobalScaler" ${c.globalScaler ? 'checked' : ''} data-redraw> ${EN ? 'Global alignment (off: independent)' : '全局对齐（关闭则每簇独立）'}</label></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleAxisShow" ${c.scaleAxisShow ? 'checked' : ''} data-redraw> ${EN ? 'Show scale axis per cluster' : '每簇显示比例尺轴'}</label></div>
               <div class="param-item"><label>${EN ? 'Vertical offset' : '垂直偏移'}</label><input type="number" id="gcScaleAxisOffset" value="${c.scaleAxisOffset}" step="1" data-redraw></div>
@@ -473,16 +487,14 @@
               <div class="param-item"><label>${EN ? 'Tick font size' : '刻度字号'}</label><input type="number" id="gcScaleTickFontSize" value="${c.scaleTickFontSize}" min="4" max="40" step="1" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Tick text color' : '刻度文字颜色'}</label><input type="color" id="gcScaleTickColor" value="${c.scaleTickColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Tick line color' : '刻度线颜色'}</label><input type="color" id="gcScaleLineColor" value="${c.scaleLineColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Cluster scale (kb)' : '比例尺(kb)'}</label><input type="number" id="gcScaleKb" value="${c.scaleKb}" min="0" step="0.5" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Cluster scale' : '比例尺'}</label><input type="number" id="gcScaleLength" value="${c.scaleLength}" min="0" step="100" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Scale color' : '比例尺颜色'}</label><input type="color" id="gcScaleColor" value="${c.scaleColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Scale font size' : '比例尺字号'}</label><input type="number" id="gcScaleTextFontSize" value="${c.scaleTextFontSize}" min="4" max="40" step="1" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Tick count (0=auto)' : '刻度份数（0=自动）'}</label><input type="number" id="gcTickCount" value="${c.tickCount}" min="0" max="30" step="1" data-redraw></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Synteny Links' : '共线连线'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Synteny Links' : '共线连线'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="lsLinkShow" ${ls.linkShow !== false ? 'checked' : ''} data-style> ${EN ? 'Show links' : '显示共线连线'}</label></div>
               <div class="param-item"><label>${EN ? 'Link color' : '连线颜色'}</label><input type="color" id="lsLinkColor" value="${ls.linkColor}" data-style></div>
               <div class="param-item"><label>${EN ? 'Color source' : '颜色来源'}</label>
@@ -494,12 +506,10 @@
               <div class="param-item"><label>${EN ? 'Width extension' : '宽度扩展'}</label><input type="number" id="lsLinkWidth" value="${ls.linkWidth}" min="-20" max="20" step="0.5" data-style></div>
               <div class="param-item"><label>${EN ? 'Band height' : '色带高度'}</label><input type="number" id="lsLinkHeight" value="${ls.linkHeight}" min="1" max="20" step="1" data-style></div>
               <div class="param-item"><label>${EN ? 'Fill opacity' : '填充透明度'}</label><input type="number" id="lsLinkOpacity" value="${ls.linkOpacity}" min="0" max="1" step="0.05" data-style></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Cluster Breaks' : '簇断点'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Cluster Breaks' : '簇断点'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="bkShow" ${bk.show ? 'checked' : ''} data-break> ${EN ? 'Apply breaks' : '应用断点'}</label></div>
               <div class="param-item"><label>${EN ? 'Name prefix' : '名称前缀'}</label><input type="text" id="bkPrefix" value="${bk.prefix}" data-break></div>
               <div class="param-item"><label>${EN ? 'Gap width' : '缺口宽度'}</label><input type="number" id="bkGapWidth" value="${bk.gapWidth}" min="0" max="60" step="1" data-break></div>
@@ -507,24 +517,19 @@
               <div class="param-item"><label>${EN ? 'Mark width' : '标记线宽'}</label><input type="number" id="bkMarkWidth" value="${bk.markWidth}" min="0.1" max="6" step="0.1" data-break></div>
               <div class="param-item"><label>${EN ? 'Mark length' : '标记长度'}</label><input type="number" id="bkMarkLength" value="${bk.markLength}" min="2" max="40" step="1" data-break></div>
               <div class="param-item"><label>${EN ? 'Mask color' : '遮罩颜色'}</label><input type="color" id="bkMaskColor" value="${bk.maskColor}" data-break></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Layer Style' : '图层样式'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Layer Style' : '图层样式'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label>${EN ? 'Uncoloured fill' : '未上色填充'}</label><input type="color" id="lsUncoloredFill" value="${ls.uncoloredFill}" data-style></div>
               <div class="param-item"><label>${EN ? 'Uncoloured stroke' : '未上色描边'}</label><input type="color" id="lsUncoloredStroke" value="${ls.uncoloredStroke}" data-style></div>
-            </div>
           </div>
 
-          <div class="param-panel">
-            <div class="param-panel-title">${EN ? 'Layout' : '布局'}</div>
-            <div class="param-grid cols-4">
+          <div class="axis-subsection">${EN ? 'Layout' : '布局'}</div>
+          <div class="param-grid cols-4">
               <div class="param-item"><label>${EN ? 'Group gap' : '组间距'}</label><input type="number" id="gcGroupGap" value="${c.groupGap}" min="0" max="0.9" step="0.05" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Cluster label size' : '簇名字号'}</label><input type="number" id="gcRowLabelFontSize" value="${c.rowLabelFontSize}" min="4" max="40" step="1" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Cluster label color' : '簇名颜色'}</label><input type="color" id="gcRowLabelColor" value="${c.rowLabelColor}" data-redraw></div>
-            </div>
           </div>
         `;
         container._state = c;
@@ -749,15 +754,16 @@
     }
 
     function drawScaleLegend(svg, o) {
-        let px = o.plotW / o.maxSpan * o.scaleKb * 1000;
-        let label = o.scaleKb + ' kb';
+        const fmt = d3.format(',d');
+        let px = o.plotW / o.maxSpan * o.scaleLength;
+        let label = fmt(Math.max(0, Math.round(o.scaleLength)));
         if (px > o.plotW * 0.9) {
             const raw = o.maxSpan / 10;
             const pow = Math.pow(10, Math.floor(Math.log10(raw)));
             const n = raw / pow;
             const autoLen = (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * pow;
             px = o.plotW / o.maxSpan * autoLen;
-            label = String(Math.round(autoLen * 100) / 100);
+            label = fmt(Math.max(0, Math.round(autoLen)));
         }
         if (px <= 4 || px > o.plotW * 0.9) return;
         const y = o.plotY + o.plotH + 18;
@@ -1094,7 +1100,7 @@
         if (!isGlobal) {
             drawScaleLegend(svg, {
                 plotX: barX, plotY: plotY, plotW: barW, plotH: plotH,
-                maxSpan: maxSpan, scaleKb: c.scaleKb, color: c.scaleColor,
+                maxSpan: maxSpan, scaleLength: c.scaleLength, color: c.scaleColor,
                 fontSize: c.scaleTextFontSize,
                 offsetX: c.scaleLegendOffsetX || 0,
                 offsetY: c.scaleLegendOffsetY || 0,
