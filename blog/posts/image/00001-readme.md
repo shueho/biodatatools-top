@@ -1,16 +1,16 @@
-# 00001.md 图片占位清单
+# 00001.md图片占位清单
 
-本目录按文章编号管理截图，命名格式 `00001-xxx.后缀`。下列图片在 00001.md 中以占位路径引用，补齐图片时按此命名放入本目录即可，无需改动 md。共 38 张。
+本目录按文章编号管理截图，命名格式 `00001-xxx.后缀`。下列图片在00001.md中以占位路径引用，补齐图片时按此命名放入本目录即可，无需改动md。共38张。
 
-图片通过 CDN 加载：md 里写相对路径，渲染时会自动指向 `https://cdn.jsdelivr.net/gh/shueho/biodatatools-top@main/blog/posts/image/` 下的同名文件，加载失败再回退到本地 `posts/image/`。所以图片只要提交到仓库的 `blog/posts/image/` 并推到 main 分支，线上就能加载，部署时不必把图片一起打包。
+图片通过CDN加载：md里写相对路径，渲染时会自动指向 `https://cdn.jsdelivr.net/gh/shueho/biodatatools-top@main/blog/posts/image/` 下的同名文件，加载失败再回退到本地 `posts/image/`。所以图片只要提交到仓库的 `blog/posts/image/` 并推到main分支，线上就能加载，部署时不必把图片一起打包。
 
 ## Ⅰ 基础设置
 
 | 文件名（占位） | 对应内容 |
 | :--- | :--- |
 | 00001-overview.png | 页面整体布局，左侧六个卡片、右侧画布 |
-| 00001-02-import-tree.png | 粘贴 Newick 文本并导入树文件 |
-| 00001-02a-load-state.png | 上传绘图状态 JSON |
+| 00001-02-import-tree.png | 粘贴Newick文本并导入树文件 |
+| 00001-02a-load-state.png | 上传绘图状态JSON |
 | 00001-03-nodes.png | 节点数据表与画布右键菜单 |
 | 00001-04-layout.png | 矩形、环形、无根布局切换与参数 |
 | 00001-05-common.png | 通用设置：字体、标签、分支长度与线条 |
@@ -51,7 +51,7 @@
 
 | 文件名（占位） | 对应内容 |
 | :--- | :--- |
-| 00001-32-export.png | 刷新画板后导出 SVG 或 PNG |
+| 00001-32-export.png | 刷新画板后导出SVG或PNG |
 | 00001-33-beautify.png | 导出图片与在页面内微调样式 |
 
 ## Ⅳ 时间树绘图补充

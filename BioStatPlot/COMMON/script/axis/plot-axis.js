@@ -8,12 +8,13 @@
             directionGroup: '图表方向',
             directionVertical: '竖向',
             directionHorizontal: '横向',
-            directionTip: '切换柱形朝向',
+            directionTip: '切换轴朝向',
 
+            globalGroup: '全局设置',
             globalFontGroup: '坐标轴字体',
 
             frameGroup: '绘图区边框',
-            frameShow: '显示',
+            frameShow: '显示边框',
             frameColor: '颜色',
             frameWidth: '线宽',
             frameDash: '虚线',
@@ -30,11 +31,30 @@
             typeCategory: '标签轴',
 
             titleLabel: '轴标题',
-            titleShow: '显示',
+            titleShow: '显示轴标题',
             titleContent: '内容',
             fontSize: '字号',
             bold: '加粗',
             italic: '斜体',
+            titleColor: '文字颜色',
+            titleOffset: '标题偏移',
+
+            numericGroup: '数值轴',
+            tickMainGroup: '刻度',
+            guideGroup: '参考线与定位线',
+            axisGridGroup: '轴线与网格',
+
+            formatGroup: '数值格式',
+            formatMode: '格式',
+            formatAuto: '自动',
+            formatInteger: '整数',
+            formatDecimal: '小数',
+            formatDecimals: '小数位数',
+            formatPercent: '百分比',
+            formatThousands: '千分位（逗号）',
+            formatThousandsSpace: '千分位（空格）',
+            formatScientific: '科学计数（e）',
+            formatScientificUpper: '科学计数（E）',
 
             domainGroup: '轴范围',
             domainAuto: '自动',
@@ -56,18 +76,28 @@
             breakTip: '落在两个值之间的数据会被视觉压缩，轴线上显示断口标记',
 
             tickGroup: '刻度线',
-            tickShow: '显示',
+            tickShow: '显示刻度线',
             tickDir: '朝向',
             tickDirOut: '向外',
             tickDirIn: '向内',
             tickDirBoth: '双向',
             tickLength: '长度',
             tickWidth: '宽度',
+            tickLineColor: '颜色',
+            tickOpacity: '透明度',
+            tickSizeOuter: '首端刻度',
 
             tickValueGroup: '刻度值',
-            tickValueShow: '显示',
+            tickValueShow: '显示刻度值',
+            tickOffset: '偏移',
             tickFontGroup: '刻度字体',
             tickRotate: '旋转(°)',
+            tickTextColor: '文字颜色',
+            tickTextAlign: '对齐方式',
+            alignAuto: '自动',
+            alignStart: '左对齐',
+            alignMiddle: '居中',
+            alignEnd: '右对齐',
             tickValueAuto: '自动',
             tickValueCustom: '自定义',
             tickValueCustomTip: '逗号分隔，如0,5,10,15',
@@ -76,14 +106,21 @@
             tickLabelPosInside: '轴内',
 
             gridGroup: '网格线',
-            gridShow: '显示',
+            gridShow: '显示网格线',
             gridColor: '颜色',
+            gridWidth: '线宽',
+            gridOpacity: '透明度',
             gridDash: '虚线',
 
             lineGroup: '轴线',
-            lineShow: '显示',
+            lineShow: '显示轴线',
             lineWidth: '线宽',
             lineColor: '颜色',
+            lineSide: '位置',
+            lineSideOrigin: '原位置',
+            lineSideOpposite: '对面位置',
+            lineSideBoth: '两侧显示',
+            axisOffset: '整体偏移',
             arrowLabel: '箭头',
             arrowNone: '不显示',
             arrowEnd: '仅终点',
@@ -107,12 +144,13 @@
             directionGroup: 'Chart Direction',
             directionVertical: 'Vertical',
             directionHorizontal: 'Horizontal',
-            directionTip: 'Switch bar orientation',
+            directionTip: 'Switch axis orientation',
 
+            globalGroup: 'Global Settings',
             globalFontGroup: 'Axis Font',
 
             frameGroup: 'Plot Frame',
-            frameShow: 'Show',
+            frameShow: 'Show frame',
             frameColor: 'Color',
             frameWidth: 'Width',
             frameDash: 'Dash',
@@ -129,11 +167,30 @@
             typeCategory: 'Category',
 
             titleLabel: 'Axis Title',
-            titleShow: 'Show',
+            titleShow: 'Show title',
             titleContent: 'Text',
             fontSize: 'Size',
             bold: 'Bold',
             italic: 'Italic',
+            titleColor: 'Text color',
+            titleOffset: 'Title offset',
+
+            numericGroup: 'Numeric Axis',
+            tickMainGroup: 'Ticks',
+            guideGroup: 'Reference & Cross Lines',
+            axisGridGroup: 'Axis Line & Grid',
+
+            formatGroup: 'Number Format',
+            formatMode: 'Format',
+            formatAuto: 'Auto',
+            formatInteger: 'Integer',
+            formatDecimal: 'Decimal',
+            formatDecimals: 'Decimals',
+            formatPercent: 'Percent',
+            formatThousands: 'Thousands (comma)',
+            formatThousandsSpace: 'Thousands (space)',
+            formatScientific: 'Scientific (e)',
+            formatScientificUpper: 'Scientific (E)',
 
             domainGroup: 'Axis Range',
             domainAuto: 'Auto',
@@ -155,16 +212,26 @@
             breakTip: 'Data between the two values will be visually compressed; a break mark will be drawn on the axis',
 
             tickGroup: 'Tick Marks',
-            tickShow: 'Show',
+            tickShow: 'Show ticks',
             tickDir: 'Direction',
             tickDirOut: 'Out',
             tickDirIn: 'In',
             tickDirBoth: 'Both',
             tickLength: 'Length',
             tickWidth: 'Width',
+            tickLineColor: 'Color',
+            tickOpacity: 'Opacity',
+            tickSizeOuter: 'End tick',
 
             tickValueGroup: 'Tick Values',
-            tickValueShow: 'Show',
+            tickValueShow: 'Show tick labels',
+            tickOffset: 'Offset',
+            tickTextColor: 'Text color',
+            tickTextAlign: 'Alignment',
+            alignAuto: 'Auto',
+            alignStart: 'Left',
+            alignMiddle: 'Center',
+            alignEnd: 'Right',
             tickValueAuto: 'Auto',
             tickValueCustom: 'Custom',
             tickValueCustomTip: 'Comma-separated, e.g. 0,5,10,15',
@@ -175,14 +242,21 @@
             tickLabelPosInside: 'Inside',
 
             gridGroup: 'Grid Lines',
-            gridShow: 'Show',
+            gridShow: 'Show grid',
             gridColor: 'Color',
+            gridWidth: 'Width',
+            gridOpacity: 'Opacity',
             gridDash: 'Dash',
 
             lineGroup: 'Axis Line',
-            lineShow: 'Show',
+            lineShow: 'Show axis line',
             lineWidth: 'Width',
             lineColor: 'Color',
+            lineSide: 'Position',
+            lineSideOrigin: 'Original',
+            lineSideOpposite: 'Opposite',
+            lineSideBoth: 'Both sides',
+            axisOffset: 'Overall offset',
             arrowLabel: 'Arrow',
             arrowNone: 'None',
             arrowEnd: 'End only',
@@ -223,6 +297,8 @@
             titleFontSize: 16,
             titleBold: true,
             titleItalic: false,
+            titleColor: '#000000',
+            titleOffset: 0,
             domainAuto: true,
             domainMin: 0,
             domainMax: 100,
@@ -236,6 +312,10 @@
             tickDir: 'out',
             tickLength: 6,
             tickWidth: 1,
+            tickLineColor: '#000000',
+            tickOpacity: 1,
+            tickSizeOuter: 6,
+            tickOffset: 6,
             tickValueShow: true,
             tickValueAuto: true,
             tickValueCustom: '',
@@ -244,12 +324,20 @@
             tickBold: true,
             tickItalic: false,
             tickRotate: 0,
+            tickColor: '#000000',
+            tickTextAlign: 'auto',
+            tickFormat: 'auto',
+            tickDecimals: 2,
             gridShow: false,
             gridColor: '#e5e7eb',
+            gridWidth: 0.6,
+            gridOpacity: 1,
             gridDash: '3 3',
             lineShow: true,
             lineWidth: 1,
             lineColor: '#000000',
+            lineSide: 'origin',
+            axisOffset: 0,
             arrow: 'none',
             arrowSize: 9,
             crossMode: 'auto',
@@ -388,40 +476,46 @@
         `;
     }
 
-    function globalFontPanelHTML(t, st) {
+    function globalPanelHTML(t, st, useGlobalFont) {
         const fs = st.x.tickFontSize;
         const fb = st.x.tickBold;
         const fi = st.x.tickItalic;
         const tfs = st.x.titleFontSize;
         const tb = st.x.titleBold;
         const ti = st.x.titleItalic;
+        const tc = st.x.titleColor || '#000000';
+        const toff = st.x.titleOffset || 0;
+        const f = Object.assign(frameDefault(), st.frame || {});
+
+        let fontRows = '';
+        if (useGlobalFont) {
+            fontRows = `
+                <div class="font-row">
+                    <span class="font-label">${t.tickFontGroup}</span>
+                    <input type="number" class="ax-global-tick-fs" value="${fs}" min="6" max="36" style="width:60px;">
+                    <label class="mini-check"><input type="checkbox" class="ax-global-tick-b" ${fb ? 'checked' : ''}> ${t.bold}</label>
+                    <label class="mini-check"><input type="checkbox" class="ax-global-tick-i" ${fi ? 'checked' : ''}> ${t.italic}</label>
+                </div>
+                <div class="font-row">
+                    <span class="font-label">${t.titleLabel}</span>
+                    <input type="number" class="ax-global-title-fs" value="${tfs}" min="6" max="48" style="width:60px;">
+                    <label class="mini-check"><input type="checkbox" class="ax-global-title-b" ${tb ? 'checked' : ''}> ${t.bold}</label>
+                    <label class="mini-check"><input type="checkbox" class="ax-global-title-i" ${ti ? 'checked' : ''}> ${t.italic}</label>
+                    <label>${t.titleColor}
+                        <input type="color" class="ax-global-title-color" value="${tc}">
+                    </label>
+                    <label>${t.titleOffset}
+                        <input type="number" class="ax-global-title-offset" value="${toff}" min="-60" max="60" step="1" style="width:60px;">
+                    </label>
+                </div>
+            `;
+        }
 
         return `
         <div class="axis-block">
-            <div class="axis-block-title">
-                <span>${t.globalFontGroup}</span>
-            </div>
-            <div class="font-row">
-                <span class="font-label">${t.tickFontGroup}</span>
-                <input type="number" class="ax-global-tick-fs" value="${fs}" min="6" max="36" style="width:60px;">
-                <label class="mini-check"><input type="checkbox" class="ax-global-tick-b" ${fb ? 'checked' : ''}> ${t.bold}</label>
-                <label class="mini-check"><input type="checkbox" class="ax-global-tick-i" ${fi ? 'checked' : ''}> ${t.italic}</label>
-            </div>
-            <div class="font-row">
-                <span class="font-label">${t.titleLabel}</span>
-                <input type="number" class="ax-global-title-fs" value="${tfs}" min="6" max="48" style="width:60px;">
-                <label class="mini-check"><input type="checkbox" class="ax-global-title-b" ${tb ? 'checked' : ''}> ${t.bold}</label>
-                <label class="mini-check"><input type="checkbox" class="ax-global-title-i" ${ti ? 'checked' : ''}> ${t.italic}</label>
-            </div>
-        </div>
-        `;
-    }
-
-    function framePanelHTML(t, frameCfg) {
-        const f = Object.assign(frameDefault(), frameCfg || {});
-        return `
-        <div class="axis-block">
-            <div class="axis-block-title"><span>${t.frameGroup}</span></div>
+            <div class="axis-block-title"><span>${t.globalGroup}</span></div>
+            ${fontRows}
+            <div class="axis-subsection">${t.frameGroup}</div>
             <div class="font-row">
                 <label class="mini-check"><input type="checkbox" class="ax-frame-show" ${f.show ? 'checked' : ''}> ${t.frameShow}</label>
                 <label>${t.frameColor}
@@ -519,6 +613,28 @@
                 </div>
             `;
 
+            html += `
+                <div class="axis-subsection">${t.formatGroup}</div>
+                <div class="font-row">
+                    <label>${t.formatMode}
+                        <select class="ax-${key}-tick-format">
+                            <option value="auto" ${cfg.tickFormat === 'auto' || !cfg.tickFormat ? 'selected' : ''}>${t.formatAuto}</option>
+                            <option value="integer" ${cfg.tickFormat === 'integer' ? 'selected' : ''}>${t.formatInteger}</option>
+                            <option value="decimal" ${cfg.tickFormat === 'decimal' || /^decimal\d$/.test(cfg.tickFormat) ? 'selected' : ''}>${t.formatDecimal}</option>
+                            <option value="percent" ${cfg.tickFormat === 'percent' ? 'selected' : ''}>${t.formatPercent}</option>
+                            <option value="thousands" ${cfg.tickFormat === 'thousands' ? 'selected' : ''}>${t.formatThousands}</option>
+                            <option value="thousandsSpace" ${cfg.tickFormat === 'thousandsSpace' ? 'selected' : ''}>${t.formatThousandsSpace}</option>
+                            <option value="scientific" ${cfg.tickFormat === 'scientific' ? 'selected' : ''}>${t.formatScientific}</option>
+                            <option value="scientificUpper" ${cfg.tickFormat === 'scientificUpper' ? 'selected' : ''}>${t.formatScientificUpper}</option>
+                        </select>
+                    </label>
+                    <label class="ax-${key}-decimals-wrap" style="display:${(cfg.tickFormat === 'decimal' || /^decimal\d$/.test(cfg.tickFormat) || cfg.tickFormat === 'percent' || cfg.tickFormat === 'thousands' || cfg.tickFormat === 'thousandsSpace' || cfg.tickFormat === 'scientific' || cfg.tickFormat === 'scientificUpper') ? '' : 'none'}">
+                        ${t.formatDecimals}
+                        <input type="number" class="ax-${key}-decimals" value="${cfg.tickDecimals != null ? cfg.tickDecimals : 2}" min="0" max="10" step="1" style="width:60px;">
+                    </label>
+                </div>
+            `;
+
             if (feat.refLines) {
                 html += `
                 <div class="axis-subsection">${t.refLineGroup}</div>
@@ -564,7 +680,6 @@
                         <input type="number" class="ax-${key}-break-to" value="${cfg.breakTo}" style="width:80px;">
                     </label>
                 </div>
-                <div class="info-box" style="margin-top:8px;">${t.breakTip}</div>
                 `;
             }
         }
@@ -585,6 +700,15 @@
                 </label>
                 <label>${t.tickWidth}
                     <input type="number" class="ax-${key}-tick-w" value="${cfg.tickWidth}" min="0" max="6" step="0.5" style="width:60px;">
+                </label>
+                <label>${t.tickLineColor}
+                    <input type="color" class="ax-${key}-tick-line-color" value="${cfg.tickLineColor || cfg.lineColor || '#000000'}">
+                </label>
+                <label>${t.tickOpacity}
+                    <input type="number" class="ax-${key}-tick-opacity" value="${cfg.tickOpacity != null ? cfg.tickOpacity : 1}" min="0" max="1" step="0.05" style="width:60px;">
+                </label>
+                <label>${t.tickSizeOuter}
+                    <input type="number" class="ax-${key}-tick-outer" value="${cfg.tickSizeOuter != null ? cfg.tickSizeOuter : 6}" min="0" max="40" step="1" style="width:60px;">
                 </label>
             </div>
         `;
@@ -614,6 +738,20 @@
                 <label>${t.tickRotate}
                     <input type="number" class="ax-${key}-tick-rot" value="${cfg.tickRotate}" min="-90" max="90" style="width:60px;">
                 </label>
+                <label>${t.tickOffset}
+                    <input type="number" class="ax-${key}-tick-off" value="${cfg.tickOffset != null ? cfg.tickOffset : 6}" min="-30" max="30" step="1" style="width:60px;">
+                </label>
+                <label>${t.tickTextColor}
+                    <input type="color" class="ax-${key}-tick-color" value="${cfg.tickColor || '#000000'}">
+                </label>
+                <label>${t.tickTextAlign}
+                    <select class="ax-${key}-tick-align">
+                        <option value="auto" ${!cfg.tickTextAlign || cfg.tickTextAlign === 'auto' ? 'selected' : ''}>${t.alignAuto}</option>
+                        <option value="start" ${cfg.tickTextAlign === 'start' ? 'selected' : ''}>${t.alignStart}</option>
+                        <option value="middle" ${cfg.tickTextAlign === 'middle' ? 'selected' : ''}>${t.alignMiddle}</option>
+                        <option value="end" ${cfg.tickTextAlign === 'end' ? 'selected' : ''}>${t.alignEnd}</option>
+                    </select>
+                </label>
             </div>
         `;
 
@@ -624,6 +762,12 @@
                 <label class="mini-check"><input type="checkbox" class="ax-${key}-grid-show" ${cfg.gridShow ? 'checked' : ''}> ${t.gridShow}</label>
                 <label>${t.gridColor}
                     <input type="color" class="ax-${key}-grid-color" value="${cfg.gridColor}">
+                </label>
+                <label>${t.gridWidth}
+                    <input type="number" class="ax-${key}-grid-w" value="${cfg.gridWidth != null ? cfg.gridWidth : 0.6}" min="0" max="6" step="0.1" style="width:60px;">
+                </label>
+                <label>${t.gridOpacity}
+                    <input type="number" class="ax-${key}-grid-opacity" value="${cfg.gridOpacity != null ? cfg.gridOpacity : 1}" min="0" max="1" step="0.05" style="width:60px;">
                 </label>
                 <label>${t.gridDash}
                     <input type="text" class="ax-${key}-grid-dash" value="${escapeHtml(cfg.gridDash)}" style="width:80px;">
@@ -641,6 +785,18 @@
                 </label>
                 <label>${t.lineColor}
                     <input type="color" class="ax-${key}-line-color" value="${cfg.lineColor}">
+                </label>
+            </div>
+            <div class="font-row">
+                <label>${t.lineSide}
+                    <select class="ax-${key}-line-side">
+                        <option value="origin" ${!cfg.lineSide || cfg.lineSide === 'origin' ? 'selected' : ''}>${t.lineSideOrigin}</option>
+                        <option value="opposite" ${cfg.lineSide === 'opposite' ? 'selected' : ''}>${t.lineSideOpposite}</option>
+                        <option value="both" ${cfg.lineSide === 'both' ? 'selected' : ''}>${t.lineSideBoth}</option>
+                    </select>
+                </label>
+                <label>${t.axisOffset}
+                    <input type="number" class="ax-${key}-axis-offset" value="${cfg.axisOffset || 0}" min="-200" max="200" step="1" style="width:60px;">
                 </label>
             </div>
             <div class="font-row">
@@ -675,7 +831,6 @@
                     <input type="number" class="ax-${key}-cross-value" value="${cfg.crossValue}" style="width:80px;">
                 </label>
             </div>
-            <div class="info-box" style="margin-top:8px;">${t.crossTip}</div>
             `;
         }
 
@@ -703,7 +858,20 @@
             setIf(cfg, 'titleFontSize', num(g, 'title-fs', 16));
             setIf(cfg, 'titleBold', chk(g, 'title-b'));
             setIf(cfg, 'titleItalic', chk(g, 'title-i'));
+            setIf(cfg, 'titleColor', val(g, 'title-color'));
+            setIf(cfg, 'titleOffset', num(g, 'title-offset', 0));
 
+            const fmt = val(g, 'tick-format');
+            if (fmt !== undefined) {
+                if (/^decimal\d$/.test(fmt)) {
+                    cfg.tickFormat = 'decimal';
+                    cfg.tickDecimals = parseInt(fmt.slice(-1), 10);
+                } else {
+                    cfg.tickFormat = fmt;
+                }
+            }
+            const dec = num(g, 'decimals', 2);
+            if (dec !== undefined) cfg.tickDecimals = Math.max(0, Math.min(10, dec));
             setIf(cfg, 'domainAuto', chk(g, 'domain-auto'));
             setIf(cfg, 'domainMin', num(g, 'domain-min', 0));
             setIf(cfg, 'domainMax', num(g, 'domain-max', 100));
@@ -730,6 +898,10 @@
             if (tl !== undefined) cfg.tickLength = Math.max(0, tl);
             const tw = num(g, 'tick-w', 1);
             if (tw !== undefined) cfg.tickWidth = Math.max(0, tw);
+            setIf(cfg, 'tickLineColor', val(g, 'tick-line-color'));
+            setIf(cfg, 'tickOpacity', num(g, 'tick-opacity', 1));
+            setIf(cfg, 'tickSizeOuter', num(g, 'tick-outer', 6));
+            setIf(cfg, 'tickOffset', num(g, 'tick-off', 6));
 
             setIf(cfg, 'tickValueShow', chk(g, 'tickvalue-show'));
             setIf(cfg, 'tickValueAuto', chk(g, 'tickvalue-auto'));
@@ -740,15 +912,21 @@
             setIf(cfg, 'tickBold', chk(g, 'tick-b'));
             setIf(cfg, 'tickItalic', chk(g, 'tick-i'));
             setIf(cfg, 'tickRotate', num(g, 'tick-rot', 0));
+            setIf(cfg, 'tickColor', val(g, 'tick-color'));
+            setIf(cfg, 'tickTextAlign', val(g, 'tick-align'));
 
             setIf(cfg, 'gridShow', chk(g, 'grid-show'));
             setIf(cfg, 'gridColor', val(g, 'grid-color'));
+            setIf(cfg, 'gridWidth', num(g, 'grid-w', 0.6));
+            setIf(cfg, 'gridOpacity', num(g, 'grid-opacity', 1));
             setIf(cfg, 'gridDash', val(g, 'grid-dash'));
 
             setIf(cfg, 'lineShow', chk(g, 'line-show'));
             const lw = num(g, 'line-w', 1);
             if (lw !== undefined) cfg.lineWidth = Math.max(0, lw);
             setIf(cfg, 'lineColor', val(g, 'line-color'));
+            setIf(cfg, 'lineSide', val(g, 'line-side'));
+            setIf(cfg, 'axisOffset', num(g, 'axis-offset', 0));
             setIf(cfg, 'arrow', val(g, 'arrow'));
             const as = num(g, 'arrow-size', 9);
             if (as !== undefined) cfg.arrowSize = Math.max(3, as);
@@ -806,8 +984,7 @@
             container.innerHTML = `
                 <div class="param-panel-title">${panelTitle}</div>
                 ${showDirection ? directionPanelHTML(t, currentDirection) : ''}
-                ${useGlobalFont ? globalFontPanelHTML(t, st) : ''}
-                ${framePanelHTML(t, st.frame)}
+                ${globalPanelHTML(t, st, useGlobalFont)}
                 ${axisPanelHTML('x', st.x, t, axisTypes.x, features)}
                 ${axisPanelHTML('y', st.y, t, axisTypes.y, features)}
             `;
@@ -836,6 +1013,14 @@
                     sel.addEventListener('change', update);
                     update();
                 }
+                const fmtSel = container.querySelector(`.ax-${key}-tick-format`);
+                const decWrap = container.querySelector(`.ax-${key}-decimals-wrap`);
+                if (fmtSel && decWrap) {
+                    const needsDec = v => ['decimal', 'percent', 'thousands', 'thousandsSpace', 'scientific', 'scientificUpper'].indexOf(v) >= 0;
+                    const updateDec = () => { decWrap.style.display = needsDec(fmtSel.value) ? '' : 'none'; };
+                    fmtSel.addEventListener('change', updateDec);
+                    updateDec();
+                }
             });
 
             if (useGlobalFont) bindGlobalFont();
@@ -844,24 +1029,6 @@
         function bindGlobalFont() {
             const g = sel => container.querySelector(sel);
 
-            function syncFontInputs() {
-                ['x', 'y'].forEach(k => {
-                    const cfg = st[k];
-                    const setVal = (sel, v) => {
-                        const el = container.querySelector('.ax-' + k + '-' + sel);
-                        if (!el) return;
-                        if (el.type === 'checkbox') el.checked = !!v;
-                        else el.value = v;
-                    };
-                    setVal('tick-fs', cfg.tickFontSize);
-                    setVal('tick-b', cfg.tickBold);
-                    setVal('tick-i', cfg.tickItalic);
-                    setVal('title-fs', cfg.titleFontSize);
-                    setVal('title-b', cfg.titleBold);
-                    setVal('title-i', cfg.titleItalic);
-                });
-            }
-
             function readGlobalFont() {
                 const fs = parseFloat((g('.ax-global-tick-fs') || {}).value);
                 const fb = !!(g('.ax-global-tick-b') || {}).checked;
@@ -869,6 +1036,8 @@
                 const tfs = parseFloat((g('.ax-global-title-fs') || {}).value);
                 const tb = !!(g('.ax-global-title-b') || {}).checked;
                 const ti = !!(g('.ax-global-title-i') || {}).checked;
+                const tc = (g('.ax-global-title-color') || {}).value;
+                const toff = parseFloat((g('.ax-global-title-offset') || {}).value);
 
                 ['x', 'y'].forEach(k => {
                     if (isFinite(fs)) st[k].tickFontSize = Math.max(6, fs);
@@ -877,9 +1046,10 @@
                     if (isFinite(tfs)) st[k].titleFontSize = Math.max(6, tfs);
                     st[k].titleBold = tb;
                     st[k].titleItalic = ti;
+                    if (tc) st[k].titleColor = tc;
+                    if (isFinite(toff)) st[k].titleOffset = toff;
                 });
 
-                syncFontInputs();
                 if (opts.onGlobalFontChange) opts.onGlobalFontChange();
                 if (opts.onChange) opts.onChange();
             }
@@ -888,9 +1058,14 @@
                 el.addEventListener('input', readGlobalFont);
                 el.addEventListener('change', readGlobalFont);
             });
-            container.querySelectorAll('.ax-global-tick-b, .ax-global-tick-i, .ax-global-title-b, .ax-global-title-i').forEach(el => {
+            container.querySelectorAll('.ax-global-tick-b, .ax-global-tick-i, .ax-global-title-b, .ax-global-title-i, .ax-global-title-color').forEach(el => {
                 el.addEventListener('change', readGlobalFont);
             });
+            const globalTitleOffset = g('.ax-global-title-offset');
+            if (globalTitleOffset) {
+                globalTitleOffset.addEventListener('change', readGlobalFont);
+                globalTitleOffset.addEventListener('input', readGlobalFont);
+            }
         }
 
         build();
@@ -930,25 +1105,6 @@
             if (app.state.currentSvg) app.drawChart();
         };
 
-        function syncFontInputs() {
-            ['x', 'y'].forEach(function (k) {
-                const cfg = state[k];
-                if (!cfg) return;
-                const q = function (sel) { return container.querySelector('.ax-' + k + '-' + sel); };
-                const setVal = function (el, v) {
-                    if (!el) return;
-                    if (el.type === 'checkbox') el.checked = !!v;
-                    else el.value = v;
-                };
-                setVal(q('tick-fs'), cfg.tickFontSize);
-                setVal(q('tick-b'), cfg.tickBold);
-                setVal(q('tick-i'), cfg.tickItalic);
-                setVal(q('title-fs'), cfg.titleFontSize);
-                setVal(q('title-b'), cfg.titleBold);
-                setVal(q('title-i'), cfg.titleItalic);
-            });
-        }
-
         const direction = opts.direction
             || app.state.barDirection
             || 'vertical';
@@ -966,7 +1122,6 @@
             axisTypes: axisTypes,
             features: opts.features,
             onGlobalFontChange: function () {
-                syncFontInputs();
                 if (opts.onGlobalFontChange) opts.onGlobalFontChange(app);
                 else redraw();
             },
@@ -992,6 +1147,166 @@
         });
 
         return container;
+    }
+
+    function parseTranslate(value) {
+        const m = /translate\(\s*(-?[\d.]+)\s*[, ]\s*(-?[\d.]+)/.exec(String(value || ''));
+        return m ? { x: parseFloat(m[1]), y: parseFloat(m[2]) } : { x: 0, y: 0 };
+    }
+
+    function siblingAxisOffset(axisG, horiz) {
+        const node = axisG.node && axisG.node();
+        if (!node || !node.parentNode || typeof node.parentNode.querySelectorAll !== 'function') return null;
+        const own = parseTranslate(node.getAttribute('transform'));
+        const siblings = node.parentNode.querySelectorAll('g');
+        for (let i = 0; i < siblings.length; i++) {
+            const sib = siblings[i];
+            if (sib === node) continue;
+            const de = sib.querySelector ? sib.querySelector('.domain') : null;
+            if (!de) continue;
+            const d = String(de.getAttribute('d') || '');
+            const tr = parseTranslate(sib.getAttribute('transform'));
+            if (horiz) {
+                const m = /M\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*V\s*(-?[\d.]+)/.exec(d);
+                if (m) return Math.min(parseFloat(m[2]), parseFloat(m[3])) + tr.y - own.y;
+            } else {
+                const m = /M\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*H\s*(-?[\d.]+)/.exec(d);
+                if (m) return Math.max(parseFloat(m[1]), parseFloat(m[3])) + tr.x - own.x;
+            }
+        }
+        return null;
+    }
+
+    const axisRegistry = new WeakMap();
+
+    function flipTickNode(src, cfg, horiz, sign) {
+        const clone = src.cloneNode(true);
+        const line = clone.querySelector('line');
+        const text = clone.querySelector('text');
+        const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+
+        if (line) {
+            if (horiz) {
+                line.setAttribute('y1', String(-num(line.getAttribute('y1'))));
+                line.setAttribute('y2', String(-num(line.getAttribute('y2'))));
+            } else {
+                line.setAttribute('x1', String(-num(line.getAttribute('x1'))));
+                line.setAttribute('x2', String(-num(line.getAttribute('x2'))));
+            }
+        }
+
+        if (text) {
+            const tickLen = cfg.tickShow ? (cfg.tickLength || 0) : 0;
+            const tickGap = cfg.tickOffset != null ? cfg.tickOffset : 6;
+            const labelPos = cfg.tickLabelPos || 'outside';
+            const out = sign * (tickLen + tickGap);
+            const inn = -out;
+            if (horiz) {
+                text.setAttribute('y', String(labelPos === 'inside' ? inn : out));
+                text.setAttribute('dy', labelPos === 'inside' ? '0.35em' : (sign > 0 ? '0.71em' : '0em'));
+            } else {
+                text.setAttribute('x', String(labelPos === 'inside' ? inn : out));
+                text.setAttribute('text-anchor', labelPos === 'inside'
+                    ? (sign > 0 ? 'end' : 'start')
+                    : (sign > 0 ? 'start' : 'end'));
+            }
+            const rot = text.getAttribute('transform');
+            if (rot) {
+                const m = /rotate\(\s*(-?[\d.]+)/.exec(rot);
+                if (m) text.setAttribute('transform', 'rotate(' + (-parseFloat(m[1])) + ')');
+            }
+        }
+
+        return clone;
+    }
+
+    function refreshAxisSideLines(parent) {
+        const list = axisRegistry.get(parent);
+        if (!list) return;
+        list.forEach(function (entry) {
+            if (!entry.node.parentNode) return;
+            const g = d3.select(entry.node);
+            const cfg = entry.cfg;
+            g.selectAll('.axis-mirror-line').remove();
+            g.select('.domain').style('display', cfg.lineShow ? null : 'none');
+            const srcTicks = entry.node.querySelectorAll ? entry.node.querySelectorAll('.tick') : [];
+            for (let i = 0; i < srcTicks.length; i++) {
+                srcTicks[i].style.display = srcTicks[i].getAttribute('data-axis-disp') || '';
+            }
+            const side = cfg.lineSide || 'origin';
+            if (!cfg.lineShow || side === 'origin') return;
+            const off = siblingAxisOffset(g, entry.horiz);
+            if (off === null || !isFinite(off)) return;
+            const mirror = g.append('g').attr('class', 'axis-mirror-line')
+                .attr('transform', entry.horiz ? `translate(0,${off})` : `translate(${off},0)`);
+            const mNode = mirror.node();
+            const sign = -entry.outwardSign;
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', g.select('.domain').attr('d') || '');
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', cfg.lineColor || '#000000');
+            path.setAttribute('stroke-width', String(cfg.lineWidth != null ? cfg.lineWidth : 1));
+            if (mNode) mNode.appendChild(path);
+            for (let i = 0; i < srcTicks.length; i++) {
+                if (srcTicks[i].style.display === 'none') continue;
+                const clone = flipTickNode(srcTicks[i], cfg, entry.horiz, sign);
+                if (mNode) mNode.appendChild(clone);
+            }
+            const srcArrows = entry.node.querySelectorAll ? entry.node.querySelectorAll('.axis-arrow') : [];
+            for (let i = 0; i < srcArrows.length; i++) {
+                const clone = srcArrows[i].cloneNode(true);
+                clone.style.display = '';
+                if (mNode) mNode.appendChild(clone);
+            }
+            const srcBreaks = entry.node.querySelectorAll ? entry.node.querySelectorAll('.axis-break-mark') : [];
+            for (let i = 0; i < srcBreaks.length; i++) {
+                const clone = srcBreaks[i].cloneNode(true);
+                clone.style.display = '';
+                const a1 = entry.horiz ? 'y1' : 'x1';
+                const a2 = entry.horiz ? 'y2' : 'x2';
+                const v1 = parseFloat(clone.getAttribute(a1));
+                const v2 = parseFloat(clone.getAttribute(a2));
+                if (isFinite(v1)) clone.setAttribute(a1, String(v1 * sign));
+                if (isFinite(v2)) clone.setAttribute(a2, String(v2 * sign));
+                if (mNode) mNode.appendChild(clone);
+            }
+            if (side === 'opposite') {
+                g.select('.domain').style('display', 'none');
+                for (let i = 0; i < srcTicks.length; i++) srcTicks[i].style.display = 'none';
+                for (let i = 0; i < srcArrows.length; i++) srcArrows[i].style.display = 'none';
+                for (let i = 0; i < srcBreaks.length; i++) srcBreaks[i].style.display = 'none';
+            }
+        });
+    }
+
+    let spaceLocale = null;
+    function spaceFormat(spec) {
+        if (!spaceLocale && d3 && d3.formatLocale) {
+            spaceLocale = d3.formatLocale({
+                thousands: ' ', grouping: [3], decimal: '.', currency: ['$', '']
+            });
+        }
+        return spaceLocale ? spaceLocale.format(spec) : d3.format(spec);
+    }
+
+    function tickFormatter(mode, decimals) {
+        let n = decimals != null && isFinite(decimals) ? Math.max(0, Math.min(10, decimals)) : 2;
+        switch (mode) {
+            case 'integer': return d3.format('d');
+            case 'decimal': return d3.format('.' + n + 'f');
+            case 'decimal1': return d3.format('.1f');
+            case 'decimal2': return d3.format('.2f');
+            case 'decimal3': return d3.format('.3f');
+            case 'percent': return d3.format('.' + n + '%');
+            case 'thousands': return d3.format(',.' + n + 'f');
+            case 'thousandsSpace': return spaceFormat(',.' + n + 'f');
+            case 'scientific': return d3.format('.' + n + 'e');
+            case 'scientificUpper': {
+                const f = d3.format('.' + n + 'e');
+                return function (v) { return f(v).replace('e', 'E'); };
+            }
+            default: return null;
+        }
     }
 
     function applyAxis(axisG, cfg, orientation, breakPos) {
@@ -1033,6 +1348,16 @@
             ? (orientation === 'bottom' ? 1 : -1)
             : (orientation === 'right' ? 1 : -1);
 
+        const axisOffset = cfg.axisOffset || 0;
+        if (axisOffset) {
+            const node = axisG.node && axisG.node();
+            if (node) {
+                const tr = parseTranslate(node.getAttribute('transform'));
+                node.setAttribute('transform',
+                    `translate(${tr.x + (horiz ? 0 : axisOffset)},${tr.y + (horiz ? axisOffset : 0)})`);
+            }
+        }
+
         let v1 = 0, v2 = 0;
         if (cfg.tickDir === 'out') {
             v1 = 0; v2 = outwardSign * len;
@@ -1044,13 +1369,31 @@
 
         axisG.selectAll('.tick line')
             .style('display', cfg.tickShow ? null : 'none')
-            .attr('stroke', cfg.lineColor)
-            .attr('stroke-width', cfg.tickWidth);
+            .attr('stroke', cfg.tickLineColor || cfg.lineColor)
+            .attr('stroke-width', cfg.tickWidth)
+            .attr('stroke-opacity', cfg.tickOpacity != null ? cfg.tickOpacity : 1);
 
         if (horiz) {
             axisG.selectAll('.tick line').attr('y1', v1).attr('y2', v2);
         } else {
             axisG.selectAll('.tick line').attr('x1', v1).attr('x2', v2);
+        }
+
+        if (cfg.tickSizeOuter != null && cfg.tickShow) {
+            const marks = axisG.selectAll('.tick').nodes();
+            const outerSize = Math.max(0, cfg.tickSizeOuter);
+            [marks[0], marks[marks.length - 1]].forEach(function (mark) {
+                if (!mark) return;
+                const line = mark.querySelector('line');
+                if (!line) return;
+                if (horiz) {
+                    line.setAttribute('y1', 0);
+                    line.setAttribute('y2', String(outwardSign * outerSize));
+                } else {
+                    line.setAttribute('x1', 0);
+                    line.setAttribute('x2', String(outwardSign * outerSize));
+                }
+            });
         }
 
         axisG.selectAll('.tick text')
@@ -1060,30 +1403,43 @@
             .style('font-style', cfg.tickItalic ? 'italic' : 'normal')
             .style('font-family', cfg.fontFamily || null);
 
-        if (cfg.tickColor) {
-            axisG.selectAll('.tick text').attr('fill', cfg.tickColor);
-        }
+        axisG.selectAll('.tick text').attr('fill', cfg.tickColor || '#000000');
 
         const labelPos = cfg.tickLabelPos || 'outside';
         const tickLen = cfg.tickShow ? cfg.tickLength : 0;
+        const tickGap = cfg.tickOffset != null ? cfg.tickOffset : 6;
 
         if (horiz) {
-            const outY = outwardSign > 0 ? (tickLen + 6) : -(tickLen + 6);
-            const inY = outwardSign > 0 ? -(tickLen + 6) : (tickLen + 6);
+            const outY = outwardSign > 0 ? (tickLen + tickGap) : -(tickLen + tickGap);
+            const inY = outwardSign > 0 ? -(tickLen + tickGap) : (tickLen + tickGap);
             const outDy = outwardSign > 0 ? '0.71em' : '0em';
             axisG.selectAll('.tick text')
                 .attr('y', labelPos === 'inside' ? inY : outY)
                 .attr('dy', labelPos === 'inside' ? '0.35em' : outDy)
                 .attr('text-anchor', 'middle');
         } else {
-            const outX = outwardSign * (tickLen + 6);
-            const inX = -outwardSign * (tickLen + 6);
+            const outX = outwardSign * (tickLen + tickGap);
+            const inX = -outwardSign * (tickLen + tickGap);
             axisG.selectAll('.tick text')
                 .attr('x', labelPos === 'inside' ? inX : outX)
                 .attr('dy', '0.35em')
                 .attr('text-anchor', (labelPos === 'inside')
                     ? (outwardSign > 0 ? 'end' : 'start')
                     : (outwardSign > 0 ? 'start' : 'end'));
+        }
+
+        if (cfg.tickTextAlign && cfg.tickTextAlign !== 'auto') {
+            axisG.selectAll('.tick text').attr('text-anchor', cfg.tickTextAlign);
+        }
+
+        const formatter = tickFormatter(cfg.tickFormat, cfg.tickDecimals);
+        if (formatter) {
+            axisG.selectAll('.tick text').each(function (d) {
+                const el = d3.select(this);
+                const current = el.text();
+                const num = Number(d);
+                el.text(isFinite(num) ? formatter(num) : current);
+            });
         }
 
         if (cfg.tickRotate) {
@@ -1118,6 +1474,27 @@
         }
 
         drawAxisArrow(axisG, cfg, orientation);
+
+        const axisNode = axisG.node && axisG.node();
+        if (axisNode && axisNode.parentNode) {
+            const parent = axisNode.parentNode;
+            let list = axisRegistry.get(parent);
+            if (!list) {
+                list = [];
+                axisRegistry.set(parent, list);
+            }
+            const tickEls = axisNode.querySelectorAll ? axisNode.querySelectorAll('.tick') : [];
+            for (let i = 0; i < tickEls.length; i++) {
+                if (tickEls[i].getAttribute('data-axis-disp') === null) {
+                    tickEls[i].setAttribute('data-axis-disp', tickEls[i].style.display || '');
+                }
+            }
+            const entry = { node: axisNode, cfg: cfg, horiz: horiz, outwardSign: outwardSign };
+            const idx = list.findIndex(function (e) { return e.node === axisNode; });
+            if (idx >= 0) list[idx] = entry;
+            else list.push(entry);
+            refreshAxisSideLines(parent);
+        }
     }
 
     function arrowHeadPath(tipX, tipY, ux, uy, size) {
@@ -1164,10 +1541,27 @@
             startAngle = Math.PI / 2;
         }
 
+        const outerTick = Math.max(
+            cfg.tickSizeOuter != null ? cfg.tickSizeOuter : 6,
+            cfg.tickLength != null ? cfg.tickLength : 0,
+            6
+        );
+
         function head(x, y, angle) {
+            const ux = Math.cos(angle);
+            const uy = Math.sin(angle);
+            const ext = size + outerTick + 4;
+            const tipX = x + ux * ext;
+            const tipY = y + uy * ext;
+            axisG.append('line')
+                .attr('class', 'axis-arrow')
+                .attr('x1', x).attr('y1', y)
+                .attr('x2', tipX).attr('y2', tipY)
+                .attr('stroke', cfg.lineColor)
+                .attr('stroke-width', cfg.lineWidth);
             axisG.append('path')
                 .attr('class', 'axis-arrow')
-                .attr('d', arrowHeadPath(x, y, Math.cos(angle), Math.sin(angle), size))
+                .attr('d', arrowHeadPath(tipX, tipY, ux, uy, size))
                 .attr('fill', cfg.lineColor)
                 .attr('stroke', 'none');
         }
@@ -1263,13 +1657,17 @@
                 .attr('x1', d => scale(d) + (scale.bandwidth ? scale.bandwidth() / 2 : 0))
                 .attr('x2', d => scale(d) + (scale.bandwidth ? scale.bandwidth() / 2 : 0))
                 .attr('y1', y).attr('y2', y + h)
-                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash).attr('stroke-width', 0.6);
+                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash)
+                .attr('stroke-width', cfg.gridWidth != null ? cfg.gridWidth : 0.6)
+                .attr('stroke-opacity', cfg.gridOpacity != null ? cfg.gridOpacity : 1);
         } else {
             grid.selectAll('line').data(ticks).enter().append('line')
                 .attr('x1', x).attr('x2', x + w)
                 .attr('y1', d => scale(d)).attr('y2', d => scale(d))
-                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash).attr('stroke-width', 0.6);
-        }
+                .attr('stroke', cfg.gridColor).attr('stroke-dasharray', cfg.gridDash)
+                .attr('stroke-width', cfg.gridWidth != null ? cfg.gridWidth : 0.6)
+                .attr('stroke-opacity', cfg.gridOpacity != null ? cfg.gridOpacity : 1);
+    }
     }
 
     function drawFrameAndRefLines(svg, opts) {
@@ -1280,9 +1678,6 @@
 
         const f = axisCfg.frame;
         if (f && f.show) {
-            
-            
-            
             const fw = f.width || 1;
             svg.append('rect')
                 .attr('class', 'axis-frame')

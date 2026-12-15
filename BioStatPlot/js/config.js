@@ -25,6 +25,7 @@
                 en: 'structural scheme',
                 tools: [
                     { id: '023', zh: '结构域/基序示意图（无方向）', en: 'Structural Domain / Motif Diagram (No Direction)' },
+                    { id: '037', zh: '基因簇示意图', en: 'Gene Cluster Diagram' },
                     { id: '026', zh: '序列Logo图', en: 'Sequence Logo', ext: 'jpg' },
                     { id: '031', zh: '多序列比对图', en: 'Multiple Sequence Alignment Plot', ext: 'jpg' },
 

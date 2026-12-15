@@ -1860,55 +1860,32 @@ const markerW = isLineShape ? markerSize * 1.5 : markerSize;
         };
 
         container.innerHTML = `
-            <div class="param-panel global-settings-panel">
-                <style>.global-settings-panel .param-item>label{min-width:88px;}</style>
+            <div class="param-panel">
                 <div class="param-panel-title">${S.title}</div>
-                <div class="param-grid cols-4" style="grid-template-columns:repeat(4,minmax(0,1fr));">
-                    <div class="param-item">
-                        <label>${S.width}</label>
-                        <input type="number" id="chartWidth" value="700" min="60" data-redraw>
-                    </div>
-                    <div class="param-item">
-                        <label>${S.height}</label>
-                        <input type="number" id="chartHeight" value="600" min="60" data-redraw>
-                    </div>
-                    <div class="param-item">
-                        <label>${S.plotWidth}</label>
-                        <input type="number" id="plotWidth" value="" min="40" placeholder="${S.auto}" data-redraw>
-                    </div>
-                    <div class="param-item">
-                        <label>${S.plotHeight}</label>
-                        <input type="number" id="plotHeight" value="" min="40" placeholder="${S.auto}" data-redraw>
-                    </div>
-                </div>
-                <div class="param-grid cols-4" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr));">
-                    <div class="param-item">
-                        <label>${S.plotX}</label>
-                        <input type="number" id="plotX" value="" placeholder="0" data-redraw>
-                    </div>
-                    <div class="param-item">
-                        <label>${S.plotY}</label>
-                        <input type="number" id="plotY" value="" placeholder="0" data-redraw>
-                    </div>
-                    <div class="param-item">
-                        <label>${S.fontLabel}</label>
+                <div class="param-grid cols-4">
+                    <div class="param-item"><label>${S.width}</label>
+                        <input type="number" id="chartWidth" value="700" min="60" data-redraw></div>
+                    <div class="param-item"><label>${S.height}</label>
+                        <input type="number" id="chartHeight" value="600" min="60" data-redraw></div>
+                    <div class="param-item"><label>${S.plotWidth}</label>
+                        <input type="number" id="plotWidth" value="" min="40" placeholder="${S.auto}" data-redraw></div>
+                    <div class="param-item"><label>${S.plotHeight}</label>
+                        <input type="number" id="plotHeight" value="" min="40" placeholder="${S.auto}" data-redraw></div>
+                    <div class="param-item"><label>${S.plotX}</label>
+                        <input type="number" id="plotX" value="" placeholder="0" data-redraw></div>
+                    <div class="param-item"><label>${S.plotY}</label>
+                        <input type="number" id="plotY" value="" placeholder="0" data-redraw></div>
+                    <div class="param-item"><label>${S.fontLabel}</label>
                         <select id="fontFamily" data-redraw>
                             ${fontOptionsHTML('Times New Roman')}
-                        </select>
-                    </div>
-                </div>
-                <div class="param-grid cols-4" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr));">
-                    <div class="param-item">
-                        <label>${S.unit}</label>
+                        </select></div>
+                    <div class="param-item"><label>${S.unit}</label>
                         <select id="plotUnit">
                             <option value="px">${S.unitPx}</option>
                             <option value="mm">${S.unitMm}</option>
-                        </select>
-                    </div>
-                    <div class="param-item">
-                        <label>${S.dpi}</label>
-                        <input type="number" id="exportDpi" value="300" min="72" max="1200" step="1">
-                    </div>
+                        </select></div>
+                    <div class="param-item"><label>${S.dpi}</label>
+                        <input type="number" id="exportDpi" value="300" min="72" max="1200" step="1"></div>
                 </div>
             </div>
         `;

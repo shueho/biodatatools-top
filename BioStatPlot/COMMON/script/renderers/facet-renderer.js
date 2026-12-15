@@ -645,14 +645,14 @@
                 PlotAxis.applyAxis(yAxisG, axisCfg.y, 'left', breakPos);
 
                 if (axisCfg.y.titleShow && axisCfg.y.titleContent) {
-                    const yTitleX = plotX - yTickFontV - 12;
+                    const yTitleX = plotX - yTickFontV - 12 - (axisCfg.y.titleOffset || 0);
                     svg.append('text')
                         .attr('transform', 'translate(' + yTitleX + ',' + (plotY + plotH / 2) + ') rotate(-90)')
                         .attr('text-anchor', 'middle')
                         .attr('font-size', axisCfg.y.titleFontSize)
                         .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                         .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                        .attr('fill', '#000000')
+                        .attr('fill', axisCfg.y.titleColor || '#000000')
                         .text(axisCfg.y.titleContent);
                 }
             } else {
@@ -696,14 +696,14 @@
                 PlotAxis.applyAxis(yAxisG, yCfgLocal, 'left');
 
                 if (isFirstCol && axisCfg.y.titleShow && axisCfg.y.titleContent) {
-                    const yTitleX = plotX - yTickFontV - 12 - Math.max(20, maxCatW);
+                    const yTitleX = plotX - yTickFontV - 12 - Math.max(20, maxCatW) - (axisCfg.y.titleOffset || 0);
                     svg.append('text')
                         .attr('transform', 'translate(' + yTitleX + ',' + (plotY + plotH / 2) + ') rotate(-90)')
                         .attr('text-anchor', 'middle')
                         .attr('font-size', axisCfg.y.titleFontSize)
                         .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                         .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                        .attr('fill', '#000000')
+                        .attr('fill', axisCfg.y.titleColor || '#000000')
                         .text(axisCfg.y.titleContent);
                 }
             }
@@ -725,7 +725,7 @@
                 const minX = Math.min.apply(null, bottomItems.map(function (g) { return g.plotX; }));
                 const maxX = Math.max.apply(null, bottomItems.map(function (g) { return g.plotX + g.plotW; }));
                 const bottomY = Math.max.apply(null, bottomItems.map(function (g) { return g.plotY + g.plotH; }));
-                const titleY = bottomY + xTickFontH + 10 + axisCfg.x.titleFontSize;
+                const titleY = bottomY + xTickFontH + 10 + axisCfg.x.titleFontSize + (axisCfg.x.titleOffset || 0);
                 svg.append('text')
                     .attr('x', (minX + maxX) / 2)
                     .attr('y', titleY)
@@ -733,7 +733,7 @@
                     .attr('font-size', axisCfg.x.titleFontSize)
                     .attr('font-weight', axisCfg.x.titleBold ? 'bold' : 'normal')
                     .attr('font-style', axisCfg.x.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#000000')
+                    .attr('fill', axisCfg.x.titleColor || '#000000')
                     .text(axisCfg.x.titleContent);
             }
         }

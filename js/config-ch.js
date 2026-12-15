@@ -20,7 +20,7 @@ const toolConfig = [
 
 {
     toolName: "批量FASTA转AXT",
-    toolDesc: "将比对好的 FASTA文件或文本转换为AXT成对比对格式。",
+    toolDesc: "将比对好的FASTA文件或文本转换为AXT成对比对格式。",
     toolIcon: "images/010.png",
     link: "ch/010.Fasta_to_AXT.html"
 },
@@ -236,7 +236,7 @@ const toolConfig = [
         tools: [
 {
     toolName: "物种丰度表分类解析",
-    toolDesc: "将丰度表格中的分类信息（如 d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。",
+    toolDesc: "将丰度表格中的分类信息（如d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。",
     link: "ch/035.Taxonomy_abundance_parser.html"
 },
 
@@ -307,7 +307,7 @@ const toolConfig = [
 
 {
     toolName: "结构域/基序位置信息合并工具",
-    toolDesc: "将长表格中同一ID的多条注释记录合并为一行，生成可用于本工具集绘图的表达式（如 SP=1-25|TM=120-155|Kinase=200-420）。",
+    toolDesc: "将长表格中同一ID的多条注释记录合并为一行，生成可用于本工具集绘图的表达式（如SP=1-25|TM=120-155|Kinase=200-420）。",
     link: "ch/042.Domain_annotation_merger.html"
 },
         ]

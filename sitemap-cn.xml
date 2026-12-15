@@ -49,7 +49,7 @@
   </url>
 
   <!-- ============================================================ -->
-  <!-- ========== BioStatPlot 中文工具页面（/BioStatPlot/ch/） ========== -->
+  <!-- ========== BioStatPlot中文工具页面（/BioStatPlot/ch/） ========== -->
   <!-- ============================================================ -->
 
   <url><loc>https://www.biodatatools.cn/BioStatPlot/ch/001.html</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -95,7 +95,7 @@
   <url><loc>https://www.biodatatools.cn/BioStatPlot/ch/t003.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ============================================================ -->
-  <!-- ========== BioStatPlot 英文工具页面（/BioStatPlot/en/） ========== -->
+  <!-- ========== BioStatPlot英文工具页面（/BioStatPlot/en/） ========== -->
   <!-- ============================================================ -->
 
   <url><loc>https://www.biodatatools.cn/BioStatPlot/en/001.html</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>

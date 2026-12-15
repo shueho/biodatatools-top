@@ -46,7 +46,7 @@
             notFoundTitle: '没有找到这篇文章',
             notFoundDesc: '链接可能已失效，或者文章还没有发布。',
             pickTitle: '请选择一篇文章',
-            pickDesc: '从博客首页进入，或在网址后加上 ?p=你的 Markdown 路径。',
+            pickDesc: '从博客首页进入，或在网址后加上 ?p=你的Markdown路径。',
             backTop: '回到顶部',
             aboutTitle: '关于博主',
             aboutName: '地上飞猪',

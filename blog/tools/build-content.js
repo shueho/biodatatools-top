@@ -33,11 +33,11 @@ function main() {
         out[p] = fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n');
     });
 
-    const body = '/* 由 tools/build-content.js 生成，改完 md 记得重新跑一次 */\n' +
+    const body = '/* 由tools/build-content.js生成，改完md记得重新跑一次 */\n' +
         'window.BLOG_CONTENT = ' + JSON.stringify(out, null, 2) + ';\n';
 
     fs.writeFileSync(path.join(ROOT, 'posts', 'content.js'), body, 'utf8');
-    console.log('已写入 posts/content.js，共 ' + Object.keys(out).length + ' 篇');
+    console.log('已写入posts/content.js，共 ' + Object.keys(out).length + ' 篇');
 }
 
 main();

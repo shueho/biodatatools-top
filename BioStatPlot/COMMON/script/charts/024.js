@@ -1001,22 +1001,22 @@ c.querySelectorAll('input, select, textarea').forEach(function (el) {
         if (axisCfg.x.titleShow && axisCfg.x.titleContent) {
             svg.append('text')
                 .attr('x', plotX + plotW / 2)
-                .attr('y', plotY + plotH + bottomPad - 2)
+                .attr('y', plotY + plotH + bottomPad - 2 + (axisCfg.x.titleOffset || 0))
                 .attr('text-anchor', 'middle')
                 .attr('font-size', axisCfg.x.titleFontSize)
                 .attr('font-weight', axisCfg.x.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.x.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#000000')
+                .attr('fill', axisCfg.x.titleColor || '#000000')
                 .text(axisCfg.x.titleContent);
         }
         if (axisCfg.y.titleShow && axisCfg.y.titleContent) {
             svg.append('text')
-                .attr('transform', 'translate(' + (plotX - leftPad + 12) + ',' + (plotY + plotH / 2) + ') rotate(-90)')
+                .attr('transform', 'translate(' + (plotX - leftPad + 12 - (axisCfg.y.titleOffset || 0)) + ',' + (plotY + plotH / 2) + ') rotate(-90)')
                 .attr('text-anchor', 'middle')
                 .attr('font-size', axisCfg.y.titleFontSize)
                 .attr('font-weight', axisCfg.y.titleBold ? 'bold' : 'normal')
                 .attr('font-style', axisCfg.y.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#000000')
+                .attr('fill', axisCfg.y.titleColor || '#000000')
                 .text(axisCfg.y.titleContent);
         }
 

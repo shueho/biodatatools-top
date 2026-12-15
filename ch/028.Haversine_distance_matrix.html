@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Haversine距离矩阵生成器 - BioDataTools</title>
-    <meta name="description" content="根据坐标点的经纬度，计算两两点位之间的大圆距离（单位：km）。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta name="description" content="根据坐标点的经纬度，计算两两点位之间的大圆距离（单位：km）。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
     <link rel="canonical" href="https://www.biodatatools.cn/ch/028.Haversine_distance_matrix.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/028.Haversine_distance_matrix.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/028.Haversine_distance_matrix.html">
@@ -12,7 +12,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
     <meta property="og:title" content="Haversine距离矩阵生成器 - BioDataTools">
-    <meta property="og:description" content="根据坐标点的经纬度，计算两两点位之间的大圆距离（单位：km）。BioDataTools 免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:description" content="根据坐标点的经纬度，计算两两点位之间的大圆距离（单位：km）。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
     <meta property="og:url" content="https://www.biodatatools.cn/ch/028.Haversine_distance_matrix.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -44,7 +44,7 @@
             </div>
             <div class="ref-card">
                 <span style="font-size:0.92rem; color:#ff0000;">第一列为地点名称，第二列为经度、第三列为纬度，请检查表格顺序没有问题再进行下一步！</span><br>
-                <strong>距离计算方法：</strong> 采用 <strong>Haversine 公式</strong> 计算球面大圆距离，假设地球为完美球体（平均半径R = 6371.0088km）。<br>
+                <strong>距离计算方法：</strong> 采用 <strong>Haversine公式</strong> 计算球面大圆距离，假设地球为完美球体（平均半径R = 6371.0088km）。<br>
                 <strong>计算公式（lat和lon为弧度制数值）：</strong><br>
                 <code style="background:#eef2f7; padding:6px 12px; display:inline-block; border-radius:4px; font-size:0.95rem;">
                     a = sin²(Δlat/2) + cos(lat1)*cos(lat2)*sin²(Δlon/2)<br>
@@ -57,7 +57,7 @@
                     The geographic distance matrix was calculated using the Haversine equation.
                 </span>
                 <br>
-                <strong>注意事项：</strong> Haversine公式适用于大多数地理分析场景（如种群遗传学、生态学中的距离隔离分析）。对于需要 <strong>高精度要求</strong> 的专业测量（如工程测绘、精密导航），建议改用考虑地球椭球体形状的 <strong>Vincenty 公式</strong> 或使用专业GIS软件（如 QGIS、ArcGIS等）计算。
+                <strong>注意事项：</strong> Haversine公式适用于大多数地理分析场景（如种群遗传学、生态学中的距离隔离分析）。对于需要 <strong>高精度要求</strong> 的专业测量（如工程测绘、精密导航），建议改用考虑地球椭球体形状的 <strong>Vincenty公式</strong> 或使用专业GIS软件（如QGIS、ArcGIS等）计算。
             </div>
             <div class="btn-row">
                 <button class="btn" id="loadBtn">导入数据</button>

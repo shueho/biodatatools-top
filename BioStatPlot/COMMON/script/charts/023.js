@@ -475,22 +475,22 @@ function collectDomainNames(rows) {
         if (catCfg.titleShow && catCfg.titleContent) {
             if (isH) {
                 svg.append('text')
-                    .attr('transform', `translate(${plotX - leftPad + 12},${plotY + plotH / 2}) rotate(-90)`)
+                    .attr('transform', `translate(${plotX - leftPad + 12 - (catCfg.titleOffset || 0)},${plotY + plotH / 2}) rotate(-90)`)
                     .attr('text-anchor', 'middle')
                     .attr('font-size', catCfg.titleFontSize)
                     .attr('font-weight', catCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#000000')
+                    .attr('fill', catCfg.titleColor || '#000000')
                     .text(catCfg.titleContent);
             } else {
                 svg.append('text')
                     .attr('x', plotX + plotW / 2)
-                    .attr('y', plotY + plotH + bottomPad - 2)
+                    .attr('y', plotY + plotH + bottomPad - 2 + (catCfg.titleOffset || 0))
                     .attr('text-anchor', 'middle')
                     .attr('font-size', catCfg.titleFontSize)
                     .attr('font-weight', catCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', catCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#000000')
+                    .attr('fill', catCfg.titleColor || '#000000')
                     .text(catCfg.titleContent);
             }
         }
@@ -498,21 +498,21 @@ function collectDomainNames(rows) {
             if (isH) {
                 svg.append('text')
                     .attr('x', plotX + plotW / 2)
-                    .attr('y', plotY + plotH + bottomPad - 2)
+                    .attr('y', plotY + plotH + bottomPad - 2 + (valCfg.titleOffset || 0))
                     .attr('text-anchor', 'middle')
                     .attr('font-size', valCfg.titleFontSize)
                     .attr('font-weight', valCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#000000')
+                    .attr('fill', valCfg.titleColor || '#000000')
                     .text(valCfg.titleContent);
             } else {
                 svg.append('text')
-                    .attr('transform', `translate(${plotX - leftPad + 12},${plotY + plotH / 2}) rotate(-90)`)
+                    .attr('transform', `translate(${plotX - leftPad + 12 - (valCfg.titleOffset || 0)},${plotY + plotH / 2}) rotate(-90)`)
                     .attr('text-anchor', 'middle')
                     .attr('font-size', valCfg.titleFontSize)
                     .attr('font-weight', valCfg.titleBold ? 'bold' : 'normal')
                     .attr('font-style', valCfg.titleItalic ? 'italic' : 'normal')
-                    .attr('fill', '#000000')
+                    .attr('fill', valCfg.titleColor || '#000000')
                     .text(valCfg.titleContent);
             }
         }

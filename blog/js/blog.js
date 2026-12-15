@@ -209,7 +209,7 @@
             listWrap.innerHTML = '<div class="state-box"><span class="state-emoji">🌱</span>' +
                 escape(LANG === 'en'
                     ? 'No posts yet. Drop a Markdown file into posts/ and add it to posts/posts.js.'
-                    : '这里还没有文章，去 posts/ 下放一篇 Markdown，再写进 posts/posts.js 就会出现在这里。') +
+                    : '这里还没有文章，去posts/ 下放一篇Markdown，再写进posts/posts.js就会出现在这里。') +
                 '</div>';
             return;
         }

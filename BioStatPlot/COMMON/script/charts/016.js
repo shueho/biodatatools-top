@@ -546,22 +546,22 @@
         if (bottomCfg.titleShow && bottomCfg.titleContent) {
             svg.append('text')
                 .attr('x', plotX + plotW / 2)
-                .attr('y', plotY + plotH + bottomPad - 2)
+                .attr('y', plotY + plotH + bottomPad - 2 + (bottomCfg.titleOffset || 0))
                 .attr('text-anchor', 'middle')
                 .attr('font-size', bottomCfg.titleFontSize)
                 .attr('font-weight', bottomCfg.titleBold ? 'bold' : 'normal')
                 .attr('font-style', bottomCfg.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#000000')
+                .attr('fill', bottomCfg.titleColor || '#000000')
                 .text(bottomCfg.titleContent);
         }
         if (leftCfg.titleShow && leftCfg.titleContent) {
             svg.append('text')
-                .attr('transform', 'translate(' + (plotX - leftPad + 12) + ',' + (plotY + plotH / 2) + ') rotate(-90)')
+                .attr('transform', 'translate(' + (plotX - leftPad + 12 - (leftCfg.titleOffset || 0)) + ',' + (plotY + plotH / 2) + ') rotate(-90)')
                 .attr('text-anchor', 'middle')
                 .attr('font-size', leftCfg.titleFontSize)
                 .attr('font-weight', leftCfg.titleBold ? 'bold' : 'normal')
                 .attr('font-style', leftCfg.titleItalic ? 'italic' : 'normal')
-                .attr('fill', '#000000')
+                .attr('fill', leftCfg.titleColor || '#000000')
                 .text(leftCfg.titleContent);
         }
 

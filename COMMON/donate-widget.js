@@ -40,9 +40,9 @@
             dialogLabel: '赞赏支持',
             imgAlt: '赞赏二维码',
             paras: [
-                'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。'
+                'BioDataTools是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。'
             ],
-            parasPlain: 'BioDataTools 是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。',
+            parasPlain: 'BioDataTools是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。',
             citeFallbackLabel: '引用格式：',
             citeJumpLine: '如需引用，请<a href="#bdt-cite-card" class="bdt-jump">【点击此处】</a>查看引用格式。',
             copyrightLabel: '使用说明：',
