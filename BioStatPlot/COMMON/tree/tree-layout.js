@@ -7,6 +7,19 @@ function polar(cx, cy, r, aDeg) {
   const a = (aDeg - 90) * Math.PI / 180;
   return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
 }
+function computeNodeHeights() {
+  const root = C.getRoot();
+  (function calc(n) {
+    if (n.deleted) return 0;
+    const kids = (n.children || []).filter(c => !c.deleted);
+    let h = 0;
+    kids.forEach(c => { const v = calc(c) + 1; if (v > h) h = v; });
+    const hh = (!kids.length || n.collapsed) ? 0 : h;
+    n._nodeH = hh;
+    return hh;
+  })(root);
+  return root ? (root._nodeH || 0) : 0;
+}
 function sortTreeByMode() {
   const st = C.state; const mode = st.sortMode || "none";
   if (mode === "none") return;
@@ -212,13 +225,14 @@ function layoutRect() {
     assignSlanted(root, root.x, root.y);
   } else {
     treeW = 560 * scaleH;
+    const treeH = st.ignoreLength ? computeNodeHeights() : 0;
     (function assign(n, depth) {
       if (n.deleted) return;
       n.depth = depth;
-      const d = depth / maxD;
+      const kids = (n.children || []).filter(c => !c.deleted);
+      const d = st.ignoreLength ? (treeH > 0 ? (treeH - (n._nodeH || 0)) / treeH : 1) : depth / maxD;
       const rel = isInv ? (1 - d) : d;
       n.x = left + rel * treeW;
-      const kids = (n.children || []).filter(c => !c.deleted);
       if (!kids.length) return;
       kids.forEach(c => assign(c, depth + C.branchLen(c)));
       if (n.collapsed) return;
@@ -511,6 +525,7 @@ function layoutRadial() {
     order += u.occ;
   });
   const isInvRadial = C.isTrue(st.invert);
+  const treeH = st.ignoreLength ? computeNodeHeights() : 0;
   (function assign(n, depth) {
     if (n.deleted) return;
     n.depth = depth;
@@ -519,7 +534,7 @@ function layoutRadial() {
       kids.forEach(c => assign(c, depth + C.branchLen(c)));
       if (!n.collapsed) n.angle = kids.reduce((a, c) => a + (c.angle || 0), 0) / kids.length;
     }
-    const t = Math.max(0, Math.min(1, depth / maxD));
+    const t = st.ignoreLength ? (treeH > 0 ? (treeH - (n._nodeH || 0)) / treeH : 1) : Math.max(0, Math.min(1, depth / maxD));
     const r = isInvRadial
       ? (innerBase + maxR * (1 - t))
       : (innerBase + maxR * t);

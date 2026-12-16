@@ -200,6 +200,17 @@ function maxDepth(n, d) {
   if (!kids.length) return d;
   return Math.max(...kids.map(c => maxDepth(c, d + branchLen(c))));
 }
+function computeNodeHeights(root) {
+  (function calc(n) {
+    const kids = (n.children || []).filter(c => !c._deleted);
+    let h = 0;
+    kids.forEach(c => { const v = calc(c) + 1; if (v > h) h = v; });
+    const hh = kids.length ? h : 0;
+    n._nodeH = hh;
+    return hh;
+  })(root);
+  return root ? (root._nodeH || 0) : 0;
+}
 function assignIds(root) {
   let i = 0;
   (function rec(n) {
@@ -578,19 +589,12 @@ function layoutOne(root, dir, rBase, rSpan, a0, step, angleMap) {
 
   const totalD = Math.max(maxDepth(root, 0), 1e-9);
   const scale = rSpan / totalD;
+  const treeH = state.ignoreLength ? computeNodeHeights(root) : 0;
   (function assignR(n, cum) {
-    n._r = rBase + dir * cum * scale;
+    const d = state.ignoreLength ? (treeH > 0 ? (treeH - (n._nodeH || 0)) / treeH : 1) : cum / totalD;
+    n._r = rBase + dir * d * rSpan;
     activeKids(n).forEach(c => assignR(c, cum + branchLen(c)));
   })(root, 0);
-
-  if (state.ignoreLength) {
-    const ring = rBase + dir * rSpan;
-    (function flush(n) {
-      const kids = activeKids(n);
-      if (!kids.length) { n._r = ring; return; }
-      kids.forEach(flush);
-    })(root);
-  }
 }
 
 function buildMatchAngles(refRoot, refStep, refA0, adjRoot, adjStep, adjA0) {

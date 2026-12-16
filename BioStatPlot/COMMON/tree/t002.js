@@ -185,6 +185,17 @@ function maxDepth(n, d) {
   if (!kids.length) return d;
   return Math.max(...kids.map(c => maxDepth(c, d + branchLen(c))));
 }
+function computeNodeHeights(root) {
+  (function calc(n) {
+    const kids = (n.children || []).filter(c => !c._deleted);
+    let h = 0;
+    kids.forEach(c => { const v = calc(c) + 1; if (v > h) h = v; });
+    const hh = kids.length ? h : 0;
+    n._nodeH = hh;
+    return hh;
+  })(root);
+  return root ? (root._nodeH || 0) : 0;
+}
 function assignIds(root) {
   let i = 0;
   (function rec(n) {
@@ -545,6 +556,7 @@ function layoutOne(root, dir, xRoot, y0, rowH) {
   const rh = Number(rowH) > 0 ? Number(rowH) : state.leafRowH;
   const totalD = Math.max(maxDepth(root, 0), 1e-9);
   const scale = state.treeWidth / totalD;
+  const treeH = state.ignoreLength ? computeNodeHeights(root) : 0;
   let yCursor = y0;
   (function assignY(n) {
     const kids = (n.children || []).filter(c => !c._deleted);
@@ -553,7 +565,8 @@ function layoutOne(root, dir, xRoot, y0, rowH) {
     n._y = (kids[0]._y + kids[kids.length - 1]._y) / 2;
   })(root);
   (function assignX(n, cum) {
-    n._x = xRoot + dir * cum * scale;
+    const d = state.ignoreLength ? (treeH > 0 ? (treeH - (n._nodeH || 0)) / treeH : 1) : cum / totalD;
+    n._x = xRoot + dir * d * state.treeWidth;
     (n.children || []).filter(c => !c._deleted).forEach(c => assignX(c, cum + branchLen(c)));
   })(root, 0);
   return yCursor - y0;

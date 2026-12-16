@@ -235,7 +235,7 @@
     if (core.state.nodeLabels.some(function (it) { return it.column === 'support'; })) return;
     core.state.nodeLabels.push({
         id: 1, column: 'support', mode: 'text',
-        decimals: 2, multiplier: 1, textColor: '#333333', prefix: '',
+        decimals: null, multiplier: 1, textColor: '#333333', prefix: '',
         thresholdLogic: '', threshold: null,
         shape: 'circle', strokeColor: '#000000', strokeWidth: 1,
         fillColor: '#E64B35', maxSize: 10, minSize: 2

@@ -216,10 +216,14 @@ function mapSymbolSize(value, item) {
   return mn + t * (mx - mn);
 }
 function formatLabelText(v, it) {
-  const d = it.decimals != null ? it.decimals : 2;
+  const dec = it.decimals;
+  const hasDec = dec != null && dec !== '';
+  const d = hasDec ? Number(dec) : 0;
+  const rounded = hasDec && Number.isFinite(d);
   if (Array.isArray(v)) {
     const a = Number(v[0]), b = Number(v[1]);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return "[" + v.join(", ") + "]";
+    if (!rounded) return "[" + v.join(", ") + "]";
     return `[${a.toFixed(d)}, ${b.toFixed(d)}]`;
   }
   if (v == null || v === "") return "";
@@ -236,9 +240,9 @@ function formatLabelText(v, it) {
   if (mult !== 1) {
     const num = parseFloat(v);
     if (!Number.isFinite(num)) return String(v);
-    return (num * mult).toFixed(d);
+    return rounded ? (num * mult).toFixed(d) : String(num * mult);
   }
-  if (!isNaN(parseFloat(v)) && Number.isFinite(Number(v))) return Number(v).toFixed(d);
+  if (!isNaN(parseFloat(v)) && Number.isFinite(Number(v))) return rounded ? Number(v).toFixed(d) : String(v);
   return String(v);
 }
 function passesThreshold(item, value) {
