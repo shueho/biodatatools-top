@@ -1,6 +1,8 @@
 (function () {
     'use strict';
 
+    const scriptSrc = (document.currentScript && document.currentScript.src) || '';
+
     const DEFAULT_CFG = {
         title: 'BioDataTools',
         logo: '../../images/logo.png',
@@ -162,6 +164,42 @@
         const ph = document.getElementById('common-header');
         if (ph) ph.outerHTML = html;
         else document.body.insertAdjacentHTML('afterbegin', html);
+
+        loadFestival(document.querySelector('header'));
+    }
+
+    const FESTIVAL_WINDOWS = ['12-15~12-27', '12-28~01-03'];
+
+    function festivalWanted() {
+        try {
+            const forced = new URLSearchParams(window.location.search).get('festival');
+            if (forced) return forced !== 'off' && forced !== 'none';
+        } catch (e) {}
+        const d = new Date();
+        const v = (d.getMonth() + 1) * 100 + d.getDate();
+        return FESTIVAL_WINDOWS.some(function (w) {
+            const p = w.split('~');
+            const a = p[0].split('-');
+            const b = p[1].split('-');
+            const f = parseInt(a[0], 10) * 100 + parseInt(a[1], 10);
+            const t = parseInt(b[0], 10) * 100 + parseInt(b[1], 10);
+            return f <= t ? (v >= f && v <= t) : (v >= f || v <= t);
+        });
+    }
+
+    function loadFestival(headerEl) {
+        if (!headerEl || !festivalWanted()) return;
+        if (window.BioFestival) {
+            window.BioFestival.mount(headerEl);
+            return;
+        }
+        window.__bdtFestivalHeader = headerEl;
+        if (window.__bdtFestivalLoading) return;
+        window.__bdtFestivalLoading = true;
+        const s = document.createElement('script');
+        s.src = scriptSrc.replace(/BioStatPlot\/COMMON\/script\/plot-header\.js(\?.*)?$/, '') + 'COMMON/festival/festival.js';
+        s.async = true;
+        document.head.appendChild(s);
     }
 
     if (document.readyState === 'loading') {
