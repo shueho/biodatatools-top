@@ -38,9 +38,12 @@
         '<circle cx="34" cy="82" r="2.2" fill="#6b4a3a"/>' +
         '<path d="M20.5 51.5 Q34 57.5 47.5 50.5 L46.5 56 Q34 62.5 21.5 56.5 Z" fill="#d9534f" stroke="#8f3a35" stroke-width="1.5" stroke-linejoin="round"/>' +
         '<path d="M40 56 Q42.5 64 39.5 72.5 L45.5 71.5 Q47.5 63 45 55 Z" fill="#d9534f" stroke="#8f3a35" stroke-width="1.5" stroke-linejoin="round"/>' +
-        '<path d="M23 25.5 Q25 12.5 32 7.5 Q39 11 45 25.5 Q34 22.5 23 25.5 Z" fill="#d9534f" stroke="#8f3a35" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<circle cx="32" cy="6.5" r="3.6" fill="#ffffff" stroke="#5a3d30" stroke-width="1.3"/>' +
-        '<path d="M21 29 Q18 25 22.5 24.5 Q23.5 20.5 28 21.5 Q30.5 18.5 34 21 Q37.5 18.5 40 21.5 Q44.5 20.5 45.5 24.5 Q50 25 47 29 Q34 32 21 29 Z" fill="#ffffff" stroke="#5a3d30" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<g transform="translate(34 26.5) rotate(-8) scale(0.92)">' +
+        '<path fill="#d9534f" stroke="#8f3a35" stroke-width="1.1" stroke-linejoin="round" d="M-10.5,-1C-9.5,-10-3,-17.5,4.5,-18.5C10,-19.2,15,-15.5,17.5,-10C14,-12.5,10,-12.8,7.5,-11C9.5,-7,10.5,-4,11,-1Z"/>' +
+        '<path fill="#8f3a35" d="M7.5,-11C10,-12.8,14,-12.5,17.5,-10C15.5,-11,12,-11,9.5,-9.5C10.2,-6.5,10.8,-3.8,11,-1C10.5,-4,9.5,-7,7.5,-11Z"/>' +
+        '<rect fill="#ffffff" x="-13" y="-4" width="26" height="6.5" rx="3.25"/>' +
+        '<circle fill="#ffffff" cx="17.8" cy="-9.5" r="3.2"/>' +
+        '</g>' +
         '<ellipse cx="28.5" cy="37" rx="1.7" ry="2.1" fill="#4a3328"/>' +
         '<ellipse cx="39.5" cy="37" rx="1.7" ry="2.1" fill="#4a3328"/>' +
         '<path d="M22.8 43.2 L25 41.8 M24.4 44.4 L26.6 43" fill="none" stroke="#f2a7a0" stroke-width="1.4" stroke-linecap="round"/>' +
