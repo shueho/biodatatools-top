@@ -255,11 +255,7 @@ function renderTreeImportPanel() {
   });
 }
 function showTreeMsg(msg, type) {
-  const el = document.getElementById("treeMsg");
-  if (!el) return;
-  el.className = "tip-text " + (type || "");
-  el.textContent = msg;
-  setTimeout(() => { if (el.textContent === msg) { el.textContent = ""; el.className = "tip-text"; } }, 4000);
+  global.TreeCommon.showToast(msg, type);
 }
 function loadTree(text) {
   try {
@@ -324,13 +320,6 @@ function loadTree(text) {
     rebuildSidebarNav();
     const fmtLabel = { newick: "Newick", nexus: "NEXUS", phyloxml: "PhyloXML" }[fmt] || fmt;
     const rootSuffix = C.state.hasRoot ? I.t('treeMsgHasRoot') : I.t('treeMsgNoRoot');
-    let extraMsg = '';
-    if (t._alternativeTrees > 1) {
-      extraMsg = I.t('treeMsgNexusAlternatives', {
-        n: t._alternativeTrees,
-        name: t._chosenTreeName || 'tree1'
-      });
-    }
     const dups = T.duplicateLeafNames(t);
     let dupMsg = '';
     if (dups.length) {
@@ -340,9 +329,15 @@ function loadTree(text) {
     }
     showTreeMsg((isTime
       ? I.t('treeMsgLoadedTime', { fmt: fmtLabel, n: leafCount }) + rootSuffix
-      : I.t('treeMsgLoaded', { fmt: fmtLabel, n: leafCount }) + rootSuffix) + extraMsg + dupMsg,
+      : I.t('treeMsgLoaded', { fmt: fmtLabel, n: leafCount }) + rootSuffix) + dupMsg,
       dups.length ? "warn" : "success");
     drawTree();
+    if (t._alternativeTrees > 1) {
+      showTreeMsg(I.t('treeMsgNexusAlternatives', {
+        n: t._alternativeTrees,
+        name: t._chosenTreeName || 'tree1'
+      }), "warn");
+    }
   } catch (e) {
     console.error("[TreeApp] loadTree error:", e);
     showTreeMsg("❌ " + (e && e.message ? e.message : e), "error");
@@ -488,16 +483,10 @@ function resetTreeStructure() {
   }
 }
 function showTip(id, msg, type) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.className = "tip-text " + (type || "");
-  el.textContent = msg;
-  setTimeout(() => { if (el.textContent === msg) { el.textContent = ""; el.className = "tip-text"; } }, 5000);
+  global.TreeCommon.showToast(msg, type);
 }
 function showToolbar(msg) {
-  const el = document.getElementById("toolbarTip");
-  if (!el) return;
-  el.innerHTML = msg ? `<span class="success">${msg}</span>` : "";
+  global.TreeCommon.showToast(msg, /❌/.test(String(msg)) ? "error" : "success");
 }
 function drawTree() {
   if (!C.getRoot()) { showTip("msgTip3", I.t('treeMsgNoTree'), "error"); return; }

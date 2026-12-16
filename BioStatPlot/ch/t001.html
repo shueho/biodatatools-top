@@ -27,7 +27,6 @@
     <div class="step-card" id="step1">
         <div class="step-title">第一步：导入进化树</div>
         <div id="treeImportPanel"></div>
-        <div id="treeMsg" class="tip-text"></div>
         <details class="param-panel" id="nodeMetaImportBox" style="margin-top:12px;">
             <summary>导入节点数据</summary>
             <div style="padding:10px 12px;">
@@ -170,9 +169,7 @@
             <button class="btn" id="exportPngBtn" type="button" disabled>导出PNG</button>
             <button class="btn" id="saveExportStateBtn" type="button">导出绘图状态</button>
             <span class="spacer"></span>
-            <span id="toolbarTip" class="tip-text" style="margin:0;"></span>
         </div>
-        <div id="msgTip3" class="tip-text"></div>
         <div class="chart-preview" id="chartPreview">
             <div class="placeholder">上传进化树后，点击"刷新画板"查看结果</div>
         </div>
@@ -250,8 +247,7 @@
     var need = ['TreeCore','TreeParser','TreeTraverse','TreeLayout','TreeText','TreeDrawBranch','TreeDrawNode','TreeDrawTicks','TreeRenderer','TreeLegend','TreeRanges','TreeTracks','TreeDrag','TreeUI','TreeUIBasic','TreeUIAdvanced','TreeUITracks','TreeAppData','TreeAppNodes','TreeExport','TreeApp','TreeSerialize','TreeStyle','TreeCommonWidgets'];
     var missing = need.filter(function(k){return !window[k];});
     if (missing.length) {
-        var box = document.getElementById('msgTip3');
-        if (box) { box.className='tip-text error'; box.textContent='❌ 缺少模块：'+missing.join(', '); }
+        if (window.TreeCommon && TreeCommon.showToast) TreeCommon.showToast('❌ 缺少模块：'+missing.join(', '), 'error');
         console.error('[TreeApp] 缺少模块：', missing);
     }
 })();

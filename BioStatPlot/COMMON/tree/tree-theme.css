@@ -393,3 +393,44 @@ details.param-panel > summary + *{border:1px solid #a9c9ec;border-top:none;borde
 
 #customTrackPanel .palette-select-wrap,
 #trackList .palette-select-wrap{margin:0;max-width:320px;width:100%;}
+
+.plot-toast {
+    position: fixed;
+    left: 18px;
+    bottom: 126px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: min(400px, calc(100vw - 36px));
+    padding: 8px 14px 8px 12px;
+    border: 1px solid #cfdff2;
+    border-left: 3px solid #3aa76d;
+    border-radius: 8px;
+    background: #edf4fd;
+    color: #1f4068;
+    font-size: .85rem;
+    line-height: 1.55;
+    box-shadow: 0 6px 16px rgba(31, 64, 104, .12);
+    word-break: break-word;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity .2s ease, transform .2s ease;
+}
+.plot-toast.show {
+    opacity: 1;
+    transform: none;
+}
+.plot-toast.error { border-left-color: #d9534f; }
+.plot-toast.warn  { border-left-color: #ef8c00; }
+.plot-toast.info  { border-left-color: #1565c0; }
+.plot-toast__icon {
+    flex: 0 0 auto;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #2f9e5f;
+}
+.plot-toast.error .plot-toast__icon { color: #d9534f; }
+.plot-toast.warn  .plot-toast__icon { color: #ef8c00; }
+.plot-toast.info  .plot-toast__icon { color: #1565c0; }

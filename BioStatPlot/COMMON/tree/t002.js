@@ -20,6 +20,7 @@ const I18N = {
     exampleLoadFailed: '示例加载失败',
     loading: '加载中...',
     leftLoaded: '左树已加载',
+    nexusMultiWarn: '该NEXUS含{n}棵树，仅加载第一棵"{name}"',
     rightLoaded: '右树已加载',
     groupsLoaded: '分组已加载',
     needLeftTree: '请先加载左树',
@@ -57,6 +58,7 @@ const I18N = {
     exampleLoadFailed: 'Failed to load example',
     loading: 'Loading...',
     leftLoaded: 'Left tree loaded',
+    nexusMultiWarn: 'This NEXUS contains {n} trees; only the first "{name}" was loaded',
     rightLoaded: 'Right tree loaded',
     groupsLoaded: 'Groups loaded',
     needLeftTree: 'Please load left tree first',
@@ -1783,13 +1785,7 @@ function attachImportPanel(host, prefix, onLoad, onExample) {
 }
 
 function showMsg(id, text, cls) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = text;
-  el.className = 'tip-text ' + (cls || '');
-  if (text) setTimeout(() => {
-    if (el.textContent === text) { el.textContent = ''; el.className = 'tip-text'; }
-  }, 4000);
+  global.TreeCommon.showToast(text, cls);
 }
 
 function buildUI() {
@@ -1807,6 +1803,9 @@ function buildUI() {
         renderLegend();
         drawAll();
         showMsg('leftMsg', '✅ ' + T('leftLoaded') + ': ' + name, 'success');
+        if (state.leftRoot._alternativeTrees > 1) {
+          showMsg('leftMsg', T('nexusMultiWarn').replace('{n}', state.leftRoot._alternativeTrees).replace('{name}', state.leftRoot._chosenTreeName || 'tree1'), 'warn');
+        }
       } catch (e) {
         showMsg('leftMsg', '❌ ' + (e.message || e), 'error');
       }
@@ -1828,6 +1827,9 @@ function buildUI() {
         renderLegend();
         drawAll();
         showMsg('rightMsg', '✅ ' + T('rightLoaded') + ': ' + name, 'success');
+        if (state.rightRoot._alternativeTrees > 1) {
+          showMsg('rightMsg', T('nexusMultiWarn').replace('{n}', state.rightRoot._alternativeTrees).replace('{name}', state.rightRoot._chosenTreeName || 'tree1'), 'warn');
+        }
       } catch (e) {
         showMsg('rightMsg', '❌ ' + (e.message || e), 'error');
       }

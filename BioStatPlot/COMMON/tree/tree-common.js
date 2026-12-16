@@ -67,8 +67,25 @@ function measureText(text, fs) {
   }
   return w;
 }
+let toastTimer = null;
+function showToast(message, type, duration) {
+  let toast = document.querySelector('.plot-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'plot-toast';
+    toast.innerHTML = '<span class="plot-toast__icon"></span><span class="plot-toast__text"></span>';
+    document.body.appendChild(toast);
+  }
+  if (!message) { toast.classList.remove('show'); return; }
+  const icon = type === 'error' ? '✖' : type === 'warn' ? '⚠' : '✓';
+  toast.className = 'plot-toast show' + (type ? ' ' + type : '');
+  toast.querySelector('.plot-toast__icon').textContent = icon;
+  toast.querySelector('.plot-toast__text').textContent = String(message).replace(/^[✅❌✔✖⚠]\uFE0F?\s*/, '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), duration || 2600);
+}
 global.PlotCommon = Object.assign(global.PlotCommon || {}, {
-  detectDelimiter, splitLine, parseTable, inferColumnTypes, escapeHtml, measureText
+  detectDelimiter, splitLine, parseTable, inferColumnTypes, escapeHtml, measureText, showToast
 });
 global.TreeCommon = global.PlotCommon;
 })(window);

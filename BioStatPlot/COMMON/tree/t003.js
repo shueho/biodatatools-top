@@ -21,6 +21,7 @@ const I18N = {
     exampleLoadFailed: '示例加载失败',
     loading: '加载中...',
     leftLoaded: '内环树已加载',
+    nexusMultiWarn: '该NEXUS含{n}棵树，仅加载第一棵"{name}"',
     rightLoaded: '外环树已加载',
     groupsLoaded: '已按分组上色，叶数',
     needLeftTree: '请先加载内环树',
@@ -58,6 +59,7 @@ const I18N = {
     exampleLoadFailed: 'Failed to load example',
     loading: 'Loading...',
     leftLoaded: 'Inner-ring tree loaded',
+    nexusMultiWarn: 'This NEXUS contains {n} trees; only the first "{name}" was loaded',
     rightLoaded: 'Outer-ring tree loaded',
     groupsLoaded: 'Group colors applied, leaves',
     needLeftTree: 'Please load the inner-ring tree first',
@@ -1865,13 +1867,7 @@ function attachImportPanel(host, prefix, onLoad, onExample) {
 }
 
 function showMsg(id, text, cls) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = text;
-  el.className = 'tip-text ' + (cls || '');
-  if (text) setTimeout(() => {
-    if (el.textContent === text) { el.textContent = ''; el.className = 'tip-text'; }
-  }, 4000);
+  global.TreeCommon.showToast(text, cls);
 }
 
 function buildUI() {
@@ -1889,6 +1885,9 @@ function buildUI() {
         renderLegend();
         drawAll();
         showMsg('leftMsg', '✅ ' + T('leftLoaded') + ': ' + name, 'success');
+        if (state.leftRoot._alternativeTrees > 1) {
+          showMsg('leftMsg', T('nexusMultiWarn').replace('{n}', state.leftRoot._alternativeTrees).replace('{name}', state.leftRoot._chosenTreeName || 'tree1'), 'warn');
+        }
       } catch (e) {
         showMsg('leftMsg', '❌ ' + (e.message || e), 'error');
       }
@@ -1910,6 +1909,9 @@ function buildUI() {
         renderLegend();
         drawAll();
         showMsg('rightMsg', '✅ ' + T('rightLoaded') + ': ' + name, 'success');
+        if (state.rightRoot._alternativeTrees > 1) {
+          showMsg('rightMsg', T('nexusMultiWarn').replace('{n}', state.rightRoot._alternativeTrees).replace('{name}', state.rightRoot._chosenTreeName || 'tree1'), 'warn');
+        }
       } catch (e) {
         showMsg('rightMsg', '❌ ' + (e.message || e), 'error');
       }
