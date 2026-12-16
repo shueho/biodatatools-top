@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" width="700" height="700">
+  <rect width="700" height="700" fill="#ffffff"/>
+
+  <g transform="translate(55,0)">
+    <g stroke="#e2ebf3" stroke-width="1.2" stroke-dasharray="3 7">
+      <line x1="90" y1="130" x2="620" y2="130"/>
+      <line x1="90" y1="225" x2="620" y2="225"/>
+      <line x1="90" y1="350" x2="620" y2="350"/>
+      <line x1="90" y1="475" x2="620" y2="475"/>
+      <line x1="90" y1="570" x2="620" y2="570"/>
+      <line x1="180" y1="80" x2="180" y2="620"/>
+      <line x1="340" y1="80" x2="340" y2="620"/>
+      <line x1="500" y1="80" x2="500" y2="620"/>
+    </g>
+
+    <g fill="none" stroke="#1f4068" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M120,350 H180"/>
+      <path d="M180,175 V525"/>
+      <path d="M180,175 H220 M180,525 H220"/>
+      <path d="M220,175 H280 M280,105 V245 M280,105 H340 M280,245 H340"/>
+      <path d="M220,525 H280 M280,455 V595 M280,455 H340 M280,595 H340"/>
+      <path d="M340,105 H400 M400,70 V140 M400,70 H470 M400,140 H470"/>
+      <path d="M340,245 H400 M400,210 V280 M400,210 H470 M400,280 H470"/>
+      <path d="M340,455 H400 M400,420 V490 M400,420 H470 M400,490 H470"/>
+      <path d="M340,595 H400 M400,560 V630 M400,560 H470 M400,630 H470"/>
+    </g>
+
+    <g fill="#5b8bd0" stroke="#ffffff" stroke-width="2.5">
+      <circle cx="470" cy="70" r="6"/>
+      <circle cx="470" cy="140" r="6"/>
+      <circle cx="470" cy="210" r="6"/>
+      <circle cx="470" cy="280" r="6"/>
+      <circle cx="470" cy="420" r="6"/>
+      <circle cx="470" cy="490" r="6"/>
+      <circle cx="470" cy="560" r="6"/>
+      <circle cx="470" cy="630" r="6"/>
+    </g>
+
+    <g font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">
+      <text x="148" y="336"><tspan fill="#5b8bd0">98</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">95</tspan></text>
+      <text x="248" y="160"><tspan fill="#5b8bd0">92</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">88</tspan></text>
+      <text x="248" y="510"><tspan fill="#5b8bd0">87</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">91</tspan></text>
+      <text x="368" y="90"><tspan fill="#5b8bd0">99</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">97</tspan></text>
+      <text x="368" y="230"><tspan fill="#5b8bd0">84</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">90</tspan></text>
+      <text x="368" y="440"><tspan fill="#5b8bd0">95</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">93</tspan></text>
+      <text x="368" y="580"><tspan fill="#5b8bd0">89</tspan><tspan fill="#b8c4d0">/</tspan><tspan fill="#e67700">86</tspan></text>
+    </g>
+  </g>
+</svg>

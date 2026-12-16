@@ -434,3 +434,15 @@ details.param-panel > summary + *{border:1px solid #a9c9ec;border-top:none;borde
 .plot-toast.error .plot-toast__icon { color: #d9534f; }
 .plot-toast.warn  .plot-toast__icon { color: #ef8c00; }
 .plot-toast.info  .plot-toast__icon { color: #1565c0; }
+
+.node-meta-panel{position:fixed;z-index:9100;width:360px;max-height:calc(100vh - 20px);overflow-y:auto;background:#fff;border:1px solid #d4d4d4;border-radius:6px;box-shadow:0 20px 45px rgba(8,41,45,.16);display:none;font-size:13px;padding:0;}
+.node-meta-panel .nmp-title{padding:9px 12px;font-weight:700;font-size:13px;color:#1f4068;border-bottom:1px solid #e3ebf3;background:#f4f8fd;word-break:break-word;line-height:1.5;}
+.node-meta-panel .nmp-close{display:block;width:calc(100% - 24px);margin:8px 12px 10px;padding:5px 10px;font-size:13px;text-align:center;background:#eef3f9;color:#1f4068;border:1px solid #cddff2;border-radius:5px;cursor:pointer;font-family:inherit;}
+.node-meta-panel .nmp-close:hover{background:#dfeaf7;}
+.node-meta-panel .nmp-table{max-height:340px;margin:10px 12px 0;border-radius:4px;}
+.node-meta-panel .nmp-table table{width:100%;border-collapse:collapse;font-size:13px;}
+.node-meta-panel .nmp-table th{background:#f5f7fa;border:1px solid #ccc;padding:6px 10px;text-align:left;font-weight:600;color:var(--tree-primary);white-space:nowrap;}
+.node-meta-panel .nmp-table td{border:1px solid #d8e2ec;padding:6px 10px;vertical-align:top;word-break:break-word;line-height:1.5;}
+.node-meta-panel .nmp-table tr:nth-child(even) td{background:#fafbfd;}
+.node-meta-panel .nmp-table td:first-child{color:var(--tree-primary);white-space:nowrap;font-weight:600;}
+.node-meta-panel .nmp-table td:last-child{font-family:var(--tree-mono);}

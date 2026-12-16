@@ -14,7 +14,8 @@
         colorEmpty: 'Gene cluster colors will be shown here after importing data',
         geneColorEmpty: 'Tick "Fill colour" for genes in the layer table to assign colours here',
         noDataPlaceholder: '— Please import data first —',
-        importInfo: 'Wide: <code>Name=Start-End|Name=Start-End</code>. Long: <strong>group</strong>, <strong>start</strong>, <strong>end</strong> columns; optional <strong>name</strong> column. <code>Start &gt; end</code> means backward.'
+        none: '(none)',
+        importInfo: 'Wide: <code>Name=Start-End|Name=Start-End</code>. Long: <strong>group</strong>, <strong>start</strong>, <strong>end</strong> columns; optional <strong>name</strong> column. Optional <strong>range start/end</strong> columns set each cluster display range. <code>Start &gt; end</code> means backward. Use the <a href="../../en/042.Domain_annotation_merger.html" target="_blank" rel="noopener noreferrer">Domain Annotation Merger</a> for format conversion.'
     } : {
         noData: '❌ 请先导入数据',
         selectCols: '❌ 请指定分组列',
@@ -25,35 +26,44 @@
         colorEmpty: '导入数据后将在此处显示各基因簇的颜色',
         geneColorEmpty: '在图层表中勾选基因的“填充上色”后，可在此处分配颜色',
         noDataPlaceholder: '— 请先导入数据 —',
-        importInfo: '宽格式：<code>名称=起始-终止|名称=起始-终止</code>。长格式：需含 <strong>分组列</strong>、<strong>起始列</strong>、<strong>终止列</strong>，<strong>名称列</strong>可选。起点&gt;终点表示反向。'
+        none: '（无）',
+        importInfo: '宽格式：<code>名称=起始-终止|名称=起始-终止</code>。长格式：需含 <strong>分组列</strong>、<strong>起始列</strong>、<strong>终止列</strong>，<strong>名称列</strong>可选。<strong>范围起始列/范围终止列</strong>可选，用于指定每个基因簇的显示范围。起点&gt;终点表示反向。可使用 <a href="../../ch/042.Domain_annotation_merger.html" target="_blank" rel="noopener noreferrer">结构域注释合并工具</a> 进行格式转换。'
     };
 
     function clusterDefault() {
         return {
             arrowHead: 0.42,
-            strokeColor: '#ffffff',
-            strokeWidth: 0.5,
-            opacity: 0.95,
+            strokeColor: '#000000',
+            strokeColorMode: 'fixed',
+            strokeWidth: 1,
+            opacity: 1,
             backboneShow: true,
-            backboneColor: '#555555',
+            backboneColor: '#000000',
             backboneWidth: 1,
             backboneDash: false,
-            backboneEnd: 'global',
+            backboneExtend: 6,
             labelFontSize: 10,
             labelColor: '#222222',
             labelBold: false,
             labelItalic: false,
-            labelTruncate: true,
+            labelPosition: 'inside',
             labelMax: 20,
+            labelOffset: 0,
+            labelAngle: 0,
             heightRatio: 0.62,
             groupGap: 0.35,
             rowLabelFontSize: 12,
             rowLabelColor: '#222222',
+            rowLabelBold: true,
+            rowLabelItalic: false,
+            rowLabelOffset: 4,
             globalScaler: false,
             scaleAxisShow: false,
             scaleAxisOffset: 0,
             scaleTickLength: 5,
             scaleTickFontSize: 10,
+            scaleTickBold: false,
+            scaleTickItalic: false,
             scaleTickColor: '#000000',
             scaleLineColor: '#000000',
             scaleLength: 2000,
@@ -68,10 +78,9 @@
     function layerStyleDefault() {
         return {
             uncoloredFill: '#ffffff',
-            uncoloredStroke: '#cccccc',
             linkShow: true,
             linkColor: '#4a6fa5',
-            linkColorMode: 'fixed',
+            linkColorMode: 'gene',
             linkType: 'linear',
             linkWidth: 2,
             linkHeight: 6,
@@ -92,7 +101,10 @@
     }
 
     function normalizeCluster(c) {
-        return Object.assign(clusterDefault(), c || {});
+        const out = Object.assign(clusterDefault(), c || {});
+        if (out.labelPosition !== 'above') out.labelPosition = 'inside';
+        if (out.strokeColorMode !== 'gene') out.strokeColorMode = 'fixed';
+        return out;
     }
 
     function normalizeLayerStyle(l) {
@@ -105,10 +117,11 @@
 
     function initStateExtra() {
         return {
-            roles: { group: '', genes: '', start: '', end: '', name: '' },
+            roles: { group: '', genes: '', start: '', end: '', name: '', rangeStart: '', rangeEnd: '' },
             dataFormat: 'wide',
             sortBy: 'input',
             sortDir: 'asc',
+            customOrder: '',
             barDirection: 'horizontal',
             customColors: {},
             geneColors: {},
@@ -121,14 +134,14 @@
 
     function fillRoleSelects(app) {
         const s = app.state;
-        const map = { groupColSel: 'group', genesColSel: 'genes', startColSel: 'start', endColSel: 'end', nameColSel: 'name' };
+        const map = { groupColSel: 'group', genesColSel: 'genes', startColSel: 'start', endColSel: 'end', nameColSel: 'name', rangeStartColSel: 'rangeStart', rangeEndColSel: 'rangeEnd' };
         const headers = s.headers || [];
         Object.keys(map).forEach(id => {
             const sel = app.$(id);
             if (!sel) return;
             const role = map[id];
             const current = s.roles[role];
-            sel.innerHTML = '<option value="">—</option>' + headers.map(h =>
+            sel.innerHTML = '<option value="">' + T.none + '</option>' + headers.map(h =>
                 '<option value="' + PC.escapeHtml(h) + '"' + (h === current ? ' selected' : '') + '>' + PC.escapeHtml(h) + '</option>'
             ).join('');
             sel.disabled = headers.length === 0;
@@ -169,7 +182,7 @@
         const order = [];
         const addRow = (key) => {
             if (!map.has(key)) {
-                map.set(key, { name: key, genes: [], breaks: [], dataMin: Infinity, dataMax: -Infinity });
+                map.set(key, { name: key, genes: [], breaks: [], dataMin: Infinity, dataMax: -Infinity, rangeMin: NaN, rangeMax: NaN });
                 order.push(key);
             }
             return map.get(key);
@@ -189,6 +202,14 @@
             const key = String(row[s.roles.group] == null ? '' : row[s.roles.group]).trim();
             if (!key) return;
             const rec = addRow(key);
+            if (s.roles.rangeStart) {
+                const rs = parseNum(row[s.roles.rangeStart]);
+                if (Number.isFinite(rs)) rec.rangeMin = Number.isFinite(rec.rangeMin) ? Math.min(rec.rangeMin, rs) : rs;
+            }
+            if (s.roles.rangeEnd) {
+                const re = parseNum(row[s.roles.rangeEnd]);
+                if (Number.isFinite(re)) rec.rangeMax = Number.isFinite(rec.rangeMax) ? Math.max(rec.rangeMax, re) : re;
+            }
             if (s.dataFormat === 'long') {
                 if (!s.roles.start || !s.roles.end) return;
                 const st = parseNum(row[s.roles.start]);
@@ -202,11 +223,25 @@
         });
 
         let rows = order.map(k => map.get(k)).filter(r => r.genes.length);
-        rows.forEach(r => r.breaks.sort((a, b) => a.start - b.start));
+        rows.forEach(r => {
+            r.breaks.sort((a, b) => a.start - b.start);
+            if (!Number.isFinite(r.rangeMin) || !Number.isFinite(r.rangeMax) || r.rangeMax <= r.rangeMin) {
+                r.rangeMin = r.dataMin;
+                r.rangeMax = r.dataMax;
+            } else {
+                r.rangeMin = Math.min(r.rangeMin, r.dataMin);
+                r.rangeMax = Math.max(r.rangeMax, r.dataMax);
+            }
+        });
         const dir = s.sortDir === 'desc' ? -1 : 1;
         if (s.sortBy === 'name') rows.sort((a, b) => String(a.name).localeCompare(String(b.name)) * dir);
         else if (s.sortBy === 'count') rows.sort((a, b) => (a.genes.length - b.genes.length) * dir);
         else if (s.sortBy === 'length') rows.sort((a, b) => ((a.dataMax - a.dataMin) - (b.dataMax - b.dataMin)) * dir);
+        else if (s.sortBy === 'custom') {
+            const order = String(s.customOrder || '').split(/[\n,，;；\t]+/).map(v => v.trim()).filter(Boolean);
+            const pos = n => { const i = order.indexOf(String(n)); return i < 0 ? order.length : i; };
+            rows.sort((a, b) => (pos(a.name) - pos(b.name)) * dir);
+        }
         return rows;
     }
 
@@ -276,6 +311,10 @@
         const layers = normalizeGeneLayers(app);
         const genes = collectGeneNames(buildRows(app));
         genes.forEach(g => { if (!layers[g]) layers[g] = defaultGeneFlags(); });
+        const bkPrefix = normalizeBreakStyle(app.state.breakStyle).prefix || 'Break';
+        const layerInfo = EN
+            ? '<strong>Gene name</strong>: show this gene name on its arrow. <strong>Fill colour</strong>: enable a per-gene fill colour (assign it in the colour panel below). <strong>Synteny link</strong>: connect this gene across clusters. Gene names starting with the break prefix "<code>' + PC.escapeHtml(bkPrefix) + '</code>" are treated as breaks and their coordinates are compressed.'
+            : '<strong>标记基因名称</strong>：在该基因箭头上显示基因名。<strong>标记填充上色</strong>：为该基因单独上色（在下方颜色面板中指定）。<strong>共线连接</strong>：在簇之间连接该基因。以断点前缀“<code>' + PC.escapeHtml(bkPrefix) + '</code>”开头的基因名会作为断点，其坐标会被压缩。';
         const head = '<th>' + (EN ? 'Gene' : '基因名') + '</th>' + LAYER_COLS.map(c =>
             '<th>' + (EN ? c[1] : c[2]) + '<div class="layer-col-actions">' +
             '<button type="button" class="layer-col-btn" data-col-all="' + c[0] + '">' + (EN ? 'All' : '全选') + '</button>' +
@@ -295,6 +334,7 @@
         container.innerHTML = `
           <div class="param-panel-title">${EN ? 'Gene Layers' : '基因图层表'}</div>
           ${genes.length ? '<div class="table-wrap layer-table"><table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="color-assign-empty">' + T.noGenes + '</div>'}
+          <div class="info-box">${layerInfo}</div>
         `;
         container.querySelectorAll('input[data-gene][data-layer]').forEach(inp => {
             inp.addEventListener('change', () => {
@@ -352,6 +392,7 @@
         const val = (id, fb) => { const el = container && container.querySelector(id); return el ? el.value : fb; };
         st.arrowHead = num('#gcArrowHead', st.arrowHead);
         st.strokeColor = val('#gcStrokeColor', st.strokeColor);
+        st.strokeColorMode = val('#gcStrokeColorMode', st.strokeColorMode);
         st.strokeWidth = num('#gcStrokeWidth', st.strokeWidth);
         st.opacity = num('#gcOpacity', st.opacity);
         st.heightRatio = num('#gcHeightRatio', st.heightRatio);
@@ -359,18 +400,23 @@
         st.backboneColor = val('#gcBackboneColor', st.backboneColor);
         st.backboneWidth = num('#gcBackboneWidth', st.backboneWidth);
         st.backboneDash = chk('#gcBackboneDash', st.backboneDash);
-        st.backboneEnd = val('#gcBackboneEnd', st.backboneEnd);
+        st.backboneExtend = num('#gcBackboneExtend', st.backboneExtend);
         st.labelFontSize = num('#gcLabelFontSize', st.labelFontSize);
         st.labelColor = val('#gcLabelColor', st.labelColor);
         st.labelBold = chk('#gcLabelBold', st.labelBold);
         st.labelItalic = chk('#gcLabelItalic', st.labelItalic);
-        st.labelTruncate = chk('#gcLabelTruncate', st.labelTruncate);
-        st.labelMax = num('#gcLabelMax', st.labelMax);
+        st.labelPosition = val('#gcLabelPosition', st.labelPosition);
+        st.labelOffset = num('#gcLabelOffset', st.labelOffset);
+        st.labelAngle = num('#gcLabelAngle', st.labelAngle);
+        const maxEl = container && container.querySelector('#gcLabelMax');
+        st.labelMax = maxEl && String(maxEl.value).trim() === '' ? 0 : num('#gcLabelMax', st.labelMax);
         st.globalScaler = chk('#gcGlobalScaler', st.globalScaler);
         st.scaleAxisShow = chk('#gcScaleAxisShow', st.scaleAxisShow);
         st.scaleAxisOffset = num('#gcScaleAxisOffset', st.scaleAxisOffset);
         st.scaleTickLength = num('#gcScaleTickLength', st.scaleTickLength);
         st.scaleTickFontSize = num('#gcScaleTickFontSize', st.scaleTickFontSize);
+        st.scaleTickBold = chk('#gcScaleTickBold', st.scaleTickBold);
+        st.scaleTickItalic = chk('#gcScaleTickItalic', st.scaleTickItalic);
         st.scaleTickColor = val('#gcScaleTickColor', st.scaleTickColor);
         st.scaleLineColor = val('#gcScaleLineColor', st.scaleLineColor);
         st.scaleLength = num('#gcScaleLength', st.scaleLength);
@@ -380,6 +426,9 @@
         st.groupGap = num('#gcGroupGap', st.groupGap);
         st.rowLabelFontSize = num('#gcRowLabelFontSize', st.rowLabelFontSize);
         st.rowLabelColor = val('#gcRowLabelColor', st.rowLabelColor);
+        st.rowLabelBold = chk('#gcRowLabelBold', st.rowLabelBold);
+        st.rowLabelItalic = chk('#gcRowLabelItalic', st.rowLabelItalic);
+        st.rowLabelOffset = num('#gcRowLabelOffset', st.rowLabelOffset);
         return st;
     }
 
@@ -389,7 +438,6 @@
         const val = (id, fb) => { const el = container && container.querySelector(id); return el ? el.value : fb; };
         const chk = (id, fb) => { const el = container && container.querySelector(id); return el ? el.checked : fb; };
         st.uncoloredFill = val('#lsUncoloredFill', st.uncoloredFill);
-        st.uncoloredStroke = val('#lsUncoloredStroke', st.uncoloredStroke);
         st.linkShow = chk('#lsLinkShow', st.linkShow);
         st.linkColor = val('#lsLinkColor', st.linkColor);
         st.linkColorMode = val('#lsLinkColorMode', st.linkColorMode);
@@ -427,6 +475,21 @@
     margin: 14px 0 8px 0;
 }
 #clusterPanelContainer .param-panel-title + .axis-subsection { margin-top: 6px; }
+#clusterPanelContainer .axis-subsection.section-heading {
+    border-top: 1px dashed var(--border, #c8d2e0);
+    padding-top: 12px;
+    margin-top: 18px;
+}
+#clusterPanelContainer .axis-subsection.section-heading::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--primary, #1f4068);
+    margin-right: 8px;
+    vertical-align: 2px;
+}
 #clusterPanelContainer .param-grid { row-gap: 10px; }
 `;
         document.head.appendChild(s);
@@ -446,51 +509,45 @@
         container.innerHTML = `
           <div class="param-panel-title">${EN ? 'Gene Cluster Settings' : '基因簇设置'}</div>
 
-          <div class="axis-subsection">${EN ? 'Gene Arrows' : '基因箭头'}</div>
+          <div class="axis-subsection">${EN ? 'Arrow Settings' : '箭头设置'}</div>
           <div class="param-grid cols-4">
               <div class="param-item"><label>${EN ? 'Arrow head size' : '箭头大小'}</label><input type="number" id="gcArrowHead" value="${c.arrowHead}" min="0.1" max="1" step="0.02" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Stroke color' : '描边色'}</label><input type="color" id="gcStrokeColor" value="${c.strokeColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Height' : '高度'}</label><input type="number" id="gcHeightRatio" value="${c.heightRatio}" min="0.1" max="1" step="0.05" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Fill opacity' : '填充透明度'}</label><input type="number" id="gcOpacity" value="${c.opacity}" min="0" max="1" step="0.05" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Uncoloured fill' : '未上色填充'}</label><input type="color" id="lsUncoloredFill" value="${ls.uncoloredFill}" data-style></div>
+              <div class="param-item"><label>${EN ? 'Stroke source' : '描边色来源'}</label><select id="gcStrokeColorMode" data-redraw><option value="fixed"${c.strokeColorMode !== 'gene' ? ' selected' : ''}>${EN ? 'Fixed' : '统一色'}</option><option value="gene"${c.strokeColorMode === 'gene' ? ' selected' : ''}>${EN ? 'Same as arrow' : '同箭头色'}</option></select></div>
+              <div class="param-item" id="gcStrokeColorItem"><label>${EN ? 'Stroke color' : '描边色'}</label><input type="color" id="gcStrokeColor" value="${c.strokeColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Stroke width' : '描边宽'}</label><input type="number" id="gcStrokeWidth" value="${c.strokeWidth}" min="0" max="6" step="0.1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Opacity' : '填充透明度'}</label><input type="number" id="gcOpacity" value="${c.opacity}" min="0" max="1" step="0.05" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Arrow height ratio' : '箭头高度比例'}</label><input type="number" id="gcHeightRatio" value="${c.heightRatio}" min="0.1" max="1" step="0.05" data-redraw></div>
           </div>
 
-          <div class="axis-subsection">${EN ? 'Backbone' : '骨架线'}</div>
+          <div class="axis-subsection">${EN ? 'Backbone Settings' : '骨架线设置'}</div>
           <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcBackboneShow" ${c.backboneShow !== false ? 'checked' : ''} data-redraw> ${EN ? 'Show backbone' : '显示骨架线'}</label></div>
               <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcBackboneColor" value="${c.backboneColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Width' : '线宽'}</label><input type="number" id="gcBackboneWidth" value="${c.backboneWidth}" min="0.1" max="6" step="0.1" data-redraw></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcBackboneDash" ${c.backboneDash ? 'checked' : ''} data-redraw> ${EN ? 'Dashed' : '虚线'}</label></div>
-              <div class="param-item" style="grid-column: span 2;"><label>${EN ? 'Backbone end' : '骨架线终点'}</label>
-                <select id="gcBackboneEnd" data-redraw>
-                  <option value="global" ${(c.backboneEnd || 'global') === 'global' ? 'selected' : ''}>${EN ? 'Longest cluster (global)' : '对齐最长基因簇'}</option>
-                  <option value="self" ${c.backboneEnd === 'self' ? 'selected' : ''}>${EN ? 'Own length' : '对齐自身长度'}</option>
-                </select></div>
+              <div class="param-item"><label>${EN ? 'End extension' : '延伸线长度'}</label><input type="number" id="gcBackboneExtend" value="${c.backboneExtend}" min="0" max="80" step="1" data-redraw></div>
           </div>
 
-          <div class="axis-subsection">${EN ? 'Gene Labels' : '基因标签'}</div>
+          <div class="axis-subsection">${EN ? 'Gene Label Settings' : '基因标签设置'}</div>
           <div class="param-grid cols-4">
               <div class="param-item"><label>${EN ? 'Font size' : '字号'}</label><input type="number" id="gcLabelFontSize" value="${c.labelFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcLabelColor" value="${c.labelColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Max chars' : '最多字符'}</label><input type="number" id="gcLabelMax" value="${c.labelMax}" min="1" max="60" step="1" data-redraw></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelBold" ${c.labelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '粗体'}</label></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelBold" ${c.labelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '加粗'}</label></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelItalic" ${c.labelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelTruncate" ${c.labelTruncate !== false ? 'checked' : ''} data-redraw> ${EN ? 'Truncate if too long' : '过长时截断'}</label></div>
+              <div class="param-item"><label>${EN ? 'Max chars (blank=no limit)' : '最长字符（留空不截断）'}</label><input type="number" id="gcLabelMax" value="${c.labelMax > 0 ? c.labelMax : ''}" min="1" max="60" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcLabelColor" value="${c.labelColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Position' : '位置'}</label><select id="gcLabelPosition" data-redraw><option value="inside"${c.labelPosition !== 'above' ? ' selected' : ''}>${EN ? 'Inside' : '内部显示'}</option><option value="above"${c.labelPosition === 'above' ? ' selected' : ''}>${EN ? 'Above' : '上方显示'}</option></select></div>
+              <div class="param-item"><label>${EN ? 'Offset' : '偏移值'}</label><input type="number" id="gcLabelOffset" value="${c.labelOffset}" step="any" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Angle (°)' : '倾斜角度 (°)'}</label><input type="number" id="gcLabelAngle" value="${c.labelAngle}" min="-90" max="90" step="1" data-redraw></div>
           </div>
 
-          <div class="axis-subsection">${EN ? 'Alignment and Scale' : '对齐与比例尺'}</div>
+          <div class="axis-subsection">${EN ? 'Cluster Label Settings' : '簇名标签设置'}</div>
           <div class="param-grid cols-4">
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcGlobalScaler" ${c.globalScaler ? 'checked' : ''} data-redraw> ${EN ? 'Global alignment (off: independent)' : '全局对齐（关闭则每簇独立）'}</label></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleAxisShow" ${c.scaleAxisShow ? 'checked' : ''} data-redraw> ${EN ? 'Show scale axis per cluster' : '每簇显示比例尺轴'}</label></div>
-              <div class="param-item"><label>${EN ? 'Vertical offset' : '垂直偏移'}</label><input type="number" id="gcScaleAxisOffset" value="${c.scaleAxisOffset}" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick length' : '刻度长度'}</label><input type="number" id="gcScaleTickLength" value="${c.scaleTickLength}" min="0" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick font size' : '刻度字号'}</label><input type="number" id="gcScaleTickFontSize" value="${c.scaleTickFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick text color' : '刻度文字颜色'}</label><input type="color" id="gcScaleTickColor" value="${c.scaleTickColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick line color' : '刻度线颜色'}</label><input type="color" id="gcScaleLineColor" value="${c.scaleLineColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Cluster scale' : '比例尺'}</label><input type="number" id="gcScaleLength" value="${c.scaleLength}" min="0" step="100" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Scale color' : '比例尺颜色'}</label><input type="color" id="gcScaleColor" value="${c.scaleColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Scale font size' : '比例尺字号'}</label><input type="number" id="gcScaleTextFontSize" value="${c.scaleTextFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick count (0=auto)' : '刻度份数（0=自动）'}</label><input type="number" id="gcTickCount" value="${c.tickCount}" min="0" max="30" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Cluster label size' : '簇名字号'}</label><input type="number" id="gcRowLabelFontSize" value="${c.rowLabelFontSize}" min="4" max="40" step="1" data-redraw></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcRowLabelBold" ${c.rowLabelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '加粗'}</label></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcRowLabelItalic" ${c.rowLabelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
+              <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcRowLabelColor" value="${c.rowLabelColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Label offset' : '簇名偏移'}</label><input type="number" id="gcRowLabelOffset" value="${c.rowLabelOffset}" step="1" data-redraw></div>
           </div>
 
           <div class="axis-subsection">${EN ? 'Synteny Links' : '共线连线'}</div>
@@ -508,7 +565,30 @@
               <div class="param-item"><label>${EN ? 'Fill opacity' : '填充透明度'}</label><input type="number" id="lsLinkOpacity" value="${ls.linkOpacity}" min="0" max="1" step="0.05" data-style></div>
           </div>
 
-          <div class="axis-subsection">${EN ? 'Cluster Breaks' : '簇断点'}</div>
+          <div class="axis-subsection section-heading">${EN ? 'Layout Settings' : '布局设置'}</div>
+          <div class="axis-subsection">${EN ? 'Alignment & Scale' : '对齐与比例尺'}</div>
+          <div class="param-grid cols-4">
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcGlobalScaler" ${c.globalScaler ? 'checked' : ''} data-redraw> ${EN ? 'Global alignment (off: independent)' : '全局对齐（关闭则每簇独立）'}</label></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleAxisShow" ${c.scaleAxisShow ? 'checked' : ''} data-redraw> ${EN ? 'Show scale axis per cluster' : '每簇显示比例尺轴'}</label></div>
+              <div class="param-item"><label>${EN ? 'Vertical offset' : '垂直偏移'}</label><input type="number" id="gcScaleAxisOffset" value="${c.scaleAxisOffset}" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick length' : '刻度长度'}</label><input type="number" id="gcScaleTickLength" value="${c.scaleTickLength}" min="0" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick font size' : '刻度字号'}</label><input type="number" id="gcScaleTickFontSize" value="${c.scaleTickFontSize}" min="4" max="40" step="1" data-redraw></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleTickBold" ${c.scaleTickBold ? 'checked' : ''} data-redraw> ${EN ? 'Tick bold' : '刻度加粗'}</label></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleTickItalic" ${c.scaleTickItalic ? 'checked' : ''} data-redraw> ${EN ? 'Tick italic' : '刻度斜体'}</label></div>
+              <div class="param-item"><label>${EN ? 'Tick text color' : '刻度文字颜色'}</label><input type="color" id="gcScaleTickColor" value="${c.scaleTickColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick line color' : '刻度线颜色'}</label><input type="color" id="gcScaleLineColor" value="${c.scaleLineColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Cluster scale' : '比例尺'}</label><input type="number" id="gcScaleLength" value="${c.scaleLength}" min="0" step="100" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Scale color' : '比例尺颜色'}</label><input type="color" id="gcScaleColor" value="${c.scaleColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Scale font size' : '比例尺字号'}</label><input type="number" id="gcScaleTextFontSize" value="${c.scaleTextFontSize}" min="4" max="40" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick count (0=auto)' : '刻度份数（0=自动）'}</label><input type="number" id="gcTickCount" value="${c.tickCount}" min="0" max="30" step="1" data-redraw></div>
+          </div>
+
+          <div class="axis-subsection">${EN ? 'Group Layout' : '组间距'}</div>
+          <div class="param-grid cols-4">
+              <div class="param-item"><label>${EN ? 'Group gap' : '组间距'}</label><input type="number" id="gcGroupGap" value="${c.groupGap}" min="0" step="0.1" data-redraw></div>
+          </div>
+
+          <div class="axis-subsection">${EN ? 'Cluster Breaks' : '断点设置'}</div>
           <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="bkShow" ${bk.show ? 'checked' : ''} data-break> ${EN ? 'Apply breaks' : '应用断点'}</label></div>
               <div class="param-item"><label>${EN ? 'Name prefix' : '名称前缀'}</label><input type="text" id="bkPrefix" value="${bk.prefix}" data-break></div>
@@ -517,19 +597,6 @@
               <div class="param-item"><label>${EN ? 'Mark width' : '标记线宽'}</label><input type="number" id="bkMarkWidth" value="${bk.markWidth}" min="0.1" max="6" step="0.1" data-break></div>
               <div class="param-item"><label>${EN ? 'Mark length' : '标记长度'}</label><input type="number" id="bkMarkLength" value="${bk.markLength}" min="2" max="40" step="1" data-break></div>
               <div class="param-item"><label>${EN ? 'Mask color' : '遮罩颜色'}</label><input type="color" id="bkMaskColor" value="${bk.maskColor}" data-break></div>
-          </div>
-
-          <div class="axis-subsection">${EN ? 'Layer Style' : '图层样式'}</div>
-          <div class="param-grid cols-4">
-              <div class="param-item"><label>${EN ? 'Uncoloured fill' : '未上色填充'}</label><input type="color" id="lsUncoloredFill" value="${ls.uncoloredFill}" data-style></div>
-              <div class="param-item"><label>${EN ? 'Uncoloured stroke' : '未上色描边'}</label><input type="color" id="lsUncoloredStroke" value="${ls.uncoloredStroke}" data-style></div>
-          </div>
-
-          <div class="axis-subsection">${EN ? 'Layout' : '布局'}</div>
-          <div class="param-grid cols-4">
-              <div class="param-item"><label>${EN ? 'Group gap' : '组间距'}</label><input type="number" id="gcGroupGap" value="${c.groupGap}" min="0" max="0.9" step="0.05" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Cluster label size' : '簇名字号'}</label><input type="number" id="gcRowLabelFontSize" value="${c.rowLabelFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Cluster label color' : '簇名颜色'}</label><input type="color" id="gcRowLabelColor" value="${c.rowLabelColor}" data-redraw></div>
           </div>
         `;
         container._state = c;
@@ -547,6 +614,15 @@
                 if (app.state.currentSvg) app.drawChart();
             });
         });
+        const strokeModeSel = container.querySelector('#gcStrokeColorMode');
+        if (strokeModeSel) {
+            const updateStrokeColorVisibility = () => {
+                const item = container.querySelector('#gcStrokeColorItem');
+                if (item) item.style.display = strokeModeSel.value === 'fixed' ? '' : 'none';
+            };
+            strokeModeSel.addEventListener('change', updateStrokeColorVisibility);
+            updateStrokeColorVisibility();
+        }
     }
 
     function renderDataFormatPanel(app) {
@@ -596,10 +672,11 @@
             <div class="param-item" id="startColItem"><label>${EN ? 'Start column' : '起始列'}</label><select id="startColSel" disabled><option value="">${T.noDataPlaceholder}</option></select></div>
             <div class="param-item" id="endColItem"><label>${EN ? 'End column' : '终止列'}</label><select id="endColSel" disabled><option value="">${T.noDataPlaceholder}</option></select></div>
             <div class="param-item" id="nameColItem"><label>${EN ? 'Name column (optional)' : '名称列（可选）'}</label><select id="nameColSel" disabled><option value="">${T.noDataPlaceholder}</option></select></div>
+            <div class="param-item"><label>${EN ? 'Range start column (optional)' : '范围起始列（可选）'}</label><select id="rangeStartColSel" disabled><option value="">${T.noDataPlaceholder}</option></select></div>
+            <div class="param-item"><label>${EN ? 'Range end column (optional)' : '范围终止列（可选）'}</label><select id="rangeEndColSel" disabled><option value="">${T.noDataPlaceholder}</option></select></div>
           </div>
-          <div class="info-box">${T.importInfo}</div>
         `;
-        const map = { groupColSel: 'group', genesColSel: 'genes', startColSel: 'start', endColSel: 'end', nameColSel: 'name' };
+        const map = { groupColSel: 'group', genesColSel: 'genes', startColSel: 'start', endColSel: 'end', nameColSel: 'name', rangeStartColSel: 'rangeStart', rangeEndColSel: 'rangeEnd' };
         Object.keys(map).forEach(id => {
             const el = app.$(id);
             if (el) el.addEventListener('change', () => {
@@ -616,6 +693,7 @@
         const container = app.$('sortPanelContainer');
         if (!container) return;
         const s = app.state;
+        if (!s.customOrder) s.customOrder = collectGroupNames(buildRows(app)).join(', ');
         container.className = 'param-panel';
         container.innerHTML = `
           <div class="param-panel-title">${EN ? 'Sort' : '排序'}</div>
@@ -626,7 +704,9 @@
                 <option value="name" ${s.sortBy === 'name' ? 'selected' : ''}>${EN ? 'Group name' : '按分组名'}</option>
                 <option value="length" ${s.sortBy === 'length' ? 'selected' : ''}>${EN ? 'Cluster length' : '按基因簇长度'}</option>
                 <option value="count" ${s.sortBy === 'count' ? 'selected' : ''}>${EN ? 'Gene count' : '按基因数量'}</option>
+                <option value="custom" ${s.sortBy === 'custom' ? 'selected' : ''}>${EN ? 'Custom order' : '自定义顺序'}</option>
               </select></div>
+            <div class="param-item" id="sortCustomItem"><label>${EN ? 'Custom order' : '自定义顺序'}</label><input type="text" id="sortCustomOrder" style="width:100%;box-sizing:border-box;" value="${PC.escapeHtml(s.customOrder || '')}"></div>
             <div class="param-item"><label>${EN ? 'Direction' : '方向'}</label>
               <select id="sortDir">
                 <option value="asc" ${s.sortDir !== 'desc' ? 'selected' : ''}>${EN ? 'Ascending' : '升序'}</option>
@@ -634,13 +714,24 @@
               </select></div>
           </div>
         `;
+        const customItem = container.querySelector('#sortCustomItem');
+        const updateCustomVisibility = () => {
+            if (customItem) customItem.style.display = s.sortBy === 'custom' ? '' : 'none';
+        };
         ['sortBy', 'sortDir'].forEach(id => {
             const el = app.$(id);
             if (el) el.addEventListener('change', () => {
                 s[id] = el.value;
+                updateCustomVisibility();
                 if (s.currentSvg) app.drawChart();
             });
         });
+        const customOrderEl = app.$('sortCustomOrder');
+        if (customOrderEl) customOrderEl.addEventListener('input', () => {
+            s.customOrder = customOrderEl.value;
+            if (s.currentSvg) app.drawChart();
+        });
+        updateCustomVisibility();
     }
 
     function drawArrow(parent, o) {
@@ -679,10 +770,9 @@
         return el;
     }
 
-    function clipLabel(text, max, truncate) {
+    function clipLabel(text, max) {
         const s = String(text || '');
-        if (s.length <= max) return s;
-        if (!truncate) return '';
+        if (!(max > 0) || s.length <= max) return s;
         return s.slice(0, Math.max(1, max - 1)) + '…';
     }
 
@@ -747,9 +837,42 @@
         const g = parent.append('g').attr('class', 'gene-cluster-scale-axis')
             .attr('transform', o.isH ? `translate(0,${offset})` : `translate(${offset},0)`)
             .call(axisFn);
-        g.selectAll('text').attr('font-size', o.fontSize).attr('fill', o.tickColor).attr('dy', '0.71em');
+        g.selectAll('text').attr('font-size', o.fontSize).attr('fill', o.tickColor).attr('dy', '0.71em')
+            .attr('font-weight', o.tickBold ? 'bold' : 'normal')
+            .attr('font-style', o.tickItalic ? 'italic' : 'normal')
+            .attr('font-family', o.fontFamily || null);
         g.selectAll('line,path').attr('stroke', o.lineColor).attr('stroke-width', 1);
         if (o.tickLength <= 0) g.selectAll('.tick line').attr('display', 'none');
+        if (o.breaks && o.breaks.length && o.bk) {
+            g.select('.domain').attr('display', 'none');
+            const range = scale.range();
+            const lo = Math.min(range[0], range[range.length - 1]);
+            const hi = Math.max(range[0], range[range.length - 1]);
+            const cuts = o.breaks.map(br => {
+                const x1 = scale(br.start), x2 = scale(br.end);
+                return [Math.min(x1, x2), Math.max(x1, x2)];
+            }).filter(c => c[1] > c[0]).sort((a, b) => a[0] - b[0]);
+            const seg = (s, e) => {
+                if (e - s < 0.5) return;
+                const ln = o.isH
+                    ? g.append('line').attr('x1', s).attr('y1', 0).attr('x2', e).attr('y2', 0)
+                    : g.append('line').attr('x1', 0).attr('y1', s).attr('x2', 0).attr('y2', e);
+                ln.attr('class', 'axis-seg').attr('stroke', o.lineColor).attr('stroke-width', 1);
+            };
+            let cursor = lo;
+            cuts.forEach(c => { seg(cursor, Math.min(c[0], hi)); cursor = Math.max(cursor, c[1]); });
+            seg(cursor, hi);
+            const half = Math.max(1, (o.bk.markLength || 12) / 2);
+            const dx = half * 0.6;
+            cuts.forEach(c => {
+                c.forEach(x => {
+                    const mk = o.isH
+                        ? g.append('line').attr('x1', x - dx).attr('y1', half).attr('x2', x + dx).attr('y2', -half)
+                        : g.append('line').attr('x1', -dx).attr('y1', x - half).attr('x2', dx).attr('y2', x + half);
+                    mk.attr('class', 'axis-break-mark').attr('stroke', o.bk.markColor).attr('stroke-width', o.bk.markWidth);
+                });
+            });
+        }
         return g;
     }
 
@@ -775,26 +898,23 @@
         g.append('path').attr('d', `M${o.plotX},${y - 5}L${o.plotX},${y + 5}M${o.plotX},${y}L${o.plotX + px},${y}M${o.plotX + px},${y - 5}L${o.plotX + px},${y + 5}`)
             .attr('fill', 'none').attr('stroke', o.color).attr('stroke-width', 2);
         g.append('text').attr('x', o.plotX + px / 2).attr('y', y - 8)
-            .attr('text-anchor', 'middle').attr('font-size', o.fontSize).attr('fill', o.color).text(label);
-        let sx = 0, sy = 0;
+            .attr('text-anchor', 'middle').attr('font-size', o.fontSize).attr('fill', o.color)
+            .attr('font-family', o.fontFamily || null).text(label);
         const syncOffsetInputs = () => {
             if (!o.offsetInputs) return;
             if (o.offsetInputs.x) o.offsetInputs.x.value = o.offsetX || 0;
             if (o.offsetInputs.y) o.offsetInputs.y.value = o.offsetY || 0;
         };
         g.call(d3.drag()
+            .container(function () { return this.parentNode; })
             .on('start', function (ev) {
-                sx = ev.x;
-                sy = ev.y;
                 g.raise();
                 g.style('cursor', 'grabbing');
                 if (ev.sourceEvent) ev.sourceEvent.stopPropagation();
             })
             .on('drag', function (ev) {
-                o.offsetX = (o.offsetX || 0) + ev.x - sx;
-                o.offsetY = (o.offsetY || 0) + ev.y - sy;
-                sx = ev.x;
-                sy = ev.y;
+                o.offsetX = (o.offsetX || 0) + (ev.dx || 0);
+                o.offsetY = (o.offsetY || 0) + (ev.dy || 0);
                 g.attr('transform', `translate(${o.offsetX},${o.offsetY})`);
                 syncOffsetInputs();
             })
@@ -902,8 +1022,8 @@
 
         let minStart = Infinity, maxEnd = -Infinity;
         rows.forEach(r => {
-            if (r.dataMin < minStart) minStart = r.dataMin;
-            if (r.dataMax > maxEnd) maxEnd = r.dataMax;
+            if (r.rangeMin < minStart) minStart = r.rangeMin;
+            if (r.rangeMax > maxEnd) maxEnd = r.rangeMax;
         });
         if (!isFinite(minStart)) minStart = 0;
         if (!isFinite(maxEnd) || maxEnd <= minStart) maxEnd = minStart + 100;
@@ -911,11 +1031,11 @@
         const isGlobal = !!c.globalScaler;
         const rawMaxSpan = Math.max(1, maxEnd - minStart);
         rows.forEach(r => {
-            const merged = bk.show ? mergeBreaks(r.breaks, r.dataMin, r.dataMax) : [];
+            const merged = bk.show ? mergeBreaks(r.breaks, r.rangeMin, r.rangeMax) : [];
             let removed = 0;
             merged.forEach(b => { removed += b.end - b.start; });
             r.breakSegments = merged;
-            r.effSpan = Math.max(1, (r.dataMax - r.dataMin) - removed);
+            r.effSpan = Math.max(1, (r.rangeMax - r.rangeMin) - removed);
         });
         let maxSpan = isGlobal ? rawMaxSpan : 0;
         if (!isGlobal) {
@@ -932,7 +1052,7 @@
         let plotX, plotY, plotW, plotH, barX, barY, barW, barH;
         if (isH) {
             let maxLabelW = 0;
-            rows.forEach(r => { const w = PC.estTextWidth(r.name, c.rowLabelFontSize); if (w > maxLabelW) maxLabelW = w; });
+            rows.forEach(r => { const w = PC.estTextWidth(r.name, c.rowLabelFontSize) + Math.abs(c.rowLabelOffset || 0) + Math.max(0, c.backboneExtend || 0); if (w > maxLabelW) maxLabelW = w; });
             plotX = areaX;
             plotY = areaY + 20;
             plotW = Math.max(20, areaW - 30);
@@ -947,15 +1067,16 @@
             plotW = Math.max(20, areaW - axisPad - 30);
             plotH = Math.max(20, areaH - 34);
             barX = plotX;
-            barY = plotY + c.rowLabelFontSize + 6;
+            barY = plotY + c.rowLabelFontSize + Math.abs(c.rowLabelOffset || 0) + Math.max(0, c.backboneExtend || 0) + 6;
             barW = plotW;
             barH = Math.max(20, plotH - (barY - plotY));
         }
 
-        const catScale = d3.scaleBand().domain(rows.map(r => r.name))
-            .range(isH ? [plotY, plotY + plotH] : [plotX, plotX + plotW])
-            .paddingInner(Math.max(0, Math.min(0.9, c.groupGap)));
-        const rowSlot = (isH ? plotH : plotW) / Math.max(1, rows.length);
+        const crossStart = isH ? plotY : plotX;
+        const crossSpan = isH ? plotH : plotW;
+        const rowSlot = crossSpan / Math.max(1, rows.length);
+        const rowStep = rowSlot * (1 + Math.max(0, c.groupGap || 0) - 0.35);
+        const rowOrigin = crossStart + crossSpan / 2 - (rows.length - 1) / 2 * rowStep;
 
         const names = collectGroupNames(rows);
         const baseColors = app.resolvePaletteColors(Math.max(1, names.length));
@@ -983,18 +1104,18 @@
 
         const genesG = svg.append('g').attr('class', 'gene-cluster');
         const linkPoints = {};
-        rows.forEach(r => {
-            const catPos = catScale(r.name);
-            if (!isFinite(catPos)) return;
-            const catCenter = catPos + catScale.bandwidth() / 2;
+        rows.forEach((r, rowIdx) => {
+            const catCenter = rowOrigin + rowIdx * rowStep;
             const thick = rowSlot * Math.max(0.1, Math.min(1, c.heightRatio));
+            const labelAbove = c.labelPosition === 'above';
+            const labelOffset = labelAbove ? thick / 2 + 4 : 0;
             const fill = colorOf(r.name);
             const span = r.effSpan;
             const barLen = isH ? barW : barH;
             const rowW = isGlobal ? barLen : barLen * (span / maxSpan);
             const r0 = isH ? barX : barY + barH;
             const r1 = isH ? barX + rowW : barY + barH - rowW;
-            const baseScale = d3.scaleLinear().domain([r.dataMin, r.dataMax]).range([r0, r1]);
+            const baseScale = d3.scaleLinear().domain([r.rangeMin, r.rangeMax]).range([r0, r1]);
             const bs = makeBreakScale(baseScale, r.breakSegments || [], r0, r1, bk.gapWidth);
             const rowScale = bs.scale;
             const rowBreaks = bs.breaks;
@@ -1002,28 +1123,29 @@
                 .attr('transform', isH ? `translate(0,${catCenter})` : `translate(${catCenter},0)`);
 
             if (c.backboneShow !== false && maxEnd > minStart) {
-                const start = r.dataMin;
-                const end = (!isGlobal && c.backboneEnd === 'global') ? minStart + rawMaxSpan : r.dataMax;
-                const q1 = rowScale(start), q2 = rowScale(end);
+                const q1 = rowScale(r.rangeMin), q2 = rowScale(r.rangeMax);
                 if (isFinite(q1) && isFinite(q2)) {
-                    const lead = 6;
+                    const ext = Math.max(0, c.backboneExtend || 0);
                     const line = rowG.append('line')
                         .attr('stroke', c.backboneColor).attr('stroke-width', c.backboneWidth)
                         .attr('pointer-events', 'none');
                     if (c.backboneDash) line.attr('stroke-dasharray', '4 3');
-                    if (isH) line.attr('x1', q1 - lead).attr('x2', q2).attr('y1', 0).attr('y2', 0);
-                    else line.attr('y1', q1).attr('y2', q2 - lead).attr('x1', 0).attr('x2', 0);
+                    if (isH) line.attr('x1', q1 - ext).attr('x2', q2 + ext).attr('y1', 0).attr('y2', 0);
+                    else line.attr('y1', q1 + ext).attr('y2', q2 - ext).attr('x1', 0).attr('x2', 0);
                 }
             }
 
             rowG.append('text')
                 .attr('class', 'gene-cluster-row-label')
-                .attr(isH ? 'x' : 'y', (isH ? barX : barY) - 4)
+                .attr(isH ? 'x' : 'y', (isH ? barX : barY) - Math.max(0, c.backboneExtend || 0) - (c.rowLabelOffset || 0))
                 .attr(isH ? 'y' : 'x', 0)
                 .attr('text-anchor', isH ? 'end' : 'middle')
                 .attr('dominant-baseline', 'middle')
                 .attr('font-size', c.rowLabelFontSize)
+                .attr('font-weight', c.rowLabelBold ? 'bold' : 'normal')
+                .attr('font-style', c.rowLabelItalic ? 'italic' : 'normal')
                 .attr('fill', c.rowLabelColor)
+                .attr('font-family', p.fontFamily)
                 .attr('pointer-events', 'none')
                 .text(r.name);
 
@@ -1034,11 +1156,15 @@
                     offset: c.scaleAxisOffset,
                     tickLength: c.scaleTickLength,
                     fontSize: c.scaleTickFontSize,
+                    tickBold: c.scaleTickBold,
+                    tickItalic: c.scaleTickItalic,
                     tickColor: c.scaleTickColor,
                     lineColor: c.scaleLineColor,
                     span: span,
                     breaks: rowBreaks,
-                    tickCount: c.tickCount
+                    bk: bk,
+                    tickCount: c.tickCount,
+                    fontFamily: p.fontFamily
                 });
             }
 
@@ -1048,7 +1174,7 @@
                 const flags = layers[g.name] || {};
                 const colored = hasColorLayer && flags.color;
                 const geneFill = hasColorLayer ? (colored ? geneColorOf(g.name) : ls.uncoloredFill) : fill;
-                const geneStroke = hasColorLayer && !colored ? ls.uncoloredStroke : c.strokeColor;
+                const geneStroke = c.strokeColorMode === 'gene' ? geneFill : c.strokeColor;
                 const mid = (a + b) / 2;
                 if (flags.link && g.name) {
                     if (!linkPoints[g.name]) linkPoints[g.name] = [];
@@ -1060,15 +1186,18 @@
                         fill: geneFill, stroke: geneStroke, strokeWidth: c.strokeWidth, opacity: c.opacity
                     });
                     if (flags.label && g.name) {
-                        const label = clipLabel(g.name, c.labelMax, c.labelTruncate);
+                        const label = clipLabel(g.name, c.labelMax);
                         if (label) {
+                            const ly = (labelAbove ? -labelOffset : 0) - (c.labelOffset || 0);
                             rowG.append('text')
-                                .attr('x', mid).attr('y', 0)
-                                .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
+                                .attr('x', mid).attr('y', ly)
+                                .attr('transform', `rotate(${c.labelAngle || 0}, ${mid}, ${ly})`)
+                                .attr('text-anchor', 'middle')
+                                .attr('dominant-baseline', labelAbove ? 'auto' : 'middle')
                                 .attr('font-size', c.labelFontSize)
                                 .attr('font-weight', c.labelBold ? 'bold' : 'normal')
                                 .attr('font-style', c.labelItalic ? 'italic' : 'normal')
-                                .attr('fill', c.labelColor).attr('pointer-events', 'none')
+                                .attr('fill', c.labelColor).attr('font-family', p.fontFamily).attr('pointer-events', 'none')
                                 .text(label);
                         }
                     }
@@ -1078,15 +1207,17 @@
                         fill: geneFill, stroke: geneStroke, strokeWidth: c.strokeWidth, opacity: c.opacity
                     });
                     if (flags.label && g.name) {
-                        const label = clipLabel(g.name, c.labelMax, c.labelTruncate);
+                        const label = clipLabel(g.name, c.labelMax);
                         if (label) {
+                            const lx = (labelAbove ? -labelOffset : 0) - (c.labelOffset || 0);
                             rowG.append('text')
-                                .attr('x', 0).attr('y', mid)
-                                .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
+                                .attr('x', lx).attr('y', mid)
+                                .attr('transform', `rotate(${c.labelAngle || 0}, ${lx}, ${mid})`)
+                                .attr('text-anchor', labelAbove ? 'end' : 'middle').attr('dominant-baseline', 'middle')
                                 .attr('font-size', c.labelFontSize)
                                 .attr('font-weight', c.labelBold ? 'bold' : 'normal')
                                 .attr('font-style', c.labelItalic ? 'italic' : 'normal')
-                                .attr('fill', c.labelColor).attr('pointer-events', 'none')
+                                .attr('fill', c.labelColor).attr('font-family', p.fontFamily).attr('pointer-events', 'none')
                                 .text(label);
                         }
                     }
@@ -1101,7 +1232,7 @@
             drawScaleLegend(svg, {
                 plotX: barX, plotY: plotY, plotW: barW, plotH: plotH,
                 maxSpan: maxSpan, scaleLength: c.scaleLength, color: c.scaleColor,
-                fontSize: c.scaleTextFontSize,
+                fontSize: c.scaleTextFontSize, fontFamily: p.fontFamily,
                 offsetX: c.scaleLegendOffsetX || 0,
                 offsetY: c.scaleLegendOffsetY || 0,
                 onDragEnd: function (x, y) {
@@ -1179,13 +1310,16 @@
                 genes: genesCol,
                 start: startCol,
                 end: endCol,
-                name: find(/^(gene|gene_?id|id|name|label)/i, groupCol) || ''
+                name: find(/^(gene|gene_?id|id|name|label)/i, groupCol) || '',
+                rangeStart: '',
+                rangeEnd: ''
             };
             s.customColors = {};
             s.geneColors = {};
             s.geneLayers = {};
             s.sortBy = 'input';
             s.sortDir = 'asc';
+            s.customOrder = '';
             s.cluster = normalizeCluster(s.cluster);
             renderRolePanel(app);
             renderDataFormatPanel(app);
@@ -1202,6 +1336,7 @@
             app.state.dataFormat = fresh.dataFormat;
             app.state.sortBy = fresh.sortBy;
             app.state.sortDir = fresh.sortDir;
+            app.state.customOrder = fresh.customOrder;
             app.state.customColors = {};
             app.state.geneColors = {};
             app.state.geneLayers = {};
@@ -1223,6 +1358,7 @@
             s.breakStyle = normalizeBreakStyle(s.breakStyle);
             normalizeGeneLayers(app);
             if (s.barDirection == null) s.barDirection = 'horizontal';
+            if (s.customOrder == null) s.customOrder = '';
             if (!s.roles) s.roles = initStateExtra().roles;
             renderRolePanel(app);
             renderDataFormatPanel(app);
