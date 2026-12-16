@@ -228,6 +228,20 @@
 <script src="../COMMON/tree/tree-style-types.js"></script>
 <script src="../COMMON/tree/tree-common-widgets.js"></script>
 <script src="../COMMON/tree/tree-core.js"></script>
+<script>
+(function () {
+    var core = window.TreeCore;
+    if (!core || !core.state || !Array.isArray(core.state.nodeLabels)) return;
+    if (core.state.nodeLabels.some(function (it) { return it.column === 'support'; })) return;
+    core.state.nodeLabels.push({
+        id: 1, column: 'support', mode: 'text',
+        decimals: 2, multiplier: 1, textColor: '#333333', prefix: '',
+        thresholdLogic: '', threshold: null,
+        shape: 'circle', strokeColor: '#000000', strokeWidth: 1,
+        fillColor: '#E64B35', maxSize: 10, minSize: 2
+    });
+})();
+</script>
 <script src="../COMMON/tree/tree-parser.js"></script>
 <script src="../COMMON/tree/tree-traverse.js"></script>
 <script src="../COMMON/tree/tree-layout.js"></script>
