@@ -837,6 +837,15 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function setTip(target, html) {
+  target.className = 'tip-text';
+  target.innerHTML = '';
+  var holder = document.createElement('div');
+  holder.innerHTML = String(html == null ? '' : html);
+  var text = holder.textContent || '';
+  if (window.showToast) window.showToast(text);
+}
+
 function splitLines(text) {
   return text.replace(/\r\n?/g, '\n').split('\n');
 }
@@ -879,10 +888,10 @@ function guessMap(t) {
   var found = {};
   for (var i = 0; i < head.length; i++) {
     var h = String(head[i]).toLowerCase();
+    if (found.name === undefined && (((/(name|名称|编号|基因|gene|trna)/.test(h) && !/(seq|序列|sequence)/.test(h))) || /(^|[^a-z])id$/.test(h))) { found.name = i; continue; }
     if (found.seq === undefined && /(seq|序列|sequence)/.test(h)) { found.seq = i; continue; }
     if (found.struct === undefined && /(struct|结构|secondary|dot|db|ss|vienna|括号)/.test(h)) { found.struct = i; continue; }
     if (found.acStart === undefined && /(anticodon|反密码子|acc|^ac$|^ac[_\-\s])/.test(h)) { found.acStart = i; continue; }
-    if (found.name === undefined && /(name|基因|gene|id|trna|名称)/.test(h)) { found.name = i; continue; }
   }
   if (found.seq !== undefined) map.seq = found.seq;
   if (found.struct !== undefined) map.struct = found.struct;
@@ -975,23 +984,20 @@ function loadFromText() {
   var tip = el('msgTip');
   if (!text.trim()) {
     var mode = document.querySelector('input[name="inputMode"]:checked').value;
-    tip.innerHTML = '<span class="error">❌ ' + (mode === 'file' ? __i18nT('s4') : __i18nT('s5')) + '</span>';
+    setTip(tip, '❌ ' + (mode === 'file' ? __i18nT('s4') : __i18nT('s5')), 'error');
     return;
   }
   var t = parseTable(text);
   if (t.error === 'header') {
-    tip.innerHTML = __i18nT('s6');
+    setTip(tip, __i18nT('s6'), 'error');
     return;
   }
   tableModel = t;
   fillSelects(t, guessMap(t));
-  var tmp = buildRowsFromUI();
-  rawRows = tmp.rows;
+  rawRows = [];
   renderPreview();
-  var msg = __i18nT('s7') + t.rows.length + __i18nT('s8') + t.ncol + __i18nT('s9');
-  if (tmp.bad) msg += __i18nT('s10') + tmp.bad + __i18nT('s11');
-  tip.innerHTML = msg;
-  el('runBtn').disabled = rawRows.length === 0;
+  setTip(tip, __i18nT('s7') + t.rows.length + __i18nT('s8') + t.ncol + __i18nT('s9'), 'success');
+  el('runBtn').disabled = t.rows.length === 0;
 }
 
 function loadTable() {
@@ -1023,6 +1029,7 @@ function switchInput() {
   }
   tableModel = null;
   rawRows = [];
+  el('msgTip').className = 'tip-text';
   el('msgTip').innerHTML = '';
   el('previewWrap').style.display = 'none';
   el('originTable').innerHTML = '';
@@ -1031,12 +1038,8 @@ function switchInput() {
 
 function onMapChange() {
   if (!tableModel) return;
-  var tmp = buildRowsFromUI();
-  rawRows = tmp.rows;
-  var msg = __i18nT('s12') + tmp.rows.length + __i18nT('s13');
-  if (tmp.bad) msg += __i18nT('s14') + tmp.bad + __i18nT('s15');
-  el('msgTip').innerHTML = msg;
-  el('runBtn').disabled = rawRows.length === 0;
+  rawRows = [];
+  el('runBtn').disabled = tableModel.rows.length === 0;
 }
 
 function getOpts() {
@@ -1377,9 +1380,20 @@ function renderResults() {
 
 function runAll() {
   var tip = el('runTip');
-  if (!rawRows.length) { tip.innerHTML = __i18nT('s29'); return; }
+  var skipped = 0;
+  if (tableModel) {
+    var tmp = buildRowsFromUI();
+    rawRows = tmp.rows;
+    skipped = tmp.bad || 0;
+  }
+  if (!rawRows.length) {
+    var emptyMsg = __i18nT('s12') + rawRows.length + __i18nT('s13');
+    if (skipped) emptyMsg += __i18nT('s14') + skipped + __i18nT('s15');
+    setTip(tip, emptyMsg, skipped ? 'warn' : 'error');
+    return;
+  }
   var o = getOpts();
-  tip.innerHTML = __i18nT('s30');
+  setTip(tip, __i18nT('s30'), 'warn');
 
   rawSvgList = [];
   beautifulList = [];
@@ -1398,8 +1412,10 @@ function runAll() {
     beautifulList.push(buildBeautified(res.svg, row.name, row, o));
   });
 
+  var skipNote = skipped ? __i18nT('s14') + skipped + __i18nT('s15') : '';
+
   if (!beautifulList.length) {
-    tip.innerHTML = __i18nT('s34') + escapeHtml(errs.slice(0, 3).join('；')) + '</span>';
+    setTip(tip, __i18nT('s34') + escapeHtml(errs.slice(0, 3).join('；')) + skipNote, 'error');
     return;
   }
 
@@ -1414,10 +1430,11 @@ function runAll() {
   renderResults();
 
   var msg = __i18nT('s35') + beautifulList.length + __i18nT('s36');
-  if (errs.length) msg += __i18nT('s37') + errs.length + __i18nT('s38') + escapeHtml(errs[0]) + '）</span>';
-  tip.innerHTML = msg;
-  el('resTip').innerHTML = __i18nT('s39') + rawSvgList.length +
-                           __i18nT('s40') + beautifulList.length + __i18nT('s41');
+  if (errs.length) msg += __i18nT('s37') + errs.length + __i18nT('s38') + escapeHtml(errs[0]) + '）';
+  msg += skipNote;
+  setTip(tip, msg, 'success');
+  setTip(el('resTip'), __i18nT('s39') + rawSvgList.length +
+                        __i18nT('s40') + beautifulList.length + __i18nT('s41'), 'success');
 }
 
 (function bind() {
