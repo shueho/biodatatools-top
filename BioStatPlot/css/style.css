@@ -165,7 +165,7 @@ header {
     z-index: 2;
 }
 
-.side-nav ul {
+.side-nav > ul {
     list-style: none;
     flex: 1;
     overflow-y: auto;
@@ -173,14 +173,14 @@ header {
     padding: 0.5rem 1rem 1rem 1rem;
     margin: 0;
 }
-.side-nav ul::-webkit-scrollbar {
+.side-nav > ul::-webkit-scrollbar {
     width: 4px;
 }
-.side-nav ul::-webkit-scrollbar-thumb {
+.side-nav > ul::-webkit-scrollbar-thumb {
     background: #ccc;
     border-radius: 3px;
 }
-.side-nav ul::-webkit-scrollbar-track {
+.side-nav > ul::-webkit-scrollbar-track {
     background: transparent;
 }
 
@@ -210,22 +210,50 @@ header {
 
 .sub-menu {
     display: none;
-    margin-left: 12px;
-    border-left: 1px solid #e2e8f0;
-    padding-left: 8px;
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 .sub-menu.open {
     display: block;
 }
+.sub-menu::before {
+    content: "";
+    position: absolute;
+    left: 0.35rem;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    border-left: 1px dashed #cbd5e1;
+    pointer-events: none;
+}
 
 .sub-sub-menu {
     display: none;
-    margin-left: 16px;
-    border-left: 1px solid #e2e8f0;
-    padding-left: 8px;
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 .sub-sub-menu.open {
     display: block;
+}
+.sub-sub-menu::before {
+    content: "";
+    position: absolute;
+    left: 0.95rem;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    border-left: 1px dashed #cbd5e1;
+    pointer-events: none;
+}
+
+.side-nav .sub-menu .sub-parent {
+    padding-left: 1.2rem;
+}
+
+.side-nav .sub-sub-menu a {
+    padding-left: 1.6rem;
 }
 
 .sub-parent {
@@ -649,9 +677,9 @@ footer a:hover {
         background: rgba(0, 212, 255, 0.15);
         color: #90cdf4;
     }
-    .sub-menu,
-    .sub-sub-menu {
-        border-left-color: rgba(255, 255, 255, 0.1);
+    .sub-menu::before,
+    .sub-sub-menu::before {
+        border-left-color: rgba(255, 255, 255, 0.15);
     }
     .main {
         color: #e2e8f0;

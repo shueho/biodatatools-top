@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线ARWEN tRNA基因预测 - BioDataTools</title>
+    <meta name="description" content="在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测线粒体tRNA基因。">
+    <link rel="canonical" href="https://www.biodatatools.cn/ch/064.Online_ARWEN.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/064.Online_ARWEN.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/064.Online_ARWEN.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/064.Online_ARWEN.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="在线ARWEN tRNA基因预测 - BioDataTools">
+    <meta property="og:description" content="在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测线粒体tRNA基因。">
+    <meta property="og:url" content="https://www.biodatatools.cn/ch/064.Online_ARWEN.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .param-item.col-wide {
+            grid-column: span 2;
+        }
+        .param-item input[type="text"],
+        .param-item input[type="number"],
+        .param-item select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #optGcMod {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .result-box {
+            min-height: 360px;
+            font-family: ui-monospace, Consolas, Menlo, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+    <script src="../COMMON/seo.js"></script>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>在线ARWEN tRNA基因预测</h2>
+            <p>在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测线粒体tRNA基因。</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">第一步：导入FASTA文件</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> 粘贴序列</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.fas,.txt">
+            </div>
+            <div class="text-input">
+                <textarea id="fastaText" spellcheck="false" disabled placeholder="请粘贴FASTA格式序列，支持一个或多个序列..."></textarea>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong>支持输入已注释的tRNA序列，或待注释的基因组序列（FASTA格式，可包含多条序列）。源代码和二进制版本见<a href="https://github.com/shueho/shueho.github.io/tree/main/software/ARWEN" target="_blank" rel="noopener">ARWEN</a>。
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="importBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+            </div>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">第二步：遗传密码设置</div>
+            <div class="param-group">
+                <label>密码子表</label>
+                <select id="optGC"></select>
+                <button class="btn" id="gotoNcbiCodon">查看NCBI密码子表</button>
+            </div>
+
+            <div class="custom-codon-box">
+                <button class="btn" style="margin-bottom:8px;" id="toggleCustomBtn">展开自定义密码子</button>
+                <div id="customInner" class="hide">
+                    <p>格式：密码子 氨基酸，终止密码子填TER，每一行一组对应（仅精确密码子）</p>
+                    <textarea id="customCodonText" placeholder="示例：UUU F"></textarea>
+                    <div class="btn-row">
+                        <button class="btn" id="loadCustomBtn">加载</button>
+                        <button class="btn" id="clearCustomBtn">清空</button>
+                    </div>
+                </div>
+                <input type="hidden" id="optGcMod" value="">
+            </div>
+
+            <div class="preview-table-wrap">
+                <h4>当前密码子表预览</h4>
+                <div id="codonPreview"></div>
+            </div>
+
+            <div class="info-box">
+                <strong>说明：</strong>默认使用ARWEN内置的复合后生动物线粒体密码子表（-gc0）。
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">第三步：设置ARWEN参数</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">搜索策略</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optMtmam">哺乳动物线粒体模式（-mtmam）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optMtx">不报告低分tRNA（-mtx）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optTv">不搜索TV置换环tRNA（-tv）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optC7">仅搜索7碱基C环（-c7）</label>
+                    </div>
+                    <div class="param-item">
+                        <label>序列拓扑</label>
+                        <select id="optTopo">
+                            <option value="-c" selected>环形（-c，默认）</option>
+                            <option value="-l">线性（-l）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>搜索链</label>
+                        <select id="optStrand">
+                            <option value="-d" selected>双链（-d，默认）</option>
+                            <option value="-s">仅正义链（-s / -s+）</option>
+                            <option value="-sc">仅反义链（-sc / -s-）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>评分阈值百分比（-ps / -ps&lt;num&gt;）</label>
+                        <input type="number" id="optPs" min="1" max="100" step="1" value="100" placeholder="100为默认">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRp">报告低分可能假基因（-rp）</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">输出选项</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optA7">限制astem最长7碱基（-a7）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optAa">氨基酸受体不匹配提示（-aa）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJ">3'端显示4碱基（-j）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr">允许3'受体序列偏差（-jr）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr4">允许偏差并显示4碱基（-jr4）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRn">重复序列名称（-rn）</label>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="info-box">
+                <strong>说明：</strong>若输入序列来自哺乳动物，建议勾选“哺乳动物线粒体模式（-mtmam）”，将启用更严格的哺乳动物线粒体约束（包括脊椎动物线粒体遗传密码、判别碱基和C-loop motif约束）并关闭TV置换环搜索。结果默认包含序列与二级结构（-br）；评分阈值填写100表示使用默认阈值，不添加<span class="mono-num">-ps</span>参数。
+            </div>
+
+            <div class="btn-row">
+                <button class="btn" id="runBtn">开始运行ARWEN</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">第四步：运行结果</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>复制结果</button>
+                <button class="btn" id="downloadBtn" disabled>下载结果</button>
+            </div>
+            <div class="info-box">
+                <strong>后续处理：</strong>可将结果复制到<a href="029.ARWEN_trna_extract.html" target="_blank" rel="noopener">“ARWEN tRNA二级结构提取”</a>中提取结构表格，再用于<a href="057.RNAplot_trna_structure.html" target="_blank" rel="noopener">“在线RNAplot与美化工具”</a>绘图。
+            </div>
+            <div id="emptyTip" class="empty-tip">尚未运行，请先导入FASTA文件，再点击“开始运行ARWEN”。</div>
+            <textarea class="result-box" id="resultText" rows="16" readonly spellcheck="false" placeholder="ARWEN运行结果将显示在这里"></textarea>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            returnHomeUrl: '../index-ch.html',
+            author: '原作者：Dean Laslett（ARWEN）'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/sms_genetic_codes.js"></script>
+    <script src="../COMMON/codon_config.js"></script>
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/064.js"></script>
+</body>
+</html>

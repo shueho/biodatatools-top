@@ -388,6 +388,11 @@ const toolConfig = [
     toolDesc: "Perform linear regression on qPCR standard curve data and calculate slope, intercept, R² and amplification efficiency.",
     link: "en/062.qPCR_standard_curve.html"
 },
+{
+    toolName: "Online ARWEN tRNA Gene Prediction",
+    toolDesc: "Run ARWEN v1.2.3 locally in your browser to detect mitochondrial tRNA genes from FASTA sequences.",
+    link: "en/064.Online_ARWEN.html"
+},
         ]
     },
     {
@@ -429,7 +434,6 @@ const toolConfig = [
     toolDesc: "Convert GitHub file links into gh-proxy mirror node links and download commands, making them easier to use in mainland China's network environment.",
     link: "en/050.GitHub_mirror.html"
 },
-
 {
     toolName: "Image Color Picker & Palette Extractor",
     toolDesc: "Import a local image or image URL, pick colors directly on the image, or extract a palette of a chosen size by clustering, then export as R vector, Python list or separated text.",

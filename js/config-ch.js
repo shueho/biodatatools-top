@@ -391,6 +391,11 @@ const toolConfig = [
     toolDesc: "对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。",
     link: "ch/062.qPCR_standard_curve.html"
 },
+{
+    toolName: "在线ARWEN tRNA基因预测",
+    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测线粒体tRNA基因。",
+    link: "ch/064.Online_ARWEN.html"
+},
         ]
     },
     {
@@ -432,7 +437,6 @@ const toolConfig = [
     toolDesc: "将GitHub文件链接转换为gh-proxy镜像节点链接与下载命令，方便在国内网络环境下使用。",
     link: "ch/050.GitHub_mirror.html"
 },
-
 {
     toolName: "图片取色与配色提取工具",
     toolDesc: "导入本地图片或图片网址，在图上点选取色，或按指定颜色数量自动聚类提取配色，可导出R向量、Python列表等格式。",

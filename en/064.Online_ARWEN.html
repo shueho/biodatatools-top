@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online ARWEN tRNA Gene Prediction - BioDataTools</title>
+    <meta name="description" content="Run ARWEN v1.2.3 locally in your browser to detect mitochondrial tRNA genes from FASTA sequences.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/064.Online_ARWEN.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/064.Online_ARWEN.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/064.Online_ARWEN.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/064.Online_ARWEN.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Online ARWEN tRNA Gene Prediction - BioDataTools">
+    <meta property="og:description" content="Run ARWEN v1.2.3 locally in your browser to detect mitochondrial tRNA genes from FASTA sequences.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/064.Online_ARWEN.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <style>
+        .param-item label {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .param-item.col-wide {
+            grid-column: span 2;
+        }
+        .param-item input[type="text"],
+        .param-item input[type="number"],
+        .param-item select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #optGcMod {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .result-box {
+            min-height: 360px;
+            font-family: ui-monospace, Consolas, Menlo, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+    </style>
+    <link rel="stylesheet" href="../COMMON/components.css">
+    <script src="../COMMON/seo.js"></script>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>Online ARWEN tRNA Gene Prediction</h2>
+            <p>Run ARWEN v1.2.3 locally in your browser to detect mitochondrial tRNA genes from FASTA sequences.</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 1: Import FASTA File</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> Paste Sequence</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.fas,.txt">
+            </div>
+            <div class="text-input">
+                <textarea id="fastaText" spellcheck="false" disabled placeholder="Please paste FASTA sequence(s), one or more records are supported..."></textarea>
+            </div>
+            <div class="info-box">
+                <strong>Note:</strong> Supports annotated tRNA sequences or genome sequences to be annotated (FASTA format, multiple sequences allowed). Source code and binary versions are available at <a href="https://github.com/shueho/shueho.github.io/tree/main/software/ARWEN" target="_blank" rel="noopener">ARWEN</a>.
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="importBtn">Import Sequences</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
+            </div>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 2: Genetic Code Settings</div>
+            <div class="param-group">
+                <label>Codon table</label>
+                <select id="optGC"></select>
+                <button class="btn" id="gotoNcbiCodon">View NCBI Codon Tables</button>
+            </div>
+
+            <div class="custom-codon-box">
+                <button class="btn" style="margin-bottom:8px;" id="toggleCustomBtn">Show Custom Codons</button>
+                <div id="customInner" class="hide">
+                    <p>Format: codon amino acid; use TER for stop codons; one pair per line (exact codons only)</p>
+                    <textarea id="customCodonText" placeholder="Example: UUU F"></textarea>
+                    <div class="btn-row">
+                        <button class="btn" id="loadCustomBtn">Load</button>
+                        <button class="btn" id="clearCustomBtn">Clear</button>
+                    </div>
+                </div>
+                <input type="hidden" id="optGcMod" value="">
+            </div>
+
+            <div class="preview-table-wrap">
+                <h4>Current Codon Table Preview</h4>
+                <div id="codonPreview"></div>
+            </div>
+
+            <div class="info-box">
+                <strong>Note:</strong> Uses ARWEN's built-in composite Metazoan mitochondrial genetic code (-gc0) by default.
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 3: ARWEN Parameters</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Search Strategy</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optMtmam">Mammalian mitochondrial mode (-mtmam)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optMtx">Do not report low-scoring tRNAs (-mtx)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optTv">Do not search TV replacement loop (-tv)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optC7">Only 7-base C loops (-c7)</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Sequence topology</label>
+                        <select id="optTopo">
+                            <option value="-c" selected>Circular (-c, default)</option>
+                            <option value="-l">Linear (-l)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Strand</label>
+                        <select id="optStrand">
+                            <option value="-d" selected>Both strands (-d, default)</option>
+                            <option value="-s">Sense strand only (-s / -s+)</option>
+                            <option value="-sc">Complementary strand only (-sc / -s-)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Score threshold percent (-ps / -ps&lt;num&gt;)</label>
+                        <input type="number" id="optPs" min="1" max="100" step="1" value="100" placeholder="100 = default">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRp">Report possible pseudogenes (-rp)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Output Options</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optA7">Max astem length 7 (-a7)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optAa">Iso-acceptor mismatch message (-aa)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJ">Show 4 bases at 3' astem end (-j)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr">Allow 3' acceptor divergence (-jr)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr4">Allow divergence and show 4 bases (-jr4)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRn">Repeat sequence name (-rn)</label>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="info-box">
+                <strong>Note:</strong> For mammalian sequences, check "Mammalian mitochondrial mode (-mtmam)" to apply stricter mammalian mitochondrial constraints (including the Vertebrate mitochondrial genetic code, discriminator base and C-loop motif constraints) and disable TV replacement-loop search. Results include primary sequences and secondary structures (-br) by default. A threshold of 100 keeps the default score threshold and omits the <span class="mono-num">-ps</span> option.
+            </div>
+
+            <div class="btn-row">
+                <button class="btn" id="runBtn">Run ARWEN</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">Step 4: Results</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>Copy Result</button>
+                <button class="btn" id="downloadBtn" disabled>Download Result</button>
+            </div>
+            <div class="info-box">
+                <strong>Next steps:</strong> Paste the result into <a href="029.ARWEN_trna_extract.html" target="_blank" rel="noopener">ARWEN tRNA Secondary Structure Extraction</a> to extract the structure table, then use it in <a href="057.RNAplot_trna_structure.html" target="_blank" rel="noopener">Online RNAplot & Structure Beautifier</a> for plotting.
+            </div>
+            <div id="emptyTip" class="empty-tip">No result yet. Import a FASTA file and click "Run ARWEN".</div>
+            <textarea class="result-box" id="resultText" rows="16" readonly spellcheck="false" placeholder="ARWEN output will appear here"></textarea>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {
+            bilibiliUrl: 'https://space.bilibili.com/33053326',
+            bilibiliText: 'Visit Bilibili',
+            githubText: 'GitHub Project',
+            returnHomeUrl: '../index.html',
+            author: 'Original author: Dean Laslett (ARWEN)'
+        };
+    </script>
+
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/sms_genetic_codes.js"></script>
+    <script src="../COMMON/codon_config.js"></script>
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/064.js"></script>
+</body>
+</html>
