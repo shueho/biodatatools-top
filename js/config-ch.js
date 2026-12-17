@@ -393,8 +393,13 @@ const toolConfig = [
 },
 {
     toolName: "在线ARWEN tRNA基因预测",
-    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测线粒体tRNA基因。",
+    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测后生动物线粒体tRNA基因。",
     link: "ch/064.Online_ARWEN.html"
+},
+{
+    toolName: "在线ARAGORN（备份入口）",
+    toolDesc: "ARAGORN用于检测tRNA、mtRNA和tmRNA基因；本页面为功能备份入口，在线分析请前往官方trna.se网站。",
+    link: "ch/065.Online_ARAGORN.html"
 },
         ]
     },

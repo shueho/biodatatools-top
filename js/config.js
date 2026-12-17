@@ -390,8 +390,13 @@ const toolConfig = [
 },
 {
     toolName: "Online ARWEN tRNA Gene Prediction",
-    toolDesc: "Run ARWEN v1.2.3 locally in your browser to detect mitochondrial tRNA genes from FASTA sequences.",
+    toolDesc: "Run ARWEN v1.2.3 locally in your browser to detect metazoan mitochondrial tRNA genes from FASTA sequences.",
     link: "en/064.Online_ARWEN.html"
+},
+{
+    toolName: "Online ARAGORN (Backup Entry)",
+    toolDesc: "ARAGORN detects tRNA, mtRNA and tmRNA genes. This page is a backup entry; use the official trna.se website for online analysis.",
+    link: "en/065.Online_ARAGORN.html"
 },
         ]
     },

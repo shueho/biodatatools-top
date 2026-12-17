@@ -210,7 +210,7 @@
   <url><loc>https://www.biodatatools.cn/en/025.Geo_coordinate_converter.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.biodatatools.cn/en/028.Haversine_distance_matrix.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
-  <!-- ===== 分类：Plotting & Statistical Analysis (11) ===== -->
+  <!-- ===== 分类：Plotting & Statistical Analysis (12) ===== -->
   <url><loc>https://www.biodatatools.cn/en/003.RSCU_plot.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/008.Visualize_gene_arrangement.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/036.Gephi_legend_generator.html</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -222,6 +222,7 @@
   <url><loc>https://www.biodatatools.cn/en/061.qPCR_ddct_analysis.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/062.qPCR_standard_curve.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/064.Online_ARWEN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.cn/en/065.Online_ARAGORN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ===== 分类：General Utilities (7) ===== -->
   <url><loc>https://www.biodatatools.cn/en/037.SVG_merger.html</loc><lastmod>2026-09-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -303,7 +304,7 @@
   <url><loc>https://www.biodatatools.cn/ch/025.Geo_coordinate_converter.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/028.Haversine_distance_matrix.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
-  <!-- ===== 分类：绘图与统计分析 (11) ===== -->
+  <!-- ===== 分类：绘图与统计分析 (12) ===== -->
   <url><loc>https://www.biodatatools.cn/ch/003.RSCU_plot.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/008.Visualize_gene_arrangement.html</loc><lastmod>2026-08-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/036.Gephi_legend_generator.html</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -315,6 +316,7 @@
   <url><loc>https://www.biodatatools.cn/ch/061.qPCR_ddct_analysis.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/062.qPCR_standard_curve.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/064.Online_ARWEN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.cn/ch/065.Online_ARAGORN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- ===== 分类：通用工具 (7) ===== -->
   <url><loc>https://www.biodatatools.cn/ch/037.SVG_merger.html</loc><lastmod>2026-09-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
