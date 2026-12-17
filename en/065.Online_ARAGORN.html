@@ -74,12 +74,11 @@
                 <textarea id="fastaText" spellcheck="false" disabled placeholder="Please paste FASTA sequence(s), one or more records are supported..."></textarea>
             </div>
             <div class="info-box">
-                <strong>Note:</strong> Supports FASTA sequences, including multiple records. You can also analyze sequences online at <a href="https://www.trna.se/" target="_blank" rel="noopener">trna.se</a>; this page runs ARAGORN v1.2.41 locally in your browser as a functional backup to the official service. Source code and downloads are available at <a href="https://www.trna.se/Downloads" target="_blank" rel="noopener">ARAGORN</a>.
+                <strong>Note:</strong> Supports FASTA sequences, including multiple records. You can also analyze sequences online at <a href="https://www.trna.se/" target="_blank" rel="noopener">trna.se</a>; this page runs ARAGORN v1.2.41 locally in your browser as a functional backup for the online service. Source code and downloads are available at <a href="https://www.trna.se/Downloads" target="_blank" rel="noopener">ARAGORN</a>.
             </div>
             <div class="btn-row">
                 <button class="btn" id="importBtn">Import Sequences</button>
                 <button class="btn" id="exampleBtn">Load Example</button>
-                <a class="btn" href="https://www.trna.se/" target="_blank" rel="noopener">Go to trna.se</a>
             </div>
         </div>
 
@@ -110,7 +109,7 @@
             </div>
 
             <div class="info-box">
-                <strong>Note:</strong> Uses ARAGORN's standard genetic code (-gc1) by default; the composite metazoan mitochondrial table (-gc0) and other GenBank codon tables are also available.
+                <strong>Note:</strong> Uses ARAGORN's standard genetic code (-gc1) by default; the composite metazoan mitochondrial table (-gc0) and other codon tables are also available.
             </div>
         </div>
 
@@ -242,7 +241,7 @@
             </div>
 
             <div class="info-box">
-                <strong>Note:</strong> For metazoan mitochondrial sequences, choose "Metazoan mitochondrial tRNA (-mt)", "Metazoan mitochondrial tRNA, no low-scoring results (-mtx)", "Metazoan mitochondrial tRNA, report opposite-strand overlaps (-mtd)" or "Mammalian mitochondrial tRNA (-mtmam)". These modes apply the corresponding built-in mitochondrial genetic code and ignore the intron switch; -mtmam sets -tv. Leaving the intron length range blank uses the default 0-3000 bp; entering only a maximum passes -i&lt;max&gt;, and -io, -if and -ir apply only when introns are enabled. A threshold of 100 keeps the default, 95 corresponds to -ps, and other values are passed proportionally. The default search uses circular topology and both strands with standard output; -br, -e and -v are always enabled, while -seq and -q are not used.
+                <strong>Note:</strong> Choose the matching mitochondrial mode for mitochondrial sequences; it uses the built-in genetic code and ignores intron settings (-mtmam also enables -tv). Blank intron lengths default to 0-3000 bp, and a score threshold of 100 is the default. Searches use circular topology, both strands and standard output by default; -br, -e and -v are always enabled, while -seq and -q are not used.
             </div>
 
             <div class="btn-row">
@@ -257,7 +256,7 @@
                 <button class="btn" id="downloadBtn" disabled>Download Result</button>
             </div>
             <div class="info-box">
-                <strong>Next steps:</strong> Copy the result for further analysis or download it as aragorn_result.txt.
+                <strong>Next steps:</strong> Paste the result into <a href="029.ARWEN_trna_extract.html" target="_blank" rel="noopener">ARWEN/ARAGORN tRNA Secondary Structure Extraction</a> to extract the structure table, then use it in <a href="057.RNAplot_trna_structure.html" target="_blank" rel="noopener">Online RNAplot & Structure Beautifier</a> for plotting.
             </div>
             <textarea class="result-box" id="resultText" rows="16" readonly spellcheck="false" placeholder="ARAGORN output will appear here"></textarea>
         </div>
@@ -269,7 +268,8 @@
         window.headerConfig = {
             bilibiliUrl: 'https://space.bilibili.com/33053326',
             bilibiliText: 'Visit Bilibili',
-            githubText: 'GitHub Project',
+            githubUrl: 'https://www.trna.se/',
+            githubText: 'Go to trna.se',
             returnHomeUrl: '../index.html',
             author: 'Original author: Dean Laslett (ARAGORN)'
         };

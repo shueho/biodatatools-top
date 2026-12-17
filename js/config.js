@@ -351,6 +351,16 @@ const toolConfig = [
 },
 
 {
+    toolName: "Online ARWEN tRNA Gene Prediction",
+    toolDesc: "Run ARWEN v1.2.3 locally in your browser to detect metazoan mitochondrial tRNA genes from FASTA sequences.",
+    link: "en/064.Online_ARWEN.html"
+},
+{
+    toolName: "Online ARAGORN tRNA/tmRNA Gene Prediction",
+    toolDesc: "Run ARAGORN v1.2.41 locally in your browser to detect tRNA and tmRNA genes from FASTA sequences.",
+    link: "en/065.Online_ARAGORN.html"
+},
+{
     toolName: "ARWEN/ARAGORN tRNA Secondary Structure Extraction",
     toolDesc: "Extract tRNA secondary structures from ARWEN or ARAGORN output to facilitate downstream plotting.",
     link: "en/029.ARWEN_trna_extract.html"
@@ -387,16 +397,6 @@ const toolConfig = [
     toolName: "qPCR Standard Curve Analysis Tool",
     toolDesc: "Perform linear regression on qPCR standard curve data and calculate slope, intercept, R² and amplification efficiency.",
     link: "en/062.qPCR_standard_curve.html"
-},
-{
-    toolName: "Online ARWEN tRNA Gene Prediction",
-    toolDesc: "Run ARWEN v1.2.3 locally in your browser to detect metazoan mitochondrial tRNA genes from FASTA sequences.",
-    link: "en/064.Online_ARWEN.html"
-},
-{
-    toolName: "Online ARAGORN tRNA/tmRNA Gene Prediction",
-    toolDesc: "Run ARAGORN v1.2.41 locally in your browser to detect tRNA and tmRNA genes from FASTA sequences.",
-    link: "en/065.Online_ARAGORN.html"
 },
         ]
     },

@@ -354,6 +354,16 @@ const toolConfig = [
 },
 
 {
+    toolName: "在线ARWEN tRNA基因预测",
+    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测后生动物线粒体tRNA基因。",
+    link: "ch/064.Online_ARWEN.html"
+},
+{
+    toolName: "在线ARAGORN tRNA/tmRNA基因预测",
+    toolDesc: "在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。",
+    link: "ch/065.Online_ARAGORN.html"
+},
+{
     toolName: "ARWEN/ARAGORN tRNA二级结构提取",
     toolDesc: "从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。",
     link: "ch/029.ARWEN_trna_extract.html"
@@ -390,16 +400,6 @@ const toolConfig = [
     toolName: "qPCR标准曲线分析工具",
     toolDesc: "对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。",
     link: "ch/062.qPCR_standard_curve.html"
-},
-{
-    toolName: "在线ARWEN tRNA基因预测",
-    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测后生动物线粒体tRNA基因。",
-    link: "ch/064.Online_ARWEN.html"
-},
-{
-    toolName: "在线ARAGORN tRNA/tmRNA基因预测",
-    toolDesc: "在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。",
-    link: "ch/065.Online_ARAGORN.html"
 },
         ]
     },

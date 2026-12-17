@@ -74,12 +74,11 @@
                 <textarea id="fastaText" spellcheck="false" disabled placeholder="请粘贴FASTA格式序列，支持一个或多个序列..."></textarea>
             </div>
             <div class="info-box">
-                <strong>说明：</strong>支持输入FASTA格式序列，可包含多条序列。也可以前往<a href="https://www.trna.se/" target="_blank" rel="noopener">trna.se</a>在线分析；本页面在浏览器本地运行ARAGORN v1.2.41，作为官方在线服务的功能备份。源代码与下载见<a href="https://www.trna.se/Downloads" target="_blank" rel="noopener">ARAGORN</a>。
+                <strong>说明：</strong>支持输入FASTA格式序列，可包含多条序列。也可以前往<a href="https://www.trna.se/" target="_blank" rel="noopener">trna.se</a>在线分析；本页面在浏览器本地运行ARAGORN v1.2.41，作为在线服务的功能备份。源代码与下载见<a href="https://www.trna.se/Downloads" target="_blank" rel="noopener">ARAGORN</a>。
             </div>
             <div class="btn-row">
                 <button class="btn" id="importBtn">导入序列</button>
                 <button class="btn" id="exampleBtn">加载示例</button>
-                <a class="btn" href="https://www.trna.se/" target="_blank" rel="noopener">前往trna.se</a>
             </div>
         </div>
 
@@ -110,7 +109,7 @@
             </div>
 
             <div class="info-box">
-                <strong>说明：</strong>默认使用ARAGORN内置的标准遗传密码（-gc1）；也可选择复合后生动物线粒体密码子表（-gc0）或其他GenBank密码子表。
+                <strong>说明：</strong>默认使用ARAGORN内置的标准遗传密码（-gc1）；也可选择复合后生动物线粒体密码子表（-gc0）或其他密码子表。
             </div>
         </div>
 
@@ -242,7 +241,7 @@
             </div>
 
             <div class="info-box">
-                <strong>说明：</strong>若输入序列来自后生动物线粒体，可选择“后生动物线粒体tRNA（-mt）”“后生动物线粒体tRNA，不报告低分结果（-mtx）”“后生动物线粒体tRNA，报告反向重叠（-mtd）”或“哺乳动物线粒体tRNA（-mtmam）”；这些模式会使用内置的相应线粒体遗传密码，并忽略内含子参数，其中-mtmam会设置-tv。内含子长度范围留空时使用默认0–3000bp，仅填写最大长度时按-i&lt;max&gt;传递，-io、-if、-ir仅在允许内含子时生效。评分阈值填写100表示保持默认，填写95对应-ps，其他数值按比例传递。默认按环形、双链搜索并输出标准结果，固定启用-br、-e与-v，不启用-seq与-q。
+                <strong>说明：</strong>线粒体序列可选对应模式，自动使用内置遗传密码并忽略内含子参数（-mtmam同时启用-tv）。内含子长度留空时默认0–3000bp，评分阈值100为默认。默认按环形、双链、标准格式输出，固定启用-br、-e与-v，不启用-seq与-q。
             </div>
 
             <div class="btn-row">
@@ -257,7 +256,7 @@
                 <button class="btn" id="downloadBtn" disabled>下载结果</button>
             </div>
             <div class="info-box">
-                <strong>后续处理：</strong>可复制结果到其他工具中继续分析，或下载为aragorn_result.txt。
+                <strong>后续处理：</strong>可将结果复制到<a href="029.ARWEN_trna_extract.html" target="_blank" rel="noopener">“ARWEN/ARAGORN tRNA二级结构提取”</a>中提取结构表格，再用于<a href="057.RNAplot_trna_structure.html" target="_blank" rel="noopener">“在线RNAplot与美化工具”</a>绘图。
             </div>
             <textarea class="result-box" id="resultText" rows="16" readonly spellcheck="false" placeholder="ARAGORN运行结果将显示在这里"></textarea>
         </div>
@@ -269,7 +268,8 @@
         window.headerConfig = {
             bilibiliUrl: 'https://space.bilibili.com/33053326',
             bilibiliText: '前往B站主页',
-            githubText: 'GitHub项目',
+            githubUrl: 'https://www.trna.se/',
+            githubText: '前往trna.se',
             returnHomeUrl: '../index-ch.html',
             author: '原作者：Dean Laslett（ARAGORN）'
         };
