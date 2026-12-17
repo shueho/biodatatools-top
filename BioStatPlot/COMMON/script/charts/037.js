@@ -33,22 +33,31 @@
     function clusterDefault() {
         return {
             arrowHead: 0.42,
+            arrowStyle: 'arrow-2',
             strokeColor: '#000000',
             strokeColorMode: 'fixed',
             strokeWidth: 1,
             opacity: 1,
+            gradientOn: false,
+            gradientStrength: 0.8,
+            gradientDirection: 'center',
             backboneShow: true,
             backboneColor: '#000000',
             backboneWidth: 1,
             backboneDash: false,
+            backboneLinecap: 'butt',
             backboneExtend: 6,
+            labelShow: true,
             labelFontSize: 10,
             labelColor: '#222222',
             labelBold: false,
             labelItalic: false,
             labelPosition: 'inside',
+            labelAnchor: 'auto',
             labelMax: 20,
             labelOffset: 0,
+            labelOffsetX: 0,
+            labelOffsetY: 0,
             labelAngle: 0,
             heightRatio: 0.62,
             groupGap: 0.35,
@@ -56,6 +65,7 @@
             rowLabelColor: '#222222',
             rowLabelBold: true,
             rowLabelItalic: false,
+            rowLabelAnchor: 'auto',
             rowLabelOffset: 4,
             globalScaler: false,
             scaleAxisShow: false,
@@ -66,9 +76,22 @@
             scaleTickItalic: false,
             scaleTickColor: '#000000',
             scaleLineColor: '#000000',
+            scaleLineWidth: 1,
+            scaleLineOpacity: 1,
+            scaleTickRotate: 0,
+            scaleTickAnchor: 'auto',
+            scaleTickDx: 0,
+            scaleTickDy: 0,
             scaleLength: 2000,
             scaleColor: '#000000',
+            scaleStrokeWidth: 2,
+            scaleTickHeight: 10,
+            scaleTickPosition: 'symmetric',
             scaleTextFontSize: 12,
+            scaleTextColor: '#000000',
+            scaleTextBold: false,
+            scaleTextItalic: false,
+            scaleTextOffsetY: 0,
             scaleLegendOffsetX: 0,
             scaleLegendOffsetY: 0,
             tickCount: 0
@@ -101,9 +124,37 @@
     }
 
     function normalizeCluster(c) {
-        const out = Object.assign(clusterDefault(), c || {});
+        const src = c || {};
+        const out = Object.assign(clusterDefault(), src);
         if (out.labelPosition !== 'above') out.labelPosition = 'inside';
         if (out.strokeColorMode !== 'gene') out.strokeColorMode = 'fixed';
+        if (out.arrowStyle !== 'arrow-1') out.arrowStyle = 'arrow-2';
+        if (out.backboneLinecap !== 'round' && out.backboneLinecap !== 'square') out.backboneLinecap = 'butt';
+        if (out.labelAnchor !== 'start' && out.labelAnchor !== 'middle' && out.labelAnchor !== 'end') out.labelAnchor = 'auto';
+        if (out.rowLabelAnchor !== 'start' && out.rowLabelAnchor !== 'middle' && out.rowLabelAnchor !== 'end') out.rowLabelAnchor = 'auto';
+        out.labelShow = out.labelShow !== false;
+        const lox = parseFloat(src.labelOffsetX);
+        const loy = parseFloat(src.labelOffsetY);
+        const legacyOffset = parseFloat(src.labelOffset);
+        out.labelOffsetX = Number.isFinite(lox) ? lox : 0;
+        out.labelOffsetY = Number.isFinite(loy) ? loy : (Number.isFinite(legacyOffset) ? -legacyOffset : 0);
+        const gs = parseFloat(out.gradientStrength);
+        out.gradientStrength = Number.isFinite(gs) ? Math.max(0, Math.min(3, gs)) : 0.8;
+        if (out.gradientDirection !== 'up' && out.gradientDirection !== 'down') out.gradientDirection = 'center';
+        if (out.scaleTickPosition !== 'top' && out.scaleTickPosition !== 'bottom') out.scaleTickPosition = 'symmetric';
+        if (out.scaleTickAnchor !== 'start' && out.scaleTickAnchor !== 'middle' && out.scaleTickAnchor !== 'end') out.scaleTickAnchor = 'auto';
+        if (src.scaleTextColor == null) out.scaleTextColor = out.scaleColor || '#000000';
+        const sw = parseFloat(out.scaleStrokeWidth);
+        out.scaleStrokeWidth = Number.isFinite(sw) ? Math.max(0.1, Math.min(20, sw)) : 2;
+        const th = parseFloat(out.scaleTickHeight);
+        out.scaleTickHeight = Number.isFinite(th) ? Math.max(0, Math.min(60, th)) : 10;
+        const lw = parseFloat(out.scaleLineWidth);
+        out.scaleLineWidth = Number.isFinite(lw) ? Math.max(0.1, Math.min(20, lw)) : 1;
+        const lo = parseFloat(out.scaleLineOpacity);
+        out.scaleLineOpacity = Number.isFinite(lo) ? Math.max(0, Math.min(1, lo)) : 1;
+        out.scaleTextBold = !!out.scaleTextBold;
+        out.scaleTextItalic = !!out.scaleTextItalic;
+        out.gradientOn = !!out.gradientOn;
         return out;
     }
 
@@ -387,28 +438,40 @@
 
     function readSettings(container) {
         const st = normalizeCluster(container && container._state);
-        const num = (id, fb) => { const el = container && container.querySelector(id); if (!el) return fb; const v = parseFloat(el.value); return Number.isFinite(v) ? v : fb; };
-        const chk = (id, fb) => { const el = container && container.querySelector(id); return el ? el.checked : fb; };
-        const val = (id, fb) => { const el = container && container.querySelector(id); return el ? el.value : fb; };
+        const get = id => {
+            const sel = id.charAt(0) === '#' ? id : '#' + id;
+            return (container && container.querySelector && container.querySelector(sel)) || document.querySelector(sel);
+        };
+        const num = (id, fb) => { const el = get(id); if (!el) return fb; const v = parseFloat(el.value); return Number.isFinite(v) ? v : fb; };
+        const chk = (id, fb) => { const el = get(id); return el ? el.checked : fb; };
+        const val = (id, fb) => { const el = get(id); return el ? el.value : fb; };
         st.arrowHead = num('#gcArrowHead', st.arrowHead);
+        st.arrowStyle = val('#gcArrowStyle', st.arrowStyle);
         st.strokeColor = val('#gcStrokeColor', st.strokeColor);
         st.strokeColorMode = val('#gcStrokeColorMode', st.strokeColorMode);
         st.strokeWidth = num('#gcStrokeWidth', st.strokeWidth);
         st.opacity = num('#gcOpacity', st.opacity);
+        st.gradientOn = chk('#gcGradientOn', st.gradientOn);
+        st.gradientStrength = Math.max(0, Math.min(3, num('#gcGradientStrength', st.gradientStrength)));
+        st.gradientDirection = val('#gcGradientDirection', st.gradientDirection);
         st.heightRatio = num('#gcHeightRatio', st.heightRatio);
         st.backboneShow = chk('#gcBackboneShow', st.backboneShow);
         st.backboneColor = val('#gcBackboneColor', st.backboneColor);
         st.backboneWidth = num('#gcBackboneWidth', st.backboneWidth);
         st.backboneDash = chk('#gcBackboneDash', st.backboneDash);
+        st.backboneLinecap = val('#gcBackboneLinecap', st.backboneLinecap);
         st.backboneExtend = num('#gcBackboneExtend', st.backboneExtend);
+        st.labelShow = chk('#gcLabelShow', st.labelShow);
         st.labelFontSize = num('#gcLabelFontSize', st.labelFontSize);
         st.labelColor = val('#gcLabelColor', st.labelColor);
         st.labelBold = chk('#gcLabelBold', st.labelBold);
         st.labelItalic = chk('#gcLabelItalic', st.labelItalic);
         st.labelPosition = val('#gcLabelPosition', st.labelPosition);
-        st.labelOffset = num('#gcLabelOffset', st.labelOffset);
+        st.labelAnchor = val('#gcLabelAnchor', st.labelAnchor);
+        st.labelOffsetX = num('#gcLabelOffsetX', st.labelOffsetX);
+        st.labelOffsetY = num('#gcLabelOffsetY', st.labelOffsetY);
         st.labelAngle = num('#gcLabelAngle', st.labelAngle);
-        const maxEl = container && container.querySelector('#gcLabelMax');
+        const maxEl = get('#gcLabelMax');
         st.labelMax = maxEl && String(maxEl.value).trim() === '' ? 0 : num('#gcLabelMax', st.labelMax);
         st.globalScaler = chk('#gcGlobalScaler', st.globalScaler);
         st.scaleAxisShow = chk('#gcScaleAxisShow', st.scaleAxisShow);
@@ -419,17 +482,31 @@
         st.scaleTickItalic = chk('#gcScaleTickItalic', st.scaleTickItalic);
         st.scaleTickColor = val('#gcScaleTickColor', st.scaleTickColor);
         st.scaleLineColor = val('#gcScaleLineColor', st.scaleLineColor);
+        st.scaleLineWidth = num('#gcScaleLineWidth', st.scaleLineWidth);
+        st.scaleLineOpacity = num('#gcScaleLineOpacity', st.scaleLineOpacity);
+        st.scaleTickRotate = num('#gcScaleTickRotate', st.scaleTickRotate);
+        st.scaleTickAnchor = val('#gcScaleTickAnchor', st.scaleTickAnchor);
+        st.scaleTickDx = num('#gcScaleTickDx', st.scaleTickDx);
+        st.scaleTickDy = num('#gcScaleTickDy', st.scaleTickDy);
         st.scaleLength = num('#gcScaleLength', st.scaleLength);
         st.scaleColor = val('#gcScaleColor', st.scaleColor);
+        st.scaleStrokeWidth = num('#gcScaleStrokeWidth', st.scaleStrokeWidth);
+        st.scaleTickHeight = num('#gcScaleTickHeight', st.scaleTickHeight);
+        st.scaleTickPosition = val('#gcScaleTickPosition', st.scaleTickPosition);
         st.scaleTextFontSize = num('#gcScaleTextFontSize', st.scaleTextFontSize);
+        st.scaleTextColor = val('#gcScaleTextColor', st.scaleTextColor);
+        st.scaleTextBold = chk('#gcScaleTextBold', st.scaleTextBold);
+        st.scaleTextItalic = chk('#gcScaleTextItalic', st.scaleTextItalic);
+        st.scaleTextOffsetY = num('#gcScaleTextOffsetY', st.scaleTextOffsetY);
         st.tickCount = num('#gcTickCount', st.tickCount);
         st.groupGap = num('#gcGroupGap', st.groupGap);
         st.rowLabelFontSize = num('#gcRowLabelFontSize', st.rowLabelFontSize);
         st.rowLabelColor = val('#gcRowLabelColor', st.rowLabelColor);
         st.rowLabelBold = chk('#gcRowLabelBold', st.rowLabelBold);
         st.rowLabelItalic = chk('#gcRowLabelItalic', st.rowLabelItalic);
+        st.rowLabelAnchor = val('#gcRowLabelAnchor', st.rowLabelAnchor);
         st.rowLabelOffset = num('#gcRowLabelOffset', st.rowLabelOffset);
-        return st;
+        return normalizeCluster(st);
     }
 
     function readLayerStyle(container) {
@@ -475,24 +552,70 @@
     margin: 14px 0 8px 0;
 }
 #clusterPanelContainer .param-panel-title + .axis-subsection { margin-top: 6px; }
-#clusterPanelContainer .axis-subsection.section-heading {
-    border-top: 1px dashed var(--border, #c8d2e0);
-    padding-top: 12px;
-    margin-top: 18px;
-}
-#clusterPanelContainer .axis-subsection.section-heading::before {
-    content: "";
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--primary, #1f4068);
-    margin-right: 8px;
-    vertical-align: 2px;
-}
 #clusterPanelContainer .param-grid { row-gap: 10px; }
+#clusterPanelContainer.gc-settings-stack > .param-panel:last-child { margin-bottom: 0; }
+#legendSettingsPanel .gc-scale-block {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border, #c8d2e0);
+}
+#legendSettingsPanel .gc-scale-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary, #1f4068);
+    margin: 0 0 6px;
+}
+#legendSettingsPanel .gc-scale-block .param-inline { margin: 8px 0; }
 `;
         document.head.appendChild(s);
+    }
+
+    function renderLegendScaleBlock(app, c) {
+        const host = app.$('legendSettingsPanel');
+        if (!host) return;
+        const panel = host.querySelector('.param-panel') || host;
+        let block = panel.querySelector('.gc-scale-block');
+        if (!block) {
+            block = document.createElement('div');
+            block.className = 'gc-scale-block';
+            panel.appendChild(block);
+        }
+        block.innerHTML = `
+          <div class="gc-scale-title">${EN ? 'Scale Bar' : '比例尺'}</div>
+          <div class="param-inline">
+              <label>${EN ? 'Length' : '长度'}<input type="number" id="gcScaleLength" value="${c.scaleLength}" min="0" step="100" data-gc-scale></label>
+              <label>${EN ? 'Stroke color' : '描边色'}<input type="color" id="gcScaleColor" value="${c.scaleColor}" data-gc-scale></label>
+              <label>${EN ? 'Stroke width' : '描边宽度'}<input type="number" id="gcScaleStrokeWidth" value="${c.scaleStrokeWidth}" min="0.1" max="20" step="0.1" data-gc-scale></label>
+              <label>${EN ? 'Tick height' : '竖线高度'}<input type="number" id="gcScaleTickHeight" value="${c.scaleTickHeight}" min="0" max="60" step="1" data-gc-scale></label>
+          </div>
+          <div class="param-inline">
+              <label>${EN ? 'Tick position' : '竖线位置'}<select id="gcScaleTickPosition" data-gc-scale>
+                  <option value="symmetric"${c.scaleTickPosition === 'symmetric' ? ' selected' : ''}>${EN ? 'Symmetric' : '对称'}</option>
+                  <option value="top"${c.scaleTickPosition === 'top' ? ' selected' : ''}>${EN ? 'Top' : '上'}</option>
+                  <option value="bottom"${c.scaleTickPosition === 'bottom' ? ' selected' : ''}>${EN ? 'Bottom' : '下'}</option>
+              </select></label>
+              <label>${EN ? 'Font size' : '字体大小'}<input type="number" id="gcScaleTextFontSize" value="${c.scaleTextFontSize}" min="4" max="40" step="1" data-gc-scale></label>
+              <label>${EN ? 'Text color' : '文字颜色'}<input type="color" id="gcScaleTextColor" value="${c.scaleTextColor}" data-gc-scale></label>
+              <label>${EN ? 'Vertical offset' : '纵向偏移'}<input type="number" id="gcScaleTextOffsetY" value="${c.scaleTextOffsetY}" min="-100" max="100" step="1" data-gc-scale></label>
+          </div>
+          <div class="param-inline">
+              <label class="mini-check"><input type="checkbox" id="gcScaleTextBold" ${c.scaleTextBold ? 'checked' : ''} data-gc-scale>${EN ? 'Bold' : '加粗'}</label>
+              <label class="mini-check"><input type="checkbox" id="gcScaleTextItalic" ${c.scaleTextItalic ? 'checked' : ''} data-gc-scale>${EN ? 'Italic' : '斜体'}</label>
+          </div>
+        `;
+        block.querySelectorAll('[data-gc-scale]').forEach(el => {
+            el.addEventListener('change', () => {
+                const cc = app.$('clusterPanelContainer');
+                const next = readSettings(cc);
+                app.state.cluster = next;
+                if (cc) {
+                    cc._state = next;
+                    cc._layerState = readLayerStyle(cc);
+                    cc._breakState = readBreakStyle(cc);
+                }
+                if (app.state.currentSvg) app.drawChart();
+            });
+        });
     }
 
     function renderSettingsPanels(app) {
@@ -505,12 +628,14 @@
         app.state.cluster = c;
         app.state.layerStyle = ls;
         app.state.breakStyle = bk;
-        container.className = 'param-panel';
+        container.className = 'gc-settings-stack';
         container.innerHTML = `
+          <div class="param-panel">
           <div class="param-panel-title">${EN ? 'Gene Cluster Settings' : '基因簇设置'}</div>
 
           <div class="axis-subsection">${EN ? 'Arrow Settings' : '箭头设置'}</div>
           <div class="param-grid cols-4">
+              <div class="param-item"><label>${EN ? 'Arrow style' : '箭头样式'}</label><select id="gcArrowStyle" data-redraw><option value="arrow-1"${c.arrowStyle === 'arrow-1' ? ' selected' : ''}>${EN ? 'Arrow' : '箭头'}</option><option value="arrow-2"${c.arrowStyle !== 'arrow-1' ? ' selected' : ''}>${EN ? 'Triangle' : '三角'}</option></select></div>
               <div class="param-item"><label>${EN ? 'Arrow head size' : '箭头大小'}</label><input type="number" id="gcArrowHead" value="${c.arrowHead}" min="0.1" max="1" step="0.02" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Height' : '高度'}</label><input type="number" id="gcHeightRatio" value="${c.heightRatio}" min="0.1" max="1" step="0.05" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Fill opacity' : '填充透明度'}</label><input type="number" id="gcOpacity" value="${c.opacity}" min="0" max="1" step="0.05" data-redraw></div>
@@ -518,6 +643,9 @@
               <div class="param-item"><label>${EN ? 'Stroke source' : '描边色来源'}</label><select id="gcStrokeColorMode" data-redraw><option value="fixed"${c.strokeColorMode !== 'gene' ? ' selected' : ''}>${EN ? 'Fixed' : '统一色'}</option><option value="gene"${c.strokeColorMode === 'gene' ? ' selected' : ''}>${EN ? 'Same as arrow' : '同箭头色'}</option></select></div>
               <div class="param-item" id="gcStrokeColorItem"><label>${EN ? 'Stroke color' : '描边色'}</label><input type="color" id="gcStrokeColor" value="${c.strokeColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Stroke width' : '描边宽'}</label><input type="number" id="gcStrokeWidth" value="${c.strokeWidth}" min="0" max="6" step="0.1" data-redraw></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcGradientOn" ${c.gradientOn ? 'checked' : ''} data-redraw> ${EN ? 'Fill gradient' : '开启渐变'}</label></div>
+              <div class="param-item"><label>${EN ? 'Gradient strength' : '渐变强度'}</label><input type="number" id="gcGradientStrength" value="${c.gradientStrength}" min="0" max="3" step="0.1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Gradient direction' : '渐变方向'}</label><select id="gcGradientDirection" data-redraw><option value="center"${c.gradientDirection === 'center' ? ' selected' : ''}>${EN ? 'From center' : '从中间'}</option><option value="up"${c.gradientDirection === 'up' ? ' selected' : ''}>${EN ? 'Up' : '上'}</option><option value="down"${c.gradientDirection === 'down' ? ' selected' : ''}>${EN ? 'Down' : '下'}</option></select></div>
           </div>
 
           <div class="axis-subsection">${EN ? 'Backbone Settings' : '骨架线设置'}</div>
@@ -526,66 +654,34 @@
               <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcBackboneColor" value="${c.backboneColor}" data-redraw></div>
               <div class="param-item"><label>${EN ? 'Width' : '线宽'}</label><input type="number" id="gcBackboneWidth" value="${c.backboneWidth}" min="0.1" max="6" step="0.1" data-redraw></div>
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcBackboneDash" ${c.backboneDash ? 'checked' : ''} data-redraw> ${EN ? 'Dashed' : '虚线'}</label></div>
+              <div class="param-item"><label>${EN ? 'Line cap' : '端点样式'}</label><select id="gcBackboneLinecap" data-redraw><option value="butt"${c.backboneLinecap !== 'round' && c.backboneLinecap !== 'square' ? ' selected' : ''}>${EN ? 'Butt' : '平头'}</option><option value="round"${c.backboneLinecap === 'round' ? ' selected' : ''}>${EN ? 'Round' : '圆头'}</option><option value="square"${c.backboneLinecap === 'square' ? ' selected' : ''}>${EN ? 'Square' : '方头'}</option></select></div>
               <div class="param-item"><label>${EN ? 'End extension' : '延伸线长度'}</label><input type="number" id="gcBackboneExtend" value="${c.backboneExtend}" min="0" max="80" step="1" data-redraw></div>
           </div>
 
-          <div class="axis-subsection">${EN ? 'Gene Label Settings' : '基因标签设置'}</div>
-          <div class="param-grid cols-4">
-              <div class="param-item"><label>${EN ? 'Font size' : '字号'}</label><input type="number" id="gcLabelFontSize" value="${c.labelFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelBold" ${c.labelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '加粗'}</label></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelItalic" ${c.labelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
-              <div class="param-item"><label>${EN ? 'Max chars (blank=no limit)' : '最长字符（留空不截断）'}</label><input type="number" id="gcLabelMax" value="${c.labelMax > 0 ? c.labelMax : ''}" min="1" max="60" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcLabelColor" value="${c.labelColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Position' : '位置'}</label><select id="gcLabelPosition" data-redraw><option value="inside"${c.labelPosition !== 'above' ? ' selected' : ''}>${EN ? 'Inside' : '内部显示'}</option><option value="above"${c.labelPosition === 'above' ? ' selected' : ''}>${EN ? 'Above' : '上方显示'}</option></select></div>
-              <div class="param-item"><label>${EN ? 'Offset' : '偏移值'}</label><input type="number" id="gcLabelOffset" value="${c.labelOffset}" step="any" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Angle (°)' : '倾斜角度 (°)'}</label><input type="number" id="gcLabelAngle" value="${c.labelAngle}" min="-90" max="90" step="1" data-redraw></div>
-          </div>
-
-          <div class="axis-subsection">${EN ? 'Cluster Label Settings' : '簇名标签设置'}</div>
-          <div class="param-grid cols-4">
-              <div class="param-item"><label>${EN ? 'Cluster label size' : '簇名字号'}</label><input type="number" id="gcRowLabelFontSize" value="${c.rowLabelFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcRowLabelBold" ${c.rowLabelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '加粗'}</label></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcRowLabelItalic" ${c.rowLabelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
-              <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcRowLabelColor" value="${c.rowLabelColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Label offset' : '簇名偏移'}</label><input type="number" id="gcRowLabelOffset" value="${c.rowLabelOffset}" step="1" data-redraw></div>
-          </div>
-
-          <div class="axis-subsection">${EN ? 'Synteny Links' : '共线连线'}</div>
-          <div class="param-grid cols-4">
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="lsLinkShow" ${ls.linkShow !== false ? 'checked' : ''} data-style> ${EN ? 'Show links' : '显示共线连线'}</label></div>
-              <div class="param-item"><label>${EN ? 'Link color' : '连线颜色'}</label><input type="color" id="lsLinkColor" value="${ls.linkColor}" data-style></div>
-              <div class="param-item"><label>${EN ? 'Color source' : '颜色来源'}</label>
-                <select id="lsLinkColorMode" data-style>
-                  <option value="fixed"${ls.linkColorMode !== 'gene' ? ' selected' : ''}>${EN ? 'Fixed' : '固定颜色'}</option>
-                  <option value="gene"${ls.linkColorMode === 'gene' ? ' selected' : ''}>${EN ? 'Gene colour' : '基因颜色'}</option>
-                </select></div>
-              <div class="param-item"><label>${EN ? 'Link type' : '连线类型'}</label><select id="lsLinkType" data-style><option value="linear"${ls.linkType !== 'curve' ? ' selected' : ''}>${EN ? 'Linear' : '直线带'}</option><option value="curve"${ls.linkType === 'curve' ? ' selected' : ''}>${EN ? 'Curve' : '曲线带'}</option></select></div>
-              <div class="param-item"><label>${EN ? 'Width extension' : '宽度扩展'}</label><input type="number" id="lsLinkWidth" value="${ls.linkWidth}" min="-20" max="20" step="0.5" data-style></div>
-              <div class="param-item"><label>${EN ? 'Band height' : '色带高度'}</label><input type="number" id="lsLinkHeight" value="${ls.linkHeight}" min="1" max="20" step="1" data-style></div>
-              <div class="param-item"><label>${EN ? 'Fill opacity' : '填充透明度'}</label><input type="number" id="lsLinkOpacity" value="${ls.linkOpacity}" min="0" max="1" step="0.05" data-style></div>
-          </div>
-
-          <div class="axis-subsection section-heading">${EN ? 'Layout Settings' : '布局设置'}</div>
-          <div class="axis-subsection">${EN ? 'Alignment & Scale' : '对齐与比例尺'}</div>
+          
+          <div class="axis-subsection">${EN ? 'Layout Settings' : '布局设置'}</div>
           <div class="param-grid cols-4">
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcGlobalScaler" ${c.globalScaler ? 'checked' : ''} data-redraw> ${EN ? 'Global alignment (off: independent)' : '全局对齐（关闭则每簇独立）'}</label></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleAxisShow" ${c.scaleAxisShow ? 'checked' : ''} data-redraw> ${EN ? 'Show scale axis per cluster' : '每簇显示比例尺轴'}</label></div>
-              <div class="param-item"><label>${EN ? 'Vertical offset' : '垂直偏移'}</label><input type="number" id="gcScaleAxisOffset" value="${c.scaleAxisOffset}" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick length' : '刻度长度'}</label><input type="number" id="gcScaleTickLength" value="${c.scaleTickLength}" min="0" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick font size' : '刻度字号'}</label><input type="number" id="gcScaleTickFontSize" value="${c.scaleTickFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleTickBold" ${c.scaleTickBold ? 'checked' : ''} data-redraw> ${EN ? 'Tick bold' : '刻度加粗'}</label></div>
-              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleTickItalic" ${c.scaleTickItalic ? 'checked' : ''} data-redraw> ${EN ? 'Tick italic' : '刻度斜体'}</label></div>
-              <div class="param-item"><label>${EN ? 'Tick text color' : '刻度文字颜色'}</label><input type="color" id="gcScaleTickColor" value="${c.scaleTickColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick line color' : '刻度线颜色'}</label><input type="color" id="gcScaleLineColor" value="${c.scaleLineColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Cluster scale' : '比例尺'}</label><input type="number" id="gcScaleLength" value="${c.scaleLength}" min="0" step="100" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Scale color' : '比例尺颜色'}</label><input type="color" id="gcScaleColor" value="${c.scaleColor}" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Scale font size' : '比例尺字号'}</label><input type="number" id="gcScaleTextFontSize" value="${c.scaleTextFontSize}" min="4" max="40" step="1" data-redraw></div>
-              <div class="param-item"><label>${EN ? 'Tick count (0=auto)' : '刻度份数（0=自动）'}</label><input type="number" id="gcTickCount" value="${c.tickCount}" min="0" max="30" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Group gap' : '组间距'}</label><input type="number" id="gcGroupGap" value="${c.groupGap}" min="0" step="0.1" data-redraw></div>
           </div>
 
-          <div class="axis-subsection">${EN ? 'Group Layout' : '组间距'}</div>
+          <div class="axis-subsection">${EN ? 'Axis' : '轴线'}</div>
           <div class="param-grid cols-4">
-              <div class="param-item"><label>${EN ? 'Group gap' : '组间距'}</label><input type="number" id="gcGroupGap" value="${c.groupGap}" min="0" step="0.1" data-redraw></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleAxisShow" ${c.scaleAxisShow ? 'checked' : ''} data-redraw> ${EN ? 'Show axis per cluster' : '每簇显示轴线'}</label></div>
+              <div class="param-item"><label>${EN ? 'Vertical offset' : '垂直偏移'}</label><input type="number" id="gcScaleAxisOffset" value="${c.scaleAxisOffset}" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick count (0=auto)' : '刻度份数（0=自动）'}</label><input type="number" id="gcTickCount" value="${c.tickCount}" min="0" max="30" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick length' : '刻度长度'}</label><input type="number" id="gcScaleTickLength" value="${c.scaleTickLength}" min="0" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick line color' : '刻度线颜色'}</label><input type="color" id="gcScaleLineColor" value="${c.scaleLineColor}" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Axis line width' : '刻度线宽'}</label><input type="number" id="gcScaleLineWidth" value="${c.scaleLineWidth}" min="0.1" max="20" step="0.1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Axis line opacity' : '刻度线透明度'}</label><input type="number" id="gcScaleLineOpacity" value="${c.scaleLineOpacity}" min="0" max="1" step="0.05" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick font size' : '刻度字号'}</label><input type="number" id="gcScaleTickFontSize" value="${c.scaleTickFontSize}" min="4" max="40" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick text color' : '刻度文字颜色'}</label><input type="color" id="gcScaleTickColor" value="${c.scaleTickColor}" data-redraw></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleTickBold" ${c.scaleTickBold ? 'checked' : ''} data-redraw> ${EN ? 'Tick bold' : '刻度加粗'}</label></div>
+              <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcScaleTickItalic" ${c.scaleTickItalic ? 'checked' : ''} data-redraw> ${EN ? 'Tick italic' : '刻度斜体'}</label></div>
+              <div class="param-item"><label>${EN ? 'Tick anchor' : '文字对齐'}</label><select id="gcScaleTickAnchor" data-redraw><option value="auto"${c.scaleTickAnchor === 'auto' ? ' selected' : ''}>${EN ? 'Auto' : '自动'}</option><option value="start"${c.scaleTickAnchor === 'start' ? ' selected' : ''}>${EN ? 'Left/Top' : '左'}</option><option value="middle"${c.scaleTickAnchor === 'middle' ? ' selected' : ''}>${EN ? 'Center' : '中'}</option><option value="end"${c.scaleTickAnchor === 'end' ? ' selected' : ''}>${EN ? 'Right/Bottom' : '右'}</option></select></div>
+              <div class="param-item"><label>${EN ? 'Tick rotate (°)' : '刻度旋转 (°)'}</label><input type="number" id="gcScaleTickRotate" value="${c.scaleTickRotate}" min="-180" max="180" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick offset X' : '刻度横向偏移'}</label><input type="number" id="gcScaleTickDx" value="${c.scaleTickDx}" step="1" data-redraw></div>
+              <div class="param-item"><label>${EN ? 'Tick offset Y' : '刻度纵向偏移'}</label><input type="number" id="gcScaleTickDy" value="${c.scaleTickDy}" step="1" data-redraw></div>
           </div>
 
           <div class="axis-subsection">${EN ? 'Cluster Breaks' : '断点设置'}</div>
@@ -593,15 +689,62 @@
               <div class="param-item"><label class="mini-check"><input type="checkbox" id="bkShow" ${bk.show ? 'checked' : ''} data-break> ${EN ? 'Apply breaks' : '应用断点'}</label></div>
               <div class="param-item"><label>${EN ? 'Name prefix' : '名称前缀'}</label><input type="text" id="bkPrefix" value="${bk.prefix}" data-break></div>
               <div class="param-item"><label>${EN ? 'Gap width' : '缺口宽度'}</label><input type="number" id="bkGapWidth" value="${bk.gapWidth}" min="0" max="60" step="1" data-break></div>
+              <div class="param-item"><label>${EN ? 'Mask color' : '遮罩颜色'}</label><input type="color" id="bkMaskColor" value="${bk.maskColor}" data-break></div>
               <div class="param-item"><label>${EN ? 'Mark color' : '标记颜色'}</label><input type="color" id="bkMarkColor" value="${bk.markColor}" data-break></div>
               <div class="param-item"><label>${EN ? 'Mark width' : '标记线宽'}</label><input type="number" id="bkMarkWidth" value="${bk.markWidth}" min="0.1" max="6" step="0.1" data-break></div>
               <div class="param-item"><label>${EN ? 'Mark length' : '标记长度'}</label><input type="number" id="bkMarkLength" value="${bk.markLength}" min="2" max="40" step="1" data-break></div>
-              <div class="param-item"><label>${EN ? 'Mask color' : '遮罩颜色'}</label><input type="color" id="bkMaskColor" value="${bk.maskColor}" data-break></div>
+          </div>
+          </div>
+
+          <div class="param-panel">
+            <div class="param-panel-title">${EN ? 'Synteny Link Settings' : '共线连线设置'}</div>
+            <div class="param-grid cols-4">
+                <div class="param-item"><label class="mini-check"><input type="checkbox" id="lsLinkShow" ${ls.linkShow !== false ? 'checked' : ''} data-style> ${EN ? 'Show links' : '显示共线连线'}</label></div>
+                <div class="param-item"><label>${EN ? 'Link type' : '连线类型'}</label><select id="lsLinkType" data-style><option value="linear"${ls.linkType !== 'curve' ? ' selected' : ''}>${EN ? 'Linear' : '直线带'}</option><option value="curve"${ls.linkType === 'curve' ? ' selected' : ''}>${EN ? 'Curve' : '曲线带'}</option></select></div>
+                <div class="param-item"><label>${EN ? 'Color source' : '颜色来源'}</label>
+                  <select id="lsLinkColorMode" data-style>
+                    <option value="fixed"${ls.linkColorMode !== 'gene' ? ' selected' : ''}>${EN ? 'Fixed' : '固定颜色'}</option>
+                    <option value="gene"${ls.linkColorMode === 'gene' ? ' selected' : ''}>${EN ? 'Gene colour' : '基因颜色'}</option>
+                  </select></div>
+                <div class="param-item"><label>${EN ? 'Link color' : '连线颜色'}</label><input type="color" id="lsLinkColor" value="${ls.linkColor}" data-style></div>
+                <div class="param-item"><label>${EN ? 'Width extension' : '宽度扩展'}</label><input type="number" id="lsLinkWidth" value="${ls.linkWidth}" min="-20" max="20" step="0.5" data-style></div>
+                <div class="param-item"><label>${EN ? 'Band height' : '色带高度'}</label><input type="number" id="lsLinkHeight" value="${ls.linkHeight}" min="1" max="20" step="1" data-style></div>
+                <div class="param-item"><label>${EN ? 'Fill opacity' : '填充透明度'}</label><input type="number" id="lsLinkOpacity" value="${ls.linkOpacity}" min="0" max="1" step="0.05" data-style></div>
+            </div>
+          </div>
+
+          <div class="param-panel">
+            <div class="param-panel-title">${EN ? 'Label Settings' : '标签设置'}</div>
+            <div class="axis-subsection">${EN ? 'Gene Labels' : '基因标签'}</div>
+            <div class="param-grid cols-4">
+                <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelShow" ${c.labelShow !== false ? 'checked' : ''} data-redraw> ${EN ? 'Show gene labels' : '显示基因标签'}</label></div>
+                <div class="param-item"><label>${EN ? 'Font size' : '字号'}</label><input type="number" id="gcLabelFontSize" value="${c.labelFontSize}" min="4" max="40" step="1" data-redraw></div>
+                <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcLabelColor" value="${c.labelColor}" data-redraw></div>
+                <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelBold" ${c.labelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '加粗'}</label></div>
+                <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcLabelItalic" ${c.labelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
+                <div class="param-item"><label>${EN ? 'Position' : '位置'}</label><select id="gcLabelPosition" data-redraw><option value="inside"${c.labelPosition !== 'above' ? ' selected' : ''}>${EN ? 'Inside' : '内部显示'}</option><option value="above"${c.labelPosition === 'above' ? ' selected' : ''}>${EN ? 'Above' : '上方显示'}</option></select></div>
+                <div class="param-item"><label>${EN ? 'Text anchor' : '文字对齐'}</label><select id="gcLabelAnchor" data-redraw><option value="auto"${c.labelAnchor === 'auto' ? ' selected' : ''}>${EN ? 'Auto' : '自动'}</option><option value="start"${c.labelAnchor === 'start' ? ' selected' : ''}>${EN ? 'Left/Top' : '左'}</option><option value="middle"${c.labelAnchor === 'middle' ? ' selected' : ''}>${EN ? 'Center' : '中'}</option><option value="end"${c.labelAnchor === 'end' ? ' selected' : ''}>${EN ? 'Right/Bottom' : '右'}</option></select></div>
+                <div class="param-item"><label>${EN ? 'Offset X' : '横向偏移'}</label><input type="number" id="gcLabelOffsetX" value="${c.labelOffsetX}" step="any" data-redraw></div>
+                <div class="param-item"><label>${EN ? 'Offset Y' : '纵向偏移'}</label><input type="number" id="gcLabelOffsetY" value="${c.labelOffsetY}" step="any" data-redraw></div>
+                <div class="param-item"><label>${EN ? 'Angle (°)' : '倾斜角度 (°)'}</label><input type="number" id="gcLabelAngle" value="${c.labelAngle}" min="-90" max="90" step="1" data-redraw></div>
+                <div class="param-item"><label>${EN ? 'Max chars (blank=no limit)' : '最长字符（留空不截断）'}</label><input type="number" id="gcLabelMax" value="${c.labelMax > 0 ? c.labelMax : ''}" min="1" max="60" step="1" data-redraw></div>
+            </div>
+
+            <div class="axis-subsection">${EN ? 'Cluster Labels' : '簇名标签'}</div>
+            <div class="param-grid cols-4">
+                <div class="param-item"><label>${EN ? 'Cluster label size' : '簇名字号'}</label><input type="number" id="gcRowLabelFontSize" value="${c.rowLabelFontSize}" min="4" max="40" step="1" data-redraw></div>
+                <div class="param-item"><label>${EN ? 'Color' : '颜色'}</label><input type="color" id="gcRowLabelColor" value="${c.rowLabelColor}" data-redraw></div>
+                <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcRowLabelBold" ${c.rowLabelBold ? 'checked' : ''} data-redraw> ${EN ? 'Bold' : '加粗'}</label></div>
+                <div class="param-item"><label class="mini-check"><input type="checkbox" id="gcRowLabelItalic" ${c.rowLabelItalic ? 'checked' : ''} data-redraw> ${EN ? 'Italic' : '斜体'}</label></div>
+                <div class="param-item"><label>${EN ? 'Text anchor' : '文字对齐'}</label><select id="gcRowLabelAnchor" data-redraw><option value="auto"${c.rowLabelAnchor === 'auto' ? ' selected' : ''}>${EN ? 'Auto' : '自动'}</option><option value="start"${c.rowLabelAnchor === 'start' ? ' selected' : ''}>${EN ? 'Left/Top' : '左'}</option><option value="middle"${c.rowLabelAnchor === 'middle' ? ' selected' : ''}>${EN ? 'Center' : '中'}</option><option value="end"${c.rowLabelAnchor === 'end' ? ' selected' : ''}>${EN ? 'Right/Bottom' : '右'}</option></select></div>
+                <div class="param-item"><label>${EN ? 'Label offset' : '簇名偏移'}</label><input type="number" id="gcRowLabelOffset" value="${c.rowLabelOffset}" step="1" data-redraw></div>
+            </div>
           </div>
         `;
         container._state = c;
         container._layerState = ls;
         container._breakState = bk;
+        renderLegendScaleBlock(app, c);
         container.querySelectorAll('[data-redraw],[data-style],[data-break]').forEach(el => {
             el.addEventListener('change', () => {
                 app.state.cluster = readSettings(container);
@@ -734,38 +877,83 @@
         updateCustomVisibility();
     }
 
+    let gradientUid = 0;
+
+    function gradientFill(g, fill, vertical) {
+        if (!g) return fill;
+        const dir = g.direction === 'up' || g.direction === 'down' ? g.direction : 'center';
+        const key = (vertical ? 'v|' : 'h|') + dir + '|' + g.strength + '|' + fill;
+        if (g.cache.has(key)) return 'url(#' + g.cache.get(key) + ')';
+        const base = d3.color(fill);
+        if (!base) return fill;
+        const id = g.prefix + g.cache.size;
+        const light = base.brighter(g.strength).formatHex();
+        const grad = g.defs.append('linearGradient').attr('id', id)
+            .attr('x1', vertical ? '0%' : '50%')
+            .attr('x2', vertical ? '100%' : '50%')
+            .attr('y1', vertical ? '50%' : '0%')
+            .attr('y2', vertical ? '50%' : '100%');
+        if (dir === 'center') {
+            grad.append('stop').attr('offset', '0%').attr('stop-color', fill);
+            grad.append('stop').attr('offset', '50%').attr('stop-color', light);
+            grad.append('stop').attr('offset', '100%').attr('stop-color', fill);
+        } else if (dir === 'up') {
+            grad.append('stop').attr('offset', '0%').attr('stop-color', light);
+            grad.append('stop').attr('offset', '100%').attr('stop-color', fill);
+        } else {
+            grad.append('stop').attr('offset', '0%').attr('stop-color', fill);
+            grad.append('stop').attr('offset', '100%').attr('stop-color', light);
+        }
+        g.cache.set(key, id);
+        return 'url(#' + id + ')';
+    }
+
     function drawArrow(parent, o) {
-        const { x1, x2, y, h, dir, head, fill, stroke, strokeWidth, opacity } = o;
+        const { x1, x2, y, h, dir, head, fill, stroke, strokeWidth, opacity, gradient } = o;
         const left = Math.min(x1, x2), right = Math.max(x1, x2);
         const w = right - left;
         if (w <= 0.5 || h <= 0) return;
         const hh = Math.max(2, Math.min(h * 0.9, w * (head || 0.42)));
         const top = y - h / 2, bot = y + h / 2;
         let d;
-        if (dir >= 0) {
+        if (o.style === 'arrow-1') {
+            const hy = h * 0.75;
+            if (dir >= 0) {
+                d = 'M' + left + ',' + top + 'L' + (right - hh) + ',' + top + 'L' + (right - hh) + ',' + (y - hy) + 'L' + right + ',' + y + 'L' + (right - hh) + ',' + (y + hy) + 'L' + (right - hh) + ',' + bot + 'L' + left + ',' + bot + 'Z';
+            } else {
+                d = 'M' + right + ',' + top + 'L' + (left + hh) + ',' + top + 'L' + (left + hh) + ',' + (y - hy) + 'L' + left + ',' + y + 'L' + (left + hh) + ',' + (y + hy) + 'L' + (left + hh) + ',' + bot + 'L' + right + ',' + bot + 'Z';
+            }
+        } else if (dir >= 0) {
             d = 'M' + left + ',' + top + 'L' + (right - hh) + ',' + top + 'L' + right + ',' + y + 'L' + (right - hh) + ',' + bot + 'L' + left + ',' + bot + 'Z';
         } else {
             d = 'M' + right + ',' + top + 'L' + (left + hh) + ',' + top + 'L' + left + ',' + y + 'L' + (left + hh) + ',' + bot + 'L' + right + ',' + bot + 'Z';
         }
-        const el = parent.append('path').attr('d', d).attr('fill', fill).attr('opacity', opacity);
+        const el = parent.append('path').attr('d', d).attr('fill', gradientFill(gradient, fill, false)).attr('opacity', opacity);
         if (stroke && strokeWidth > 0) el.attr('stroke', stroke).attr('stroke-width', strokeWidth);
         return el;
     }
 
     function drawVerticalArrow(parent, o) {
-        const { y1, y2, x, w, dir, head, fill, stroke, strokeWidth, opacity } = o;
+        const { y1, y2, x, w, dir, head, fill, stroke, strokeWidth, opacity, gradient } = o;
         const top = Math.min(y1, y2), bot = Math.max(y1, y2);
         const h = bot - top;
         if (h <= 0.5 || w <= 0) return;
         const hw = Math.max(2, Math.min(w * 0.9, h * (head || 0.42)));
         const left = x - w / 2, right = x + w / 2;
         let d;
-        if (dir >= 0) {
+        if (o.style === 'arrow-1') {
+            const hx = w * 0.75;
+            if (dir >= 0) {
+                d = 'M' + left + ',' + top + 'L' + left + ',' + (bot - hw) + 'L' + (x - hx) + ',' + (bot - hw) + 'L' + x + ',' + bot + 'L' + (x + hx) + ',' + (bot - hw) + 'L' + right + ',' + (bot - hw) + 'L' + right + ',' + top + 'Z';
+            } else {
+                d = 'M' + left + ',' + bot + 'L' + left + ',' + (top + hw) + 'L' + (x - hx) + ',' + (top + hw) + 'L' + x + ',' + top + 'L' + (x + hx) + ',' + (top + hw) + 'L' + right + ',' + (top + hw) + 'L' + right + ',' + bot + 'Z';
+            }
+        } else if (dir >= 0) {
             d = 'M' + left + ',' + top + 'L' + left + ',' + (bot - hw) + 'L' + x + ',' + bot + 'L' + right + ',' + (bot - hw) + 'L' + right + ',' + top + 'Z';
         } else {
             d = 'M' + left + ',' + bot + 'L' + left + ',' + (top + hw) + 'L' + x + ',' + top + 'L' + right + ',' + (top + hw) + 'L' + right + ',' + bot + 'Z';
         }
-        const el = parent.append('path').attr('d', d).attr('fill', fill).attr('opacity', opacity);
+        const el = parent.append('path').attr('d', d).attr('fill', gradientFill(gradient, fill, true)).attr('opacity', opacity);
         if (stroke && strokeWidth > 0) el.attr('stroke', stroke).attr('stroke-width', strokeWidth);
         return el;
     }
@@ -833,15 +1021,30 @@
         axisFn.tickSizeOuter(0).tickSizeInner(o.tickLength).tickFormat(d3.format(',d'));
         const ticks = rowTicks(scale, o.span, o.breaks, o.tickCount);
         if (ticks && ticks.length) axisFn.tickValues(ticks);
+        const lineWidth = o.lineWidth != null ? Math.max(0.1, o.lineWidth) : 1;
+        const lineOpacity = o.lineOpacity != null ? Math.max(0, Math.min(1, o.lineOpacity)) : 1;
         const offset = o.thick / 2 + 5 + o.offset;
         const g = parent.append('g').attr('class', 'gene-cluster-scale-axis')
             .attr('transform', o.isH ? `translate(0,${offset})` : `translate(${offset},0)`)
             .call(axisFn);
-        g.selectAll('text').attr('font-size', o.fontSize).attr('fill', o.tickColor).attr('dy', '0.71em')
+        const fontSize = o.fontSize || 10;
+        g.selectAll('text').attr('font-size', fontSize).attr('fill', o.tickColor)
             .attr('font-weight', o.tickBold ? 'bold' : 'normal')
             .attr('font-style', o.tickItalic ? 'italic' : 'normal')
-            .attr('font-family', o.fontFamily || null);
-        g.selectAll('line,path').attr('stroke', o.lineColor).attr('stroke-width', 1);
+            .attr('font-family', o.fontFamily || null)
+            .attr('dx', o.tickDx || 0)
+            .attr('dy', (0.71 + (o.tickDy || 0) / fontSize) + 'em');
+        if (o.tickAnchor && o.tickAnchor !== 'auto') {
+            g.selectAll('text').attr('text-anchor', o.tickAnchor);
+        }
+        if (o.tickRotate) {
+            g.selectAll('text').each(function () {
+                const tx = parseFloat(this.getAttribute('x')) || 0;
+                const ty = parseFloat(this.getAttribute('y')) || 0;
+                this.setAttribute('transform', `rotate(${o.tickRotate},${tx},${ty})`);
+            });
+        }
+        g.selectAll('line,path').attr('stroke', o.lineColor).attr('stroke-width', lineWidth).attr('stroke-opacity', lineOpacity);
         if (o.tickLength <= 0) g.selectAll('.tick line').attr('display', 'none');
         if (o.breaks && o.breaks.length && o.bk) {
             g.select('.domain').attr('display', 'none');
@@ -857,7 +1060,7 @@
                 const ln = o.isH
                     ? g.append('line').attr('x1', s).attr('y1', 0).attr('x2', e).attr('y2', 0)
                     : g.append('line').attr('x1', 0).attr('y1', s).attr('x2', 0).attr('y2', e);
-                ln.attr('class', 'axis-seg').attr('stroke', o.lineColor).attr('stroke-width', 1);
+                ln.attr('class', 'axis-seg').attr('stroke', o.lineColor).attr('stroke-width', lineWidth).attr('stroke-opacity', lineOpacity);
             };
             let cursor = lo;
             cuts.forEach(c => { seg(cursor, Math.min(c[0], hi)); cursor = Math.max(cursor, c[1]); });
@@ -890,15 +1093,27 @@
         }
         if (px <= 4 || px > o.plotW * 0.9) return;
         const y = o.plotY + o.plotH + 18;
+        const strokeW = o.strokeWidth != null ? Math.max(0.1, Number(o.strokeWidth)) : 2;
+        const tickH = o.tickHeight != null ? Math.max(0, Number(o.tickHeight)) : 10;
+        const pos = o.tickPosition || 'symmetric';
+        const topTick = pos === 'bottom' ? 0 : (pos === 'top' ? tickH : tickH / 2);
+        const botTick = pos === 'top' ? 0 : (pos === 'bottom' ? tickH : tickH / 2);
+        const textOffsetY = o.textOffsetY || 0;
+        const textY = y - 8 + textOffsetY;
         const g = svg.append('g').attr('class', 'gene-cluster-scale-legend')
             .attr('transform', `translate(${o.offsetX || 0},${o.offsetY || 0})`)
             .style('cursor', 'move');
-        g.append('rect').attr('x', o.plotX - 6).attr('y', y - 14)
-            .attr('width', px + 12).attr('height', 30).attr('fill', 'transparent');
-        g.append('path').attr('d', `M${o.plotX},${y - 5}L${o.plotX},${y + 5}M${o.plotX},${y}L${o.plotX + px},${y}M${o.plotX + px},${y - 5}L${o.plotX + px},${y + 5}`)
-            .attr('fill', 'none').attr('stroke', o.color).attr('stroke-width', 2);
-        g.append('text').attr('x', o.plotX + px / 2).attr('y', y - 8)
-            .attr('text-anchor', 'middle').attr('font-size', o.fontSize).attr('fill', o.color)
+        const topPad = Math.max(14, topTick + 4, Math.max(0, -textOffsetY) + (o.fontSize || 12) + 4);
+        const botPad = Math.max(14, botTick + 4, Math.max(0, textOffsetY) + 4);
+        g.append('rect').attr('x', o.plotX - 8).attr('y', y - topPad)
+            .attr('width', px + 16).attr('height', topPad + botPad).attr('fill', 'transparent');
+        g.append('path').attr('d', `M${o.plotX},${y - topTick}L${o.plotX},${y + botTick}M${o.plotX},${y}L${o.plotX + px},${y}M${o.plotX + px},${y - topTick}L${o.plotX + px},${y + botTick}`)
+            .attr('fill', 'none').attr('stroke', o.color).attr('stroke-width', strokeW);
+        g.append('text').attr('x', o.plotX + px / 2).attr('y', textY)
+            .attr('text-anchor', 'middle').attr('font-size', o.fontSize)
+            .attr('font-weight', o.textBold ? 'bold' : 'normal')
+            .attr('font-style', o.textItalic ? 'italic' : 'normal')
+            .attr('fill', o.textColor || o.color)
             .attr('font-family', o.fontFamily || null).text(label);
         const syncOffsetInputs = () => {
             if (!o.offsetInputs) return;
@@ -1048,7 +1263,10 @@
         const areaX = margin, areaY = margin;
         const areaW = p.width - 2 * margin;
         const areaH = p.height - 2 * margin;
-        const axisPad = c.scaleAxisShow ? c.scaleTickFontSize + c.scaleTickLength + Math.abs(c.scaleAxisOffset) + 18 : 26;
+        const axisPad = c.scaleAxisShow
+            ? c.scaleTickFontSize + Math.abs(c.scaleTickLength || 0) + Math.abs(c.scaleAxisOffset || 0)
+              + Math.abs(c.scaleTickDy || 0) + (c.scaleTickRotate ? c.scaleTickFontSize : 0) + 18
+            : 26;
         let plotX, plotY, plotW, plotH, barX, barY, barW, barH;
         if (isH) {
             let maxLabelW = 0;
@@ -1103,6 +1321,15 @@
         s.currentSvg = canvas.node;
 
         const genesG = svg.append('g').attr('class', 'gene-cluster');
+        const gradientDefs = svg.append('defs').attr('class', 'gene-cluster-gradients');
+        const gradientCache = new Map();
+        const gradientState = c.gradientOn ? {
+            defs: gradientDefs,
+            cache: gradientCache,
+            prefix: 'gc-grad-' + (++gradientUid) + '-',
+            strength: Math.max(0, Math.min(3, c.gradientStrength)),
+            direction: c.gradientDirection
+        } : null;
         const linkPoints = {};
         rows.forEach((r, rowIdx) => {
             const catCenter = rowOrigin + rowIdx * rowStep;
@@ -1128,6 +1355,7 @@
                     const ext = Math.max(0, c.backboneExtend || 0);
                     const line = rowG.append('line')
                         .attr('stroke', c.backboneColor).attr('stroke-width', c.backboneWidth)
+                        .attr('stroke-linecap', c.backboneLinecap || 'butt')
                         .attr('pointer-events', 'none');
                     if (c.backboneDash) line.attr('stroke-dasharray', '4 3');
                     if (isH) line.attr('x1', q1 - ext).attr('x2', q2 + ext).attr('y1', 0).attr('y2', 0);
@@ -1139,7 +1367,7 @@
                 .attr('class', 'gene-cluster-row-label')
                 .attr(isH ? 'x' : 'y', (isH ? barX : barY) - Math.max(0, c.backboneExtend || 0) - (c.rowLabelOffset || 0))
                 .attr(isH ? 'y' : 'x', 0)
-                .attr('text-anchor', isH ? 'end' : 'middle')
+                .attr('text-anchor', c.rowLabelAnchor && c.rowLabelAnchor !== 'auto' ? c.rowLabelAnchor : (isH ? 'end' : 'middle'))
                 .attr('dominant-baseline', 'middle')
                 .attr('font-size', c.rowLabelFontSize)
                 .attr('font-weight', c.rowLabelBold ? 'bold' : 'normal')
@@ -1160,6 +1388,12 @@
                     tickItalic: c.scaleTickItalic,
                     tickColor: c.scaleTickColor,
                     lineColor: c.scaleLineColor,
+                    lineWidth: c.scaleLineWidth,
+                    lineOpacity: c.scaleLineOpacity,
+                    tickRotate: c.scaleTickRotate,
+                    tickAnchor: c.scaleTickAnchor,
+                    tickDx: c.scaleTickDx,
+                    tickDy: c.scaleTickDy,
                     span: span,
                     breaks: rowBreaks,
                     bk: bk,
@@ -1182,17 +1416,19 @@
                 }
                 if (isH) {
                     drawArrow(rowG, {
-                        x1: a, x2: b, y: 0, h: thick, dir: g.dir, head: c.arrowHead,
-                        fill: geneFill, stroke: geneStroke, strokeWidth: c.strokeWidth, opacity: c.opacity
+                        x1: a, x2: b, y: 0, h: thick, dir: g.dir, head: c.arrowHead, style: c.arrowStyle,
+                        fill: geneFill, stroke: geneStroke, strokeWidth: c.strokeWidth, opacity: c.opacity,
+                        gradient: gradientState
                     });
-                    if (flags.label && g.name) {
+                    if (c.labelShow !== false && flags.label && g.name) {
                         const label = clipLabel(g.name, c.labelMax);
                         if (label) {
-                            const ly = (labelAbove ? -labelOffset : 0) - (c.labelOffset || 0);
+                            const lx = mid + (c.labelOffsetX || 0);
+                            const ly = (labelAbove ? -labelOffset : 0) + (c.labelOffsetY || 0);
                             rowG.append('text')
-                                .attr('x', mid).attr('y', ly)
-                                .attr('transform', `rotate(${c.labelAngle || 0}, ${mid}, ${ly})`)
-                                .attr('text-anchor', 'middle')
+                                .attr('x', lx).attr('y', ly)
+                                .attr('transform', `rotate(${c.labelAngle || 0}, ${lx}, ${ly})`)
+                                .attr('text-anchor', c.labelAnchor && c.labelAnchor !== 'auto' ? c.labelAnchor : 'middle')
                                 .attr('dominant-baseline', labelAbove ? 'auto' : 'middle')
                                 .attr('font-size', c.labelFontSize)
                                 .attr('font-weight', c.labelBold ? 'bold' : 'normal')
@@ -1203,17 +1439,20 @@
                     }
                 } else {
                     drawVerticalArrow(rowG, {
-                        y1: a, y2: b, x: 0, w: thick, dir: g.dir, head: c.arrowHead,
-                        fill: geneFill, stroke: geneStroke, strokeWidth: c.strokeWidth, opacity: c.opacity
+                        y1: a, y2: b, x: 0, w: thick, dir: g.dir, head: c.arrowHead, style: c.arrowStyle,
+                        fill: geneFill, stroke: geneStroke, strokeWidth: c.strokeWidth, opacity: c.opacity,
+                        gradient: gradientState
                     });
-                    if (flags.label && g.name) {
+                    if (c.labelShow !== false && flags.label && g.name) {
                         const label = clipLabel(g.name, c.labelMax);
                         if (label) {
-                            const lx = (labelAbove ? -labelOffset : 0) - (c.labelOffset || 0);
+                            const lx = (labelAbove ? -labelOffset : 0) + (c.labelOffsetX || 0);
+                            const ly = mid + (c.labelOffsetY || 0);
                             rowG.append('text')
-                                .attr('x', lx).attr('y', mid)
-                                .attr('transform', `rotate(${c.labelAngle || 0}, ${lx}, ${mid})`)
-                                .attr('text-anchor', labelAbove ? 'end' : 'middle').attr('dominant-baseline', 'middle')
+                                .attr('x', lx).attr('y', ly)
+                                .attr('transform', `rotate(${c.labelAngle || 0}, ${lx}, ${ly})`)
+                                .attr('text-anchor', c.labelAnchor && c.labelAnchor !== 'auto' ? c.labelAnchor : (labelAbove ? 'end' : 'middle'))
+                                .attr('dominant-baseline', 'middle')
                                 .attr('font-size', c.labelFontSize)
                                 .attr('font-weight', c.labelBold ? 'bold' : 'normal')
                                 .attr('font-style', c.labelItalic ? 'italic' : 'normal')
@@ -1232,7 +1471,14 @@
             drawScaleLegend(svg, {
                 plotX: barX, plotY: plotY, plotW: barW, plotH: plotH,
                 maxSpan: maxSpan, scaleLength: c.scaleLength, color: c.scaleColor,
+                strokeWidth: c.scaleStrokeWidth,
+                tickHeight: c.scaleTickHeight,
+                tickPosition: c.scaleTickPosition,
                 fontSize: c.scaleTextFontSize, fontFamily: p.fontFamily,
+                textColor: c.scaleTextColor,
+                textBold: c.scaleTextBold,
+                textItalic: c.scaleTextItalic,
+                textOffsetY: c.scaleTextOffsetY,
                 offsetX: c.scaleLegendOffsetX || 0,
                 offsetY: c.scaleLegendOffsetY || 0,
                 onDragEnd: function (x, y) {

@@ -66,8 +66,18 @@
             exportStyle: isEn ? 'Export Style'  : '导出样式',
             styleOk:     isEn ? '✅ Style loaded'   : '✅ 样式已恢复',
             styleExport: isEn ? '✅ Style exported' : '✅ 样式已导出',
-            styleBad:    isEn ? '❌ Invalid style file' : '❌ 样式文件无效'
+            styleBad:    isEn ? '❌ Invalid style file' : '❌ 样式文件无效',
+            styleWithData: isEn ? 'This style file contains data. Choose what to import:' : '该样式文件中包含原始数据，请选择导入内容：',
+            styleNoData: isEn ? 'This style file contains no data. Only style can be imported.' : '该样式文件中不含原始数据，仅可导入样式。',
+            loadDataOnly: isEn ? 'Import data only' : '仅导入数据',
+            loadBoth: isEn ? 'Import data and style' : '导入数据和样式',
+            loadStyleOnly: isEn ? 'Import style only' : '仅导入样式',
+            cancel: isEn ? 'Cancel' : '取消',
+            confirm: isEn ? 'Confirm' : '确定',
+            dataOk: isEn ? '✅ Data loaded' : '✅ 数据已导入',
+            styleOkData: isEn ? '✅ Data and style loaded' : '✅ 数据和样式已加载'
         };
+        let pendingStyle = null;
 
         document.addEventListener('input', e => {
             if (e.target && e.target.id === 'legendTitle') {
@@ -239,6 +249,12 @@
             if (sortDirSel) sortDirSel.value = 'desc';
             syncLegendTitle();
             if (cfg.onDataImported) cfg.onDataImported(app, res);
+            if (pendingStyle) {
+                const ps = pendingStyle;
+                pendingStyle = null;
+                applyState(ps, 'style');
+                return;
+            }
             fillRoleSelects();
             fillSortBySelect();
             refreshColors(app);
@@ -427,6 +443,10 @@
             });
         }
 
+        function cloneDeep(v) {
+            try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; }
+        }
+
         function collectState() {
             const stateCopy = {};
             Object.keys(state).forEach(k => {
@@ -439,6 +459,14 @@
                 exportName: cfg.exportName || 'chart',
                 form: collectFormState(),
                 state: stateCopy,
+                data: {
+                    headers: cloneDeep(state.headers),
+                    rows: cloneDeep(state.data),
+                    columnTypes: cloneDeep(state.columnTypes || {}),
+                    roles: cloneDeep(state.roles),
+                    sortBy: state.sortBy,
+                    sortDir: state.sortDir
+                },
                 customPalettes: PlotCommon.exportCustomPalettes ? PlotCommon.exportCustomPalettes() : [],
                 customGradients: PlotCommon.exportCustomGradients ? PlotCommon.exportCustomGradients() : []
             };
@@ -459,10 +487,69 @@
             showTip(TXT.styleExport, 'success');
         }
 
-        function applyState(data) {
+        function updateImportPreview() {
+            const panel = document.getElementById('importPanel');
+            if (!panel) return;
+            const wrap = panel.querySelector('.import-origin-wrap');
+            const table = panel.querySelector('.import-origin-table');
+            const count = panel.querySelector('.import-origin-count');
+            if (!wrap || !table) return;
+            PlotCommon.renderTablePreview(table, state.headers, state.data, { columnTypes: state.columnTypes || {} });
+            wrap.classList.remove('hide');
+            if (count) {
+                count.textContent = isEn
+                    ? `(${state.data.length} rows × ${state.headers.length} columns)`
+                    : `（共 ${state.data.length} 行 × ${state.headers.length} 列）`;
+            }
+        }
+
+        function restoreDataSnapshot(data) {
+            const d = data && data.data;
+            if (!d || !Array.isArray(d.headers) || !Array.isArray(d.rows)) {
+                throw new Error('style file has no data');
+            }
+            state.headers = cloneDeep(d.headers);
+            state.data = cloneDeep(d.rows);
+            state.columnTypes = cloneDeep(d.columnTypes || {});
+            state.roles = cloneDeep(d.roles || {});
+            state.sortBy = d.sortBy || '';
+            state.sortDir = d.sortDir || 'desc';
+        }
+
+        function applyState(data, mode) {
+            mode = mode || 'style';
             if (!data || typeof data !== 'object' || !data.state) {
                 throw new Error('invalid style file');
             }
+            const loadData = mode === 'data' || mode === 'all';
+            const loadStyle = mode !== 'data';
+            if (loadData) restoreDataSnapshot(data);
+
+            if (!loadStyle) {
+                pendingStyle = null;
+                if (cfg.onStateRestored) {
+                    try { cfg.onStateRestored(app); } catch (e) { console.warn(e); }
+                }
+                fillRoleSelects();
+                fillSortBySelect();
+                initPaletteDropdown();
+                if (refreshColors) refreshColors(app);
+                updateImportPreview();
+                if (state.data && state.data.length) {
+                    setTimeout(() => drawChart(), 0);
+                } else {
+                    resetChart();
+                }
+                showTip(TXT.dataOk, 'success');
+                return;
+            }
+
+            if (mode === 'style' && !(state.data && state.data.length)) {
+                pendingStyle = cloneDeep(data);
+            } else {
+                pendingStyle = null;
+            }
+
             Object.keys(data.state).forEach(k => {
                 if (isDataStateField(k)) return;
                 state[k] = data.state[k];
@@ -485,12 +572,66 @@
                 lt.value = data.state.legendTitle;
             }
 
+            if (loadData) updateImportPreview();
+
             if (state.data && state.data.length) {
                 setTimeout(() => drawChart(), 0);
             } else {
                 resetChart();
             }
-            showTip(TXT.styleOk, 'success');
+            showTip(loadData ? TXT.styleOkData : TXT.styleOk, 'success');
+        }
+
+        function chooseLoadMode(hasData) {
+            return new Promise(resolve => {
+                const overlay = document.createElement('div');
+                overlay.className = 'bdt-modal-overlay';
+                overlay.style.display = 'flex';
+                overlay.innerHTML = `
+                    <div class="bdt-modal-content" style="width:min(420px,92vw);">
+                        <div class="bdt-modal-header">
+                            <span>${TXT.loadStyle}</span>
+                            <button type="button" class="bdt-modal-close" aria-label="Close">×</button>
+                        </div>
+                        <div class="bdt-modal-body" style="text-align:center;">
+                            <div style="margin-bottom:14px;color:#555;font-size:13px;line-height:1.5;">${hasData ? TXT.styleWithData : TXT.styleNoData}</div>
+                            <div style="display:flex;flex-direction:column;gap:10px;width:fit-content;margin:0 auto;text-align:left;">
+                                <label style="display:flex;align-items:center;gap:8px;cursor:${hasData ? 'pointer' : 'not-allowed'};${hasData ? '' : 'opacity:.45;'}">
+                                    <input type="radio" name="bdtStyleLoadMode" value="data" ${hasData ? '' : 'disabled'}>
+                                    <span>${TXT.loadDataOnly}</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                    <input type="radio" name="bdtStyleLoadMode" value="style" checked>
+                                    <span>${TXT.loadStyleOnly}</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:8px;cursor:${hasData ? 'pointer' : 'not-allowed'};${hasData ? '' : 'opacity:.45;'}">
+                                    <input type="radio" name="bdtStyleLoadMode" value="all" ${hasData ? '' : 'disabled'}>
+                                    <span>${TXT.loadBoth}</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="bdt-modal-footer" style="justify-content:center;">
+                            <div class="bdt-modal-actions" style="margin-left:0;justify-content:center;">
+                                <button type="button" class="btn btn-modal-outline bdt-modal-btn-cancel">${TXT.cancel}</button>
+                                <button type="button" class="btn bdt-modal-btn-primary">${TXT.confirm}</button>
+                            </div>
+                        </div>
+                    </div>`;
+                document.body.appendChild(overlay);
+                const close = value => {
+                    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                    resolve(value);
+                };
+                overlay.querySelector('.bdt-modal-close').addEventListener('click', () => close(null));
+                overlay.querySelector('.bdt-modal-btn-cancel').addEventListener('click', () => close(null));
+                overlay.querySelector('.bdt-modal-btn-primary').addEventListener('click', () => {
+                    const checked = overlay.querySelector('input[name="bdtStyleLoadMode"]:checked');
+                    close(checked ? checked.value : 'style');
+                });
+                overlay.addEventListener('click', e => {
+                    if (e.target === overlay) close(null);
+                });
+            });
         }
 
         function handleImportStateFile(e) {
@@ -498,12 +639,25 @@
             if (!f) return;
             const reader = new FileReader();
             reader.onload = ev => {
+                let parsed;
                 try {
-                    applyState(JSON.parse(ev.target.result));
+                    parsed = JSON.parse(ev.target.result);
                 } catch (err) {
                     console.error(err);
                     showTip(TXT.styleBad, 'error');
+                    return;
                 }
+                const d = parsed && parsed.data;
+                const hasData = !!(d && Array.isArray(d.headers) && Array.isArray(d.rows) && d.rows.length > 0);
+                chooseLoadMode(hasData).then(mode => {
+                    if (!mode) return;
+                    try {
+                        applyState(parsed, mode);
+                    } catch (err) {
+                        console.error(err);
+                        showTip(TXT.styleBad, 'error');
+                    }
+                });
             };
             reader.readAsText(f);
             e.target.value = '';
