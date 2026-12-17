@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARWEN tRNA二级结构提取 - BioDataTools</title>
-    <meta name="description" content="从ARWEN输出结果中提取tRNA二级结构式，方便后续绘图。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <title>ARWEN/ARAGORN tRNA二级结构提取 - BioDataTools</title>
+    <meta name="description" content="从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
     <link rel="canonical" href="https://www.biodatatools.cn/ch/029.ARWEN_trna_extract.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/029.ARWEN_trna_extract.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
     <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
-    <meta property="og:title" content="ARWEN tRNA二级结构提取 - BioDataTools">
-    <meta property="og:description" content="从ARWEN输出结果中提取tRNA二级结构式，方便后续绘图。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:title" content="ARWEN/ARAGORN tRNA二级结构提取 - BioDataTools">
+    <meta property="og:description" content="从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
     <meta property="og:url" content="https://www.biodatatools.cn/ch/029.ARWEN_trna_extract.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -57,24 +57,24 @@
 
     <div class="main" id="app">
         <div class="page-intro">
-            <h2>ARWEN tRNA二级结构提取</h2>
-            <p>从ARWEN输出结果中提取tRNA二级结构式，方便后续绘图。</p>
+            <h2>ARWEN/ARAGORN tRNA二级结构提取</h2>
+            <p>从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。</p>
         </div>
 
         <div class="step-card import-box">
-            <div class="step-title">第一步：导入ARWEN输出文本</div>
+            <div class="step-title">第一步：导入ARWEN或ARAGORN输出文本</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
                 <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> 粘贴文本</label>
             </div>
             <div class="file-input">
-                <input type="file" id="arwenFile" accept=".txt,.log,.out">
+                <input type="file" id="arwenFile" accept=".txt,.log,.out,.md">
             </div>
             <div class="text-input">
-                <textarea id="arwenText" placeholder="请粘贴ARWEN输出的完整文本内容..." disabled></textarea>
+                <textarea id="arwenText" placeholder="请粘贴ARWEN或ARAGORN输出的完整文本内容..." disabled></textarea>
             </div>
             <div class="info-box">
-                <strong>使用说明：</strong> 上传或粘贴ARWEN程序的完整输出文本，若不知如何下载/编译/使用ARWEN软件，可参考视频教程。
+                <strong>使用说明：</strong> 上传或粘贴ARWEN或ARAGORN程序的完整输出文本；使用ARAGORN时请启用-br输出括号二级结构。若不知如何下载/编译/使用ARWEN软件，可参考视频教程。
             </div>
             <div id="msgTip" class="tip-text"></div>
 <div class="btn-row">

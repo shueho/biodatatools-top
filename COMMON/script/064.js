@@ -178,7 +178,6 @@
         const copyBtn = document.getElementById("copyBtn");
         const downloadBtn = document.getElementById("downloadBtn");
         const resultText = document.getElementById("resultText");
-        const emptyTip = document.getElementById("emptyTip");
 
         let customCodonMap = {};
 
@@ -272,12 +271,10 @@
         function setResult(text) {
             if (text) {
                 resultText.value = text;
-                emptyTip.style.display = "none";
                 copyBtn.disabled = false;
                 downloadBtn.disabled = false;
             } else {
                 resultText.value = "";
-                emptyTip.style.display = "";
                 copyBtn.disabled = true;
                 downloadBtn.disabled = true;
             }

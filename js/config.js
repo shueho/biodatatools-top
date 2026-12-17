@@ -351,8 +351,8 @@ const toolConfig = [
 },
 
 {
-    toolName: "ARWEN tRNA Secondary Structure Extraction",
-    toolDesc: "Extract tRNA secondary structures from ARWEN output to facilitate downstream plotting.",
+    toolName: "ARWEN/ARAGORN tRNA Secondary Structure Extraction",
+    toolDesc: "Extract tRNA secondary structures from ARWEN or ARAGORN output to facilitate downstream plotting.",
     link: "en/029.ARWEN_trna_extract.html"
 },
 
@@ -394,8 +394,8 @@ const toolConfig = [
     link: "en/064.Online_ARWEN.html"
 },
 {
-    toolName: "Online ARAGORN (Backup Entry)",
-    toolDesc: "ARAGORN detects tRNA, mtRNA and tmRNA genes. This page is a backup entry; use the official trna.se website for online analysis.",
+    toolName: "Online ARAGORN tRNA/tmRNA Gene Prediction",
+    toolDesc: "Run ARAGORN v1.2.41 locally in your browser to detect tRNA and tmRNA genes from FASTA sequences.",
     link: "en/065.Online_ARAGORN.html"
 },
         ]

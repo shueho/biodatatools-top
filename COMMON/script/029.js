@@ -1,6 +1,6 @@
 
 window.__SITE_I18N_DICT = window.__SITE_I18N_DICT || {};
-window.__SITE_I18N_DICT["029"] = { zh: {"s3":"序列ID","s4":"预测结果","s5":"原始序列","s6":"提取到的原始结构","s7":"标准结构","s27":"反密码子起始位置","s28":"✅ 示例已载入，请点击“解析提取”","s8":"❌ 无数据可复制","s9":"✅ 已复制结果到剪贴板","s10":"✅ 已复制","s11":"✅ 已复制结果到剪贴板","s12":"✅ 已复制","s13":"❌ 复制失败，请手动复制","s14":"❌ 无数据可下载","s15":"✅ 表格已导出","s16":"✅ 表格已导出","s17":"❌ 请先选择ARWEN输出文件","s18":"❌ 请粘贴ARWEN输出文本","s19":"✅ 成功解析 ","s20":" 条tRNA记录","s21":"✅ 解析完成，共 ","s22":" 条","s23":"⚠️ 未提取到有效记录，请检查文本是否包含 \"Primary sequence for\" 行","s24":"✅ 已读取：","s25":"✅ 文件 ","s26":" 加载成功"}, en: {"s3":"Sequence ID","s4":"Prediction","s5":"Raw Sequence","s6":"Extracted Raw Structure","s7":"Standard Structure","s27":"Anticodon Start","s28":"✅ Example loaded. Click \"Parse & Extract\".","s8":"❌ No data to copy","s9":"✅ Results copied to clipboard","s10":"✅ Copied","s11":"✅ Results copied to clipboard","s12":"✅ Copied","s13":"❌ Copy failed, please manually copy","s14":"❌ No data to download","s15":"✅ Table exported","s16":"✅ Table exported","s17":"❌ Please select an ARWEN output file first","s18":"❌ Please paste the ARWEN output text","s19":"✅ Successfully parsed ","s20":" tRNA records","s21":"✅ Parsing complete, ","s22":" records found","s23":"⚠️ No valid records extracted. Please check if the text contains \"Primary sequence for\" lines.","s24":"✅ Loaded: ","s25":"✅ File ","s26":" loaded successfully"} };
+window.__SITE_I18N_DICT["029"] = { zh: {"s3":"序列ID","s4":"预测结果","s5":"原始序列","s6":"提取到的原始结构","s7":"标准结构","s27":"反密码子起始位置","s28":"✅ 示例已载入，请点击“解析提取”","s8":"❌ 无数据可复制","s9":"✅ 已复制结果到剪贴板","s10":"✅ 已复制","s11":"✅ 已复制结果到剪贴板","s12":"✅ 已复制","s13":"❌ 复制失败，请手动复制","s14":"❌ 无数据可下载","s15":"✅ 表格已导出","s16":"✅ 表格已导出","s17":"❌ 请先选择ARWEN或ARAGORN输出文件","s18":"❌ 请粘贴ARWEN或ARAGORN输出文本","s19":"✅ 成功解析 ","s20":" 条tRNA记录","s21":"✅ 解析完成，共 ","s22":" 条","s23":"⚠️ 未提取到有效记录，请检查文本是否包含ARWEN的“Primary sequence for”结构行或ARAGORN的“Secondary structure (bracket notation) for”结构块（ARAGORN需启用-br）","s24":"✅ 已读取：","s25":"✅ 文件 ","s26":" 加载成功"}, en: {"s3":"Sequence ID","s4":"Prediction","s5":"Raw Sequence","s6":"Extracted Raw Structure","s7":"Standard Structure","s27":"Anticodon Start","s28":"✅ Example loaded. Click \"Parse & Extract\".","s8":"❌ No data to copy","s9":"✅ Results copied to clipboard","s10":"✅ Copied","s11":"✅ Results copied to clipboard","s12":"✅ Copied","s13":"❌ Copy failed, please manually copy","s14":"❌ No data to download","s15":"✅ Table exported","s16":"✅ Table exported","s17":"❌ Please select an ARWEN or ARAGORN output file first","s18":"❌ Please paste the ARWEN or ARAGORN output text","s19":"✅ Successfully parsed ","s20":" tRNA records","s21":"✅ Parsing complete, ","s22":" records found","s23":"⚠️ No valid records extracted. Please check for ARWEN \"Primary sequence for\" structure blocks or ARAGORN \"Secondary structure (bracket notation) for\" blocks (enable -br in ARAGORN).","s24":"✅ Loaded: ","s25":"✅ File ","s26":" loaded successfully"} };
 
 const __i18nT = window.SITE_I18N.t.bind(null, "029");
 const ARWEN_EXAMPLE = `
@@ -1116,11 +1116,28 @@ tRNA GC range = 31.5% to 55.6%
                 let i = 0;
                 const n = lines.length;
 
+                function isRulerLine(s) {
+                    return /^[\d\s.]+$/.test(s) && s.indexOf('.') >= 0;
+                }
+
+                function isSequenceLine(s) {
+                    return /^[ACGTUNRYSWKMBDHV]+$/i.test(s);
+                }
+
+                function isStructureLine(s) {
+                    return /^[().A-Za-z\s]+$/.test(s) && /[()]/.test(s);
+                }
+
                 while (i < n) {
                     const line = lines[i].trim();
-                    if (line.startsWith('Primary sequence for')) {
-                        let displayName = line.replace('Primary sequence for', '');
-                        displayName = displayName.replace(/^\s+/, '');
+                    const isPrimaryHeading = line.startsWith('Primary sequence for');
+                    const isSecondaryHeading = line.startsWith('Secondary structure (bracket notation) for');
+                    if (isPrimaryHeading || isSecondaryHeading) {
+                        let displayName = line.replace(isSecondaryHeading ? 'Secondary structure (bracket notation) for' : 'Primary sequence for', '').trim();
+                        if (isSecondaryHeading && /^tRNA domain/i.test(displayName)) {
+                            i++;
+                            continue;
+                        }
 
                         let blockTitle = '';
                         for (let j = i - 1; j >= 0; j--) {
@@ -1135,30 +1152,41 @@ tRNA GC range = 31.5% to 55.6%
                             blockTitle = displayName;
                         }
 
-                        let seqLine = '';
                         let k = i + 1;
                         while (k < n && lines[k].trim() === '') k++;
-                        if (k < n) seqLine = lines[k].trim();
+                        let seqLine = k < n ? lines[k].trim() : '';
 
-                        let structLine = '';
+                        if (isPrimaryHeading && isRulerLine(seqLine)) {
+                            i++;
+                            continue;
+                        }
+
+                        if (!isSequenceLine(seqLine)) {
+                            i++;
+                            continue;
+                        }
+
                         let m = k + 1;
                         while (m < n && lines[m].trim() === '') m++;
-                        if (m < n) structLine = lines[m].trim();
+                        let structLine = m < n ? lines[m].trim() : '';
 
-                        if (seqLine && structLine) {
-                            seqLine = seqLine.toUpperCase().replace(/T/g, 'U');
-
-                            const maxLen = Math.max(seqLine.length, structLine.length);
-                            seqLine = seqLine.padEnd(maxLen, '.');
-                            structLine = structLine.padEnd(maxLen, '.');
-
-                            rawItems.push({
-                                blockTitle: blockTitle,
-                                displayName: displayName,
-                                rawSeq: seqLine,
-                                rawStruct: structLine
-                            });
+                        if (!isStructureLine(structLine)) {
+                            i++;
+                            continue;
                         }
+
+                        seqLine = seqLine.toUpperCase().replace(/T/g, 'U');
+
+                        const maxLen = Math.max(seqLine.length, structLine.length);
+                        seqLine = seqLine.padEnd(maxLen, '.');
+                        structLine = structLine.padEnd(maxLen, '.');
+
+                        rawItems.push({
+                            blockTitle: blockTitle,
+                            displayName: displayName,
+                            rawSeq: seqLine,
+                            rawStruct: structLine
+                        });
                         i = m + 1;
                     } else {
                         i++;

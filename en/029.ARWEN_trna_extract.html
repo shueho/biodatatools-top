@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARWEN tRNA Secondary Structure Extraction - BioDataTools</title>
-    <meta name="description" content="Extract tRNA secondary structures from ARWEN output to facilitate downstream plotting. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <title>ARWEN/ARAGORN tRNA Secondary Structure Extraction - BioDataTools</title>
+    <meta name="description" content="Extract tRNA secondary structures from ARWEN or ARAGORN output to facilitate downstream plotting. Free online bioinformatics tool by BioDataTools, no installation required.">
     <link rel="canonical" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/029.ARWEN_trna_extract.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
     <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
-    <meta property="og:title" content="ARWEN tRNA Secondary Structure Extraction - BioDataTools">
-    <meta property="og:description" content="Extract tRNA secondary structures from ARWEN output to facilitate downstream plotting. Free online bioinformatics tool by BioDataTools, no installation required.">
+    <meta property="og:title" content="ARWEN/ARAGORN tRNA Secondary Structure Extraction - BioDataTools">
+    <meta property="og:description" content="Extract tRNA secondary structures from ARWEN or ARAGORN output to facilitate downstream plotting. Free online bioinformatics tool by BioDataTools, no installation required.">
     <meta property="og:url" content="https://www.biodatatools.top/en/029.ARWEN_trna_extract.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -57,24 +57,24 @@
 
     <div class="main" id="app">
         <div class="page-intro">
-            <h2>ARWEN tRNA Secondary Structure Extraction</h2>
-            <p>Extract tRNA secondary structures from ARWEN output to facilitate downstream plotting.</p>
+            <h2>ARWEN/ARAGORN tRNA Secondary Structure Extraction</h2>
+            <p>Extract tRNA secondary structures from ARWEN or ARAGORN output to facilitate downstream plotting.</p>
         </div>
 
         <div class="step-card import-box">
-            <div class="step-title">Step 1: Import ARWEN Output</div>
+            <div class="step-title">Step 1: Import ARWEN or ARAGORN Output</div>
             <div class="mode-tabs">
                 <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
                 <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> Paste Text</label>
             </div>
             <div class="file-input">
-                <input type="file" id="arwenFile" accept=".txt,.log,.out">
+                <input type="file" id="arwenFile" accept=".txt,.log,.out,.md">
             </div>
             <div class="text-input">
-                <textarea id="arwenText" placeholder="Please paste the complete ARWEN output text..." disabled></textarea>
+                <textarea id="arwenText" placeholder="Please paste the complete ARWEN or ARAGORN output text..." disabled></textarea>
             </div>
             <div class="info-box">
-                <strong>Usage:</strong> Upload or paste the complete output text of the ARWEN program. If you do not know how to download, compile, or use the ARWEN software, please refer to the video tutorial.
+                <strong>Usage:</strong> Upload or paste the complete output text of ARWEN or ARAGORN; for ARAGORN, enable -br to output bracket notation secondary structures. If you do not know how to download, compile, or use the ARWEN software, please refer to the video tutorial.
             </div>
             <div id="msgTip" class="tip-text"></div>
 <div class="btn-row">

@@ -3,26 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online ARAGORN (Backup Entry) - BioDataTools</title>
-    <meta name="description" content="ARAGORN detects tRNA, mtRNA and tmRNA genes. This page is a backup entry; go to the official trna.se website for online analysis.">
+    <title>Online ARAGORN tRNA/tmRNA Gene Prediction - BioDataTools</title>
+    <meta name="description" content="Run ARAGORN v1.2.41 locally in your browser to detect tRNA and tmRNA genes from FASTA sequences.">
     <link rel="canonical" href="https://www.biodatatools.top/en/065.Online_ARAGORN.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/065.Online_ARAGORN.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/065.Online_ARAGORN.html">
     <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/065.Online_ARAGORN.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
-    <meta property="og:title" content="Online ARAGORN (Backup Entry) - BioDataTools">
-    <meta property="og:description" content="ARAGORN detects tRNA, mtRNA and tmRNA genes. This page is a backup entry; go to the official trna.se website for online analysis.">
+    <meta property="og:title" content="Online ARAGORN tRNA/tmRNA Gene Prediction - BioDataTools">
+    <meta property="og:description" content="Run ARAGORN v1.2.41 locally in your browser to detect tRNA and tmRNA genes from FASTA sequences.">
     <meta property="og:url" content="https://www.biodatatools.top/en/065.Online_ARAGORN.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        .btn-link {
+        .param-item label {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .param-item.col-wide {
+            grid-column: span 2;
+        }
+        .param-item input[type="text"],
+        .param-item input[type="number"],
+        .param-item select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #optGcMod {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .result-box {
+            min-height: 360px;
+            font-family: ui-monospace, Consolas, Menlo, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        a.btn {
             display: inline-block;
-            color: #fff;
             text-decoration: none;
-            line-height: normal;
         }
     </style>
     <link rel="stylesheet" href="../COMMON/components.css">
@@ -34,26 +57,209 @@
 
     <div class="main" id="app">
         <div class="page-intro">
-            <h2>Online ARAGORN (Backup Entry)</h2>
-            <p>ARAGORN detects tRNA, mtRNA and tmRNA genes in nucleotide sequences. This page is only a backup entry; please use the official trna.se website for online analysis.</p>
+            <h2>Online ARAGORN tRNA/tmRNA Gene Prediction</h2>
+            <p>Run ARAGORN v1.2.41 locally in your browser to detect tRNA and tmRNA genes from FASTA sequences.</p>
         </div>
 
         <div class="step-card import-box">
-            <div class="step-title">Step 1: Go to the official website for online analysis</div>
-            <div class="info-box">The official ARAGORN online page supports uploading a FASTA file or selecting a predefined genome, and setting the search type (tRNA / tmRNA / both), intron search, topology, strand and output format. Click the button below to open the official page and submit your sequence.</div>
+            <div class="step-title">Step 1: Import FASTA File</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> Upload File</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> Paste Sequence</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.fas,.txt">
+            </div>
+            <div class="text-input">
+                <textarea id="fastaText" spellcheck="false" disabled placeholder="Please paste FASTA sequence(s), one or more records are supported..."></textarea>
+            </div>
+            <div class="info-box">
+                <strong>Note:</strong> Supports FASTA sequences, including multiple records. You can also analyze sequences online at <a href="https://www.trna.se/" target="_blank" rel="noopener">trna.se</a>; this page runs ARAGORN v1.2.41 locally in your browser as a functional backup to the official service. Source code and downloads are available at <a href="https://www.trna.se/Downloads" target="_blank" rel="noopener">ARAGORN</a>.
+            </div>
             <div class="btn-row">
-                <a class="btn btn-link" href="https://www.trna.se/" target="_blank" rel="noopener">Go to trna.se for analysis</a>
+                <button class="btn" id="importBtn">Import Sequences</button>
+                <button class="btn" id="exampleBtn">Load Example</button>
+                <a class="btn" href="https://www.trna.se/" target="_blank" rel="noopener">Go to trna.se</a>
+            </div>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 2: Genetic Code Settings</div>
+            <div class="param-group">
+                <label>Codon table</label>
+                <select id="optGC"></select>
+                <button class="btn" id="gotoNcbiCodon">View NCBI Codon Tables</button>
+            </div>
+
+            <div class="custom-codon-box">
+                <button class="btn" style="margin-bottom:8px;" id="toggleCustomBtn">Show Custom Codons</button>
+                <div id="customInner" class="hide">
+                    <p>Format: codon amino acid; use TER for stop codons; one pair per line (exact codons only)</p>
+                    <textarea id="customCodonText" placeholder="Example: UUU F"></textarea>
+                    <div class="btn-row">
+                        <button class="btn" id="loadCustomBtn">Load</button>
+                        <button class="btn" id="clearCustomBtn">Clear</button>
+                    </div>
+                </div>
+                <input type="hidden" id="optGcMod" value="">
+            </div>
+
+            <div class="preview-table-wrap">
+                <h4>Current Codon Table Preview</h4>
+                <div id="codonPreview"></div>
+            </div>
+
+            <div class="info-box">
+                <strong>Note:</strong> Uses ARAGORN's standard genetic code (-gc1) by default; the composite metazoan mitochondrial table (-gc0) and other GenBank codon tables are also available.
             </div>
         </div>
 
         <div class="step-card">
-            <div class="step-title">Backup and Local Download</div>
-            <div class="info-box">This page does not perform online computation and only serves as a backup entry for ARAGORN. If the official online service is unavailable, download the Windows command-line program and run it locally.</div>
-            <div class="btn-row">
-                <a class="btn btn-link" href="../downloads/aragorn.exe" download>Download Windows aragorn.exe</a>
-                <a class="btn btn-link" href="../downloads/aragorn1.2.41.c" download>Download source aragorn1.2.41.c</a>
+            <div class="step-title">Step 3: ARAGORN Parameters</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Search Strategy</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Search type</label>
+                        <select id="optSearch">
+                            <option value="t" selected>tRNA (-t)</option>
+                            <option value="m">tmRNA (-m)</option>
+                            <option value="both">tRNA and tmRNA (-t -m)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Mitochondrial mode</label>
+                        <select id="optMtMode">
+                            <option value="" selected>None</option>
+                            <option value="-mt">Metazoan mitochondrial tRNA (-mt)</option>
+                            <option value="-mtx">Metazoan mitochondrial tRNA, no low-scoring results (-mtx)</option>
+                            <option value="-mtmam">Mammalian mitochondrial tRNA (-mtmam)</option>
+                            <option value="-mtd">Metazoan mitochondrial tRNA, report opposite-strand overlaps (-mtd)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Sequence topology</label>
+                        <select id="optTopo">
+                            <option value="-c" selected>Circular (-c, default)</option>
+                            <option value="-l">Linear (-l)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Strand</label>
+                        <select id="optStrand">
+                            <option value="-d" selected>Both strands (-d, default)</option>
+                            <option value="-s">Sense strand only (-s)</option>
+                            <option value="-sc">Complementary strand only (-sc)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIntron">Allow anticodon-loop introns (-i)</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Minimum intron length</label>
+                        <input type="number" id="optIntronMin" min="0" step="1" placeholder="Default 0" disabled>
+                    </div>
+                    <div class="param-item">
+                        <label>Maximum intron length</label>
+                        <input type="number" id="optIntronMax" min="0" step="1" placeholder="Default 3000" disabled>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIo" disabled>Allow long-intron overlaps (-io)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIf" disabled>Fix intron position (-if)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIr" disabled>Filter by minimum intron length (-ir)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optTv">Do not search TV replacement loop (-tv)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optC7">Only 7-base C loops (-c7)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optSs">Stricter canonical spacers (-ss)</label>
+                    </div>
+                    <div class="param-item">
+                        <label>Score threshold percent (-ps)</label>
+                        <input type="number" id="optPs" min="1" max="100" step="1" value="100" placeholder="100 = default">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRp">Flag possible pseudogenes (-rp)</label>
+                    </div>
+                </div>
             </div>
-            <div class="info-box"><strong>Local usage:</strong> <code>aragorn.exe input.fasta</code>. For metazoan mitochondrial tRNA detection, use the site's <a href="064.Online_ARWEN.html">064 Online ARWEN</a>.</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">Output Options</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>Output format</label>
+                        <select id="optFormat">
+                            <option value="" selected>Standard format</option>
+                            <option value="-w">Tab-delimited batch format (-w)</option>
+                            <option value="-wa">Full-species batch format (-wa)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>Sequence output</label>
+                        <select id="optFastaFmt">
+                            <option value="" selected>No extra sequence output</option>
+                            <option value="-fasta">Include FASTA sequence (-fasta)</option>
+                            <option value="-fo">FASTA only (-fo)</option>
+                            <option value="-fon">FASTA only with gene number (-fon)</option>
+                            <option value="-fos">FASTA only, no spaces in header (-fos)</option>
+                            <option value="-fons">FASTA only, gene number and no spaces (-fons)</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optSvg">SVG secondary structure (-svg)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optA7">Max astem length 7 (-a7)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optAa">Iso-acceptor mismatch message (-aa)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJ">Show 4 bases at 3' astem end (-j)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr">Allow 3' acceptor divergence (-jr)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr4">Allow divergence and show 4 bases (-jr4)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRn">Repeat sequence name (-rn)</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optTmA">Print tRNA domain for tmRNA (-a)</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>Note:</strong> For metazoan mitochondrial sequences, choose "Metazoan mitochondrial tRNA (-mt)", "Metazoan mitochondrial tRNA, no low-scoring results (-mtx)", "Metazoan mitochondrial tRNA, report opposite-strand overlaps (-mtd)" or "Mammalian mitochondrial tRNA (-mtmam)". These modes apply the corresponding built-in mitochondrial genetic code and ignore the intron switch; -mtmam sets -tv. Leaving the intron length range blank uses the default 0-3000 bp; entering only a maximum passes -i&lt;max&gt;, and -io, -if and -ir apply only when introns are enabled. A threshold of 100 keeps the default, 95 corresponds to -ps, and other values are passed proportionally. The default search uses circular topology and both strands with standard output; -br, -e and -v are always enabled, while -seq and -q are not used.
+            </div>
+
+            <div class="btn-row">
+                <button class="btn" id="runBtn">Run ARAGORN</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">Step 4: Results</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>Copy Result</button>
+                <button class="btn" id="downloadBtn" disabled>Download Result</button>
+            </div>
+            <div class="info-box">
+                <strong>Next steps:</strong> Copy the result for further analysis or download it as aragorn_result.txt.
+            </div>
+            <textarea class="result-box" id="resultText" rows="16" readonly spellcheck="false" placeholder="ARAGORN output will appear here"></textarea>
         </div>
     </div>
 
@@ -74,5 +280,10 @@
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/sms_genetic_codes.js"></script>
+    <script src="../COMMON/codon_config.js"></script>
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/065.js"></script>
 </body>
 </html>

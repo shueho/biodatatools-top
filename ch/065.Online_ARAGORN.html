@@ -3,26 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>在线ARAGORN（备份入口） - BioDataTools</title>
-    <meta name="description" content="ARAGORN用于检测tRNA、mtRNA和tmRNA基因。本页面为功能备份入口，在线分析请前往官方trna.se网站。">
+    <title>在线ARAGORN tRNA/tmRNA基因预测 - BioDataTools</title>
+    <meta name="description" content="在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。">
     <link rel="canonical" href="https://www.biodatatools.cn/ch/065.Online_ARAGORN.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/065.Online_ARAGORN.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/065.Online_ARAGORN.html">
     <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/065.Online_ARAGORN.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
-    <meta property="og:title" content="在线ARAGORN（备份入口） - BioDataTools">
-    <meta property="og:description" content="ARAGORN用于检测tRNA、mtRNA和tmRNA基因。本页面为功能备份入口，在线分析请前往官方trna.se网站。">
+    <meta property="og:title" content="在线ARAGORN tRNA/tmRNA基因预测 - BioDataTools">
+    <meta property="og:description" content="在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。">
     <meta property="og:url" content="https://www.biodatatools.cn/ch/065.Online_ARAGORN.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/global.css">
     <style>
-        .btn-link {
+        .param-item label {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .param-item.col-wide {
+            grid-column: span 2;
+        }
+        .param-item input[type="text"],
+        .param-item input[type="number"],
+        .param-item select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #optGcMod {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .result-box {
+            min-height: 360px;
+            font-family: ui-monospace, Consolas, Menlo, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        a.btn {
             display: inline-block;
-            color: #fff;
             text-decoration: none;
-            line-height: normal;
         }
     </style>
     <link rel="stylesheet" href="../COMMON/components.css">
@@ -34,26 +57,209 @@
 
     <div class="main" id="app">
         <div class="page-intro">
-            <h2>在线ARAGORN（备份入口）</h2>
-            <p>ARAGORN用于检测核苷酸序列中的tRNA、mtRNA和tmRNA基因。本页面仅作为功能备份入口，在线分析请前往官方trna.se网站。</p>
+            <h2>在线ARAGORN tRNA/tmRNA基因预测</h2>
+            <p>在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。</p>
         </div>
 
         <div class="step-card import-box">
-            <div class="step-title">第一步：前往官方网站在线分析</div>
-            <div class="info-box">ARAGORN官方在线页面支持上传FASTA文件、选择预设基因组，并设置搜索类型（tRNA / tmRNA / both）、是否允许intron、拓扑结构、链方向和输出格式。点击下方按钮前往官方页面提交序列。</div>
+            <div class="step-title">第一步：导入FASTA文件</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="file" checked onchange="switchInput()"> 上传文件</label>
+                <label><input type="radio" name="inputMode" value="text" onchange="switchInput()"> 粘贴序列</label>
+            </div>
+            <div class="file-input">
+                <input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.fas,.txt">
+            </div>
+            <div class="text-input">
+                <textarea id="fastaText" spellcheck="false" disabled placeholder="请粘贴FASTA格式序列，支持一个或多个序列..."></textarea>
+            </div>
+            <div class="info-box">
+                <strong>说明：</strong>支持输入FASTA格式序列，可包含多条序列。也可以前往<a href="https://www.trna.se/" target="_blank" rel="noopener">trna.se</a>在线分析；本页面在浏览器本地运行ARAGORN v1.2.41，作为官方在线服务的功能备份。源代码与下载见<a href="https://www.trna.se/Downloads" target="_blank" rel="noopener">ARAGORN</a>。
+            </div>
             <div class="btn-row">
-                <a class="btn btn-link" href="https://www.trna.se/" target="_blank" rel="noopener">前往trna.se分析</a>
+                <button class="btn" id="importBtn">导入序列</button>
+                <button class="btn" id="exampleBtn">加载示例</button>
+                <a class="btn" href="https://www.trna.se/" target="_blank" rel="noopener">前往trna.se</a>
+            </div>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">第二步：遗传密码设置</div>
+            <div class="param-group">
+                <label>密码子表</label>
+                <select id="optGC"></select>
+                <button class="btn" id="gotoNcbiCodon">查看NCBI密码子表</button>
+            </div>
+
+            <div class="custom-codon-box">
+                <button class="btn" style="margin-bottom:8px;" id="toggleCustomBtn">展开自定义密码子</button>
+                <div id="customInner" class="hide">
+                    <p>格式：密码子 氨基酸，终止密码子填TER，每一行一组对应（仅精确密码子）</p>
+                    <textarea id="customCodonText" placeholder="示例：UUU F"></textarea>
+                    <div class="btn-row">
+                        <button class="btn" id="loadCustomBtn">加载</button>
+                        <button class="btn" id="clearCustomBtn">清空</button>
+                    </div>
+                </div>
+                <input type="hidden" id="optGcMod" value="">
+            </div>
+
+            <div class="preview-table-wrap">
+                <h4>当前密码子表预览</h4>
+                <div id="codonPreview"></div>
+            </div>
+
+            <div class="info-box">
+                <strong>说明：</strong>默认使用ARAGORN内置的标准遗传密码（-gc1）；也可选择复合后生动物线粒体密码子表（-gc0）或其他GenBank密码子表。
             </div>
         </div>
 
         <div class="step-card">
-            <div class="step-title">功能备份与本地下载</div>
-            <div class="info-box">本页面不执行在线计算，仅作为ARAGORN功能的备份入口。如官方在线服务不可用，可下载Windows命令行程序在本地运行。</div>
-            <div class="btn-row">
-                <a class="btn btn-link" href="../downloads/aragorn.exe" download>下载Windows版aragorn.exe</a>
-                <a class="btn btn-link" href="../downloads/aragorn1.2.41.c" download>下载源代码aragorn1.2.41.c</a>
+            <div class="step-title">第三步：设置ARAGORN参数</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">搜索策略</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>搜索类型</label>
+                        <select id="optSearch">
+                            <option value="t" selected>tRNA（-t）</option>
+                            <option value="m">tmRNA（-m）</option>
+                            <option value="both">tRNA与tmRNA（-t -m）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>线粒体模式</label>
+                        <select id="optMtMode">
+                            <option value="" selected>不使用线粒体模式</option>
+                            <option value="-mt">后生动物线粒体tRNA（-mt）</option>
+                            <option value="-mtx">后生动物线粒体tRNA，不报告低分结果（-mtx）</option>
+                            <option value="-mtmam">哺乳动物线粒体tRNA（-mtmam）</option>
+                            <option value="-mtd">后生动物线粒体tRNA，报告反向重叠（-mtd）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>序列拓扑</label>
+                        <select id="optTopo">
+                            <option value="-c" selected>环形（-c，默认）</option>
+                            <option value="-l">线性（-l）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>搜索链</label>
+                        <select id="optStrand">
+                            <option value="-d" selected>双链（-d，默认）</option>
+                            <option value="-s">仅正义链（-s）</option>
+                            <option value="-sc">仅互补链（-sc）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIntron">允许反密码子环内含子（-i）</label>
+                    </div>
+                    <div class="param-item">
+                        <label>内含子最小长度</label>
+                        <input type="number" id="optIntronMin" min="0" step="1" placeholder="默认0" disabled>
+                    </div>
+                    <div class="param-item">
+                        <label>内含子最大长度</label>
+                        <input type="number" id="optIntronMax" min="0" step="1" placeholder="默认3000" disabled>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIo" disabled>长内含子允许重叠（-io）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIf" disabled>固定内含子位置（-if）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optIr" disabled>最小内含子长度过滤（-ir）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optTv">不搜索TV置换环tRNA（-tv）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optC7">仅搜索7碱基C环（-c7）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optSs">严格间隔约束（-ss）</label>
+                    </div>
+                    <div class="param-item">
+                        <label>评分阈值百分比（-ps）</label>
+                        <input type="number" id="optPs" min="1" max="100" step="1" value="100" placeholder="100为默认">
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRp">标记可能的假基因（-rp）</label>
+                    </div>
+                </div>
             </div>
-            <div class="info-box"><strong>本地运行示例：</strong><code>aragorn.exe input.fasta</code>。后生动物线粒体tRNA检测可使用站内<a href="064.Online_ARWEN.html">064在线ARWEN</a>。</div>
+
+            <div class="param-panel">
+                <div class="param-panel-title">输出选项</div>
+                <div class="param-grid cols-4">
+                    <div class="param-item">
+                        <label>输出格式</label>
+                        <select id="optFormat">
+                            <option value="" selected>标准格式</option>
+                            <option value="-w">制表符批处理格式（-w）</option>
+                            <option value="-wa">完整物种批处理格式（-wa）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label>序列输出</label>
+                        <select id="optFastaFmt">
+                            <option value="" selected>不额外输出序列</option>
+                            <option value="-fasta">附加FASTA序列（-fasta）</option>
+                            <option value="-fo">仅输出FASTA序列（-fo）</option>
+                            <option value="-fon">仅FASTA，含基因编号（-fon）</option>
+                            <option value="-fos">仅FASTA，标题无空格（-fos）</option>
+                            <option value="-fons">仅FASTA，含编号且无空格（-fons）</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optSvg">SVG格式二级结构（-svg）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optA7">限制astem最长7碱基（-a7）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optAa">氨基酸受体不匹配提示（-aa）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJ">3'端显示4碱基（-j）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr">允许3'受体序列偏差（-jr）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optJr4">允许偏差并显示4碱基（-jr4）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optRn">重复序列名称（-rn）</label>
+                    </div>
+                    <div class="param-item">
+                        <label><input type="checkbox" id="optTmA">输出tmRNA的tRNA结构域（-a）</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>说明：</strong>若输入序列来自后生动物线粒体，可选择“后生动物线粒体tRNA（-mt）”“后生动物线粒体tRNA，不报告低分结果（-mtx）”“后生动物线粒体tRNA，报告反向重叠（-mtd）”或“哺乳动物线粒体tRNA（-mtmam）”；这些模式会使用内置的相应线粒体遗传密码，并忽略内含子参数，其中-mtmam会设置-tv。内含子长度范围留空时使用默认0–3000bp，仅填写最大长度时按-i&lt;max&gt;传递，-io、-if、-ir仅在允许内含子时生效。评分阈值填写100表示保持默认，填写95对应-ps，其他数值按比例传递。默认按环形、双链搜索并输出标准结果，固定启用-br、-e与-v，不启用-seq与-q。
+            </div>
+
+            <div class="btn-row">
+                <button class="btn" id="runBtn">开始运行ARAGORN</button>
+            </div>
+        </div>
+
+        <div class="step-card result-block">
+            <div class="step-title">第四步：运行结果</div>
+            <div class="result-toolbar">
+                <button class="btn" id="copyBtn" disabled>复制结果</button>
+                <button class="btn" id="downloadBtn" disabled>下载结果</button>
+            </div>
+            <div class="info-box">
+                <strong>后续处理：</strong>可复制结果到其他工具中继续分析，或下载为aragorn_result.txt。
+            </div>
+            <textarea class="result-box" id="resultText" rows="16" readonly spellcheck="false" placeholder="ARAGORN运行结果将显示在这里"></textarea>
         </div>
     </div>
 
@@ -74,5 +280,10 @@
     <script src="../COMMON/header.js"></script>
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>
+
+    <script src="../COMMON/sms_genetic_codes.js"></script>
+    <script src="../COMMON/codon_config.js"></script>
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/065.js"></script>
 </body>
 </html>

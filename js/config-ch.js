@@ -354,8 +354,8 @@ const toolConfig = [
 },
 
 {
-    toolName: "ARWEN tRNA二级结构提取",
-    toolDesc: "从ARWEN输出结果中提取tRNA二级结构式，方便后续绘图。",
+    toolName: "ARWEN/ARAGORN tRNA二级结构提取",
+    toolDesc: "从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。",
     link: "ch/029.ARWEN_trna_extract.html"
 },
 
@@ -397,8 +397,8 @@ const toolConfig = [
     link: "ch/064.Online_ARWEN.html"
 },
 {
-    toolName: "在线ARAGORN（备份入口）",
-    toolDesc: "ARAGORN用于检测tRNA、mtRNA和tmRNA基因；本页面为功能备份入口，在线分析请前往官方trna.se网站。",
+    toolName: "在线ARAGORN tRNA/tmRNA基因预测",
+    toolDesc: "在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。",
     link: "ch/065.Online_ARAGORN.html"
 },
         ]
