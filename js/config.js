@@ -412,8 +412,14 @@ const toolConfig = [
 
 {
     toolName: "SVG Format Converter",
-    toolDesc: "Convert SVG vector graphics to PNG, JPG, WEBP, PDF, EPS and other formats with custom size and resolution.",
+    toolDesc: "Convert SVG vector graphics to PNG, JPG, WEBP, PDF and other formats with custom size and resolution.",
     link: "en/046.SVG_converter.html"
+},
+
+{
+    toolName: "PDF Format Converter",
+    toolDesc: "Convert PDF pages to PNG, JPG or SVG with custom resolution, size and background; SVG supports built-in bitmap mode and PDFium vector script mode.",
+    link: "en/066.PDF_converter.html"
 },
 
 {

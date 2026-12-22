@@ -44,7 +44,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 '  <rect x="0" y="0" width="400" height="300" fill="#f0f4f8"/>',
                 '  <circle cx="120" cy="140" r="70" fill="url(#g1)" opacity="0.9"/>',
                 '  <rect x="200" y="70" width="160" height="140" rx="14" fill="#4773AA" opacity="0.8"/>',
-                '  <text x="200" y="262" font-family="Arial, sans-serif" font-size="20" fill="#1f4068" text-anchor="middle">SVG → PNG / JPG / PDF / EPS</text>',
+                '  <text x="200" y="262" font-family="Arial, sans-serif" font-size="20" fill="#1f4068" text-anchor="middle">SVG → PNG / JPG / PDF</text>',
                 '</svg>'
             ].join('\n');
 
@@ -367,7 +367,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 const size = calcExportSize();
                 const format = formatSelect.value;
                 let extra = '';
-                if (isPdfFormat(format) || format === 'eps') {
+                if (isPdfFormat(format)) {
                     const p = calcPhysicalSize(size.w, size.h);
                     extra = __i18nT('s11') + p.wPt.toFixed(1) + ' × ' + p.hPt.toFixed(1) + __i18nT('s12');
                 } else if (format === 'png' || format === 'jpg') {
@@ -381,12 +381,12 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 const isRaster = (f === 'png' || f === 'jpg' || f === 'webp');
                 const isPDF = isPdfFormat(f);
                 const supportsTransparent = (f === 'png' || f === 'webp');
-                const supportsDpi = (f === 'png' || f === 'jpg' || isPDF || f === 'eps');
+                const supportsDpi = (f === 'png' || f === 'jpg' || isPDF);
 
                 dpiLabel.style.display = supportsDpi ? 'inline-flex' : 'none';
                 transparentLabel.style.display = supportsTransparent ? 'inline-flex' : 'none';
                 if (!supportsTransparent) transparentBg.checked = false;
-                bgLabel.style.display = isRaster || isPDF || f === 'eps' ? 'inline-flex' : 'none';
+                bgLabel.style.display = isRaster || isPDF ? 'inline-flex' : 'none';
 
                 refreshSizePreview();
             }
@@ -582,74 +582,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 return new Blob(chunks, { type: 'application/pdf' });
             }
 
-            function ascii85Encode(bytes) {
-                const lines = [];
-                let line = '';
-                const push = function (s) {
-                    if (line === '' && s.charAt(0) === '%') line = ' ';
-                    line += s;
-                    if (line.length >= 72) {
-                        lines.push(line);
-                        line = '';
-                    }
-                };
-                let i = 0;
-                for (; i + 4 <= bytes.length; i += 4) {
-                    const n = bytes[i] * 16777216 + bytes[i + 1] * 65536 + bytes[i + 2] * 256 + bytes[i + 3];
-                    if (n === 0) {
-                        push('z');
-                        continue;
-                    }
-                    let v = n;
-                    let chunk = '';
-                    for (let k = 0; k < 5; k++) {
-                        chunk = String.fromCharCode(v % 85 + 33) + chunk;
-                        v = Math.floor(v / 85);
-                    }
-                    push(chunk);
-                }
-                const rem = bytes.length - i;
-                if (rem > 0) {
-                    const b = [0, 0, 0, 0];
-                    for (let k = 0; k < rem; k++) b[k] = bytes[i + k];
-                    let v = b[0] * 16777216 + b[1] * 65536 + b[2] * 256 + b[3];
-                    let chunk = '';
-                    for (let k = 0; k < 5; k++) {
-                        chunk = String.fromCharCode(v % 85 + 33) + chunk;
-                        v = Math.floor(v / 85);
-                    }
-                    push(chunk.slice(0, rem + 1));
-                }
-                lines.push(line + '~>');
-                return lines.join('\n');
-            }
-
-            function createEPS(jpegBytes, imgW, imgH, pageW, pageH) {
-                const sx = pageW / imgW;
-                const sy = pageH / imgH;
-                const header =
-                    '%!PS-Adobe-3.0 EPSF-3.0\n' +
-                    '%%Creator: BioDataTools\n' +
-                    '%%BoundingBox: 0 0 ' + Math.ceil(pageW) + ' ' + Math.ceil(pageH) + '\n' +
-                    '%%HiResBoundingBox: 0 0 ' + pageW.toFixed(4) + ' ' + pageH.toFixed(4) + '\n' +
-                    '%%LanguageLevel: 2\n' +
-                    '%%DocumentData: Clean7Bit\n' +
-                    '%%EndComments\n' +
-                    '%%BeginProlog\n' +
-                    '%%EndProlog\n' +
-                    '%%Page: 1 1\n' +
-                    'gsave\n' +
-                    sx.toFixed(6) + ' ' + sy.toFixed(6) + ' scale\n' +
-                    '<< /ImageType 1 /Width ' + imgW + ' /Height ' + imgH +
-                    ' /BitsPerComponent 8 /Decode [0 1 0 1 0 1]' +
-                    ' /ImageMatrix [' + imgW + ' 0 0 -' + imgH + ' 0 ' + imgH + ']' +
-                    ' /ColorTransform 0 /Filter [/ASCII85Decode /DCTDecode]' +
-                    ' /DataSource currentfile >> image\n';
-                const body = ascii85Encode(jpegBytes);
-                const footer = '\ngrestore\n%%PageTrailer\n%%Trailer\n%%EOF\n';
-                return new Blob([header, body, footer], { type: 'application/postscript' });
-            }
-
+            
             async function doExport() {
                 if (!state.svgText) {
                     showMsg(resultMsg, __i18nT('s18'), 'error');
@@ -722,10 +655,6 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                             const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
                             const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
                             blob = createPDF(jpegBytes, size.w, size.h, phys.wPt, phys.hPt);
-                        } else if (format === 'eps') {
-                            const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-                            const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-                            blob = createEPS(jpegBytes, size.w, size.h, phys.wPt, phys.hPt);
                         }
                     }
 

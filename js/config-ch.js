@@ -415,8 +415,14 @@ const toolConfig = [
 
 {
     toolName: "SVG格式转换工具",
-    toolDesc: "将SVG矢量图转换为PNG、JPG、WEBP、PDF、EPS等格式，可自定义尺寸与分辨率。",
+    toolDesc: "将SVG矢量图转换为PNG、JPG、WEBP、PDF等格式，可自定义尺寸与分辨率。",
     link: "ch/046.SVG_converter.html"
+},
+
+{
+    toolName: "PDF格式转换工具",
+    toolDesc: "将PDF页面转换为PNG、JPG或SVG格式，可自定义分辨率、尺寸与背景；SVG支持内置位图模式和PDFium矢量脚本模式。",
+    link: "ch/066.PDF_converter.html"
 },
 
 {

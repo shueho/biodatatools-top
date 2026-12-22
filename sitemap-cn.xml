@@ -224,9 +224,10 @@
   <url><loc>https://www.biodatatools.cn/en/064.Online_ARWEN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/065.Online_ARAGORN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
-  <!-- ===== 分类：General Utilities (7) ===== -->
+  <!-- ===== 分类：General Utilities (8) ===== -->
   <url><loc>https://www.biodatatools.cn/en/037.SVG_merger.html</loc><lastmod>2026-09-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.biodatatools.cn/en/046.SVG_converter.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.cn/en/046.SVG_converter.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.cn/en/066.PDF_converter.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/047.SVG_recolor.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/048.Large_file_viewer.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/en/049.Gz_file_viewer.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -318,9 +319,10 @@
   <url><loc>https://www.biodatatools.cn/ch/064.Online_ARWEN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/065.Online_ARAGORN.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
-  <!-- ===== 分类：通用工具 (7) ===== -->
+  <!-- ===== 分类：通用工具 (8) ===== -->
   <url><loc>https://www.biodatatools.cn/ch/037.SVG_merger.html</loc><lastmod>2026-09-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.biodatatools.cn/ch/046.SVG_converter.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.cn/ch/046.SVG_converter.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.biodatatools.cn/ch/066.PDF_converter.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/047.SVG_recolor.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/048.Large_file_viewer.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.biodatatools.cn/ch/049.Gz_file_viewer.html</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
