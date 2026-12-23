@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioArt - 生物艺术与矢量图形创作模块，提供在线SVG编辑器与拼图工具，属于BioDataTools子模块。">
+    <meta property="og:title" content="BioArt：生物艺术创作工具">
+    <meta property="og:description" content="在线SVG编辑器与生物艺术拼图工具。">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://www.biodatatools.top/BioArt/home-ch.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>BioArt：生物艺术创作工具</title>
+    <link rel="canonical" href="https://www.biodatatools.cn/BioArt/home-ch.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/BioArt/home-ch.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/BioArt/home.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/BioArt/home.html">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css">
+    <script src="../COMMON/seo.js"></script>
+</head>
+<body>
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'zh',
+            title: 'BioArt',
+            logo: '../images/logo.png',
+            author: '作者：地上飞猪',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            homeText: '返回BioDataTools',
+            returnHomeUrl: '../index-ch.html',
+            langText: '🌐 English',
+            langUrl: 'home.html'
+        };
+    </script>
+    <script src="COMMON/script/art-header.js"></script>
+
+    <button class="toggle-side-btn" id="toggleSideBtn" aria-label="切换导航">⇆</button>
+
+    <nav class="side-nav" id="sideNav">
+        <h4 id="navTitle">功能导航</h4>
+        <ul id="navList"></ul>
+    </nav>
+
+    <div class="main">
+        <div class="intro">
+            <h2>BioArt：生物艺术创作工具</h2>
+            <p>BioArt是面向生物学科的在线艺术创作与矢量图形工具集。</p>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="toolSearchInput" placeholder="🔍 输入工具名称或功能描述中的关键词...">
+        </div>
+
+        <div id="toolList"></div>
+        <div id="toolEmpty" class="empty-tip" hidden>没有找到匹配的工具。</div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/footer.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/main.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+</body>
+</html>

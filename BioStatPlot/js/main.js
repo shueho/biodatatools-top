@@ -300,8 +300,8 @@ function observeIconSlots() {
 
 const langConfig = {
     en: {
-        navTitle: '📚 Tools',
-        introDesc: 'Online Statistical Analysis &amp; Plotting Suite for Biology',
+        navTitle: 'Navigation',
+        introDesc: 'BioStatPlot is a toolkit for biological statistical analysis and plotting. For SVG editing and figure composition, use BioArt.',
         searchPlaceholder: '🔍 Search by tool name or description...',
         author: 'Author: Di Shang Fei Zhu (Hao Xue)',
         bilibili: 'Bilibili Channel',
@@ -312,8 +312,8 @@ const langConfig = {
         comingSoon: 'This tool is under development. Stay tuned!'
     },
     zh: {
-        navTitle: '📚 工具',
-        introDesc: '生物学在线统计分析与绘图合集',
+        navTitle: '功能导航',
+        introDesc: 'BioStatPlot是用于生物学统计分析与绘图的工具集，如果需要进行SVG编辑和论文组图可以使用BioArt模块！',
         searchPlaceholder: '🔍 输入工具名称或描述中的关键词...',
         author: '作者：地上飞猪',
         bilibili: '前往B站主页',
@@ -361,6 +361,16 @@ function renderSideNav() {
         console.error('toolCategories is not defined. Please check config.js');
         return;
     }
+
+    const moduleLinks = [
+        { href: LANG === 'zh' ? '../index-ch.html' : '../index.html', label: 'BioDataTools' },
+        { href: LANG === 'zh' ? '../BioArt/home-ch.html' : '../BioArt/home.html', label: 'BioArt' }
+    ];
+    moduleLinks.forEach(item => {
+        const moduleLi = document.createElement('li');
+        moduleLi.innerHTML = `<a href="${item.href}" target="_blank" class="parent-item module-item">${item.label}</a>`;
+        navList.appendChild(moduleLi);
+    });
 
     toolCategories.forEach((cat, catIdx) => {
         const catId = `cat-${catIdx}`;

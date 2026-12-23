@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioArt SVG编辑器-在线编辑SVG矢量图，支持文本、形状、图片、图层、样式、导入导出PNG。">
+    <title>SVG编辑器 - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
+    <script src="../../COMMON/seo.js"></script>
+</head>
+<body class="editor-page">
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'zh',
+            title: 'BioArt - SVG编辑器',
+            logo: '../../images/logo.png',
+            author: '作者：地上飞猪',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            homeText: '返回首页',
+            returnHomeUrl: '../home-ch.html',
+            langText: '🌐 English',
+            langUrl: '../en/svg-editor.html'
+        };
+        window.EDITOR_LANG = 'zh';
+    </script>
+    <script src="../COMMON/script/art-header.js"></script>
+
+    <div class="editor-app" id="editorApp">
+        <div class="editor-topbar">
+            <div class="tb-group">
+                <button class="tb-btn primary" data-action="new">新建</button>
+                <button class="tb-btn" data-action="openSvg" title="打开第一个SVG作为主画板">打开SVG</button>
+                <button class="tb-btn" data-action="importImage" title="插入PNG、JPG、WebP、GIF、BMP、SVG、PDF等图片">插入图片</button>
+                <button class="tb-btn" id="btnSubArtboard" data-action="addSubArtboard" title="添加带背景和尺寸的子画板（选中组合或对象时将其加入子画板）">子画板</button>
+                <button class="tb-btn" data-action="saveSvg">保存SVG</button>
+                <button class="tb-btn" data-action="exportPng">导出PNG</button>
+                <button class="tb-btn" data-action="openSvgCode" title="查看、粘贴或修改SVG代码">SVG代码</button>
+            </div>
+            <div class="tb-group tb-tools" id="toolPalette" role="toolbar" aria-label="绘图工具">
+                <button class="tool-btn active" data-tool="select" title="选择 (V)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l13 8-5.5 1.6L10 18z"/><path d="M12.5 12.6L17 19"/></svg>
+                    <span>选择</span>
+                </button>
+                <button class="tool-btn" data-tool="pan" title="平移画布 (H / 空格)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10V4.5a1.5 1.5 0 013 0V11"/><path d="M14 10V6a1.5 1.5 0 013 0v6"/><path d="M17 9.5a1.5 1.5 0 013 0V14c0 4-2.7 7-7 7h-1.2c-2.4 0-4.2-1.1-5.5-3.2L4.5 14a1.5 1.5 0 012.4-1.8L8 13.5"/></svg>
+                    <span>平移</span>
+                </button>
+                <button class="tool-btn" id="btnCrop" data-action="toggleCrop" title="裁剪图片：打开后选择图片拖动边框裁剪，关闭后只显示裁剪区域">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>
+                    <span>裁剪</span>
+                </button>
+                <button class="tool-btn" data-tool="rect" title="矩形 (R)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+                    <span>矩形</span>
+                </button>
+                <button class="tool-btn" data-tool="ellipse" title="椭圆 (E)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></svg>
+                    <span>椭圆</span>
+                </button>
+                <button class="tool-btn" data-tool="line" title="直线 (L)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                    <span>直线</span>
+                </button>
+                <button class="tool-btn" data-tool="polygon" title="多边形 (G)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4l7.5 5.5-2.9 8.9H7.4L4.5 9.5z"/></svg>
+                    <span>多边形</span>
+                </button>
+                <button class="tool-btn" data-tool="path" title="画笔 (P)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.6 2.6 0 013.9 3.9L7.2 20.6 2.5 22l1.4-4.7z"/><path d="M14.5 5.5l4 4"/></svg>
+                    <span>画笔</span>
+                </button>
+                <button class="tool-btn" data-tool="text" title="文本 (T)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg>
+                    <span>文本</span>
+                </button>
+            </div>
+            <div class="tb-group">
+                <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="撤销 (Ctrl+Z)">↶</button>
+                <button class="tb-btn icon-only" id="btnRedo" data-action="redo" title="重做 (Ctrl+Shift+Z)">↷</button>
+            </div>
+            <div class="tb-group">
+                <div class="tb-zoom">
+                    <button class="tb-btn icon-only" data-action="zoomOut" title="缩小">−</button>
+                    <span class="tb-zoom-label" id="zoomLabel">100%</span>
+                    <button class="tb-btn icon-only" data-action="zoomIn" title="放大">＋</button>
+                    <button class="tb-btn" data-action="fit" title="适应画布">适应</button>
+                    <button class="tb-btn" data-action="zoom100" title="原始比例">1:1</button>
+                </div>
+            </div>
+            <div class="tb-group tb-content-group">
+                <button class="tb-btn active" id="btnGrid" data-action="toggleGrid">网格</button>
+                <button class="tb-btn active" id="btnSnap" data-action="toggleSnap">吸附</button>
+            </div>
+            <div class="tb-group tb-action-group">
+                <button class="tb-btn tb-help" id="btnHelp" data-action="openHelp">获取帮助</button>
+                <button class="tb-btn tb-usage" id="btnUsage" data-action="openUsage">使用说明</button>
+                <button class="tb-btn tb-support" id="btnDonate" data-action="openDonate" title="支持平台持续维护">赞赏支持</button>
+            </div>
+        </div>
+
+        <div class="editor-body">
+            <aside class="objects-panel" id="objectsPanel">
+                <div class="panel-head">
+                    <div class="panel-heading">
+                        <span class="panel-title">编辑对象</span>
+                        <span class="panel-count" id="layerCount">0</span>
+                    </div>
+                    <div class="panel-head-actions">
+                        <button class="panel-collapse-btn" type="button" data-panel-toggle="objects" title="折叠对象栏" aria-expanded="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                        </button>
+                        <button class="panel-add" data-action="importImage" title="插入图片、PDF或SVG">＋</button>
+                    </div>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="objects" title="展开对象栏" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    <span class="panel-rail-label">编辑对象</span>
+                </button>
+                <div class="panel-note">画板固定，其余对象按叠放顺序排列</div>
+                <div class="object-list">
+                    <div class="layer-row artboard-row" id="artboardRow" role="button" tabindex="0">
+                        <span class="layer-thumb artboard-thumb">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 16"/></svg>
+                        </span>
+                        <span class="layer-info">
+                            <span class="layer-name">画板</span>
+                            <span class="layer-sub" id="artboardMeta">1200 × 800</span>
+                        </span>
+                        <span class="layer-tag">固定</span>
+                    </div>
+                    <div class="layer-list" id="layerList"></div>
+                </div>
+                <div class="panel-foot">可拖入图片或SVG图片嵌入当前画板</div>
+            </aside>
+
+            <main class="stage-wrap" id="stageWrap">
+                <svg id="editorSvg" class="tool-select" aria-label="SVG画布">
+                    <defs>
+                        <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <path id="gridPath" d="M20 0H0V20" fill="none" stroke="#d4e1ee" stroke-width="0.6"/>
+                        </pattern>
+                        <pattern id="transparentPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+                            <rect width="16" height="16" fill="#ffffff"/>
+                            <path d="M8 0h8v8H8zM0 8h8v8H0z" fill="#edf3f9"/>
+                        </pattern>
+                        <clipPath id="paperClip">
+                            <rect id="paperClipRect" x="0" y="0" width="1200" height="800"/>
+                        </clipPath>
+                    </defs>
+                    <g id="scene">
+                        <rect id="paperRect" x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+                        <rect id="gridRect" x="0" y="0" width="1200" height="800" fill="url(#gridPattern)"/>
+                        <g id="contentLayer"></g>
+                    </g>
+                    <g id="overlayLayer"></g>
+                </svg>
+                <div class="stage-drop">松开以嵌入当前画板</div>
+            </main>
+
+            <aside class="inspector" id="inspector">
+                <div class="insp-head">
+                    <span class="insp-head-mark" id="inspectorMark"></span>
+                    <div class="insp-head-copy">
+                        <div class="insp-head-title" id="inspectorTitle">画板</div>
+                        <div class="insp-head-sub" id="inspectorSub">主画板1200×800</div>
+                    </div>
+                    <button class="panel-collapse-btn" type="button" data-panel-toggle="inspector" title="折叠属性栏" aria-expanded="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="inspector" title="展开属性栏" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                    <span class="panel-rail-label">属性</span>
+                </button>
+
+                <div id="artboardPanel">
+                    <div class="insp-section">
+                        <div class="insp-title">画板设置</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="docWidth">宽度</label>
+                                <input type="number" id="docWidth" min="1" max="10000" step="1" value="1200">
+                            </div>
+                            <div class="insp-field">
+                                <label for="docHeight">高度</label>
+                                <input type="number" id="docHeight" min="1" max="10000" step="1" value="800">
+                            </div>
+                            <div class="insp-field">
+                                <label for="docBg">背景颜色</label>
+                                <div class="color-row">
+                                    <input type="color" id="docBg" value="#ffffff">
+                                    <span class="color-hex" id="docBgHex">#ffffff</span>
+                                    <button class="mini-btn" id="docBgNone" type="button" data-action="docBgNone" title="透明背景">透明</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridSize">网格大小</label>
+                                <input type="number" id="gridSize" min="4" max="200" step="1" value="20">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">画板说明</div>
+                        <div class="insp-note">画板由第一个打开的SVG决定，固定显示在左侧对象列表顶部。可以继续绘制，也可以插入其他图片或SVG图片作为独立对象。</div>
+                    </div>
+                </div>
+
+                <div id="polygonPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">多边形绘制</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="polygonMode">绘制方式</label>
+                                <select id="polygonMode">
+                                    <option value="regular">正多边形（输入边数）</option>
+                                    <option value="manual">手动选点</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="polygonSidesField">
+                                <label for="polygonSides">边数</label>
+                                <input type="number" id="polygonSides" min="3" max="60" step="1" value="5">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">操作提示</div>
+                        <div class="insp-note" id="polygonHint">输入边数后，在画布拖动确定中心和大小；单击可放置默认大小。</div>
+                    </div>
+                </div>
+
+                <div id="selectionPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">对象</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="propName">名称</label>
+                                <input type="text" id="propName" maxlength="80" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">变换 <small id="selectionCount"></small></div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="propX">X</label>
+                                <input type="number" id="propX" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propY">Y</label>
+                                <input type="number" id="propY" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propW">宽度</label>
+                                <input type="number" id="propW" min="1" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propH">高度</label>
+                                <input type="number" id="propH" min="1" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propRot">旋转 (°)</label>
+                                <input type="number" id="propRot" step="1">
+                            </div>
+                            <div class="insp-field" id="propRadiusField">
+                                <label for="propRadius">圆角</label>
+                                <input type="number" id="propRadius" min="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="appearanceSection">
+                        <div class="insp-title">颜色与轮廓</div>
+                        <div class="insp-grid">
+                            <div class="insp-field" id="fillField">
+                                <label for="propFill" id="fillFieldLabel">填充颜色</label>
+                                <div class="color-row" id="fillRow">
+                                    <input type="color" id="propFill" value="#dbeafe">
+                                    <span class="color-hex" id="propFillHex">#dbeafe</span>
+                                    <button class="mini-btn" id="propFillNone" data-action="fillNone" title="无填充">无</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="strokeField">
+                                <label for="propStroke">轮廓颜色</label>
+                                <div class="color-row" id="strokeRow">
+                                    <input type="color" id="propStroke" value="#4d86c6">
+                                    <span class="color-hex" id="propStrokeHex">#4d86c6</span>
+                                    <button class="mini-btn" id="propStrokeNone" data-action="strokeNone" title="无轮廓">无</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="strokeWidthField">
+                                <label for="propStrokeWidth">轮廓粗细</label>
+                                <input type="number" id="propStrokeWidth" min="0" max="200" step="0.5">
+                            </div>
+                            <div class="insp-field" id="strokeDashField">
+                                <label for="propStrokeDash">线条样式</label>
+                                <select id="propStrokeDash">
+                                    <option value="solid">实线</option>
+                                    <option value="dashed">虚线</option>
+                                    <option value="dotted">点线</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="opacityField">
+                                <label for="propOpacity">不透明度 (%)</label>
+                                <input type="number" id="propOpacity" min="0" max="100" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="pdfSection" hidden>
+                        <div class="insp-title">PDF格式</div>
+                        <div class="pdf-format-row">
+                            <span>当前格式</span>
+                            <strong id="pdfFormatValue">PDF位图</strong>
+                        </div>
+                        <button class="action-btn pdf-convert-btn" type="button" id="btnPdfToSvg" data-action="pdfToSvg">转换为SVG</button>
+                    </div>
+
+                    <div class="insp-section" id="textSection" hidden>
+                        <div class="insp-title">文本</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full" id="textContentField">
+                                <label for="propText">内容</label>
+                                <textarea id="propText" rows="3"></textarea>
+                            </div>
+                            <div class="insp-field full" id="textFormatField">
+                                <label for="propTextFormat">文本格式</label>
+                                <select id="propTextFormat">
+                                    <option value="plain">普通文本</option>
+                                    <option value="markdown">Markdown</option>
+                                </select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="propFontSize">字号</label>
+                                <input type="number" id="propFontSize" min="0.1" max="1000" step="0.1">
+                            </div>
+                            <div class="insp-field" id="lineHeightField">
+                                <label for="propLineHeight">行距</label>
+                                <input type="number" id="propLineHeight" min="0.5" max="5" step="0.05">
+                            </div>
+                            <div class="insp-field" id="letterSpacingField">
+                                <label for="propLetterSpacing">字距</label>
+                                <input type="number" id="propLetterSpacing" min="-200" max="200" step="0.1">
+                            </div>
+                            <div class="insp-field full">
+                                <div class="field-label-row">
+                                    <label for="propFontFamily">字体</label>
+                                    <button class="link-btn" type="button" id="btnLoadFonts">读取本地字体</button>
+                                </div>
+                                <select id="propFontFamily"></select>
+                            </div>
+                            <div class="insp-field full">
+                                <label>字形</label>
+                                <div class="font-style-row">
+                                    <button class="mini-btn font-toggle" type="button" id="btnBold" data-font-toggle="bold" aria-pressed="false"><b>B</b>粗体</button>
+                                    <button class="mini-btn font-toggle" type="button" id="btnItalic" data-font-toggle="italic" aria-pressed="false"><i>I</i>斜体</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="propTextAnchor">水平对齐</label>
+                                <select id="propTextAnchor">
+                                    <option value="start">左对齐</option>
+                                    <option value="middle">居中</option>
+                                    <option value="end">右对齐</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="textVAlignField">
+                                <label for="propTextVAlign">垂直对齐</label>
+                                <select id="propTextVAlign">
+                                    <option value="top">顶部</option>
+                                    <option value="middle">居中</option>
+                                    <option value="bottom">底部</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="textBoxSection" hidden>
+                        <div class="insp-title">文本框样式</div>
+                        <div class="insp-grid">
+                            <div class="insp-field" id="boxFillField">
+                                <label for="propBoxFill">文本框填充</label>
+                                <div class="color-row" id="boxFillRow">
+                                    <input type="color" id="propBoxFill" value="#ffffff">
+                                    <span class="color-hex" id="propBoxFillHex">none</span>
+                                    <button class="mini-btn" id="propBoxFillNone" data-action="boxFillNone" title="无填充">无</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="boxStrokeField">
+                                <label for="propBoxStroke">文本框边框</label>
+                                <div class="color-row" id="boxStrokeRow">
+                                    <input type="color" id="propBoxStroke" value="#4d86c6">
+                                    <span class="color-hex" id="propBoxStrokeHex">none</span>
+                                    <button class="mini-btn" id="propBoxStrokeNone" data-action="boxStrokeNone" title="无边框">无</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="boxStrokeWidthField">
+                                <label for="propBoxStrokeWidth">边框粗细</label>
+                                <input type="number" id="propBoxStrokeWidth" min="0" max="200" step="0.5">
+                            </div>
+                            <div class="insp-field" id="boxStrokeDashField">
+                                <label for="propBoxStrokeDash">边框样式</label>
+                                <select id="propBoxStrokeDash">
+                                    <option value="solid">实线</option>
+                                    <option value="dashed">虚线</option>
+                                    <option value="dotted">点线</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="boxRadiusField">
+                                <label for="propBoxRadius">文本框圆角</label>
+                                <input type="number" id="propBoxRadius" min="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="lineSection" hidden>
+                        <div class="insp-title">线条与标记</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="propStartArrow">起点标记</label>
+                                <select id="propStartArrow">
+                                    <option value="none">无</option>
+                                    <option value="arrow">箭头</option>
+                                    <option value="dot">圆点</option>
+                                </select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="propEndArrow">终点标记</label>
+                                <select id="propEndArrow">
+                                    <option value="none">无</option>
+                                    <option value="arrow">箭头</option>
+                                    <option value="dot">圆点</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="propMarkerSize">标记大小</label>
+                                <input type="number" id="propMarkerSize" min="1" max="500" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="subArtboardSection" hidden>
+                        <div class="insp-title">子画板</div>
+                        <div class="insp-note">子画板可设置背景和尺寸，也可作为组合参与嵌套；内部组合与元素可相对于子画板对齐。</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="subFill">背景颜色</label>
+                                <div class="color-row">
+                                    <input type="color" id="subFill" value="#ffffff">
+                                    <button class="mini-btn" type="button" id="subFillNone" data-action="subFillNone">无背景</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="subFillOpacity">背景不透明度 (%)</label>
+                                <input type="number" id="subFillOpacity" min="0" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="subStroke">边框颜色</label>
+                                <div class="color-row">
+                                    <input type="color" id="subStroke" value="#4d86c6">
+                                    <button class="mini-btn" type="button" id="subStrokeNone" data-action="subStrokeNone">无边框</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="subStrokeWidth">边框粗细</label>
+                                <input type="number" id="subStrokeWidth" min="0" max="200" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="subStrokeDash">边框样式</label>
+                                <select id="subStrokeDash">
+                                    <option value="solid">实线</option>
+                                    <option value="dashed">虚线</option>
+                                    <option value="dotted">点线</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">排列与操作</div>
+                        <div class="action-grid">
+                            <button class="action-btn" data-action="duplicate">复制对象</button>
+                            <button class="action-btn" id="btnGroup" data-action="group">组合</button>
+                            <button class="action-btn" id="btnUngroup" data-action="ungroup">取消组合</button>
+                            <button class="action-btn danger" data-action="delete">删除对象</button>
+                            <button class="action-btn" data-action="front">置于顶层</button>
+                            <button class="action-btn" data-action="back">置于底层</button>
+                            <button class="action-btn" data-action="up">上移一层</button>
+                            <button class="action-btn" data-action="down">下移一层</button>
+                            <button class="action-btn" data-action="flipH">水平翻转</button>
+                            <button class="action-btn" data-action="flipV">垂直翻转</button>
+                        </div>
+                        <div class="align-block">
+                            <div class="align-title">对齐</div>
+                            <div class="align-target-row">
+                                <label for="alignTarget">对齐到</label>
+                                <select id="alignTarget">
+                                    <option value="artboard">画板</option>
+                                    <option value="subartboard">子画板</option>
+                                    <option value="selection">选区</option>
+                                </select>
+                            </div>
+                            <div class="align-caption">水平对齐</div>
+                            <div class="align-row align-row-3" role="group" aria-label="水平对齐">
+                            <button class="action-btn align-btn" data-align="left" title="左对齐" aria-label="左对齐">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2v12"/><rect x="5" y="3.5" width="8" height="3.2" rx=".6"/><rect x="5" y="9.3" width="5.5" height="3.2" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="hcenter" title="水平居中" aria-label="水平居中">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12"/><rect x="4" y="3.5" width="8" height="3.2" rx=".6"/><rect x="5.25" y="9.3" width="5.5" height="3.2" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="right" title="右对齐" aria-label="右对齐">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 2v12"/><rect x="3" y="3.5" width="8" height="3.2" rx=".6"/><rect x="5.5" y="9.3" width="5.5" height="3.2" rx=".6"/></svg>
+                            </button>
+                        </div>
+                        <div class="align-caption">垂直对齐</div>
+                        <div class="align-row align-row-3" role="group" aria-label="垂直对齐">
+                            <button class="action-btn align-btn" data-align="top" title="顶对齐" aria-label="顶对齐">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12"/><rect x="3.5" y="5" width="3.2" height="8" rx=".6"/><rect x="9.3" y="5" width="3.2" height="5.5" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="vcenter" title="垂直居中" aria-label="垂直居中">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><rect x="3.5" y="3" width="3.2" height="10" rx=".6"/><rect x="9.3" y="4.75" width="3.2" height="6.5" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="bottom" title="底对齐" aria-label="底对齐">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12"/><rect x="3.5" y="3" width="3.2" height="8" rx=".6"/><rect x="9.3" y="5.5" width="3.2" height="5.5" rx=".6"/></svg>
+                            </button>
+                        </div>
+                        <div class="align-caption">等距分布</div>
+                        <div class="distribute-settings">
+                            <div class="distribute-row">
+                                <button class="action-btn dist-btn" data-distribute="h" title="水平等距" aria-label="水平等距">
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="3.5" width="2.4" height="9" rx=".6"/><rect x="6.8" y="3.5" width="2.4" height="9" rx=".6"/><rect x="11.4" y="3.5" width="2.4" height="9" rx=".6"/></svg>
+                                    <span>水平等距</span>
+                                </button>
+                                <label for="distGapH">间距</label>
+                                <input type="number" id="distGapH" min="0" step="1" placeholder="自动">
+                            </div>
+                            <div class="distribute-row">
+                                <button class="action-btn dist-btn" data-distribute="v" title="垂直等距" aria-label="垂直等距">
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.2" width="9" height="2.4" rx=".6"/><rect x="3.5" y="6.8" width="9" height="2.4" rx=".6"/><rect x="3.5" y="11.4" width="9" height="2.4" rx=".6"/></svg>
+                                    <span>垂直等距</span>
+                                </button>
+                                <label for="distGapV">间距</label>
+                                <input type="number" id="distGapV" min="0" step="1" placeholder="自动">
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <input type="file" id="fileSvg" accept=".svg,image/svg+xml" hidden>
+    <input type="file" id="fileImage" accept="image/*,.svg,image/svg+xml,.pdf,application/pdf" multiple hidden>
+    <div class="code-modal" id="svgCodeModal" hidden role="dialog" aria-modal="true" aria-labelledby="svgCodeTitle">
+        <div class="code-modal-backdrop" data-code-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="svgCodeTitle">SVG代码</div>
+                <button class="code-modal-close" type="button" data-code-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="code-modal-note">可修改当前代码或粘贴外部SVG代码，点击“应用代码”重新载入画布。</div>
+            <textarea class="code-modal-textarea" id="svgCodeText" spellcheck="false" aria-label="SVG代码"></textarea>
+            <div class="code-modal-foot">
+                <span class="code-modal-status" id="svgCodeStatus"></span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn" type="button" id="btnCopySvgCode">复制代码</button>
+                    <button class="tb-btn primary" type="button" id="btnApplySvgCode">应用代码</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="code-modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="code-modal-backdrop" data-help-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="helpTitle">获取帮助</div>
+                <button class="code-modal-close" type="button" data-help-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="code-modal-note">常用功能速览</div>
+            <pre class="code-modal-textarea help-modal-text">【选择与移动】
+点击对象选中，拖动移动；Shift多选；右键可复制、组合、调整层级和选择相同属性对象。
+
+【画布】
+滚轮缩放，空格+拖动画布平移；点击“适应”显示完整画板。
+
+【形状】
+矩形、椭圆、直线、多边形和画笔；选中后在右侧设置填充、轮廓、圆角和端点标记。
+
+【文本】
+双击画布上的文字直接编辑；可切换Markdown文本并渲染表格和公式；右侧可设置文字颜色、文本框样式及水平、垂直对齐。
+
+【图片与裁剪】
+支持插入PNG、JPG、SVG和PDF；PDF可转换为可编辑SVG；点击“裁剪”后选择图片拖动边框，关闭“裁剪”只显示裁剪区域。
+
+【图层与组合】
+左侧对象列表可拖动排序，支持隐藏、锁定、组合与取消组合；组合可展开后单独选择内部元素。
+
+【对齐辅助】
+开启“吸附”会自动贴合网格和附近对象；关闭后自由精细移动。“网格”控制画布网格显示。
+
+【导出】
+“保存SVG”导出矢量文件，“导出PNG”导出图片，“SVG代码”可查看或修改当前SVG代码。</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-help-close="1">知道了</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="context-menu" id="contextMenu" hidden role="menu"></div>
+    <div class="code-modal" id="usageModal" hidden role="dialog" aria-modal="true" aria-labelledby="usageTitle">
+        <div class="code-modal-backdrop" data-usage-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="usageTitle">使用说明</div>
+                <button class="code-modal-close" type="button" data-usage-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="code-modal-note">使用与引用说明</div>
+            <pre class="code-modal-textarea help-modal-text">BioDataTools全部工具免费开放使用，网页源码同步开源发布。所有数据分析在浏览器本地执行，数据不会上传服务器，页面加载完成后断网也可正常使用。少量工具基于其他开源项目改写，原作者及项目信息已在页面标注，相应版权归原作者所有。用户通过本网站得到的分析结果可自由使用。若本工具对您的研究有所帮助，欢迎在科研成果中提及，提及与否不作强制要求。
+
+方法章节（根据实际情况改写，选取其中之一即可，网址可以省略）：
+1. 使用BioDataTools（https://www.biodatatools.cn）进行XXX分析/格式转换/绘图。
+2. 使用BioDataTools（https://www.biodatatools.top）进行XXX分析/格式转换/绘图。
+3. 使用BioDataTools（https://github.com/shueho/BioDataTools）进行XXX分析/格式转换/绘图。
+
+如需引用：
+1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708
+2. 用于毕业论文：薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-usage-close="1">知道了</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="code-modal" id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+        <div class="code-modal-backdrop" data-donate-close="1"></div>
+        <div class="code-modal-dialog donate-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="donateTitle">赞赏支持</div>
+                <button class="code-modal-close" type="button" data-donate-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="donate-modal-body">
+                <p class="donate-modal-text">BioDataTools是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请<button type="button" class="donate-inline-link" data-donate-usage="1">点击此处</button>查看引用格式。</p>
+                <p class="donate-modal-text donate-modal-lead">期待您助力平台的持续维护：</p>
+                <img class="donate-modal-img" src="../../images/donate.png" alt="赞赏二维码">
+            </div>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-donate-close="1">知道了</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="editor-toast" id="editorToast"></div>
+
+    <script src="../../COMMON/footer.js"></script>
+    <script src="../COMMON/svg-editor/editor.js"></script>
+</body>
+</html>

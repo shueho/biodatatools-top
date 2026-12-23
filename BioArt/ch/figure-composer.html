@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioArt论文组图工具-按期刊尺寸制作多面板论文图，支持网格单元格自由拖边、合并单元格、子图标签、图片自适应与裁剪。">
+    <title>论文组图工具-BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
+    <link rel="stylesheet" href="../COMMON/figure-composer/composer.css">
+    <script src="../../COMMON/seo.js"></script>
+</head>
+<body class="editor-page">
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'zh',
+            title: 'BioArt-论文组图工具',
+            logo: '../../images/logo.png',
+            author: '作者：地上飞猪',
+            bilibiliText: '前往B站主页',
+            githubText: 'GitHub项目',
+            homeText: '返回首页',
+            returnHomeUrl: '../home-ch.html',
+            langText: '🌐 English',
+            langUrl: '../en/figure-composer.html'
+        };
+        window.COMPOSER_LANG = 'zh';
+    </script>
+    <script src="../COMMON/script/art-header.js"></script>
+
+    <div class="editor-app" id="editorApp">
+        <div class="editor-topbar fc-topbar">
+            <div class="tb-group">
+                <button class="tb-btn primary" data-action="importImage" title="导入PNG、JPG、WebP、GIF、BMP、SVG、PDF等图片">导入图片</button>
+                <button class="tb-btn" id="btnCrop" data-action="toggleCrop" title="打开裁剪后选择图片拖动边框；关闭后只显示裁剪区域">裁剪</button>
+            </div>
+            <div class="tb-group">
+                <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="撤销(Ctrl+Z)">↶</button>
+                <button class="tb-btn icon-only" id="btnRedo" data-action="redo" title="重做(Ctrl+Shift+Z)">↷</button>
+            </div>
+            <div class="tb-group">
+                <div class="tb-zoom">
+                    <button class="tb-btn icon-only" data-action="zoomOut" title="缩小">−</button>
+                    <span class="tb-zoom-label" id="zoomLabel">100%</span>
+                    <button class="tb-btn icon-only" data-action="zoomIn" title="放大">＋</button>
+                    <button class="tb-btn" data-action="fit" title="适应画布">适应</button>
+                    <button class="tb-btn" data-action="zoom100" title="原始比例">1:1</button>
+                </div>
+            </div>
+            <div class="tb-group tb-content-group">
+                <button class="tb-btn active" id="btnQuickAlign" data-action="toggleQuickAlign" aria-pressed="true" title="开启后所有单元格自动保持公共边，拖动公共边会同时移动两侧；关闭后可调整间隙">相邻边联动对齐</button>
+                <button class="tb-btn active" id="btnGrid" data-action="toggleGrid" title="显示或隐藏网格线（网格线不导出）">显示网格</button>
+                <button class="tb-btn" data-action="saveSvg" title="导出SVG矢量文件，不包含网格线">保存SVG</button>
+                <button class="tb-btn" data-action="exportPng" title="按300DPI导出PNG，不包含网格线">导出PNG</button>
+            </div>
+            <div class="tb-group tb-action-group">
+                <button class="tb-btn tb-help" id="btnHelp" data-action="openHelp" title="查看常用功能说明">获取帮助</button>
+                <button class="tb-btn tb-usage" id="btnUsage" data-action="openUsage" title="查看使用与引用说明">使用说明</button>
+                <button class="tb-btn tb-support" id="btnDonate" data-action="openDonate" title="支持平台持续维护">赞赏支持</button>
+            </div>
+        </div>
+
+        <div class="editor-body">
+            <aside class="objects-panel" id="objectsPanel">
+                <div class="panel-head">
+                    <div class="panel-heading">
+                        <span class="panel-title">编辑对象</span>
+                        <span class="panel-count" id="layerCount">0</span>
+                    </div>
+                    <div class="panel-head-actions">
+                        <button class="panel-collapse-btn" type="button" data-panel-toggle="objects" title="折叠对象栏" aria-expanded="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                        </button>
+                        <button class="panel-add" data-action="importImage" title="导入图片、PDF或SVG">＋</button>
+                    </div>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="objects" title="展开对象栏" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    <span class="panel-rail-label">编辑对象</span>
+                </button>
+                <div class="object-list">
+                    <div class="layer-row artboard-row" id="artboardRow" role="button" tabindex="0">
+                        <span class="layer-thumb artboard-thumb">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 16"/></svg>
+                        </span>
+                        <span class="layer-info">
+                            <span class="layer-name">画板</span>
+                            <span class="layer-sub" id="artboardMeta">180×120mm</span>
+                        </span>
+                        <span class="layer-tag">固定</span>
+                    </div>
+                    <div class="layer-list" id="layerList"></div>
+                </div>
+            </aside>
+
+            <main class="stage-wrap" id="stageWrap">
+                <svg id="editorSvg" class="tool-select" aria-label="论文组图画布">
+                    <defs id="stageDefs"></defs>
+                    <g id="viewport">
+                        <rect id="paperRect" x="0" y="0" width="180" height="120" fill="#ffffff" data-hit="artboard"/>
+                        <g id="imageLayer"></g>
+                        <g id="labelLayer"></g>
+                        <g id="gridLayer"></g>
+                        <g id="selectionLayer"></g>
+                    </g>
+                </svg>
+                <div class="stage-drop">松开以导入图片</div>
+            </main>
+
+            <aside class="inspector" id="inspector">
+                <div class="insp-head">
+                    <span class="insp-head-mark" id="inspectorMark"></span>
+                    <div class="insp-head-copy">
+                        <div class="insp-head-title" id="inspectorTitle">画板</div>
+                        <div class="insp-head-sub" id="inspectorSub">主画板180×120mm</div>
+                    </div>
+                    <button class="panel-collapse-btn" type="button" data-panel-toggle="inspector" title="折叠属性栏" aria-expanded="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="inspector" title="展开属性栏" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                    <span class="panel-rail-label">属性</span>
+                </button>
+
+                <div id="artboardPanel">
+                    <div class="insp-section">
+                        <div class="insp-title">画板设置</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="journalPreset">期刊宽度预设</label>
+                                <select id="journalPreset">
+                                    <option value="custom">自定义</option>
+                                    <optgroup label="Nature">
+                                        <option value="nature-89" data-width="89">Nature单栏（89mm）</option>
+                                        <option value="nature-120" data-width="120">Nature1.5栏（120mm）</option>
+                                        <option value="nature-136" data-width="136">Nature1.5栏（136mm）</option>
+                                        <option value="nature-183" data-width="183">Nature双栏（183mm）</option>
+                                    </optgroup>
+                                    <optgroup label="Science">
+                                        <option value="science-57" data-width="57">Science单栏（57mm）</option>
+                                        <option value="science-121" data-width="121">Science2栏（121mm）</option>
+                                        <option value="science-184" data-width="184">Science3栏（184mm）</option>
+                                    </optgroup>
+                                    <optgroup label="Cell">
+                                        <option value="cell-85" data-width="85">Cell单栏（85mm）</option>
+                                        <option value="cell-114" data-width="114">Cell1.5栏（114mm）</option>
+                                        <option value="cell-174" data-width="174">Cell通栏（174mm）</option>
+                                    </optgroup>
+                                    <optgroup label="PNAS">
+                                        <option value="pnas-87" data-width="87">PNAS单栏（87mm）</option>
+                                        <option value="pnas-114" data-width="114">PNAS1.5栏（114mm）</option>
+                                        <option value="pnas-178" data-width="178">PNAS双栏（178mm）</option>
+                                    </optgroup>
+                                    <optgroup label="Elsevier">
+                                        <option value="elsevier-90" data-width="90">Elsevier单栏（90mm）</option>
+                                        <option value="elsevier-140" data-width="140">Elsevier1.5栏（140mm）</option>
+                                        <option value="elsevier-190" data-width="190">Elsevier双栏（190mm）</option>
+                                    </optgroup>
+                                    <optgroup label="Springer">
+                                        <option value="springer-84" data-width="84">Springer单栏（84mm）</option>
+                                        <option value="springer-119" data-width="119">Springer小开本（119mm）</option>
+                                        <option value="springer-174" data-width="174">Springer通栏（174mm）</option>
+                                    </optgroup>
+                                    <optgroup label="Wiley">
+                                        <option value="wiley-80" data-width="80">Wiley小图（80mm）</option>
+                                        <option value="wiley-180" data-width="180">Wiley大图（180mm）</option>
+                                    </optgroup>
+                                    <optgroup label="ACS">
+                                        <option value="acs-85" data-width="85">ACS单栏（85mm）</option>
+                                        <option value="acs-178" data-width="178">ACS双栏（178mm）</option>
+                                    </optgroup>
+                                    <optgroup label="IEEE">
+                                        <option value="ieee-89" data-width="89">IEEE单栏（89mm）</option>
+                                        <option value="ieee-182" data-width="182">IEEE双栏（182mm）</option>
+                                    </optgroup>
+                                    <optgroup label="RSC">
+                                        <option value="rsc-83" data-width="83">RSC单栏（83mm）</option>
+                                        <option value="rsc-171" data-width="171">RSC双栏（171mm）</option>
+                                    </optgroup>
+                                    <optgroup label="PLOS">
+                                        <option value="plos-66.8" data-width="66.8">PLOS最小宽度（66.8mm）</option>
+                                        <option value="plos-190.5" data-width="190.5">PLOS最大宽度（190.5mm）</option>
+                                    </optgroup>
+                                    <optgroup label="Frontiers">
+                                        <option value="frontiers-85" data-width="85">Frontiers单栏（85mm）</option>
+                                        <option value="frontiers-180" data-width="180">Frontiers双栏（180mm）</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="docWidth">宽度（mm）</label>
+                                <input type="number" id="docWidth" min="10" max="2000" step="0.1" value="180">
+                            </div>
+                            <div class="insp-field">
+                                <label for="docHeight">高度（mm）</label>
+                                <input type="number" id="docHeight" min="10" max="2000" step="0.1" value="120">
+                            </div>
+                            <div class="insp-field full">
+                                <label for="docBg">背景颜色</label>
+                                <div class="color-row">
+                                    <input type="color" id="docBg" value="#ffffff">
+                                    <span class="color-hex" id="docBgHex">#ffffff</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">画板说明</div>
+                        <div class="insp-note">画板尺寸固定；切换期刊预设只改变宽度，导出SVG保留毫米尺寸。</div>
+                    </div>
+                </div>
+
+                <div id="gridPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">网格设置</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="gridRows">行数</label>
+                                <input type="number" id="gridRows" min="1" max="12" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridCols">列数</label>
+                                <input type="number" id="gridCols" min="1" max="12" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginTop">上边距（mm）</label>
+                                <input type="number" id="gridMarginTop" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginRight">右边距（mm）</label>
+                                <input type="number" id="gridMarginRight" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginBottom">下边距（mm）</label>
+                                <input type="number" id="gridMarginBottom" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginLeft">左边距（mm）</label>
+                                <input type="number" id="gridMarginLeft" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridGapRow">行间距（mm）</label>
+                                <input type="number" id="gridGapRow" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridGapCol">列间距（mm）</label>
+                                <input type="number" id="gridGapCol" min="0" step="0.5">
+                            </div>
+                        </div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnEvenGrid">重置网格</button>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">操作提示</div>
+                        <div class="insp-note">拖动单元格边线可调整大小，与同行或同列边线对齐时会吸附并显示红色虚线；顶部开启“相邻边联动对齐”时，拖动公共边会同时移动两侧，关闭后可设置间隙；点击公共边可合并单元格。网格线不会导出。</div>
+                    </div>
+                </div>
+
+                <div id="labelsPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">子图标签</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="labelStyle">标签样式</label>
+                                <select id="labelStyle">
+                                    <option value="bracketUpper">加括号大写(A)</option>
+                                    <option value="bracketLower">加括号小写(a)</option>
+                                    <option value="upper">不加括号大写A</option>
+                                    <option value="lower">不加括号小写a</option>
+                                    <option value="none">不显示</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="labelDirection">编码方向</label>
+                                <select id="labelDirection">
+                                    <option value="row">逐行编号（从左到右，从上到下）</option>
+                                    <option value="col">逐列编号（从上到下，从左到右）</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <div class="field-label-row">
+                                    <label for="labelFont">字体</label>
+                                    <button class="link-btn" type="button" id="btnLoadLocalFonts">读取本地字体</button>
+                                </div>
+                                <select id="labelFont"></select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="labelFontSize">字号（pt）</label>
+                                <input type="number" id="labelFontSize" min="4" max="72" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label>字形</label>
+                                <div class="font-style-row">
+                                    <button class="mini-btn font-toggle" type="button" id="btnLabelBold" aria-pressed="false"><b>B</b>粗体</button>
+                                    <button class="mini-btn font-toggle" type="button" id="btnLabelItalic" aria-pressed="false"><i>I</i>斜体</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="labelColor">颜色</label>
+                                <div class="color-row">
+                                    <input type="color" id="labelColor" value="#000000">
+                                    <span class="color-hex" id="labelColorHex">#000000</span>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="labelOffsetX">水平偏移（mm）</label>
+                                <input type="number" id="labelOffsetX" step="0.1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="labelOffsetY">垂直偏移（mm）</label>
+                                <input type="number" id="labelOffsetY" step="0.1">
+                            </div>
+                        </div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnResetLabelOffset">重置偏移</button>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">操作提示</div>
+                        <div class="insp-note">标签默认从A开始，超过Z后继续AA、AB。拖动标签会整体移动；双击某个标签后可单独拖动它，之后仍可整体移动。</div>
+                    </div>
+                </div>
+
+                <div id="imagePanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">图片设置</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="imgName">名称</label>
+                                <input type="text" id="imgName" maxlength="100" autocomplete="off">
+                            </div>
+                            <div class="insp-field full">
+                                <label for="imgSlot">所在单元格</label>
+                                <select id="imgSlot"></select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="imgZoom">缩放（%）</label>
+                                <input type="number" id="imgZoom" min="10" max="500" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label>适应</label>
+                                <div class="fc-mini-actions" style="margin-top:0">
+                                    <button class="mini-btn" type="button" id="btnResetZoom">恢复80%</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label>水平对齐</label>
+                                <div class="fc-seg" id="imgAlignH">
+                                    <button type="button" data-align-h="left">左对齐</button>
+                                    <button type="button" data-align-h="center">居中</button>
+                                    <button type="button" data-align-h="right">右对齐</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label>垂直对齐</label>
+                                <div class="fc-seg" id="imgAlignV">
+                                    <button type="button" data-align-v="top">顶部</button>
+                                    <button type="button" data-align-v="middle">居中</button>
+                                    <button type="button" data-align-v="bottom">底部</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">图片裁剪</div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnToggleCrop">开启裁剪</button>
+                            <button class="mini-btn" type="button" id="btnResetCrop">重置裁剪</button>
+                        </div>
+                        <div class="insp-grid" style="margin-top:10px">
+                            <div class="insp-field">
+                                <label for="cropX">左偏移（%）</label>
+                                <input type="number" id="cropX" min="0" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="cropY">上偏移（%）</label>
+                                <input type="number" id="cropY" min="0" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="cropW">裁剪宽（%）</label>
+                                <input type="number" id="cropW" min="1" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="cropH">裁剪高（%）</label>
+                                <input type="number" id="cropH" min="1" max="100" step="1">
+                            </div>
+                        </div>
+                        <div class="insp-note">开启裁剪后拖动边框调整，灰色区域会被裁掉；关闭后只显示保留区域。</div>
+                    </div>
+
+                    <div class="insp-section" id="pdfSection" hidden>
+                        <div class="insp-title">PDF格式</div>
+                        <div class="pdf-format-row">
+                            <span>当前格式</span>
+                            <strong id="pdfFormatValue">PDF位图</strong>
+                        </div>
+                        <button class="action-btn pdf-convert-btn" type="button" id="btnPdfToSvg">转换为SVG</button>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">图片操作</div>
+                        <div class="action-grid">
+                            <button class="action-btn" type="button" id="btnToggleFree" data-action="toggleFreeImage">自由移动图片</button>
+                            <button class="action-btn danger" type="button" id="btnDeleteImage">删除图片</button>
+                        </div>
+                        <div class="insp-note" style="margin-top:10px">可拖入或导入图片、PDF；拖动图片可移动到其他单元格，拖到已有图片的单元格会交换位置。需要跨行或跨列时，先在网格中合并单元格。</div>
+                    </div>
+                </div>
+
+                <div id="emptyPanel" hidden>
+                    <div class="fc-empty-panel">
+                        <div class="insp-note">未选择对象。点击左侧的画板、网格线、子图标签或图片进行编辑。</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="fc-merge-menu fc-image-popover" id="imagePopover" hidden></div>
+    <div class="code-modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="code-modal-backdrop" data-help-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="helpTitle">获取帮助</div>
+                <button class="code-modal-close" type="button" data-help-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="code-modal-note">常用功能速览</div>
+            <pre class="code-modal-textarea help-modal-text">【1. 设置画板】
+在右侧选择期刊宽度预设，或输入自定义宽度和高度，也可设置背景颜色。画板尺寸固定，不能拖拽缩放。
+
+【2. 设置网格与单元格】
+设置行数、列数和四周边距。网格线只用于排版，不会导出。
+拖动单元格四条边可调整大小，与同行或同列边线对齐时会吸附并显示红色虚线。
+开启“相邻边联动对齐”时，拖动公共边会同时移动两侧；关闭后可设置行间距和列间距。
+点击公共边可合并单元格，组成跨行或跨列区域。
+
+【3. 导入与调整图片】
+点击“导入图片”或拖入文件，支持PNG、JPG、WebP、GIF、BMP、SVG、PDF。图片会自动适应所在单元格，超过单元格数量的图片不会导入。
+拖动图片到其他单元格可交换位置；在右侧可修改所在单元格、缩放（默认80%）、水平和垂直对齐以及裁剪。
+点击图片可打开图片操作，选择“自由移动图片”后可在画板上随意拖动，再点击“恢复单元格位置”回到所在单元格。
+PDF图片可在右侧转换为可编辑SVG。
+
+【4. 设置子图标签】
+选择括号大小写、无括号或不显示；支持逐行或逐列编号，以及字体、字号、颜色、粗体、斜体和偏移。
+拖动标签会整体移动；双击某个标签后可单独拖动它，之后仍可整体移动。
+
+【5. 导出】
+点击“保存SVG”导出矢量文件，点击“导出PNG”导出300DPI图片。网格线不会导出。</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-help-close="1">知道了</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="code-modal" id="usageModal" hidden role="dialog" aria-modal="true" aria-labelledby="usageTitle">
+        <div class="code-modal-backdrop" data-usage-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="usageTitle">使用说明</div>
+                <button class="code-modal-close" type="button" data-usage-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="code-modal-note">使用与引用说明</div>
+            <pre class="code-modal-textarea help-modal-text">BioDataTools全部工具免费开放使用，网页源码同步开源发布。所有数据分析在浏览器本地执行，数据不会上传服务器，页面加载完成后断网也可正常使用。少量工具基于其他开源项目改写，原作者及项目信息已在页面标注，相应版权归原作者所有。用户通过本网站得到的分析结果可自由使用。若本工具对您的研究有所帮助，欢迎在科研成果中提及，提及与否不作强制要求。
+
+方法章节（根据实际情况改写，选取其中之一即可，网址可以省略）：
+1. 使用BioDataTools（https://www.biodatatools.cn）进行XXX分析/格式转换/绘图。
+2. 使用BioDataTools（https://www.biodatatools.top）进行XXX分析/格式转换/绘图。
+3. 使用BioDataTools（https://github.com/shueho/BioDataTools）进行XXX分析/格式转换/绘图。
+
+如需引用：
+1. 引用网页：Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708
+2. 用于毕业论文：薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-usage-close="1">知道了</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="code-modal" id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+        <div class="code-modal-backdrop" data-donate-close="1"></div>
+        <div class="code-modal-dialog donate-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="donateTitle">赞赏支持</div>
+                <button class="code-modal-close" type="button" data-donate-close="1" aria-label="关闭">×</button>
+            </div>
+            <div class="donate-modal-body">
+                <p class="donate-modal-text">BioDataTools是一套面向生物信息学研究的在线工具集，所有工具均可免费使用，网页源码亦以开源方式发布。如需引用，请<button type="button" class="donate-inline-link" data-donate-usage="1">点击此处</button>查看引用格式。</p>
+                <p class="donate-modal-text donate-modal-lead">期待您助力平台的持续维护：</p>
+                <img class="donate-modal-img" src="../../images/donate.png" alt="赞赏二维码">
+            </div>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-donate-close="1">知道了</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+    <input type="file" id="fileImage" accept="image/*,.svg,image/svg+xml,.pdf,application/pdf" multiple hidden>
+    <div class="editor-toast" id="editorToast"></div>
+
+    <script src="../../COMMON/footer.js"></script>
+    <script src="../COMMON/figure-composer/composer.js"></script>
+</body>
+</html>

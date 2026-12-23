@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioArt Figure Composer - build multi-panel publication figures with journal presets, adjustable grid cells, cell merging, panel labels, image fitting and cropping.">
+    <title>Figure Composer - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
+    <link rel="stylesheet" href="../COMMON/figure-composer/composer.css">
+    <script src="../../COMMON/seo.js"></script>
+</head>
+<body class="editor-page">
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'en',
+            title: 'BioArt - Figure Composer',
+            logo: '../../images/logo.png',
+            author: 'Author: Di Shang Fei Zhu (Hao Xue)',
+            bilibiliText: 'Bilibili Channel',
+            githubText: 'GitHub',
+            homeText: 'Back to Home',
+            returnHomeUrl: '../home.html',
+            langText: '🌐 中文',
+            langUrl: '../ch/figure-composer.html'
+        };
+        window.COMPOSER_LANG = 'en';
+    </script>
+    <script src="../COMMON/script/art-header.js"></script>
+
+    <div class="editor-app" id="editorApp">
+        <div class="editor-topbar fc-topbar">
+            <div class="tb-group">
+                <button class="tb-btn primary" data-action="importImage" title="Import PNG, JPG, WebP, GIF, BMP, SVG, PDF and more">Import Image</button>
+                <button class="tb-btn" id="btnCrop" data-action="toggleCrop" title="Turn on crop, select an image and drag the frame; turn off to show the cropped area only">Crop</button>
+            </div>
+            <div class="tb-group">
+                <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="Undo (Ctrl+Z)">↶</button>
+                <button class="tb-btn icon-only" id="btnRedo" data-action="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+            </div>
+            <div class="tb-group">
+                <div class="tb-zoom">
+                    <button class="tb-btn icon-only" data-action="zoomOut" title="Zoom out">−</button>
+                    <span class="tb-zoom-label" id="zoomLabel">100%</span>
+                    <button class="tb-btn icon-only" data-action="zoomIn" title="Zoom in">＋</button>
+                    <button class="tb-btn" data-action="fit" title="Fit to screen">Fit</button>
+                    <button class="tb-btn" data-action="zoom100" title="Actual size">1:1</button>
+                </div>
+            </div>
+            <div class="tb-group tb-content-group">
+                <button class="tb-btn active" id="btnQuickAlign" data-action="toggleQuickAlign" aria-pressed="true" title="When on, all cells keep shared edges and dragging a shared edge moves both sides together; turn it off to adjust gaps">Adjacent Edge Align</button>
+                <button class="tb-btn active" id="btnGrid" data-action="toggleGrid" title="Show or hide grid lines (not exported)">Show Grid</button>
+                <button class="tb-btn" data-action="saveSvg" title="Export SVG without grid lines">Save SVG</button>
+                <button class="tb-btn" data-action="exportPng" title="Export 300 DPI PNG without grid lines">Export PNG</button>
+            </div>
+            <div class="tb-group tb-action-group">
+                <button class="tb-btn tb-help" id="btnHelp" data-action="openHelp" title="View quick help">Get Help</button>
+                <button class="tb-btn tb-usage" id="btnUsage" data-action="openUsage" title="View usage and citation">Usage</button>
+                <button class="tb-btn tb-support" id="btnDonate" data-action="openDonate" title="Support ongoing maintenance">Donate</button>
+            </div>
+        </div>
+
+        <div class="editor-body">
+            <aside class="objects-panel" id="objectsPanel">
+                <div class="panel-head">
+                    <div class="panel-heading">
+                        <span class="panel-title">Objects</span>
+                        <span class="panel-count" id="layerCount">0</span>
+                    </div>
+                    <div class="panel-head-actions">
+                        <button class="panel-collapse-btn" type="button" data-panel-toggle="objects" title="Collapse object panel" aria-expanded="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                        </button>
+                        <button class="panel-add" data-action="importImage" title="Import image, PDF or SVG">＋</button>
+                    </div>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="objects" title="Expand object panel" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    <span class="panel-rail-label">Objects</span>
+                </button>
+                <div class="object-list">
+                    <div class="layer-row artboard-row" id="artboardRow" role="button" tabindex="0">
+                        <span class="layer-thumb artboard-thumb">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 16"/></svg>
+                        </span>
+                        <span class="layer-info">
+                            <span class="layer-name">Artboard</span>
+                            <span class="layer-sub" id="artboardMeta">180 × 120 mm</span>
+                        </span>
+                        <span class="layer-tag">Fixed</span>
+                    </div>
+                    <div class="layer-list" id="layerList"></div>
+                </div>
+            </aside>
+
+            <main class="stage-wrap" id="stageWrap">
+                <svg id="editorSvg" class="tool-select" aria-label="Figure composer canvas">
+                    <defs id="stageDefs"></defs>
+                    <g id="viewport">
+                        <rect id="paperRect" x="0" y="0" width="180" height="120" fill="#ffffff" data-hit="artboard"/>
+                        <g id="imageLayer"></g>
+                        <g id="labelLayer"></g>
+                        <g id="gridLayer"></g>
+                        <g id="selectionLayer"></g>
+                    </g>
+                </svg>
+                <div class="stage-drop">Release to import images</div>
+            </main>
+
+            <aside class="inspector" id="inspector">
+                <div class="insp-head">
+                    <span class="insp-head-mark" id="inspectorMark"></span>
+                    <div class="insp-head-copy">
+                        <div class="insp-head-title" id="inspectorTitle">Artboard</div>
+                        <div class="insp-head-sub" id="inspectorSub">Main artboard, 180 × 120 mm</div>
+                    </div>
+                    <button class="panel-collapse-btn" type="button" data-panel-toggle="inspector" title="Collapse properties panel" aria-expanded="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="inspector" title="Expand properties panel" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                    <span class="panel-rail-label">Properties</span>
+                </button>
+
+                <div id="artboardPanel">
+                    <div class="insp-section">
+                        <div class="insp-title">Artboard Settings</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="journalPreset">Journal width preset</label>
+                                <select id="journalPreset">
+                                    <option value="custom">Custom</option>
+                                    <optgroup label="Nature">
+                                        <option value="nature-89" data-width="89">Nature single column (89 mm)</option>
+                                        <option value="nature-120" data-width="120">Nature 1.5 columns (120 mm)</option>
+                                        <option value="nature-136" data-width="136">Nature 1.5 columns (136 mm)</option>
+                                        <option value="nature-183" data-width="183">Nature double column (183 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Science">
+                                        <option value="science-57" data-width="57">Science 1 column (57 mm)</option>
+                                        <option value="science-121" data-width="121">Science 2 columns (121 mm)</option>
+                                        <option value="science-184" data-width="184">Science 3 columns (184 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Cell">
+                                        <option value="cell-85" data-width="85">Cell single column (85 mm)</option>
+                                        <option value="cell-114" data-width="114">Cell 1.5 columns (114 mm)</option>
+                                        <option value="cell-174" data-width="174">Cell full width (174 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="PNAS">
+                                        <option value="pnas-87" data-width="87">PNAS single column (87 mm)</option>
+                                        <option value="pnas-114" data-width="114">PNAS 1.5 columns (114 mm)</option>
+                                        <option value="pnas-178" data-width="178">PNAS double column (178 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Elsevier">
+                                        <option value="elsevier-90" data-width="90">Elsevier single column (90 mm)</option>
+                                        <option value="elsevier-140" data-width="140">Elsevier 1.5 columns (140 mm)</option>
+                                        <option value="elsevier-190" data-width="190">Elsevier double column (190 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Springer">
+                                        <option value="springer-84" data-width="84">Springer single column (84 mm)</option>
+                                        <option value="springer-119" data-width="119">Springer small format (119 mm)</option>
+                                        <option value="springer-174" data-width="174">Springer full width (174 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Wiley">
+                                        <option value="wiley-80" data-width="80">Wiley small figure (80 mm)</option>
+                                        <option value="wiley-180" data-width="180">Wiley large figure (180 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="ACS">
+                                        <option value="acs-85" data-width="85">ACS single column (85 mm)</option>
+                                        <option value="acs-178" data-width="178">ACS double column (178 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="IEEE">
+                                        <option value="ieee-89" data-width="89">IEEE single column (89 mm)</option>
+                                        <option value="ieee-182" data-width="182">IEEE double column (182 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="RSC">
+                                        <option value="rsc-83" data-width="83">RSC single column (83 mm)</option>
+                                        <option value="rsc-171" data-width="171">RSC double column (171 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="PLOS">
+                                        <option value="plos-66.8" data-width="66.8">PLOS minimum width (66.8 mm)</option>
+                                        <option value="plos-190.5" data-width="190.5">PLOS maximum width (190.5 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Frontiers">
+                                        <option value="frontiers-85" data-width="85">Frontiers single column (85 mm)</option>
+                                        <option value="frontiers-180" data-width="180">Frontiers double column (180 mm)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="docWidth">Width (mm)</label>
+                                <input type="number" id="docWidth" min="10" max="2000" step="0.1" value="180">
+                            </div>
+                            <div class="insp-field">
+                                <label for="docHeight">Height (mm)</label>
+                                <input type="number" id="docHeight" min="10" max="2000" step="0.1" value="120">
+                            </div>
+                            <div class="insp-field full">
+                                <label for="docBg">Background color</label>
+                                <div class="color-row">
+                                    <input type="color" id="docBg" value="#ffffff">
+                                    <span class="color-hex" id="docBgHex">#ffffff</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">About the Artboard</div>
+                        <div class="insp-note">The artboard size is fixed; a journal preset changes only the width, and exported SVG keeps its millimeter size.</div>
+                    </div>
+                </div>
+
+                <div id="gridPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Grid Settings</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="gridRows">Rows</label>
+                                <input type="number" id="gridRows" min="1" max="12" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridCols">Columns</label>
+                                <input type="number" id="gridCols" min="1" max="12" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginTop">Top margin (mm)</label>
+                                <input type="number" id="gridMarginTop" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginRight">Right margin (mm)</label>
+                                <input type="number" id="gridMarginRight" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginBottom">Bottom margin (mm)</label>
+                                <input type="number" id="gridMarginBottom" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridMarginLeft">Left margin (mm)</label>
+                                <input type="number" id="gridMarginLeft" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridGapRow">Row gap (mm)</label>
+                                <input type="number" id="gridGapRow" min="0" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridGapCol">Column gap (mm)</label>
+                                <input type="number" id="gridGapCol" min="0" step="0.5">
+                            </div>
+                        </div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnEvenGrid">Reset Grid</button>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">Tips</div>
+                        <div class="insp-note">Drag a cell edge to resize it; it snaps to edges in the same row or column and shows a red dashed guide. With Adjacent Edge Align on, dragging a shared edge moves both sides together; turn it off to set gaps. Click a shared edge to merge cells. Grid lines are not exported.</div>
+                    </div>
+                </div>
+
+                <div id="labelsPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Panel Labels</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="labelStyle">Label style</label>
+                                <select id="labelStyle">
+                                    <option value="bracketUpper">Bracketed uppercase (A)</option>
+                                    <option value="bracketLower">Bracketed lowercase (a)</option>
+                                    <option value="upper">Plain uppercase A</option>
+                                    <option value="lower">Plain lowercase a</option>
+                                    <option value="none">Hidden</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="labelDirection">Numbering direction</label>
+                                <select id="labelDirection">
+                                    <option value="row">Row by row (left to right, top to bottom)</option>
+                                    <option value="col">Column by column (top to bottom, left to right)</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <div class="field-label-row">
+                                    <label for="labelFont">Font</label>
+                                    <button class="link-btn" type="button" id="btnLoadLocalFonts">Load local fonts</button>
+                                </div>
+                                <select id="labelFont"></select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="labelFontSize">Font size (pt)</label>
+                                <input type="number" id="labelFontSize" min="4" max="72" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label>Style</label>
+                                <div class="font-style-row">
+                                    <button class="mini-btn font-toggle" type="button" id="btnLabelBold" aria-pressed="false"><b>B</b>Bold</button>
+                                    <button class="mini-btn font-toggle" type="button" id="btnLabelItalic" aria-pressed="false"><i>I</i>Italic</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="labelColor">Color</label>
+                                <div class="color-row">
+                                    <input type="color" id="labelColor" value="#000000">
+                                    <span class="color-hex" id="labelColorHex">#000000</span>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="labelOffsetX">Horizontal offset (mm)</label>
+                                <input type="number" id="labelOffsetX" step="0.1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="labelOffsetY">Vertical offset (mm)</label>
+                                <input type="number" id="labelOffsetY" step="0.1">
+                            </div>
+                        </div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnResetLabelOffset">Reset Offset</button>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">Tips</div>
+                        <div class="insp-note">Labels start at A and continue with AA, AB after Z. Dragging a label moves all labels together; double-click one to drag it separately, after which dragging still moves the whole group.</div>
+                    </div>
+                </div>
+
+                <div id="imagePanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Image Settings</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="imgName">Name</label>
+                                <input type="text" id="imgName" maxlength="100" autocomplete="off">
+                            </div>
+                            <div class="insp-field full">
+                                <label for="imgSlot">Cell position</label>
+                                <select id="imgSlot"></select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="imgZoom">Scale (%)</label>
+                                <input type="number" id="imgZoom" min="10" max="500" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label>Fit</label>
+                                <div class="fc-mini-actions" style="margin-top:0">
+                                    <button class="mini-btn" type="button" id="btnResetZoom">Reset 80%</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label>Horizontal alignment</label>
+                                <div class="fc-seg" id="imgAlignH">
+                                    <button type="button" data-align-h="left">Left</button>
+                                    <button type="button" data-align-h="center">Center</button>
+                                    <button type="button" data-align-h="right">Right</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label>Vertical alignment</label>
+                                <div class="fc-seg" id="imgAlignV">
+                                    <button type="button" data-align-v="top">Top</button>
+                                    <button type="button" data-align-v="middle">Middle</button>
+                                    <button type="button" data-align-v="bottom">Bottom</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">Image Crop</div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnToggleCrop">Start Crop</button>
+                            <button class="mini-btn" type="button" id="btnResetCrop">Reset Crop</button>
+                        </div>
+                        <div class="insp-grid" style="margin-top:10px">
+                            <div class="insp-field">
+                                <label for="cropX">Left offset (%)</label>
+                                <input type="number" id="cropX" min="0" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="cropY">Top offset (%)</label>
+                                <input type="number" id="cropY" min="0" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="cropW">Crop width (%)</label>
+                                <input type="number" id="cropW" min="1" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="cropH">Crop height (%)</label>
+                                <input type="number" id="cropH" min="1" max="100" step="1">
+                            </div>
+                        </div>
+                        <div class="insp-note">With crop on, drag the frame to adjust; gray areas are cropped out. Turn crop off to show only the kept area.</div>
+                    </div>
+
+                    <div class="insp-section" id="pdfSection" hidden>
+                        <div class="insp-title">PDF Format</div>
+                        <div class="pdf-format-row">
+                            <span>Current format</span>
+                            <strong id="pdfFormatValue">PDF bitmap</strong>
+                        </div>
+                        <button class="action-btn pdf-convert-btn" type="button" id="btnPdfToSvg">Convert to SVG</button>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">Image Actions</div>
+                        <div class="action-grid">
+                            <button class="action-btn" type="button" id="btnToggleFree" data-action="toggleFreeImage">Free Move</button>
+                            <button class="action-btn danger" type="button" id="btnDeleteImage">Delete Image</button>
+                        </div>
+                        <div class="insp-note" style="margin-top:10px">Drop or import images and PDFs; drag an image on the artboard to move it to another cell, or onto an occupied cell to swap them. To span rows or columns, merge grid cells first.</div>
+                    </div>
+                </div>
+
+                <div id="emptyPanel" hidden>
+                    <div class="fc-empty-panel">
+                        <div class="insp-note">No object selected. Click the artboard, grid, panel labels, or an image in the left panel to edit it.</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="fc-merge-menu fc-image-popover" id="imagePopover" hidden></div>
+    <div class="code-modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="code-modal-backdrop" data-help-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="helpTitle">Get Help</div>
+                <button class="code-modal-close" type="button" data-help-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="code-modal-note">Quick guide to common features</div>
+            <pre class="code-modal-textarea help-modal-text">【1. Set up the artboard】
+Choose a journal width preset on the right, or enter a custom width and height; you can also set the background color. The artboard size is fixed and cannot be resized by dragging.
+
+【2. Set up the grid and cells】
+Set the number of rows and columns and the four outer margins. Grid lines are layout guides only and are not exported.
+Drag any cell edge to resize it; edges snap to others in the same row or column and show a red dashed guide.
+With “Adjacent Edge Align” on, both sides of a shared edge move together; turn it off to set row and column gaps.
+Click a shared edge to merge cells into a multi-row or multi-column region.
+
+【3. Import and adjust images】
+Click “Import Image” or drop files here; supports PNG, JPG, WebP, GIF, BMP, SVG and PDF. Images fit their cell automatically, and images beyond the number of cells are not imported.
+Drag an image to another cell to swap positions. On the right, you can change its cell, scale (80% by default), horizontal and vertical alignment, and crop.
+Click an image to open Image Actions, choose “Free Move” to drag it anywhere on the artboard, then choose “Return to Cell” to place it back.
+PDF files can be converted to editable SVG on the right.
+
+【4. Set panel labels】
+Choose bracketed or plain uppercase/lowercase, or hide labels; supports row or column numbering, font, size, color, bold, italic and offset.
+Dragging moves all labels together; double-click one label to drag it separately, then you can still move all labels together.
+
+【5. Export】
+Click “Save SVG” to export a vector file, or “Export PNG” to export a 300 DPI image. Grid lines are not exported.</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">Press Esc or click × at the top right to close</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-help-close="1">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="code-modal" id="usageModal" hidden role="dialog" aria-modal="true" aria-labelledby="usageTitle">
+        <div class="code-modal-backdrop" data-usage-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="usageTitle">Usage</div>
+                <button class="code-modal-close" type="button" data-usage-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="code-modal-note">Usage and citation</div>
+            <pre class="code-modal-textarea help-modal-text">All BioDataTools tools are free to use, and the website source code is released as open source. All data analysis runs locally in the browser; data is never uploaded to a server, and pages keep working offline once loaded. A few tools are adapted from other open-source projects; original authors and project information are credited on the page, and copyright remains with the original authors. Results obtained through this website may be used freely. If this tool helps your research, you are welcome to mention it in your publications; this is not required.
+
+Methods (adapt as appropriate; choose one, URL optional):
+1. Analyses/format conversion/plotting were performed using BioDataTools (https://www.biodatatools.cn).
+2. Analyses/format conversion/plotting were performed using BioDataTools (https://www.biodatatools.top).
+3. Analyses/format conversion/plotting were performed using BioDataTools (https://github.com/shueho/BioDataTools).
+
+Citation:
+1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708
+2. For a thesis/dissertation: 薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">Press Esc or click × in the top-right corner to close</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-usage-close="1">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="code-modal" id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+        <div class="code-modal-backdrop" data-donate-close="1"></div>
+        <div class="code-modal-dialog donate-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="donateTitle">Support This Project</div>
+                <button class="code-modal-close" type="button" data-donate-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="donate-modal-body">
+                <p class="donate-modal-text">BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source. To cite the tools, click <button type="button" class="donate-inline-link" data-donate-usage="1">here</button> to view the citation format.</p>
+                <p class="donate-modal-text donate-modal-lead">Your support helps us maintain this platform:</p>
+                <img class="donate-modal-img" src="../../images/donate.png" alt="Donation QR code">
+            </div>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">Press Esc or click × in the top-right corner to close</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-donate-close="1">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+    <input type="file" id="fileImage" accept="image/*,.svg,image/svg+xml,.pdf,application/pdf" multiple hidden>
+    <div class="editor-toast" id="editorToast"></div>
+
+    <script src="../../COMMON/footer-en.js"></script>
+    <script src="../COMMON/figure-composer/composer.js"></script>
+</body>
+</html>

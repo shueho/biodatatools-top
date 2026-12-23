@@ -4,21 +4,30 @@ function renderSideNav() {
 
     const isChinese = window.location.pathname.includes('index-ch.html');
     const plotHome  = isChinese ? 'BioStatPlot/home-ch.html' : 'BioStatPlot/home.html';
+    const artHome   = isChinese ? 'BioArt/home-ch.html' : 'BioArt/home.html';
 
     const blogItem = document.createElement('li');
-    blogItem.innerHTML = `<a href="blog/home.html" class="parent-item blog-home-item">📝 Blog</a>`;
+    const blogIcon = '<svg viewBox="1.85 1.85 20.3 20.3" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#fff7e6" stroke="#dfb063" stroke-width="1.5"/><path d="M14 3v5h5" fill="#f4ddb0" stroke="#dfb063" stroke-width="1.5"/><path d="M8 12h6M8 16h4" stroke="#72bce8" stroke-width="1.4"/><path d="M8 8h3" stroke="#eeb45f" stroke-width="1.4"/></svg>';
+    blogItem.innerHTML = `<a href="blog/home.html" class="parent-item blog-home-item">${blogIcon}<span>Blog</span></a>`;
     navList.appendChild(blogItem);
 
     const plotItem = document.createElement('li');
-    plotItem.innerHTML = `<a href="${plotHome}" target="_blank" class="parent-item blog-home-item">🎨 BioStatPlot</a>`;
+    const plotIcon = '<svg viewBox="2.7 2.7 18.6 18.6" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16" stroke="#b9cee2" stroke-width="1.5"/><rect x="6" y="13" width="3" height="5" rx="1" fill="#72bce8"/><rect x="10.5" y="9" width="3" height="9" rx="1" fill="#7dcb9e"/><rect x="15" y="11" width="3" height="7" rx="1" fill="#72bce8"/><path d="M10.5 6.5c1.5-2.5 4-2 4.5-1-1.5 2-3 2.2-4.5 1z" fill="#eeb45f"/></svg>';
+    plotItem.innerHTML = `<a href="${plotHome}" target="_blank" class="parent-item blog-home-item">${plotIcon}<span>BioStatPlot</span></a>`;
     navList.appendChild(plotItem);
+
+    const artItem = document.createElement('li');
+    const artIcon = '<svg viewBox="3 3 18 18" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 2-.8 2-1.8 0-.6-.3-1-.3-1.6 0-.8.6-1.3 1.4-1.3H17a3.5 3.5 0 0 0 3.5-3.5C20.5 7.6 16.8 4 12 4z" fill="#eaf6ef" stroke="#8dc3a4" stroke-width="1"/><circle cx="8.5" cy="10" r="1.1" fill="#72bce8"/><circle cx="12" cy="8" r="1.1" fill="#eeb45f"/><circle cx="15.2" cy="10.2" r="1.1" fill="#f2a0ad"/></svg>';
+    artItem.innerHTML = `<a href="${artHome}" target="_blank" class="parent-item blog-home-item">${artIcon}<span>BioArt</span></a>`;
+    navList.appendChild(artItem);
 
     toolConfig.forEach((category, catIndex) => {
         const categoryItem = document.createElement('li');
         const subMenuId = `submenu-${catIndex}`;
         categoryItem.innerHTML = `
             <a class="parent-item" href="#category-${catIndex}" onclick="toggleSubMenu(${catIndex})">
-                ${category.categoryIcon} ${category.categoryName}
+                ${category.categoryIcon}
+                <span>${category.categoryName}</span>
             </a>
             <ul class="sub-menu" id="${subMenuId}"></ul>
         `;

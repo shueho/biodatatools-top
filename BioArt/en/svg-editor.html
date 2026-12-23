@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioArt SVG Editor - edit SVG vector graphics online with text, shapes, images, layers, styling, import/export and PNG output.">
+    <title>SVG Editor - BioDataTools</title>
+    <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
+    <script src="../../COMMON/seo.js"></script>
+</head>
+<body class="editor-page">
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'en',
+            title: 'BioArt - SVG Editor',
+            logo: '../../images/logo.png',
+            author: 'Author: Di Shang Fei Zhu (Hao Xue)',
+            bilibiliText: 'Bilibili Channel',
+            githubText: 'GitHub',
+            homeText: 'Back to Home',
+            returnHomeUrl: '../home.html',
+            langText: '🌐 中文',
+            langUrl: '../ch/svg-editor.html'
+        };
+        window.EDITOR_LANG = 'en';
+    </script>
+    <script src="../COMMON/script/art-header.js"></script>
+
+    <div class="editor-app" id="editorApp">
+        <div class="editor-topbar">
+            <div class="tb-group">
+                <button class="tb-btn primary" data-action="new">New</button>
+                <button class="tb-btn" data-action="openSvg" title="Open the first SVG as the main artboard">Open SVG</button>
+                <button class="tb-btn" data-action="importImage" title="Insert PNG, JPG, WebP, GIF, BMP, SVG, PDF and more">Insert Image</button>
+                <button class="tb-btn" id="btnSubArtboard" data-action="addSubArtboard" title="Add a sub-artboard with background and size (adds selected groups or objects into it)">Sub-artboard</button>
+                <button class="tb-btn" data-action="saveSvg">Save SVG</button>
+                <button class="tb-btn" data-action="exportPng">Export PNG</button>
+                <button class="tb-btn" data-action="openSvgCode" title="View, paste or edit SVG code">SVG Code</button>
+            </div>
+            <div class="tb-group tb-tools" id="toolPalette" role="toolbar" aria-label="Drawing tools">
+                <button class="tool-btn active" data-tool="select" title="Select (V)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l13 8-5.5 1.6L10 18z"/><path d="M12.5 12.6L17 19"/></svg>
+                    <span>Select</span>
+                </button>
+                <button class="tool-btn" data-tool="pan" title="Pan (H / Space)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10V4.5a1.5 1.5 0 013 0V11"/><path d="M14 10V6a1.5 1.5 0 013 0v6"/><path d="M17 9.5a1.5 1.5 0 013 0V14c0 4-2.7 7-7 7h-1.2c-2.4 0-4.2-1.1-5.5-3.2L4.5 14a1.5 1.5 0 012.4-1.8L8 13.5"/></svg>
+                    <span>Pan</span>
+                </button>
+                <button class="tool-btn" id="btnCrop" data-action="toggleCrop" title="Crop images: select an image and drag the frame; turn off to show only the cropped area">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>
+                    <span>Crop</span>
+                </button>
+                <button class="tool-btn" data-tool="rect" title="Rectangle (R)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+                    <span>Rect</span>
+                </button>
+                <button class="tool-btn" data-tool="ellipse" title="Ellipse (E)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></svg>
+                    <span>Ellipse</span>
+                </button>
+                <button class="tool-btn" data-tool="line" title="Line (L)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                    <span>Line</span>
+                </button>
+                <button class="tool-btn" data-tool="polygon" title="Polygon (G)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4l7.5 5.5-2.9 8.9H7.4L4.5 9.5z"/></svg>
+                    <span>Polygon</span>
+                </button>
+                <button class="tool-btn" data-tool="path" title="Brush (P)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.6 2.6 0 013.9 3.9L7.2 20.6 2.5 22l1.4-4.7z"/><path d="M14.5 5.5l4 4"/></svg>
+                    <span>Brush</span>
+                </button>
+                <button class="tool-btn" data-tool="text" title="Text (T)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg>
+                    <span>Text</span>
+                </button>
+            </div>
+            <div class="tb-group">
+                <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="Undo (Ctrl+Z)">↶</button>
+                <button class="tb-btn icon-only" id="btnRedo" data-action="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+            </div>
+            <div class="tb-group">
+                <div class="tb-zoom">
+                    <button class="tb-btn icon-only" data-action="zoomOut" title="Zoom out">−</button>
+                    <span class="tb-zoom-label" id="zoomLabel">100%</span>
+                    <button class="tb-btn icon-only" data-action="zoomIn" title="Zoom in">＋</button>
+                    <button class="tb-btn" data-action="fit" title="Fit to screen">Fit</button>
+                    <button class="tb-btn" data-action="zoom100" title="Actual size">1:1</button>
+                </div>
+            </div>
+            <div class="tb-group tb-content-group">
+                <button class="tb-btn active" id="btnGrid" data-action="toggleGrid">Grid</button>
+                <button class="tb-btn active" id="btnSnap" data-action="toggleSnap">Snap</button>
+            </div>
+            <div class="tb-group tb-action-group">
+                <button class="tb-btn tb-help" id="btnHelp" data-action="openHelp">Get Help</button>
+                <button class="tb-btn tb-usage" id="btnUsage" data-action="openUsage">Usage</button>
+                <button class="tb-btn tb-support" id="btnDonate" data-action="openDonate" title="Support ongoing maintenance">Donate</button>
+            </div>
+        </div>
+
+        <div class="editor-body">
+            <aside class="objects-panel" id="objectsPanel">
+                <div class="panel-head">
+                    <div class="panel-heading">
+                        <span class="panel-title">Objects</span>
+                        <span class="panel-count" id="layerCount">0</span>
+                    </div>
+                    <div class="panel-head-actions">
+                        <button class="panel-collapse-btn" type="button" data-panel-toggle="objects" title="Collapse object panel" aria-expanded="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                        </button>
+                        <button class="panel-add" data-action="importImage" title="Insert image, PDF or SVG">＋</button>
+                    </div>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="objects" title="Expand object panel" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    <span class="panel-rail-label">Objects</span>
+                </button>
+                <div class="panel-note">Artboard is fixed; objects follow stacking order</div>
+                <div class="object-list">
+                    <div class="layer-row artboard-row" id="artboardRow" role="button" tabindex="0">
+                        <span class="layer-thumb artboard-thumb">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 16"/></svg>
+                        </span>
+                        <span class="layer-info">
+                            <span class="layer-name">Artboard</span>
+                            <span class="layer-sub" id="artboardMeta">1200 × 800</span>
+                        </span>
+                        <span class="layer-tag">Fixed</span>
+                    </div>
+                    <div class="layer-list" id="layerList"></div>
+                </div>
+                <div class="panel-foot">Drop images or SVG files to embed them in this artboard</div>
+            </aside>
+
+            <main class="stage-wrap" id="stageWrap">
+                <svg id="editorSvg" class="tool-select" aria-label="SVG canvas">
+                    <defs>
+                        <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <path id="gridPath" d="M20 0H0V20" fill="none" stroke="#d4e1ee" stroke-width="0.6"/>
+                        </pattern>
+                        <pattern id="transparentPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+                            <rect width="16" height="16" fill="#ffffff"/>
+                            <path d="M8 0h8v8H8zM0 8h8v8H0z" fill="#edf3f9"/>
+                        </pattern>
+                        <clipPath id="paperClip">
+                            <rect id="paperClipRect" x="0" y="0" width="1200" height="800"/>
+                        </clipPath>
+                    </defs>
+                    <g id="scene">
+                        <rect id="paperRect" x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+                        <rect id="gridRect" x="0" y="0" width="1200" height="800" fill="url(#gridPattern)"/>
+                        <g id="contentLayer"></g>
+                    </g>
+                    <g id="overlayLayer"></g>
+                </svg>
+                <div class="stage-drop">Release to embed in the artboard</div>
+            </main>
+
+            <aside class="inspector" id="inspector">
+                <div class="insp-head">
+                    <span class="insp-head-mark" id="inspectorMark"></span>
+                    <div class="insp-head-copy">
+                        <div class="insp-head-title" id="inspectorTitle">Artboard</div>
+                        <div class="insp-head-sub" id="inspectorSub">Main artboard, 1200 × 800</div>
+                    </div>
+                    <button class="panel-collapse-btn" type="button" data-panel-toggle="inspector" title="Collapse properties panel" aria-expanded="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+                <button class="panel-collapsed-rail" type="button" data-panel-toggle="inspector" title="Expand properties panel" aria-expanded="false">
+                    <svg class="panel-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                    <span class="panel-rail-label">Properties</span>
+                </button>
+
+                <div id="artboardPanel">
+                    <div class="insp-section">
+                        <div class="insp-title">Artboard Settings</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="docWidth">Width</label>
+                                <input type="number" id="docWidth" min="1" max="10000" step="1" value="1200">
+                            </div>
+                            <div class="insp-field">
+                                <label for="docHeight">Height</label>
+                                <input type="number" id="docHeight" min="1" max="10000" step="1" value="800">
+                            </div>
+                            <div class="insp-field">
+                                <label for="docBg">Background</label>
+                                <div class="color-row">
+                                    <input type="color" id="docBg" value="#ffffff">
+                                    <span class="color-hex" id="docBgHex">#ffffff</span>
+                                    <button class="mini-btn" id="docBgNone" type="button" data-action="docBgNone" title="Transparent background">Transparent</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridSize">Grid size</label>
+                                <input type="number" id="gridSize" min="4" max="200" step="1" value="20">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">About the Artboard</div>
+                        <div class="insp-note">The artboard is defined by the first SVG opened, and stays fixed at the top of the object list. You can keep drawing on it or insert other images and SVG files as separate objects.</div>
+                    </div>
+                </div>
+
+                <div id="polygonPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Polygon</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="polygonMode">Draw mode</label>
+                                <select id="polygonMode">
+                                    <option value="regular">Regular polygon (sides)</option>
+                                    <option value="manual">Manual points</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="polygonSidesField">
+                                <label for="polygonSides">Sides</label>
+                                <input type="number" id="polygonSides" min="3" max="60" step="1" value="5">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">How to draw</div>
+                        <div class="insp-note" id="polygonHint">Enter the side count, then drag on the canvas to set center and size; click to place with default size.</div>
+                    </div>
+                </div>
+
+                <div id="selectionPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Object</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="propName">Name</label>
+                                <input type="text" id="propName" maxlength="80" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">Transform <small id="selectionCount"></small></div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="propX">X</label>
+                                <input type="number" id="propX" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propY">Y</label>
+                                <input type="number" id="propY" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propW">Width</label>
+                                <input type="number" id="propW" min="1" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propH">Height</label>
+                                <input type="number" id="propH" min="1" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="propRot">Rotation (°)</label>
+                                <input type="number" id="propRot" step="1">
+                            </div>
+                            <div class="insp-field" id="propRadiusField">
+                                <label for="propRadius">Corner radius</label>
+                                <input type="number" id="propRadius" min="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="appearanceSection">
+                        <div class="insp-title">Color &amp; Outline</div>
+                        <div class="insp-grid">
+                            <div class="insp-field" id="fillField">
+                                <label for="propFill" id="fillFieldLabel">Fill color</label>
+                                <div class="color-row" id="fillRow">
+                                    <input type="color" id="propFill" value="#dbeafe">
+                                    <span class="color-hex" id="propFillHex">#dbeafe</span>
+                                    <button class="mini-btn" id="propFillNone" data-action="fillNone" title="No fill">None</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="strokeField">
+                                <label for="propStroke">Outline color</label>
+                                <div class="color-row" id="strokeRow">
+                                    <input type="color" id="propStroke" value="#4d86c6">
+                                    <span class="color-hex" id="propStrokeHex">#4d86c6</span>
+                                    <button class="mini-btn" id="propStrokeNone" data-action="strokeNone" title="No outline">None</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="strokeWidthField">
+                                <label for="propStrokeWidth">Outline width</label>
+                                <input type="number" id="propStrokeWidth" min="0" max="200" step="0.5">
+                            </div>
+                            <div class="insp-field" id="strokeDashField">
+                                <label for="propStrokeDash">Line style</label>
+                                <select id="propStrokeDash">
+                                    <option value="solid">Solid</option>
+                                    <option value="dashed">Dashed</option>
+                                    <option value="dotted">Dotted</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="opacityField">
+                                <label for="propOpacity">Opacity (%)</label>
+                                <input type="number" id="propOpacity" min="0" max="100" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="pdfSection" hidden>
+                        <div class="insp-title">PDF Format</div>
+                        <div class="pdf-format-row">
+                            <span>Current format</span>
+                            <strong id="pdfFormatValue">PDF bitmap</strong>
+                        </div>
+                        <button class="action-btn pdf-convert-btn" type="button" id="btnPdfToSvg" data-action="pdfToSvg">Convert to SVG</button>
+                    </div>
+
+                    <div class="insp-section" id="textSection" hidden>
+                        <div class="insp-title">Text</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full" id="textContentField">
+                                <label for="propText">Content</label>
+                                <textarea id="propText" rows="3"></textarea>
+                            </div>
+                            <div class="insp-field full" id="textFormatField">
+                                <label for="propTextFormat">Text format</label>
+                                <select id="propTextFormat">
+                                    <option value="plain">Plain text</option>
+                                    <option value="markdown">Markdown</option>
+                                </select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="propFontSize">Font size</label>
+                                <input type="number" id="propFontSize" min="0.1" max="1000" step="0.1">
+                            </div>
+                            <div class="insp-field" id="lineHeightField">
+                                <label for="propLineHeight">Line height</label>
+                                <input type="number" id="propLineHeight" min="0.5" max="5" step="0.05">
+                            </div>
+                            <div class="insp-field" id="letterSpacingField">
+                                <label for="propLetterSpacing">Letter spacing</label>
+                                <input type="number" id="propLetterSpacing" min="-200" max="200" step="0.1">
+                            </div>
+                            <div class="insp-field full">
+                                <div class="field-label-row">
+                                    <label for="propFontFamily">Font</label>
+                                    <button class="link-btn" type="button" id="btnLoadFonts">Load local fonts</button>
+                                </div>
+                                <select id="propFontFamily"></select>
+                            </div>
+                            <div class="insp-field full">
+                                <label>Style</label>
+                                <div class="font-style-row">
+                                    <button class="mini-btn font-toggle" type="button" id="btnBold" data-font-toggle="bold" aria-pressed="false"><b>B</b>Bold</button>
+                                    <button class="mini-btn font-toggle" type="button" id="btnItalic" data-font-toggle="italic" aria-pressed="false"><i>I</i>Italic</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="propTextAnchor">Horizontal align</label>
+                                <select id="propTextAnchor">
+                                    <option value="start">Left</option>
+                                    <option value="middle">Center</option>
+                                    <option value="end">Right</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="textVAlignField">
+                                <label for="propTextVAlign">Vertical align</label>
+                                <select id="propTextVAlign">
+                                    <option value="top">Top</option>
+                                    <option value="middle">Middle</option>
+                                    <option value="bottom">Bottom</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="textBoxSection" hidden>
+                        <div class="insp-title">Text Box Style</div>
+                        <div class="insp-grid">
+                            <div class="insp-field" id="boxFillField">
+                                <label for="propBoxFill">Box fill</label>
+                                <div class="color-row" id="boxFillRow">
+                                    <input type="color" id="propBoxFill" value="#ffffff">
+                                    <span class="color-hex" id="propBoxFillHex">none</span>
+                                    <button class="mini-btn" id="propBoxFillNone" data-action="boxFillNone" title="No fill">None</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="boxStrokeField">
+                                <label for="propBoxStroke">Box border</label>
+                                <div class="color-row" id="boxStrokeRow">
+                                    <input type="color" id="propBoxStroke" value="#4d86c6">
+                                    <span class="color-hex" id="propBoxStrokeHex">none</span>
+                                    <button class="mini-btn" id="propBoxStrokeNone" data-action="boxStrokeNone" title="No border">None</button>
+                                </div>
+                            </div>
+                            <div class="insp-field" id="boxStrokeWidthField">
+                                <label for="propBoxStrokeWidth">Border width</label>
+                                <input type="number" id="propBoxStrokeWidth" min="0" max="200" step="0.5">
+                            </div>
+                            <div class="insp-field" id="boxStrokeDashField">
+                                <label for="propBoxStrokeDash">Border style</label>
+                                <select id="propBoxStrokeDash">
+                                    <option value="solid">Solid</option>
+                                    <option value="dashed">Dashed</option>
+                                    <option value="dotted">Dotted</option>
+                                </select>
+                            </div>
+                            <div class="insp-field" id="boxRadiusField">
+                                <label for="propBoxRadius">Box radius</label>
+                                <input type="number" id="propBoxRadius" min="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="lineSection" hidden>
+                        <div class="insp-title">Line &amp; Markers</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="propStartArrow">Start marker</label>
+                                <select id="propStartArrow">
+                                    <option value="none">None</option>
+                                    <option value="arrow">Arrow</option>
+                                    <option value="dot">Dot</option>
+                                </select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="propEndArrow">End marker</label>
+                                <select id="propEndArrow">
+                                    <option value="none">None</option>
+                                    <option value="arrow">Arrow</option>
+                                    <option value="dot">Dot</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="propMarkerSize">Marker size</label>
+                                <input type="number" id="propMarkerSize" min="1" max="500" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section" id="subArtboardSection" hidden>
+                        <div class="insp-title">Sub-artboard</div>
+                        <div class="insp-note">A sub-artboard has its own background and size and can take part in nested groups; groups and objects inside can align relative to it.</div>
+                        <div class="insp-grid">
+                            <div class="insp-field">
+                                <label for="subFill">Background color</label>
+                                <div class="color-row">
+                                    <input type="color" id="subFill" value="#ffffff">
+                                    <button class="mini-btn" type="button" id="subFillNone" data-action="subFillNone">No background</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="subFillOpacity">Background opacity (%)</label>
+                                <input type="number" id="subFillOpacity" min="0" max="100" step="1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="subStroke">Border color</label>
+                                <div class="color-row">
+                                    <input type="color" id="subStroke" value="#4d86c6">
+                                    <button class="mini-btn" type="button" id="subStrokeNone" data-action="subStrokeNone">No border</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="subStrokeWidth">Border width</label>
+                                <input type="number" id="subStrokeWidth" min="0" max="200" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label for="subStrokeDash">Border style</label>
+                                <select id="subStrokeDash">
+                                    <option value="solid">Solid</option>
+                                    <option value="dashed">Dashed</option>
+                                    <option value="dotted">Dotted</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insp-section">
+                        <div class="insp-title">Arrange &amp; Actions</div>
+                        <div class="action-grid">
+                            <button class="action-btn" data-action="duplicate">Duplicate</button>
+                            <button class="action-btn" id="btnGroup" data-action="group">Group</button>
+                            <button class="action-btn" id="btnUngroup" data-action="ungroup">Ungroup</button>
+                            <button class="action-btn danger" data-action="delete">Delete</button>
+                            <button class="action-btn" data-action="front">Bring to Front</button>
+                            <button class="action-btn" data-action="back">Send to Back</button>
+                            <button class="action-btn" data-action="up">Bring Forward</button>
+                            <button class="action-btn" data-action="down">Send Backward</button>
+                            <button class="action-btn" data-action="flipH">Flip Horizontal</button>
+                            <button class="action-btn" data-action="flipV">Flip Vertical</button>
+                        </div>
+                        <div class="align-block">
+                            <div class="align-title">Align</div>
+                            <div class="align-target-row">
+                                <label for="alignTarget">Align to</label>
+                                <select id="alignTarget">
+                                    <option value="artboard">Artboard</option>
+                                    <option value="subartboard">Sub-artboard</option>
+                                    <option value="selection">Selection</option>
+                                </select>
+                            </div>
+                            <div class="align-caption">Horizontal Align</div>
+                            <div class="align-row align-row-3" role="group" aria-label="Horizontal Align">
+                            <button class="action-btn align-btn" data-align="left" title="Align Left" aria-label="Align Left">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2v12"/><rect x="5" y="3.5" width="8" height="3.2" rx=".6"/><rect x="5" y="9.3" width="5.5" height="3.2" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="hcenter" title="Align Horizontal Center" aria-label="Align Horizontal Center">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12"/><rect x="4" y="3.5" width="8" height="3.2" rx=".6"/><rect x="5.25" y="9.3" width="5.5" height="3.2" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="right" title="Align Right" aria-label="Align Right">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 2v12"/><rect x="3" y="3.5" width="8" height="3.2" rx=".6"/><rect x="5.5" y="9.3" width="5.5" height="3.2" rx=".6"/></svg>
+                            </button>
+                        </div>
+                        <div class="align-caption">Vertical Align</div>
+                        <div class="align-row align-row-3" role="group" aria-label="Vertical Align">
+                            <button class="action-btn align-btn" data-align="top" title="Align Top" aria-label="Align Top">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12"/><rect x="3.5" y="5" width="3.2" height="8" rx=".6"/><rect x="9.3" y="5" width="3.2" height="5.5" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="vcenter" title="Align Vertical Center" aria-label="Align Vertical Center">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><rect x="3.5" y="3" width="3.2" height="10" rx=".6"/><rect x="9.3" y="4.75" width="3.2" height="6.5" rx=".6"/></svg>
+                            </button>
+                            <button class="action-btn align-btn" data-align="bottom" title="Align Bottom" aria-label="Align Bottom">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12"/><rect x="3.5" y="3" width="3.2" height="8" rx=".6"/><rect x="9.3" y="5.5" width="3.2" height="5.5" rx=".6"/></svg>
+                            </button>
+                        </div>
+                        <div class="align-caption">Equal Spacing</div>
+                        <div class="distribute-settings">
+                            <div class="distribute-row">
+                                <button class="action-btn dist-btn" data-distribute="h" title="Distribute Horizontally" aria-label="Distribute Horizontally">
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="3.5" width="2.4" height="9" rx=".6"/><rect x="6.8" y="3.5" width="2.4" height="9" rx=".6"/><rect x="11.4" y="3.5" width="2.4" height="9" rx=".6"/></svg>
+                                    <span>Horizontal Equal Spacing</span>
+                                </button>
+                                <label for="distGapH">Gap</label>
+                                <input type="number" id="distGapH" min="0" step="1" placeholder="Auto">
+                            </div>
+                            <div class="distribute-row">
+                                <button class="action-btn dist-btn" data-distribute="v" title="Distribute Vertically" aria-label="Distribute Vertically">
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.2" width="9" height="2.4" rx=".6"/><rect x="3.5" y="6.8" width="9" height="2.4" rx=".6"/><rect x="3.5" y="11.4" width="9" height="2.4" rx=".6"/></svg>
+                                    <span>Vertical Equal Spacing</span>
+                                </button>
+                                <label for="distGapV">Gap</label>
+                                <input type="number" id="distGapV" min="0" step="1" placeholder="Auto">
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <input type="file" id="fileSvg" accept=".svg,image/svg+xml" hidden>
+    <input type="file" id="fileImage" accept="image/*,.svg,image/svg+xml,.pdf,application/pdf" multiple hidden>
+    <div class="code-modal" id="svgCodeModal" hidden role="dialog" aria-modal="true" aria-labelledby="svgCodeTitle">
+        <div class="code-modal-backdrop" data-code-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="svgCodeTitle">SVG Code</div>
+                <button class="code-modal-close" type="button" data-code-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="code-modal-note">Edit the current code or paste external SVG code, then click “Apply Code” to load it into the canvas.</div>
+            <textarea class="code-modal-textarea" id="svgCodeText" spellcheck="false" aria-label="SVG code"></textarea>
+            <div class="code-modal-foot">
+                <span class="code-modal-status" id="svgCodeStatus"></span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn" type="button" id="btnCopySvgCode">Copy Code</button>
+                    <button class="tb-btn primary" type="button" id="btnApplySvgCode">Apply Code</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="code-modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="code-modal-backdrop" data-help-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="helpTitle">Get Help</div>
+                <button class="code-modal-close" type="button" data-help-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="code-modal-note">Quick overview of common features</div>
+            <pre class="code-modal-textarea help-modal-text">[Select &amp; Move]
+Click an object to select it and drag to move; hold Shift for multi-select; right-click for copy, group, layer order and select-same-attribute options.
+
+[Canvas]
+Scroll to zoom; hold Space and drag to pan; click Fit to show the whole artboard.
+
+[Shapes]
+Rectangle, ellipse, line, polygon and brush tools; edit fill, outline, corner radius and endpoint markers in the right panel.
+
+[Text]
+Double-click text on the canvas to edit it directly; switch to Markdown to render tables and formulas; set text color, text box style and horizontal or vertical alignment in the right panel.
+
+[Images &amp; Crop]
+Insert PNG, JPG, SVG and PDF files; convert PDF to editable SVG; turn on Crop, select an image and drag its frame; turn off Crop to show only the cropped area.
+
+[Layers &amp; Groups]
+Drag in the left object list to reorder; hide, lock, group or ungroup; expand a group to select individual elements.
+
+[Alignment Helpers]
+Turn on Snap to align to the grid and nearby objects; turn it off for free positioning. Grid controls grid visibility.
+
+[Export]
+Save SVG for vector output, Export PNG for an image, and SVG Code to view or edit the current SVG source.</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">Press Esc or click × in the top-right corner to close</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-help-close="1">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="context-menu" id="contextMenu" hidden role="menu"></div>
+    <div class="code-modal" id="usageModal" hidden role="dialog" aria-modal="true" aria-labelledby="usageTitle">
+        <div class="code-modal-backdrop" data-usage-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="usageTitle">Usage</div>
+                <button class="code-modal-close" type="button" data-usage-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="code-modal-note">Usage and citation</div>
+            <pre class="code-modal-textarea help-modal-text">All BioDataTools tools are free to use, and the website source code is released as open source. All data analysis runs locally in the browser; data is never uploaded to a server, and pages keep working offline once loaded. A few tools are adapted from other open-source projects; original authors and project information are credited on the page, and copyright remains with the original authors. Results obtained through this website may be used freely. If this tool helps your research, you are welcome to mention it in your publications; this is not required.
+
+Methods (adapt as appropriate; choose one, URL optional):
+1. Analyses/format conversion/plotting were performed using BioDataTools (https://www.biodatatools.cn).
+2. Analyses/format conversion/plotting were performed using BioDataTools (https://www.biodatatools.top).
+3. Analyses/format conversion/plotting were performed using BioDataTools (https://github.com/shueho/BioDataTools).
+
+Citation:
+1. Website: Xue, H. (2026). BioDataTools (https://www.biodatatools.top) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24653708
+2. For a thesis/dissertation: 薛浩. 大石鸡（Alectoris magna）基因组结构与比较基因组分析[D]. 烟台: 烟台大学, 2024.</pre>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">Press Esc or click × in the top-right corner to close</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-usage-close="1">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="code-modal" id="donateModal" hidden role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+        <div class="code-modal-backdrop" data-donate-close="1"></div>
+        <div class="code-modal-dialog donate-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="donateTitle">Support This Project</div>
+                <button class="code-modal-close" type="button" data-donate-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="donate-modal-body">
+                <p class="donate-modal-text">BioDataTools is an online toolkit for bioinformatics research. All tools are free to use, and the site source code is released as open source. To cite the tools, click <button type="button" class="donate-inline-link" data-donate-usage="1">here</button> to view the citation format.</p>
+                <p class="donate-modal-text donate-modal-lead">Your support helps us maintain this platform:</p>
+                <img class="donate-modal-img" src="../../images/donate.png" alt="Donation QR code">
+            </div>
+            <div class="code-modal-foot">
+                <span class="code-modal-status">Press Esc or click × in the top-right corner to close</span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn primary" type="button" data-donate-close="1">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="editor-toast" id="editorToast"></div>
+
+    <script src="../../COMMON/footer.js"></script>
+    <script src="../COMMON/svg-editor/editor.js"></script>
+</body>
+</html>

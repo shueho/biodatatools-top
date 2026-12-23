@@ -29,6 +29,7 @@
                     { id: '037', zh: '基因簇示意图', en: 'Gene Cluster Diagram' },
                     { id: '026', zh: '序列Logo图', en: 'Sequence Logo', ext: 'jpg' },
                     { id: '031', zh: '多序列比对图', en: 'Multiple Sequence Alignment Plot', ext: 'jpg' },
+                    { id: '025', zh: '染色体定位与特征密度图', en: 'Chromosome Mapping & Feature Density', ext: 'jpg' },
 
                 ]
             },
@@ -113,7 +114,6 @@
                 en: 'Heatmap',
                 tools: [
                     { id: '022', zh: '相关性热图', en: 'Correlation Heatmap' },
-                    { id: '025', zh: '染色体定位与特征密度图', en: 'Chromosome Mapping & Feature Density', ext: 'jpg' },
 
 
                 ]

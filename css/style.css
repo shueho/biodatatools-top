@@ -1,3 +1,7 @@
+:root {
+    --icon-hatch: repeating-linear-gradient(45deg, transparent 0 4px, #d9e8fb 4px 5px);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -143,11 +147,25 @@ header {
     color: #1f4068;
     text-decoration: none;
     padding: 0.5rem 0.8rem;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     border-radius: 6px;
     transition: background 0.2s;
     cursor: pointer;
-    font-weight: 500;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.side-nav a.parent-item svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    background-image: var(--icon-hatch);
+}
+.side-nav a.parent-item.blog-home-item svg {
+    background-image: none;
 }
 .side-nav a.parent-item:hover {
     background-color: #d0e1f7;
@@ -258,7 +276,19 @@ header {
     gap: 0.6rem;
 }
 .category-icon {
-    font-size: 1.6rem;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-image: var(--icon-hatch);
+    color: #1f4068;
+}
+.category-icon svg {
+    width: 30px;
+    height: 30px;
+    display: block;
 }
 .sub-tool-grid {
     display: grid;

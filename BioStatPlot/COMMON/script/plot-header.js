@@ -37,6 +37,7 @@
             ? Object.assign({}, DEFAULT_CFG, EN_CFG)
             : Object.assign({}, DEFAULT_CFG);
         if (window.headerConfig) Object.assign(cfg, window.headerConfig);
+        cfg.title = 'BioDataTools';
         return cfg;
     }
 

@@ -1,8 +1,7 @@
-
 const toolConfig = [
     {
-        categoryName: "序列文件处理",
-        categoryIcon: "🧬",
+        categoryName: "序列处理",
+        categoryIcon: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(.5 .5) scale(0.1796875)"><path fill="#70899f" fill-rule="evenodd" d="M84 5C78 12 75 18 75 26L75 33 69 33C50 35 33 52 33 70L33 75 27 75C9 75 -8 92 4 99C8 100 10 100 15 96L18 93 27 101C34 109 35 110 34 111C33 113 32 113 29 110C23 105 20 109 26 114C28 116 29 118 28 119C28 120 29 122 29 124C36 136 53 119 53 102L53 96 60 95C79 92 93 77 95 59L95 53 99 53C110 55 128 44 128 36C128 32 124 29 120 29C117 29 116 28 114 26C110 23 108 22 107 25C107 26 108 27 110 30C113 33 113 33 111 34C110 36 109 35 101 27L92 19 95 16C99 11 100 8 99 5C96 -2 90 -2 84 5M100 18C100 18 100 20 101 20C103 21 105 21 105 18C105 16 101 15 100 18M90 27C90 35 91 37 95 38C105 39 105 38 97 31C90 24 90 24 90 27M68 49C67 49 69 51 73 55C79 62 80 62 80 56C80 49 74 46 68 49M59 52C57 53 57 53 60 57C65 62 61 66 56 60C53 58 51 58 51 61C51 63 65 77 67 77C69 77 77 69 77 67C77 66 62 51 61 51C61 51 60 52 59 52M65 66C65 68 66 70 68 70C70 70 70 68 69 66C67 65 66 65 65 66M48 73C48 80 48 80 56 80L61 80 55 73L48 67 48 73M24 91C24 91 27 95 31 99C37 105 38 105 38 103C38 98 37 93 35 92C33 91 24 90 24 91M17 101C15 102 16 105 18 105C20 105 21 103 20 101C18 100 18 100 17 101"/><path fill="#8fd4f4" fill-rule="evenodd" d="M85 6C79 13 78 16 78 27C77 37 77 37 83 38L88 38 88 31C88 23 88 21 94 15C102 5 94 -3 85 6M82 54C82 71 65 86 51 82C28 76 15 76 6 85C-4 95 5 102 16 93C23 87 28 87 43 92C67 99 91 83 93 59C93 50 93 49 87 48L82 48 82 54"/><path fill="#f2a0ad" fill-rule="evenodd" d="M115 34C114 35 110 37 107 39L102 41 93 39C58 30 34 44 35 73L36 80 41 80L46 80 46 74C46 62 54 51 65 47C71 46 73 46 87 49C107 54 126 48 126 36C126 31 119 29 115 34M39 98C40 105 38 111 33 115C29 119 31 126 36 126C44 126 50 114 50 101C51 92 51 92 44 91L39 91 39 98"/></g></svg>',
         tools: [
 {
     toolName: "GenBank特征提取",
@@ -73,13 +72,12 @@ const toolConfig = [
     toolName: "序列格式转换工具",
     toolDesc: "在常见生物序列文本格式之间互相转换。",
     link: "ch/060.Sequence_format_converter.html"
-},
-
+}
         ]
     },
     {
-        categoryName: "密码子分析",
-        categoryIcon: "🧩",
+        categoryName: "密码子与序列统计",
+        categoryIcon: '<svg viewBox="1 1 22 22" aria-hidden="true"><g fill="#eeb45f"><rect x="1.5" y="1.5" width="4.2" height="2"/><rect x="12.7" y="1.5" width="4.2" height="2"/><rect x="7.1" y="4.4" width="4.2" height="2"/><rect x="18.3" y="4.4" width="4.2" height="2"/><rect x="7.1" y="7.3" width="4.2" height="2"/><rect x="18.3" y="7.3" width="4.2" height="2"/><rect x="1.5" y="10.2" width="4.2" height="2"/><rect x="12.7" y="10.2" width="4.2" height="2"/><rect x="7.1" y="13.1" width="4.2" height="2"/><rect x="18.3" y="13.1" width="4.2" height="2"/></g><g fill="#72bce8"><rect x="7.1" y="1.5" width="4.2" height="2"/><rect x="18.3" y="1.5" width="4.2" height="2"/><rect x="1.5" y="4.4" width="4.2" height="2"/><rect x="12.7" y="4.4" width="4.2" height="2"/><rect x="1.5" y="7.3" width="4.2" height="2"/><rect x="12.7" y="7.3" width="4.2" height="2"/><rect x="7.1" y="10.2" width="4.2" height="2"/><rect x="18.3" y="10.2" width="4.2" height="2"/><rect x="1.5" y="13.1" width="4.2" height="2"/><rect x="12.7" y="13.1" width="4.2" height="2"/></g><g font-size="6.6" font-weight="700" text-anchor="middle"><text x="3.6" y="22.7" fill="#eeb45f">A</text><text x="9.2" y="22.7" fill="#72bce8">U</text><text x="14.8" y="22.7" fill="#eeb45f">G</text><text x="20.4" y="22.7" fill="#72bce8">C</text></g></svg>',
         tools: [
 {
     toolName: "核酸到氨基酸序列翻译",
@@ -114,12 +112,7 @@ const toolConfig = [
     toolIcon: "images/011.png",
     link: "ch/011.Codon_position_base_stats.html"
 },
-        ]
-    },
-    {
-        categoryName: "序列组成统计",
-        categoryIcon: "📊",
-        tools: [
+
 {
     toolName: "碱基组成统计",
     toolDesc: "批量统计FASTA序列的碱基频数、GC/AT含量及Skew值。",
@@ -146,7 +139,6 @@ const toolConfig = [
     link: "ch/007.Protparam.html"
 },
 
-
 {
     toolName: "转换/颠换计算（多序列比对FASTA文件）",
     toolDesc: "计算比对好的多条序列两两之间的转换、颠换、总数及比值R，支持频数/频率输出。",
@@ -157,12 +149,12 @@ const toolConfig = [
     toolName: "FASTA比对序列转单行序列（各位点频数统计）",
     toolDesc: "导入已比对的FASTA序列（DNA/RNA/氨基酸均可），按位点统计各字母的组成，转换为一行带注释的序列，用于绘制序列Logo或后续分析。",
     link: "ch/055.Fasta_alignment_consensus.html"
-},
+}
         ]
     },
     {
-        categoryName: "GFF注释工具",
-        categoryIcon: "🏷️",
+        categoryName: "注释与结构文件提取",
+        categoryIcon: '<svg viewBox="1 4.8 22 14.4" aria-hidden="true"><g fill="#ec8c98"><rect x="1.5" y="5.2" width="5" height="3.2"/><rect x="17.6" y="10.4" width="4.9" height="3.2"/><rect x="1.5" y="15.6" width="5" height="3.2"/><rect x="12.3" y="5.2" width="4.8" height="3.2"/><rect x="7" y="10.4" width="4.8" height="3.2"/><rect x="12.3" y="15.6" width="4.8" height="3.2"/></g><g fill="#66bfae"><rect x="7" y="5.2" width="4.8" height="3.2"/><rect x="17.6" y="5.2" width="4.9" height="3.2"/><rect x="12.3" y="10.4" width="4.8" height="3.2"/><rect x="1.5" y="10.4" width="5" height="3.2"/><rect x="17.6" y="15.6" width="4.9" height="3.2"/><rect x="7" y="15.6" width="4.8" height="3.2"/></g></svg>',
         tools: [
 {
     toolName: "GFF/GTF属性精简工具",
@@ -193,11 +185,23 @@ const toolConfig = [
     toolDesc: "将GFF属性字段展开为独立列，前8列保持原样，可自选特征类型与属性字段，支持缺失值填充与TSV/CSV导出。",
     link: "ch/054.GFF_attribute_expand.html"
 },
+
+{
+    toolName: "Motif（MEME/MAST）结果解析器",
+    toolDesc: "解析MEME/MAST输出文件并导出信息表格，便于在本工具集的BioStatPlot模块绘制结构域/基序示意图或进化树。",
+    link: "ch/040.Motif_parser.html"
+},
+
+{
+    toolName: "结构域/基序位置信息合并工具",
+    toolDesc: "将长表格中同一ID的多条注释记录合并为一行，生成可用于本工具集绘图的表达式（如SP=1-25|TM=120-155|Kinase=200-420）。",
+    link: "ch/042.Domain_annotation_merger.html"
+}
         ]
     },
     {
-        categoryName: "群体遗传与单倍型",
-        categoryIcon: "🕸️",
+        categoryName: "群体相关组学分析",
+        categoryIcon: '<svg viewBox="2.2 2.2 19.6 19.6" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M10.5 6.7L6.5 10.2M13.5 6.7l4 3.5M6.2 14.1l1.3 2.7M17.8 14.1l-1.3 2.7M10.7 19h2.6" stroke="#8ea8c0" stroke-width="1.3"/><circle cx="12" cy="5" r="2.4" fill="#ec8c98"/><circle cx="5" cy="12" r="2.4" fill="#72bce8"/><circle cx="19" cy="12" r="2.4" fill="#72bce8"/><circle cx="8.5" cy="19" r="2.4" fill="#7dcb9e"/><circle cx="15.5" cy="19" r="2.4" fill="#7dcb9e"/></svg>',
         tools: [
 {
     toolName: "DnaSP序列分组生成器",
@@ -228,12 +232,7 @@ const toolConfig = [
     toolDesc: "导入Newick/NEXUS格式进化树文件，批量修改叶标签（tips）名称，并按所选格式导出。",
     link: "ch/056.Tree_tip_rename.html"
 },
-        ]
-    },
-    {
-        categoryName: "物种分类与丰度",
-        categoryIcon: "🦠",
-        tools: [
+
 {
     toolName: "物种丰度表分类解析",
     toolDesc: "将丰度表格中的分类信息（如d__Bacteria;k__Bacteria;p__Proteobacteria;...）拆分为域、界、门、纲、目、科、属、种，并按照某一等级进行分组求和，支持相对丰度计算及缺失等级补全。",
@@ -250,12 +249,12 @@ const toolConfig = [
     toolName: "物种注释格式转换",
     toolDesc: "实现单列分类字符串（d__Bacteria;p__Proteobacteria;...）与多列等级表格（Domain、Kingdom、Phylum...）之间的互相转换。",
     link: "ch/038.Taxonomy_format_converter.html"
-},
+}
         ]
     },
     {
-        categoryName: "表格与矩阵处理",
-        categoryIcon: "📋",
+        categoryName: "表格/矩阵处理与转换",
+        categoryIcon: '<svg viewBox="2.4 2.4 19.2 19.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.2" fill="#f6faff"/><path d="M4.2 3h15.6A1.2 1.2 0 0 1 21 4.2V8H3V4.2A1.2 1.2 0 0 1 4.2 3Z" fill="#8fc2eb"/><rect x="3" y="8" width="4.5" height="3.25" fill="#d9ecfb"/><rect x="12" y="8" width="4.5" height="3.25" fill="#fbf0d6"/><rect x="16.5" y="8" width="4.5" height="3.25" fill="#d9ecfb"/><rect x="7.5" y="11.25" width="4.5" height="3.25" fill="#fbf0d6"/><rect x="16.5" y="11.25" width="4.5" height="3.25" fill="#d9ecfb"/><rect x="3" y="14.5" width="4.5" height="3.25" fill="#fbf0d6"/><rect x="12" y="14.5" width="4.5" height="3.25" fill="#d9ecfb"/><path d="M7.5 8v13M12 8v13M16.5 8v13M3 11.25h18M3 14.5h18M3 17.75h18" stroke="#8fa9c1" stroke-width=".7"/><rect x="3" y="3" width="18" height="18" rx="1.2" fill="none" stroke="#8fa9c1" stroke-width="1.1"/></svg>',
         tools: [
 {
     toolName: "宽表格与长表格数据互转工具",
@@ -300,23 +299,6 @@ const toolConfig = [
 },
 
 {
-    toolName: "Motif（MEME/MAST）结果解析器",
-    toolDesc: "解析MEME/MAST输出文件并导出信息表格，便于在本工具集的BioStatPlot模块绘制结构域/基序示意图或进化树。",
-    link: "ch/040.Motif_parser.html"
-},
-
-{
-    toolName: "结构域/基序位置信息合并工具",
-    toolDesc: "将长表格中同一ID的多条注释记录合并为一行，生成可用于本工具集绘图的表达式（如SP=1-25|TM=120-155|Kinase=200-420）。",
-    link: "ch/042.Domain_annotation_merger.html"
-},
-        ]
-    },
-    {
-        categoryName: "经纬度与距离",
-        categoryIcon: "🌐",
-        tools: [
-{
     toolName: "经纬度格式互转工具",
     toolDesc: "经纬度格式转换工具，支持度分秒(DMS)与十进制之间的相互转换。",
     link: "ch/025.Geo_coordinate_converter.html"
@@ -326,12 +308,60 @@ const toolConfig = [
     toolName: "Haversine距离矩阵生成器",
     toolDesc: "根据坐标点的经纬度，计算两两点位之间的大圆距离（单位：km）。",
     link: "ch/028.Haversine_distance_matrix.html"
+}
+        ]
+    },
+    {
+        categoryName: "tRNA注释与可视化",
+        categoryIcon: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(1.44 1.44) scale(.88)"><g fill="#72bce8" stroke="#72bce8" stroke-width="2.8" stroke-linejoin="round"><rect x="10.9" y="1.9" width="2.6" height="10.6" rx="1.3"/><rect x="12" y="8.3" width="8.4" height="4.8" rx="2.4"/><rect x="3.6" y="10.1" width="9" height="4.8" rx="2.4"/><rect x="10.8" y="12.2" width="2.5" height="9.2" rx="1.25"/><ellipse cx="12.05" cy="20.8" rx="2.15" ry="2"/><rect x="9.5" y="9.3" width="5.2" height="7" rx="2.6"/></g><g fill="#eff9ff"><rect x="10.9" y="1.9" width="2.6" height="10.6" rx="1.3"/><rect x="12" y="8.3" width="8.4" height="4.8" rx="2.4"/><rect x="3.6" y="10.1" width="9" height="4.8" rx="2.4"/><rect x="10.8" y="12.2" width="2.5" height="9.2" rx="1.25"/><ellipse cx="12.05" cy="20.8" rx="2.15" ry="2"/><rect x="9.5" y="9.3" width="5.2" height="7" rx="2.6"/></g><path d="M11.4 4.1h1.6M11.4 5.9h1.6M11.4 7.7h1.6M11.3 15.4h1.5M11.3 17h1.5" stroke="#7dcb9e" stroke-width="1.1" stroke-linecap="round"/><path d="M5.2 11.7v1.7M18.8 10v1.6" stroke="#ec8c98" stroke-width="1.3" stroke-linecap="round"/><path d="M10.85 20.95h.01M12 20.95h.01M13.15 20.95h.01" stroke="#ec8c98" stroke-width="1.15" stroke-linecap="round"/><circle cx="12.4" cy="12.3" r="1.15" fill="#ec8c98"/></g></svg>',
+        tools: [
+{
+    toolName: "在线ARWEN tRNA基因预测",
+    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测后生动物线粒体tRNA基因。",
+    link: "ch/064.Online_ARWEN.html"
 },
+
+{
+    toolName: "在线ARAGORN tRNA/tmRNA基因预测",
+    toolDesc: "在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。",
+    link: "ch/065.Online_ARAGORN.html"
+},
+
+{
+    toolName: "ARWEN/ARAGORN tRNA二级结构提取",
+    toolDesc: "从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。",
+    link: "ch/029.ARWEN_trna_extract.html"
+},
+
+{
+    toolName: "tRNA二级结构图美化组图工具",
+    toolDesc: "对MITOS或ViennaRNA RNAplot输出的tRNA二级结构图进行美化。",
+    toolIcon: "images/004.png",
+    link: "ch/004.Trna_structure_beautifier.html"
+},
+
+{
+    toolName: "在线RNAplot与美化工具",
+    toolDesc: "用序列与结构表达式直接绘制tRNA二级结构图，可导出原始SVG，也可生成美化组图与反密码子标注。",
+    link: "ch/057.RNAplot_trna_structure.html"
+},
+
+{
+    toolName: "tRNAScan-SE结构文件解析",
+    toolDesc: "解析tRNAscan-SE输出的.ss文件，直接生成name、sequence、structure、anticodon_start四列表格，可粘贴到RNAplot绘图工具。",
+    link: "ch/058.tRNAscan_ss_parser.html"
+},
+
+{
+    toolName: "tRNAScan-SE结构图提取与组图",
+    toolDesc: "从tRNAscan-SE结果页（保存的.html）中提取每条tRNA的结构图SVG、类型与反密码子，自动标注基因名并拼成组合图，可单独下载单图或整张组合图。",
+    link: "ch/059.tRNAscan_svg_extractor.html"
+}
         ]
     },
     {
         categoryName: "绘图与统计分析",
-        categoryIcon: "📈",
+        categoryIcon: '<svg viewBox="2.6 2.5 18.8 18.8" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M4 4v16h16" stroke="#7e99b2" stroke-width="1.5"/><rect x="6.5" y="13" width="3" height="5" rx=".8" fill="#72bce8"/><rect x="11" y="10" width="3" height="8" rx="1" fill="#7dcb9e"/><rect x="15.5" y="14" width="3" height="4" rx=".8" fill="#72bce8"/><path d="M6.5 9l3.5-3 3 2 4-4" stroke="#e8ad55" stroke-width="1.7"/><g fill="#e8ad55"><circle cx="6.5" cy="9" r="1.1"/><circle cx="10" cy="6" r="1.1"/><circle cx="13" cy="8" r="1.1"/><circle cx="17" cy="4" r="1.1"/></g></svg>',
         tools: [
 {
     toolName: "RSCU柱形图绘制",
@@ -354,58 +384,21 @@ const toolConfig = [
 },
 
 {
-    toolName: "在线ARWEN tRNA基因预测",
-    toolDesc: "在浏览器本地运行ARWEN v1.2.3，从FASTA序列中检测后生动物线粒体tRNA基因。",
-    link: "ch/064.Online_ARWEN.html"
-},
-{
-    toolName: "在线ARAGORN tRNA/tmRNA基因预测",
-    toolDesc: "在浏览器本地运行ARAGORN v1.2.41，从FASTA序列中检测tRNA和tmRNA基因。",
-    link: "ch/065.Online_ARAGORN.html"
-},
-{
-    toolName: "ARWEN/ARAGORN tRNA二级结构提取",
-    toolDesc: "从ARWEN或ARAGORN输出结果中提取tRNA二级结构式，方便后续绘图。",
-    link: "ch/029.ARWEN_trna_extract.html"
-},
-
-{
-    toolName: "tRNA二级结构图美化组图工具",
-    toolDesc: "对MITOS或ViennaRNA RNAplot输出的tRNA二级结构图进行美化。",
-    toolIcon: "images/004.png",
-    link: "ch/004.Trna_structure_beautifier.html"
-},
-{
-    toolName: "在线RNAplot与美化工具",
-    toolDesc: "用序列与结构表达式直接绘制tRNA二级结构图，可导出原始SVG，也可生成美化组图与反密码子标注。",
-    link: "ch/057.RNAplot_trna_structure.html"
-},
-{
-    toolName: "tRNAScan-SE结构文件解析",
-    toolDesc: "解析tRNAscan-SE输出的.ss文件，直接生成name、sequence、structure、anticodon_start四列表格，可粘贴到RNAplot绘图工具。",
-    link: "ch/058.tRNAscan_ss_parser.html"
-},
-{
-    toolName: "tRNAScan-SE结构图提取与组图",
-    toolDesc: "从tRNAscan-SE结果页（保存的.html）中提取每条tRNA的结构图SVG、类型与反密码子，自动标注基因名并拼成组合图，可单独下载单图或整张组合图。",
-    link: "ch/059.tRNAscan_svg_extractor.html"
-},
-
-{
     toolName: "qPCR ΔΔCt分析工具",
     toolDesc: "按ΔΔCt法计算qPCR相对表达量，自选样本、基因、Ct值与分组列，自动平均技术重复孔并输出倍数变化。",
     link: "ch/061.qPCR_ddct_analysis.html"
 },
+
 {
     toolName: "qPCR标准曲线分析工具",
     toolDesc: "对qPCR标准曲线数据做线性回归，计算斜率、截距、决定系数R²与扩增效率。",
     link: "ch/062.qPCR_standard_curve.html"
-},
+}
         ]
     },
     {
-        categoryName: "通用工具",
-        categoryIcon: "🛠️",
+        categoryName: "图片格式转换与合并",
+        categoryIcon: '<svg viewBox="1.45 0.95 21.1 21.1" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="8" height="11" rx="1.2" fill="#f0f9ff" stroke="#72bce8" stroke-width="1.4"/><circle cx="5" cy="9" r="1" fill="#ec8c98"/><path d="M3.5 15l2.2-2.1 1.6 1.4 1.2-1.1 1 1" stroke="#7dcb9e" stroke-width="1.4"/><rect x="13.5" y="6" width="8" height="11" rx="1.2" fill="#f0f9ff" stroke="#72bce8" stroke-width="1.4"/><circle cx="16" cy="9" r="1" fill="#ec8c98"/><path d="M14.5 15l2.2-2.1 1.6 1.4 1.2-1.1 1 1" stroke="#7dcb9e" stroke-width="1.4"/><path d="M10.7 8.3h2.6M11.9 7.1l1.4 1.2-1.4 1.2M13.3 15.7h-2.6M12.1 14.5l-1.4 1.2 1.4 1.2" stroke="#ec8c98" stroke-width="1.5"/></svg>',
         tools: [
 {
     toolName: "SVG合并工具",
@@ -432,6 +425,17 @@ const toolConfig = [
 },
 
 {
+    toolName: "图片取色与配色提取工具",
+    toolDesc: "导入本地图片或图片网址，在图上点选取色，或按指定颜色数量自动聚类提取配色，可导出R向量、Python列表等格式。",
+    link: "ch/063.Image_color_extractor.html"
+}
+        ]
+    },
+    {
+        categoryName: "生物文件与数据",
+        categoryIcon: '<svg viewBox="2.3 1.6 20.8 20.8" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#f0f8ff" stroke="#72bce8" stroke-width="1.5"/><path d="M14 3v5h5" fill="#cfe6fa" stroke="#72bce8" stroke-width="1.5"/><path d="M8 12h6M8 16h3" stroke="#93aac0" stroke-width="1.4"/><circle cx="16" cy="16.5" r="2.5" fill="#fce9c2" stroke="#e6a85c" stroke-width="1.5"/><path d="M18 18.5l2.3 2.3" stroke="#e6a85c" stroke-width="1.7"/></svg>',
+        tools: [
+{
     toolName: "大文件分页查看工具",
     toolDesc: "流式读取并分页查看大文本或大表格文件，支持GB级文件、自定义分隔符、搜索定位。",
     link: "ch/048.Large_file_viewer.html"
@@ -447,17 +451,12 @@ const toolConfig = [
     toolName: "GitHub镜像链接生成工具",
     toolDesc: "将GitHub文件链接转换为gh-proxy镜像节点链接与下载命令，方便在国内网络环境下使用。",
     link: "ch/050.GitHub_mirror.html"
-},
-{
-    toolName: "图片取色与配色提取工具",
-    toolDesc: "导入本地图片或图片网址，在图上点选取色，或按指定颜色数量自动聚类提取配色，可导出R向量、Python列表等格式。",
-    link: "ch/063.Image_color_extractor.html"
-},
+}
         ]
     },
     {
-        categoryName: "下载与资源",
-        categoryIcon: "📦",
+        categoryName: "资源与下载",
+        categoryIcon: '<svg viewBox="1.8 1.8 20.4 20.4" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11" stroke="#72bce8" stroke-width="1.7"/><path d="M8 10l4 4 4-4" stroke="#ec8c98" stroke-width="1.7"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="#7dcb9e" stroke-width="1.7"/><path d="M18.5 4.5v3M17 6h3" stroke="#ec8c98" stroke-width="1.5"/></svg>',
         tools: [
 {
     toolName: "脚本下载",
@@ -477,10 +476,7 @@ const toolConfig = [
     toolName: "软件下载",
     toolDesc: "生物信息学常用软件下载或官方链接。",
     link: "ch/997.Software_download.html"
-},
-
-
+}
         ]
     }
 ];
-

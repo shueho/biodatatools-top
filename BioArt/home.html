@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioArt - Bio art and vector graphics creation module with an online SVG editor and bio illustration tools, part of BioDataTools.">
+    <meta property="og:title" content="BioArt - Bio Art Creation Tools">
+    <meta property="og:description" content="Online SVG editor and bio art composition tools.">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://www.biodatatools.top/BioArt/home.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>BioArt - Bio Art Creation Tools</title>
+    <link rel="canonical" href="https://www.biodatatools.cn/BioArt/home.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/BioArt/home-ch.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/BioArt/home.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/BioArt/home.html">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css">
+    <script src="../COMMON/seo.js"></script>
+</head>
+<body>
+    <div id="common-header"></div>
+    <script>
+        window.headerConfig = {
+            lang: 'en',
+            title: 'BioArt',
+            logo: '../images/logo.png',
+            author: 'Author: Di Shang Fei Zhu (Hao Xue)',
+            bilibiliText: 'Bilibili Channel',
+            githubText: 'GitHub',
+            homeText: 'Back to BioDataTools',
+            returnHomeUrl: '../index.html',
+            langText: '🌐 中文',
+            langUrl: 'home-ch.html'
+        };
+    </script>
+    <script src="COMMON/script/art-header.js"></script>
+
+    <button class="toggle-side-btn" id="toggleSideBtn" aria-label="Toggle navigation">⇆</button>
+
+    <nav class="side-nav" id="sideNav">
+        <h4 id="navTitle">Navigation</h4>
+        <ul id="navList"></ul>
+    </nav>
+
+    <div class="main">
+        <div class="intro">
+            <h2>BioArt</h2>
+            <p>BioArt is an online toolkit for bio art and vector graphics in biology.</p>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="toolSearchInput" placeholder="🔍 Search tools or descriptions...">
+        </div>
+
+        <div id="toolList"></div>
+        <div id="toolEmpty" class="empty-tip" hidden>No matching tools found.</div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script src="../COMMON/footer.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/main.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+</body>
+</html>
