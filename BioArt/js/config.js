@@ -8,8 +8,8 @@ const toolCategories = [
                 id: 'figure-composer',
                 zh: '论文组图工具',
                 en: 'Figure Composer',
-                descZh: '按期刊宽度制作多面板论文图，支持网格自由拖边、相邻边联动对齐、合并单元格、子图标签、图片自适应、裁剪与PDF转SVG。',
-                descEn: 'Build multi-panel publication figures with journal width presets, grid cells, adjacent-edge linked alignment, panel labels, image spans, cropping and PDF to SVG.',
+                descZh: '按期刊宽度制作多面板论文图，支持网格自由拖边、相邻边联动对齐、合并单元格、子图序号、子图标签、图片自适应、裁剪与PDF转SVG。',
+                descEn: 'Build multi-panel publication figures with journal width presets, grid cells, adjacent-edge linked alignment, panel numbers, panel labels, image spans, cropping and PDF to SVG.',
                 tagsZh: ['论文', '组图', '期刊尺寸'],
                 tagsEn: ['Figure', 'Layout', 'Publication']
             }

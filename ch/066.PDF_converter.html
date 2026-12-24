@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PDF格式转换工具 - BioDataTools</title>
-    <meta name="description" content="将PDF页面转换为PNG、JPG或SVG格式，可自定义分辨率、尺寸与背景，SVG支持内置位图和矢量脚本两种模式。BioDataTools免费在线工具，无需安装，浏览器打开即可使用。">
+    <meta name="description" content="将PDF页面转换为PNG、JPG、TIFF或SVG格式，可自定义分辨率、尺寸与背景，SVG支持内置位图和矢量脚本两种模式。BioDataTools免费在线工具，无需安装，浏览器打开即可使用。">
     <link rel="canonical" href="https://www.biodatatools.cn/ch/066.PDF_converter.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/066.PDF_converter.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/066.PDF_converter.html">
@@ -12,7 +12,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
     <meta property="og:title" content="PDF格式转换工具 - BioDataTools">
-    <meta property="og:description" content="将PDF页面转换为PNG、JPG或SVG格式，可自定义分辨率、尺寸与背景，SVG支持内置位图和矢量脚本两种模式。BioDataTools免费在线工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:description" content="将PDF页面转换为PNG、JPG、TIFF或SVG格式，可自定义分辨率、尺寸与背景，SVG支持内置位图和矢量脚本两种模式。BioDataTools免费在线工具，无需安装，浏览器打开即可使用。">
     <meta property="og:url" content="https://www.biodatatools.cn/ch/066.PDF_converter.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -27,7 +27,7 @@
     <div class="main" id="app">
         <div class="page-intro">
             <h2>PDF格式转换工具</h2>
-            <p>将PDF页面转换为PNG、JPG或SVG格式，可自定义分辨率、尺寸与背景。</p>
+            <p>将PDF页面转换为PNG、JPG、TIFF或SVG格式，可自定义分辨率、尺寸与背景。</p>
         </div>
 
         <div class="step-card import-box">
@@ -36,7 +36,7 @@
                 <input type="file" id="pdfFile" accept=".pdf,application/pdf">
             </div>
             <div class="info-box">
-                <strong>说明：</strong> 全程在浏览器本地处理，文件不会上传。支持多页PDF，可在第三步预览区翻页选择页面。
+                <strong>说明：</strong> 全程在浏览器本地处理，文件不会上传。支持多页PDF，可在第二步预览区翻页选择页面。
             </div>
             <div class="btn-row">
                 <button class="btn" id="loadBtn">导入并解析</button>
@@ -47,6 +47,25 @@
         <div class="step-card result-block result-items">
             <div class="step-title">第二步：导出设置</div>
 
+            <div id="previewArea" style="display:none;">
+                <div class="result-toolbar" style="flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px;">
+                    <button class="btn btn-sm" id="firstPageBtn" disabled>首页</button>
+                    <button class="btn btn-sm" id="prevPageBtn" disabled>上一页</button>
+                    <span style="padding:0 6px; white-space:nowrap;">
+                        第 <strong id="pageNow">1</strong> / <span id="pageTotal">1</span> 页
+                    </span>
+                    <button class="btn btn-sm" id="nextPageBtn" disabled>下一页</button>
+                    <button class="btn btn-sm" id="lastPageBtn" disabled>末页</button>
+                    <label style="margin-left:8px; white-space:nowrap;">跳至 <input type="number" id="jumpInput" min="1" value="1" style="width:80px;">
+                        <button class="btn btn-sm" id="jumpBtn">跳转</button>
+                    </label>
+                </div>
+                <div class="result-item" id="previewBox"
+                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
+                </div>
+            </div>
+            <div id="emptyPreview" class="empty-tip">导入PDF后，此处显示所选页面预览</div>
+
             <div class="param-panel">
                 <div class="param-grid cols-3">
                     <div class="param-item">
@@ -54,6 +73,7 @@
                         <select id="formatSelect">
                             <option value="png" selected>PNG</option>
                             <option value="jpg">JPG</option>
+                            <option value="tiff">TIFF</option>
                             <option value="svg">SVG（内置）</option>
                             <option value="svgjs">SVG（脚本）</option>
                         </select>
@@ -87,42 +107,21 @@
                 <strong>说明：</strong><br>
                 <strong>PNG：</strong> 支持透明背景，可写入DPI信息。<br>
                 <strong>JPG：</strong> 不支持透明背景。<br>
+                <strong>TIFF：</strong> 无损RGB图像，使用LZW压缩并写入当前DPI。<br>
                 <strong>SVG（内置）：</strong> 直接渲染当前页并嵌入位图，不加载大引擎。<br>
                 <strong>SVG（脚本）：</strong> 从镜像加载PDFium矢量引擎，首次导出时加载，失败自动回退内置SVG；复杂页面自动转为位图。<br>
                 <strong>尺寸：</strong> 按DPI或目标宽度计算像素，高度按比例自动计算。<br>
                 <strong>多页导出：</strong> 输入页码或区间，导出为一个ZIP压缩包，例如 1-3 5-6 8。
             </div>
 
-            <div id="sizePreview" class="tip-text" style="margin-top:8px; font-weight:500;"></div>
-        </div>
-
-        <div class="step-card result-block result-items">
-            <div class="step-title">第三步：预览与导出</div>
-            <div class="result-toolbar" style="flex-wrap:wrap;">
+            
+            <div class="result-toolbar" style="flex-wrap:wrap; justify-content:flex-start; margin-top:14px;">
                 <button class="btn" id="exportBtn" disabled>导出当前页</button>
                 <label style="display:flex; align-items:center; gap:6px; white-space:nowrap;">导出页码 <input type="text" id="pageRangeInput" placeholder="例如：1-3 5-6 8" style="width:200px;" disabled>
                 </label>
                 <button class="btn" id="multiExportBtn" disabled>导出多页</button>
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
-            <div id="previewArea" style="display:none;">
-                <div class="result-toolbar" style="flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px;">
-                    <button class="btn btn-sm" id="firstPageBtn" disabled>首页</button>
-                    <button class="btn btn-sm" id="prevPageBtn" disabled>上一页</button>
-                    <span style="padding:0 6px; white-space:nowrap;">
-                        第 <strong id="pageNow">1</strong> / <span id="pageTotal">1</span> 页
-                    </span>
-                    <button class="btn btn-sm" id="nextPageBtn" disabled>下一页</button>
-                    <button class="btn btn-sm" id="lastPageBtn" disabled>末页</button>
-                    <label style="margin-left:8px; white-space:nowrap;">跳至 <input type="number" id="jumpInput" min="1" value="1" style="width:80px;">
-                        <button class="btn btn-sm" id="jumpBtn">跳转</button>
-                    </label>
-                </div>
-                <div class="result-item" id="previewBox"
-                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
-                </div>
-            </div>
-            <div id="emptyPreview" class="empty-tip">导入PDF后，此处显示所选页面预览</div>
         </div>
     </div>
 
@@ -137,6 +136,7 @@
     <script src="../COMMON/footer.js"></script>
     <script src="../COMMON/donate-widget.js"></script>
     <script src="../COMMON/script/i18n.js"></script>
-    <script src="../COMMON/script/066.js"></script>
+    <script src="../COMMON/script/tiff-encode.js"></script>
+<script src="../COMMON/script/066.js"></script>
 </body>
 </html>

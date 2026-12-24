@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SVG格式转换工具 - BioDataTools</title>
-    <meta name="description" content="将SVG矢量图转换为PNG、JPG、WEBP、PDF等格式，可自定义尺寸与分辨率。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta name="description" content="将SVG矢量图转换为PNG、JPG、WEBP、TIFF、PDF等格式，可自定义尺寸与分辨率。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
     <link rel="canonical" href="https://www.biodatatools.cn/ch/046.SVG_converter.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/046.SVG_converter.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/046.SVG_converter.html">
@@ -12,7 +12,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
     <meta property="og:title" content="SVG格式转换工具 - BioDataTools">
-    <meta property="og:description" content="将SVG矢量图转换为PNG、JPG、WEBP、PDF等格式，可自定义尺寸与分辨率。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
+    <meta property="og:description" content="将SVG矢量图转换为PNG、JPG、WEBP、TIFF、PDF等格式，可自定义尺寸与分辨率。BioDataTools免费在线生物信息学工具，无需安装，浏览器打开即可使用。">
     <meta property="og:url" content="https://www.biodatatools.cn/ch/046.SVG_converter.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -27,7 +27,7 @@
     <div class="main" id="app">
         <div class="page-intro">
             <h2>SVG格式转换工具</h2>
-            <p>将SVG矢量图转换为PNG、JPG、WEBP、PDF等格式，可自定义尺寸与分辨率。</p>
+            <p>将SVG矢量图转换为PNG、JPG、WEBP、TIFF、PDF等格式，可自定义尺寸与分辨率。</p>
         </div>
 
         <div class="step-card import-box">
@@ -55,6 +55,13 @@
         <div class="step-card result-block result-items">
             <div class="step-title">第二步：导出设置</div>
 
+            <div id="previewArea" style="display:none;">
+                <div class="result-item" id="previewBox"
+                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
+                </div>
+            </div>
+            <div id="emptyPreview" class="empty-tip">导入SVG后，此处显示预览</div>
+
             <div class="param-panel">
                 <div class="param-grid cols-3">
                     <div class="param-item">
@@ -63,6 +70,7 @@
                             <option value="png" selected>PNG</option>
                             <option value="jpg">JPG</option>
                             <option value="webp">WEBP</option>
+                            <option value="tiff">TIFF</option>
                             <option value="pdf">PDF（内置）</option>
                             <option value="pdfjs">PDF（svg2pdf.js）</option>
                         </select>
@@ -100,26 +108,17 @@
                 <strong>说明：</strong><br>
                 <strong>PNG/WEBP：</strong> 支持透明背景，适合网页与进一步排版。<br>
                 <strong>JPG：</strong> 不支持透明背景，透明区域会被背景色填充。<br>
+                <strong>TIFF：</strong> 无损RGB图像，使用LZW压缩并写入当前DPI，透明区域按背景色填充。<br>
                 <strong>PDF（内置）：</strong> 曲线、填充与文字都是可编辑对象，中文以可编辑文本输出；遇到滤镜、位图、引用类元素会自动回退为位图PDF。<br>
                 <strong>PDF（svg2pdf.js）：</strong> 通过在线 svg2pdf.js 库生成矢量PDF，保留渐变、滤镜等SVG效果；需要联网加载在线库，加载失败或不兼容时会自动改用内置矢量模式。<br>
-                <strong>尺寸：</strong> 按缩放倍数时，导出像素 = 原始尺寸 × 倍数；按目标宽度时，高度按原宽高比自动计算。
+                <strong>尺寸：</strong> 按缩放倍数时，导出像素 = 原始尺寸 × 倍数；按目标宽度时，高度按原宽高比自动计算。SVG中的mm、cm、in、pt等物理单位会按当前DPI换算为原始像素，例如180mm在300DPI下为2126px。
             </div>
 
-            <div id="sizePreview" class="tip-text" style="margin-top:8px; font-weight:500;"></div>
-        </div>
-
-        <div class="step-card result-block result-items">
-            <div class="step-title">第三步：预览与导出</div>
-            <div class="result-toolbar">
+            
+            <div class="result-toolbar" style="justify-content:flex-start; margin-top:14px;">
                 <button class="btn" id="exportBtn" disabled>导出图片</button>
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
-            <div id="previewArea" style="display:none;">
-                <div class="result-item" id="previewBox"
-                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
-                </div>
-            </div>
-            <div id="emptyPreview" class="empty-tip">导入SVG后，此处显示预览</div>
         </div>
     </div>
 
@@ -136,6 +135,7 @@
 
         <script src="../COMMON/script/i18n.js"></script>
     <script src="../COMMON/script/svg-pdf.js"></script>
-    <script src="../COMMON/script/046.js"></script>
+    <script src="../COMMON/script/tiff-encode.js"></script>
+<script src="../COMMON/script/046.js"></script>
 </body>
 </html>

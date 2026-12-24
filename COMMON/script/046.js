@@ -72,6 +72,10 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 svgText: '',
                 origW: 0,
                 origH: 0,
+                baseW: 0,
+                baseH: 0,
+                physWIn: 0,
+                physHIn: 0,
                 filename: ''
             };
 
@@ -97,6 +101,19 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 });
             }
 
+            function parseSvgLength(raw) {
+                if (!raw) return null;
+                const match = String(raw).trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z%]*)$/i);
+                if (!match) return null;
+                const value = parseFloat(match[1]);
+                if (!isFinite(value) || value <= 0) return null;
+                const unit = (match[2] || 'px').toLowerCase();
+                const toPx = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72, pc: 16, q: 96 / 101.6 };
+                if (!Object.prototype.hasOwnProperty.call(toPx, unit)) return null;
+                const px = value * toPx[unit];
+                return { px: px, inch: px / 96, physical: unit !== 'px' };
+            }
+
             function parseSvgText(text) {
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(text, 'image/svg+xml');
@@ -110,33 +127,78 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                     svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
                 }
 
-                let w = 0, h = 0;
+                let vbW = 0, vbH = 0;
                 const vb = svgEl.getAttribute('viewBox');
                 if (vb) {
                     const parts = vb.replace(/,/g, ' ').trim().split(/\s+/).map(Number);
                     if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
-                        w = parts[2];
-                        h = parts[3];
+                        vbW = parts[2];
+                        vbH = parts[3];
                     }
                 }
 
-                if (!w || !h) {
-                    const wAttr = svgEl.getAttribute('width');
-                    const hAttr = svgEl.getAttribute('height');
-                    if (wAttr) w = parseFloat(wAttr) || 0;
-                    if (hAttr) h = parseFloat(hAttr) || 0;
+                const widthInfo = parseSvgLength(svgEl.getAttribute('width'));
+                const heightInfo = parseSvgLength(svgEl.getAttribute('height'));
+                let physWIn = widthInfo && widthInfo.physical ? widthInfo.inch : 0;
+                let physHIn = heightInfo && heightInfo.physical ? heightInfo.inch : 0;
+                if (physWIn && !physHIn) {
+                    if ((vbW && vbH) || (widthInfo && heightInfo)) {
+                        const ratioH = vbW && vbH ? vbH / vbW : heightInfo.px / widthInfo.px;
+                        physHIn = physWIn * ratioH;
+                    }
+                } else if (physHIn && !physWIn) {
+                    if ((vbW && vbH) || (widthInfo && heightInfo)) {
+                        const ratioW = vbW && vbH ? vbW / vbH : widthInfo.px / heightInfo.px;
+                        physWIn = physHIn * ratioW;
+                    }
+                }
+                if (!physWIn || !physHIn) {
+                    physWIn = 0;
+                    physHIn = 0;
                 }
 
-                if (!w || !h) {
-                    w = 800;
-                    h = 600;
+                let baseW = 0, baseH = 0;
+                if (physWIn && physHIn) {
+                    baseW = physWIn * 96;
+                    baseH = physHIn * 96;
+                } else if (vbW && vbH) {
+                    baseW = vbW;
+                    baseH = vbH;
+                } else {
+                    if (widthInfo) baseW = widthInfo.px;
+                    if (heightInfo) baseH = heightInfo.px;
                 }
 
-                if (!svgEl.getAttribute('width')) svgEl.setAttribute('width', String(w));
-                if (!svgEl.getAttribute('height')) svgEl.setAttribute('height', String(h));
+                if (!baseW || !baseH) {
+                    baseW = 800;
+                    baseH = 600;
+                }
+
+                if (!svgEl.getAttribute('width')) svgEl.setAttribute('width', String(baseW));
+                if (!svgEl.getAttribute('height')) svgEl.setAttribute('height', String(baseH));
 
                 const normalized = new XMLSerializer().serializeToString(svgEl);
-                return { svgText: normalized, origW: w, origH: h };
+                return {
+                    svgText: normalized,
+                    baseW: baseW,
+                    baseH: baseH,
+                    physWIn: physWIn,
+                    physHIn: physHIn
+                };
+            }
+
+            function computeOrigSize() {
+                if (state.physWIn > 0 && state.physHIn > 0) {
+                    const dpi = getDpi();
+                    return { w: state.physWIn * dpi, h: state.physHIn * dpi };
+                }
+                return { w: state.baseW || 800, h: state.baseH || 600 };
+            }
+
+            function syncOrigSizeFromDpi() {
+                const size = computeOrigSize();
+                state.origW = size.w;
+                state.origH = size.h;
             }
 
             function loadFromText(text, filename) {
@@ -153,8 +215,11 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 }
 
                 state.svgText = parsed.svgText;
-                state.origW = parsed.origW;
-                state.origH = parsed.origH;
+                state.baseW = parsed.baseW;
+                state.baseH = parsed.baseH;
+                state.physWIn = parsed.physWIn;
+                state.physHIn = parsed.physHIn;
+                syncOrigSizeFromDpi();
                 state.filename = filename || '';
 
                 renderPreview();
@@ -162,9 +227,8 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 clearResultMsg();
                 exportBtn.disabled = false;
 
-                showMsg(msgTip, __i18nT('s4') + Math.round(parsed.origW) +
-                    ' × ' + Math.round(parsed.origH) + ' px', 'success');
-                toast(__i18nT('s5'));
+                msgTip.innerHTML = '';
+                toast(__i18nT('s4') + Math.round(state.origW) + ' × ' + Math.round(state.origH) + ' px');
             }
 
             function loadFromFile() {
@@ -204,11 +268,25 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 wrap.innerHTML = state.svgText;
 
                 const svgEl = wrap.querySelector('svg');
-                if (svgEl) {
-                    svgEl.setAttribute('width', String(state.origW));
-                    svgEl.setAttribute('height', String(state.origH));
+                if (svgEl && state.baseW > 0 && state.baseH > 0) {
+                    const MIN_PREVIEW_WIDTH = 320;
+                    const MIN_PREVIEW_HEIGHT = 200;
+                    const MAX_PREVIEW_HEIGHT = 480;
+                    const boxStyle = window.getComputedStyle(previewBox);
+                    const padX = (parseFloat(boxStyle.paddingLeft) || 0) + (parseFloat(boxStyle.paddingRight) || 0);
+                    const boxWidth = previewBox.clientWidth > padX ? previewBox.clientWidth - padX : 800;
+                    const fitScale = Math.min(boxWidth / state.baseW, MAX_PREVIEW_HEIGHT / state.baseH);
+                    const minScale = Math.max(MIN_PREVIEW_WIDTH / state.baseW, MIN_PREVIEW_HEIGHT / state.baseH);
+                    let previewScale = Math.min(fitScale, Math.max(1, minScale));
+                    if (!isFinite(previewScale) || previewScale <= 0) previewScale = 1;
+                    const previewW = Math.max(1, Math.round(state.baseW * previewScale));
+                    const previewH = Math.max(1, Math.round(state.baseH * previewScale));
+                    svgEl.setAttribute('width', String(previewW));
+                    svgEl.setAttribute('height', String(previewH));
                     svgEl.style.maxWidth = '100%';
                     svgEl.style.height = 'auto';
+                    svgEl.style.display = 'block';
+                    svgEl.style.flexShrink = '0';
                     svgEl.style.background = '#ffffff';
                 }
                 previewBox.appendChild(wrap);
@@ -360,6 +438,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
             }
 
             function refreshSizePreview() {
+                if (!sizePreview) return;
                 if (!state.svgText) {
                     sizePreview.textContent = '';
                     return;
@@ -370,7 +449,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                 if (isPdfFormat(format)) {
                     const p = calcPhysicalSize(size.w, size.h);
                     extra = __i18nT('s11') + p.wPt.toFixed(1) + ' × ' + p.hPt.toFixed(1) + __i18nT('s12');
-                } else if (format === 'png' || format === 'jpg') {
+                } else if (format === 'png' || format === 'jpg' || format === 'tiff') {
                     extra = __i18nT('s13') + getDpi() + __i18nT('s14');
                 }
                 sizePreview.textContent = __i18nT('s15') + size.w + ' × ' + size.h + ' px ' + extra;
@@ -378,10 +457,10 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
 
             function onFormatChange() {
                 const f = formatSelect.value;
-                const isRaster = (f === 'png' || f === 'jpg' || f === 'webp');
+                const isRaster = (f === 'png' || f === 'jpg' || f === 'webp' || f === 'tiff');
                 const isPDF = isPdfFormat(f);
                 const supportsTransparent = (f === 'png' || f === 'webp');
-                const supportsDpi = (f === 'png' || f === 'jpg' || isPDF);
+                const supportsDpi = (f === 'png' || f === 'jpg' || f === 'tiff' || isPDF);
 
                 dpiLabel.style.display = supportsDpi ? 'inline-flex' : 'none';
                 transparentLabel.style.display = supportsTransparent ? 'inline-flex' : 'none';
@@ -612,7 +691,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
 
                     let blob = null;
                     let vectorNote = '';
-                    const ext = isPdfFormat(format) ? 'pdf' : format;
+                    const ext = isPdfFormat(format) ? 'pdf' : (format === 'tiff' ? 'tif' : format);
                     const filename = 'converted.' + ext;
                     const dpi = getDpi();
 
@@ -651,6 +730,8 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                             blob = await applyJpegDpi(blob, dpi);
                         } else if (format === 'webp') {
                             blob = await canvasToBlob(canvas, 'image/webp', 0.92);
+                        } else if (format === 'tiff') {
+                            blob = await canvasToTiffBlob(canvas, { dpi: dpi });
                         } else if (format === 'pdf' || format === 'pdfjs') {
                             const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
                             const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
@@ -670,7 +751,7 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 
                     let extra = '';
-                    if (format === 'png' || format === 'jpg') {
+                    if (format === 'png' || format === 'jpg' || format === 'tiff') {
                         extra = __i18nT('s24') + dpi;
                     }
                     showMsg(resultMsg, vectorNote + __i18nT('s25') + filename + __i18nT('s26') + size.w + ' × ' +
@@ -697,11 +778,11 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
                     svgText.disabled = false;
                 }
 
-                state = { svgText: '', origW: 0, origH: 0, filename: '' };
+                state = { svgText: '', origW: 0, origH: 0, baseW: 0, baseH: 0, physWIn: 0, physHIn: 0, filename: '' };
                 previewArea.style.display = 'none';
                 emptyPreview.style.display = 'block';
                 previewBox.innerHTML = '';
-                sizePreview.textContent = '';
+                if (sizePreview) sizePreview.textContent = '';
                 exportBtn.disabled = true;
                 msgTip.innerHTML = '';
                 resultMsg.innerHTML = '';
@@ -739,11 +820,38 @@ const __i18nT = window.SITE_I18N.t.bind(null, "046");
             sizeModeSelect.addEventListener('change', onSizeModeChange);
             scaleInput.addEventListener('input', refreshSizePreview);
             widthInput.addEventListener('input', refreshSizePreview);
-            dpiInput.addEventListener('input', refreshSizePreview);
+            dpiInput.addEventListener('input', function () {
+                if (state.physWIn > 0 && state.physHIn > 0) syncOrigSizeFromDpi();
+                refreshSizePreview();
+            });
 
             exportBtn.addEventListener('click', doExport);
 
             switchInput();
             onFormatChange();
             onSizeModeChange();
+            const incomingParams = new URLSearchParams(window.location.search);
+            if (incomingParams.get('from') === 'bioart') {
+                let incomingRaw = null;
+                try {
+                    incomingRaw = window.localStorage.getItem('bioartSvgTransfer');
+                    window.localStorage.removeItem('bioartSvgTransfer');
+                } catch (e) {
+                }
+                let incomingPayload = null;
+                if (incomingRaw) {
+                    try {
+                        incomingPayload = JSON.parse(incomingRaw);
+                    } catch (e) {
+                    }
+                }
+                if (incomingPayload && typeof incomingPayload.svg === 'string' && incomingPayload.svg.trim() &&
+                    (!incomingPayload.ts || Date.now() - Number(incomingPayload.ts) <= 600000)) {
+                    const textRadio = document.querySelector('input[name="inputMode"][value="text"]');
+                    if (textRadio) textRadio.checked = true;
+                    switchInput();
+                    svgText.value = incomingPayload.svg;
+                    loadFromText(incomingPayload.svg, 'BioArt.svg');
+                }
+            }
         })();

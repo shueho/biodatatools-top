@@ -58,6 +58,15 @@
     font-weight: 600;
 }
 
+.fc-merge-menu-subtitle {
+    margin: 8px 4px 2px;
+    padding-top: 6px;
+    border-top: 1px solid #e2edf8;
+    color: #6b8199;
+    font-size: .68rem;
+    font-weight: 600;
+}
+
 .fc-merge-menu-btn {
     display: block;
     width: 100%;
@@ -79,11 +88,31 @@
     border-color: #aac8e8;
 }
 
+.fc-merge-menu-btn:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
 .fc-merge-menu-btn span {
     display: block;
     margin-top: 2px;
     color: #7a90a8;
     font-size: .64rem;
+}
+
+.fc-merge-menu-danger {
+    color: #b44848;
+    border-color: #efd7d7;
+    background: #fff9f9;
+}
+
+.fc-merge-menu-danger:hover {
+    background: #fdeeee;
+    border-color: #e3b4b4;
+}
+
+.fc-merge-menu-danger span {
+    color: #b58b8b;
 }
 
 .fc-image-popover {
@@ -213,6 +242,20 @@
     color: #3a6ea5;
 }
 
+.insp-head-mark.fc-insp-mark {
+    display: grid;
+    place-items: center;
+    border-color: #dbe5f0;
+    background: #ffffff;
+    color: #3a6ea5;
+}
+
+.insp-head-mark.fc-insp-mark svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
 .fc-empty-panel {
     padding: 16px 14px;
 }
@@ -226,13 +269,6 @@
 
 .fc-mini-actions .mini-btn {
     height: 28px;
-}
-
-.fc-topbar .tb-btn.fc-crop-on {
-    background: #cfe3f8;
-    border-color: #8cb2d9;
-    color: #1f4068;
-    font-weight: 600;
 }
 
 .fc-topbar .tb-btn.fc-primary-soft {
@@ -256,4 +292,143 @@
 
 .object-list > .artboard-row {
     margin-right: 2px;
+}
+
+.fc-text {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.fc-text-hit {
+    fill: transparent;
+    pointer-events: all;
+    cursor: move;
+}
+
+.fc-text-outline {
+    fill: none;
+    stroke: #2b6fd1;
+    stroke-width: 1.4;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+.fc-image-border {
+    pointer-events: none;
+}
+
+.fc-inline-text {
+    position: absolute;
+    z-index: 7;
+    margin: 0;
+    padding: 2px 4px;
+    box-sizing: border-box;
+    border: 1.5px solid #2b6fd1;
+    border-radius: 4px;
+    outline: none;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 0 0 3px rgba(43, 111, 209, .16), 0 4px 12px rgba(31, 64, 104, .16);
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.fc-border-none {
+    height: 22px;
+    min-height: 22px;
+    padding: 0 8px;
+    flex-shrink: 0;
+}
+
+.fc-border-none.active {
+    background: #cfe3f8;
+    border-color: #8cb2d9;
+    color: #1f4068;
+}
+
+.fc-text-content {
+    min-height: 64px;
+}
+
+.fc-sublabel-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fc-sublabel-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.fc-sublabel-letter {
+    flex: 0 0 26px;
+    padding-top: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f4068;
+    text-align: right;
+}
+
+.fc-sublabel-entry textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 46px;
+    padding: 5px 7px;
+    border: 1px solid #c9d6e6;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #1f3a5c;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+.fc-sublabel-entry textarea:focus {
+    outline: none;
+    border-color: #6c9bd2;
+    box-shadow: 0 0 0 2px rgba(108, 155, 210, .18);
+}
+
+.journal-preset-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.journal-preset-row select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.journal-guide-btn {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid #c9dcf0;
+    border-radius: 6px;
+    background: #f7fbff;
+    color: #1f4068;
+    font-family: inherit;
+    font-size: .72rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.journal-guide-btn:hover:not(:disabled) {
+    background: #e9f4ff;
+    border-color: #9cbee2;
+}
+
+.journal-guide-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }

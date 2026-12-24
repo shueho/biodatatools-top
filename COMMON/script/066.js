@@ -324,6 +324,7 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
     }
 
     function refreshSizePreview() {
+        if (!sizePreview) return;
         if (!state.pdfDoc || !state.pageW) {
             sizePreview.textContent = '';
             return;
@@ -422,7 +423,7 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
         previewArea.style.display = 'none';
         emptyPreview.style.display = 'block';
         previewBox.innerHTML = '';
-        sizePreview.textContent = '';
+        if (sizePreview) sizePreview.textContent = '';
         exportBtn.disabled = true;
         multiExportBtn.disabled = true;
         pageRangeInput.disabled = true;
@@ -480,13 +481,13 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
             multiExportBtn.disabled = false;
             pageRangeInput.disabled = false;
 
-            showMsg(msgTip, __i18nF('imported', [
+            msgTip.textContent = '';
+            toast(__i18nF('imported', [
                 doc.numPages,
                 1,
                 state.pageW.toFixed(1),
                 state.pageH.toFixed(1)
-            ]), 'success');
-            toast(__i18nT('s5'));
+            ]));
         } catch (e) {
             console.error(e);
             const text = e && e.message ? e.message : e;
@@ -517,12 +518,13 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
             await renderPagePreview(p);
             if (state.page !== p) return;
             refreshSizePreview();
-            showMsg(msgTip, __i18nF('imported', [
+            toast(__i18nF('imported', [
                 state.pageCount,
                 p,
                 state.pageW.toFixed(1),
                 state.pageH.toFixed(1)
-            ]), 'success');
+            ]));
+            msgTip.textContent = '';
         } catch (e) {
             if (state.page !== p) return;
             console.error(e);
@@ -831,6 +833,9 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
         await ensurePdfJs();
         const finalCanvas = await renderPageCanvas(pageNo, size, transparent, bg);
 
+        if (format === 'tiff') {
+            return canvasToTiffBlob(finalCanvas, { dpi: size.dpi });
+        }
         if (format === 'png') {
             let blob = await canvasToBlob(finalCanvas, 'image/png');
             return applyPngDpi(blob, size.dpi);
@@ -928,7 +933,7 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
             const isSvg = (format === 'svg' || format === 'svgjs');
             const transparent = transparentBg.checked && (format === 'png' || isSvg);
             const bg = bgColorInput.value || '#ffffff';
-            const ext = isSvg ? 'svg' : format;
+            const ext = isSvg ? 'svg' : (format === 'tiff' ? 'tif' : format);
             const filename = buildFilename(state.filename, pageNo, ext);
 
             if (format === 'svgjs') {
@@ -971,7 +976,7 @@ const __i18nF = window.SITE_I18N.f.bind(null, "066");
         const isSvg = (format === 'svg' || format === 'svgjs');
         const transparent = transparentBg.checked && (format === 'png' || isSvg);
         const bg = bgColorInput.value || '#ffffff';
-        const ext = isSvg ? 'svg' : format;
+        const ext = isSvg ? 'svg' : (format === 'tiff' ? 'tif' : format);
 
         exportBtn.disabled = true;
         multiExportBtn.disabled = true;

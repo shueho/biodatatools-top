@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SVG Format Converter - BioDataTools</title>
-    <meta name="description" content="Convert SVG vector graphics to PNG, JPG, WEBP, PDF and other formats with custom size and resolution.">
+    <meta name="description" content="Convert SVG vector graphics to PNG, JPG, WEBP, TIFF, PDF and other formats with custom size and resolution.">
     <link rel="canonical" href="https://www.biodatatools.top/en/046.SVG_converter.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/046.SVG_converter.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/046.SVG_converter.html">
@@ -12,7 +12,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
     <meta property="og:title" content="SVG Format Converter - BioDataTools">
-    <meta property="og:description" content="Convert SVG vector graphics to PNG, JPG, WEBP, PDF and other formats with custom size and resolution.">
+    <meta property="og:description" content="Convert SVG vector graphics to PNG, JPG, WEBP, TIFF, PDF and other formats with custom size and resolution.">
     <meta property="og:url" content="https://www.biodatatools.top/en/046.SVG_converter.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -27,7 +27,7 @@
     <div class="main" id="app">
         <div class="page-intro">
             <h2>SVG Format Converter</h2>
-            <p>Convert SVG vector graphics to PNG, JPG, WEBP, PDF and other formats with custom size and resolution.</p>
+            <p>Convert SVG vector graphics to PNG, JPG, WEBP, TIFF, PDF and other formats with custom size and resolution.</p>
         </div>
 
         <div class="step-card import-box">
@@ -55,6 +55,13 @@
         <div class="step-card result-block result-items">
             <div class="step-title">Step 2: Export Settings</div>
 
+            <div id="previewArea" style="display:none;">
+                <div class="result-item" id="previewBox"
+                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
+                </div>
+            </div>
+            <div id="emptyPreview" class="empty-tip">Preview will appear here after importing an SVG</div>
+
             <div class="param-panel">
                 <div class="param-grid cols-3">
                     <div class="param-item">
@@ -63,6 +70,7 @@
                             <option value="png" selected>PNG</option>
                             <option value="jpg">JPG</option>
                             <option value="webp">WEBP</option>
+                            <option value="tiff">TIFF</option>
                             <option value="pdf">PDF (built-in)</option>
                             <option value="pdfjs">PDF (svg2pdf.js)</option>
                         </select>
@@ -100,26 +108,17 @@
                 <strong>Note:</strong><br>
                 <strong>PNG/WEBP:</strong> Supports transparent background, suitable for web and further layout.<br>
                 <strong>JPG:</strong> Does not support transparent background; transparent areas will be filled with the background color.<br>
+                <strong>TIFF:</strong> Lossless RGB image with LZW compression and the current DPI written to metadata; transparent areas use the background color.<br>
                 <strong>PDF (built-in):</strong> Curves, fills and text stay editable; Chinese is output as editable text. SVGs using filters, raster images or references fall back to a raster PDF automatically.<br>
                 <strong>PDF (svg2pdf.js):</strong> Generates vector PDF via the online svg2pdf.js library, preserving SVG effects such as gradients and filters. Requires network access and falls back to the built-in vector mode if loading fails or the SVG is incompatible.<br>
-                <strong>Size:</strong> In scale mode, export pixels = original size × scale factor. In target width mode, height is calculated automatically from the original aspect ratio.
+                <strong>Size:</strong> In scale mode, export pixels = original size × scale factor. In target width mode, height is calculated automatically from the original aspect ratio. Physical units in the SVG such as mm, cm, in and pt are converted to original pixels at the current DPI; for example, 180 mm is 2126 px at 300 DPI.
             </div>
 
-            <div id="sizePreview" class="tip-text" style="margin-top:8px; font-weight:500;"></div>
-        </div>
-
-        <div class="step-card result-block result-items">
-            <div class="step-title">Step 3: Preview and Export</div>
-            <div class="result-toolbar">
+            
+            <div class="result-toolbar" style="justify-content:flex-start; margin-top:14px;">
                 <button class="btn" id="exportBtn" disabled>Export Image</button>
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
-            <div id="previewArea" style="display:none;">
-                <div class="result-item" id="previewBox"
-                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
-                </div>
-            </div>
-            <div id="emptyPreview" class="empty-tip">Preview will appear here after importing an SVG</div>
         </div>
     </div>
 
@@ -136,6 +135,7 @@
 
         <script src="../COMMON/script/i18n.js"></script>
     <script src="../COMMON/script/svg-pdf.js"></script>
-    <script src="../COMMON/script/046.js"></script>
+    <script src="../COMMON/script/tiff-encode.js"></script>
+<script src="../COMMON/script/046.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="BioArt SVG Editor - edit SVG vector graphics online with text, shapes, images, layers, styling, import/export and PNG output.">
+    <meta name="description" content="BioArt SVG Editor - edit SVG vector graphics online with text, shapes, images, layers, styling, import and SVG export.">
     <title>SVG Editor - BioDataTools</title>
     <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
@@ -31,13 +31,10 @@
     <div class="editor-app" id="editorApp">
         <div class="editor-topbar">
             <div class="tb-group">
-                <button class="tb-btn primary" data-action="new">New</button>
-                <button class="tb-btn" data-action="openSvg" title="Open the first SVG as the main artboard">Open SVG</button>
-                <button class="tb-btn" data-action="importImage" title="Insert PNG, JPG, WebP, GIF, BMP, SVG, PDF and more">Insert Image</button>
-                <button class="tb-btn" id="btnSubArtboard" data-action="addSubArtboard" title="Add a sub-artboard with background and size (adds selected groups or objects into it)">Sub-artboard</button>
-                <button class="tb-btn" data-action="saveSvg">Save SVG</button>
-                <button class="tb-btn" data-action="exportPng">Export PNG</button>
+                <button class="tb-btn primary" data-action="openSvg" title="Import the first SVG as the main artboard">Import SVG</button>
                 <button class="tb-btn" data-action="openSvgCode" title="View, paste or edit SVG code">SVG Code</button>
+                <button class="tb-btn" data-action="saveSvg" title="Export SVG vector file">Export SVG</button>
+                <a class="tb-btn" id="linkMoreFormats" href="../../en/046.SVG_converter.html?from=bioart" target="_blank" rel="noopener" title="Open the main-site SVG converter to export PNG, JPG, WEBP, TIFF and PDF">More Formats</a>
             </div>
             <div class="tb-group tb-tools" id="toolPalette" role="toolbar" aria-label="Drawing tools">
                 <button class="tool-btn active" data-tool="select" title="Select (V)">
@@ -76,6 +73,14 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg>
                     <span>Text</span>
                 </button>
+                <button class="tool-btn" data-action="importImage" title="Insert PNG, JPG, WebP, GIF, BMP, SVG, PDF and more">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M4.5 17l5-4.5 3.5 3 2.5-2 4.5 4"/></svg>
+                    <span>Image</span>
+                </button>
+                <button class="tool-btn" id="btnSubArtboard" data-action="addSubArtboard" title="Add a sub-artboard with background and size (adds selected groups or objects into it)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><rect x="7.5" y="8" width="9" height="8" rx="1"/><path d="M12 11.2v1.6M11.2 12h1.6"/></svg>
+                    <span>Sub-artboard</span>
+                </button>
             </div>
             <div class="tb-group">
                 <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="Undo (Ctrl+Z)">↶</button>
@@ -86,8 +91,8 @@
                     <button class="tb-btn icon-only" data-action="zoomOut" title="Zoom out">−</button>
                     <span class="tb-zoom-label" id="zoomLabel">100%</span>
                     <button class="tb-btn icon-only" data-action="zoomIn" title="Zoom in">＋</button>
-                    <button class="tb-btn" data-action="fit" title="Fit to screen">Fit</button>
-                    <button class="tb-btn" data-action="zoom100" title="Actual size">1:1</button>
+                    <button class="tb-btn" data-action="fit" title="Fit to screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3"/><path d="M16 3h3a2 2 0 012 2v3"/><path d="M8 21H5a2 2 0 01-2-2v-3"/><path d="M16 21h3a2 2 0 002-2v-3"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg><span>Fit</span></button>
+                    <button class="tb-btn" data-action="zoom100" title="Actual size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8 9.5v5M16 9.5v5M12 10.2h.01M12 13.8h.01"/></svg><span>1:1</span></button>
                 </div>
             </div>
             <div class="tb-group tb-content-group">
@@ -605,7 +610,7 @@ Drag in the left object list to reorder; hide, lock, group or ungroup; expand a 
 Turn on Snap to align to the grid and nearby objects; turn it off for free positioning. Grid controls grid visibility.
 
 [Export]
-Save SVG for vector output, Export PNG for an image, and SVG Code to view or edit the current SVG source.</pre>
+Export SVG for vector output; SVG Code to view or edit the current SVG source; click More Formats to open the main-site SVG converter for PNG and other formats.</pre>
             <div class="code-modal-foot">
                 <span class="code-modal-status">Press Esc or click × in the top-right corner to close</span>
                 <div class="code-modal-actions">

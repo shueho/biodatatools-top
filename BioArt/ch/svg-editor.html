@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="BioArt SVG编辑器-在线编辑SVG矢量图，支持文本、形状、图片、图层、样式、导入导出PNG。">
+    <meta name="description" content="BioArt SVG编辑器-在线编辑SVG矢量图，支持文本、形状、图片、图层、样式、导入导出SVG。">
     <title>SVG编辑器 - BioDataTools</title>
     <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
@@ -31,13 +31,10 @@
     <div class="editor-app" id="editorApp">
         <div class="editor-topbar">
             <div class="tb-group">
-                <button class="tb-btn primary" data-action="new">新建</button>
-                <button class="tb-btn" data-action="openSvg" title="打开第一个SVG作为主画板">打开SVG</button>
-                <button class="tb-btn" data-action="importImage" title="插入PNG、JPG、WebP、GIF、BMP、SVG、PDF等图片">插入图片</button>
-                <button class="tb-btn" id="btnSubArtboard" data-action="addSubArtboard" title="添加带背景和尺寸的子画板（选中组合或对象时将其加入子画板）">子画板</button>
-                <button class="tb-btn" data-action="saveSvg">保存SVG</button>
-                <button class="tb-btn" data-action="exportPng">导出PNG</button>
+                <button class="tb-btn primary" data-action="openSvg" title="导入第一个SVG作为主画板">导入SVG</button>
                 <button class="tb-btn" data-action="openSvgCode" title="查看、粘贴或修改SVG代码">SVG代码</button>
+                <button class="tb-btn" data-action="saveSvg" title="导出SVG矢量文件">导出SVG</button>
+                <a class="tb-btn" id="linkMoreFormats" href="../../ch/046.SVG_converter.html?from=bioart" target="_blank" rel="noopener" title="前往主站SVG格式转换工具，导出PNG、JPG、WEBP、TIFF、PDF等格式">更多格式</a>
             </div>
             <div class="tb-group tb-tools" id="toolPalette" role="toolbar" aria-label="绘图工具">
                 <button class="tool-btn active" data-tool="select" title="选择 (V)">
@@ -76,6 +73,14 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M12 6v13M9 19h6"/></svg>
                     <span>文本</span>
                 </button>
+                <button class="tool-btn" data-action="importImage" title="插入PNG、JPG、WebP、GIF、BMP、SVG、PDF等图片">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M4.5 17l5-4.5 3.5 3 2.5-2 4.5 4"/></svg>
+                    <span>图片</span>
+                </button>
+                <button class="tool-btn" id="btnSubArtboard" data-action="addSubArtboard" title="添加带背景和尺寸的子画板（选中组合或对象时将其加入子画板）">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><rect x="7.5" y="8" width="9" height="8" rx="1"/><path d="M12 11.2v1.6M11.2 12h1.6"/></svg>
+                    <span>子画板</span>
+                </button>
             </div>
             <div class="tb-group">
                 <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="撤销 (Ctrl+Z)">↶</button>
@@ -86,8 +91,8 @@
                     <button class="tb-btn icon-only" data-action="zoomOut" title="缩小">−</button>
                     <span class="tb-zoom-label" id="zoomLabel">100%</span>
                     <button class="tb-btn icon-only" data-action="zoomIn" title="放大">＋</button>
-                    <button class="tb-btn" data-action="fit" title="适应画布">适应</button>
-                    <button class="tb-btn" data-action="zoom100" title="原始比例">1:1</button>
+                    <button class="tb-btn" data-action="fit" title="适应画布"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3"/><path d="M16 3h3a2 2 0 012 2v3"/><path d="M8 21H5a2 2 0 01-2-2v-3"/><path d="M16 21h3a2 2 0 002-2v-3"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg><span>适应</span></button>
+                    <button class="tb-btn" data-action="zoom100" title="原始比例"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8 9.5v5M16 9.5v5M12 10.2h.01M12 13.8h.01"/></svg><span>1:1</span></button>
                 </div>
             </div>
             <div class="tb-group tb-content-group">
@@ -605,7 +610,7 @@
 开启“吸附”会自动贴合网格和附近对象；关闭后自由精细移动。“网格”控制画布网格显示。
 
 【导出】
-“保存SVG”导出矢量文件，“导出PNG”导出图片，“SVG代码”可查看或修改当前SVG代码。</pre>
+“导出SVG”导出矢量文件，“SVG代码”可查看或修改当前SVG代码；需要PNG等其他格式时，点击“更多格式”前往主站SVG转换工具。</pre>
             <div class="code-modal-foot">
                 <span class="code-modal-status">按 Esc 或点击右上角 × 关闭</span>
                 <div class="code-modal-actions">

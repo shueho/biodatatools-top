@@ -163,6 +163,9 @@ header {
     height: 24px;
     flex-shrink: 0;
     background-image: var(--icon-hatch);
+    padding: 2.4px;
+    box-sizing: border-box;
+    background-origin: border-box;
 }
 .side-nav a.parent-item.blog-home-item svg {
     background-image: none;

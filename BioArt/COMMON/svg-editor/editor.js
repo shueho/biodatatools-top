@@ -6,10 +6,9 @@
     const TEXTS = {
         zh: {
             newDoc: '新建画布',
-            openSvg: '打开SVG',
+            openSvg: '导入SVG',
             importImage: '导入图片',
-            saveSvg: '保存SVG',
-            exportPng: '导出PNG',
+            saveSvg: '导出SVG',
             undo: '撤销',
             redo: '重做',
             fit: '适应画布',
@@ -101,7 +100,7 @@
             cmShowGrid: '显示网格',
             cmHideGrid: '隐藏网格',
             toastNew: '已新建空白画布',
-            toastOpened: '已打开SVG文件',
+            toastOpened: '已导入SVG文件',
             toastOpenFail: '无法解析该SVG文件',
             toastCodeCopied: '已复制SVG代码',
             toastCodeCopyFail: '复制失败，请手动选择代码复制',
@@ -127,9 +126,7 @@
             pdfFormatSvgBitmap: 'SVG（位图回退）',
             btnPdfToSvg: '转换为SVG',
             pdfConverting: '转换中…',
-            toastSaved: 'SVG文件已保存',
-            toastPng: 'PNG图片已导出',
-            toastPngFail: 'PNG导出失败，请检查图片是否跨域',
+            toastSaved: 'SVG文件已导出',
             toastDuplicate: '已复制对象',
             toastDeleted: '已删除对象',
             toastGrouped: '已组合所选对象',
@@ -144,7 +141,7 @@
             toastUndo: '已撤销',
             toastRedo: '已重做',
             confirmNew: '新建画布将清空当前内容，是否继续？',
-            confirmOpen: '打开SVG将替换当前主画板和内容，是否继续？',
+            confirmOpen: '导入SVG将替换当前主画板和内容，是否继续？',
             untitled: '未命名作品',
             objects: '个对象',
             selected: '已选',
@@ -184,10 +181,9 @@
         },
         en: {
             newDoc: 'New Canvas',
-            openSvg: 'Open SVG',
+            openSvg: 'Import SVG',
             importImage: 'Import Image',
-            saveSvg: 'Save SVG',
-            exportPng: 'Export PNG',
+            saveSvg: 'Export SVG',
             undo: 'Undo',
             redo: 'Redo',
             fit: 'Fit to Screen',
@@ -279,7 +275,7 @@
             cmShowGrid: 'Show Grid',
             cmHideGrid: 'Hide Grid',
             toastNew: 'New blank canvas created',
-            toastOpened: 'SVG file opened',
+            toastOpened: 'SVG file imported',
             toastOpenFail: 'Could not parse this SVG file',
             toastCodeCopied: 'SVG code copied',
             toastCodeCopyFail: 'Copy failed. Select the code and copy it manually.',
@@ -305,9 +301,7 @@
             pdfFormatSvgBitmap: 'SVG (bitmap fallback)',
             btnPdfToSvg: 'Convert to SVG',
             pdfConverting: 'Converting…',
-            toastSaved: 'SVG file saved',
-            toastPng: 'PNG exported',
-            toastPngFail: 'PNG export failed. Check for cross-origin images.',
+            toastSaved: 'SVG file exported',
             toastDuplicate: 'Object duplicated',
             toastDeleted: 'Object deleted',
             toastGrouped: 'Selected objects grouped',
@@ -322,7 +316,7 @@
             toastUndo: 'Undone',
             toastRedo: 'Redone',
             confirmNew: 'Creating a new canvas will clear the current content. Continue?',
-            confirmOpen: 'Opening an SVG will replace the current main artboard and content. Continue?',
+            confirmOpen: 'Importing an SVG will replace the current main artboard and content. Continue?',
             untitled: 'untitled',
             objects: 'objects',
             selected: 'selected',
@@ -987,7 +981,7 @@
             base.strokeWidth = 3 / uiScale;
             base.points = [];
         } else if (type === 'text') {
-            base.fill = '#1f4068';
+            base.fill = '#000000';
             base.stroke = 'none';
             base.strokeWidth = 0;
             base.text = T.textDefault;
@@ -2497,7 +2491,7 @@
         const spacing = Number(o.letterSpacing) || 0;
         const anchor = o.textAnchor || 'start';
         const boxW = Number(o.w) || layout.w;
-        const color = o.fill && o.fill !== 'none' ? o.fill : '#1f4068';
+        const color = o.fill && o.fill !== 'none' ? o.fill : '#000000';
         const baseFamily = o.fontFamily || 'sans-serif';
         const textParts = [];
         const gridParts = [];
@@ -2803,7 +2797,158 @@
         return '<rect class="art-textbox" x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" rx="' + round(r) + '" ry="' + round(r) + '" fill="' + esc(fill) + '" stroke="' + esc(stroke) + '" stroke-width="' + round(sw) + '"' + dash + ' pointer-events="all"/>';
     }
 
-    function shapeMarkup(o) {
+    function decodeSvgDataHref(href) {
+        const s = String(href || '');
+        const comma = s.indexOf(',');
+        if (comma < 0) return '';
+        const prefix = s.slice(0, comma);
+        if (!/^data:image\/svg\+xml/i.test(prefix)) return '';
+        const payload = s.slice(comma + 1);
+        if (/;base64/i.test(prefix)) {
+            try {
+                const bin = atob(payload);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+                return new TextDecoder().decode(bytes);
+            } catch (err) {
+                return '';
+            }
+        }
+        try {
+            return decodeURIComponent(payload);
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function normalizeSvgExportDataHref(href) {
+        const s = String(href || '');
+        const comma = s.indexOf(',');
+        if (comma < 0) return s;
+        const prefix = s.slice(0, comma);
+        if (!/^data:image\/svg\+xml/i.test(prefix) || /;base64/i.test(prefix)) return s;
+        try {
+            const text = decodeURIComponent(s.slice(comma + 1));
+            const bytes = new TextEncoder().encode(text);
+            let bin = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return 'data:image/svg+xml;base64,' + btoa(bin);
+        } catch (err) {
+            return s;
+        }
+    }
+
+    function inlineSvgExportMarkup(svgText, id, x, y, w, h) {
+        try {
+            const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+            const root = doc.documentElement;
+            if (!root || doc.querySelector('parsererror') || root.localName !== 'svg') return '';
+            const clone = root.cloneNode(true);
+            clone.removeAttribute('id');
+            const rawStyle = clone.getAttribute('style') || '';
+            const cleanedStyle = rawStyle.replace(/(^|;)\s*(width|height)\s*:[^;]*/gi, '').replace(/^;+|;+$/g, '').trim();
+            if (cleanedStyle) clone.setAttribute('style', cleanedStyle);
+            else clone.removeAttribute('style');
+            let vb = clone.getAttribute('viewBox');
+            if (!vb) {
+                const sw = parseFloat(clone.getAttribute('width')) || Math.max(1, Number(w) || 300);
+                const sh = parseFloat(clone.getAttribute('height')) || Math.max(1, Number(h) || 200);
+                vb = '0 0 ' + round(sw, 4) + ' ' + round(sh, 4);
+            }
+            const safeId = String(id || 'img').replace(/[^a-zA-Z0-9_-]/g, '');
+            const prefix = 'se-svg-' + safeId + '-';
+            const all = [clone].concat(Array.from(clone.querySelectorAll('*')));
+            const idMap = new Map();
+            const seenIds = new Set();
+            all.forEach(el => {
+                const oldId = el.getAttribute('id');
+                if (!oldId) return;
+                if (!idMap.has(oldId)) idMap.set(oldId, prefix + oldId);
+                if (seenIds.has(oldId)) {
+                    el.removeAttribute('id');
+                    return;
+                }
+                seenIds.add(oldId);
+                el.setAttribute('id', idMap.get(oldId));
+            });
+            const rewriteUrl = val => {
+                if (!idMap.size) return val;
+                return val.replace(/url\(\s*(['"]?)#([^)'"]+)\1\s*\)/g, (m, q, oldId) => idMap.has(oldId) ? 'url(#' + idMap.get(oldId) + ')' : m);
+            };
+            all.forEach(el => {
+                const attrs = Array.from(el.attributes);
+                attrs.forEach(attr => {
+                    const name = attr.name;
+                    const local = attr.localName;
+                    if (name.indexOf('xmlns') === 0 || local === 'id') return;
+                    let val = attr.value;
+                    if (local === 'href') {
+                        if (val.charAt(0) === '#') {
+                            const oldId = val.slice(1);
+                            val = '#' + (idMap.get(oldId) || oldId);
+                        } else if (/^data:image\/svg\+xml/i.test(val)) {
+                            val = normalizeSvgExportDataHref(val);
+                        }
+                        el.removeAttribute(attr.name);
+                        el.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', val);
+                        return;
+                    }
+                    const next = rewriteUrl(val);
+                    if (next !== val) el.setAttribute(name, next);
+                });
+                if (el.localName === 'style' && el.textContent && idMap.size) {
+                    let css = el.textContent;
+                    css = css.replace(/url\(\s*(['"]?)#([^)'"]+)\1\s*\)/g, (m, q, oldId) => idMap.has(oldId) ? 'url(#' + idMap.get(oldId) + ')' : m);
+                    css = css.replace(/#([A-Za-z_][\w:-]*)/g, (m, oldId) => idMap.has(oldId) ? '#' + idMap.get(oldId) : m);
+                    el.textContent = css;
+                }
+            });
+            clone.setAttribute('x', round(x, 4));
+            clone.setAttribute('y', round(y, 4));
+            clone.setAttribute('width', round(w, 4));
+            clone.setAttribute('height', round(h, 4));
+            clone.setAttribute('viewBox', vb);
+            clone.setAttribute('preserveAspectRatio', 'none');
+            clone.setAttribute('overflow', 'hidden');
+            return new XMLSerializer().serializeToString(clone);
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function normalizeRawMarkupForExport(markup, id) {
+        const src = String(markup || '');
+        if (!/href\s*=/i.test(src)) return src;
+        try {
+            const parsed = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' + src + '</svg>', 'image/svg+xml');
+            const wrap = parsed.documentElement;
+            if (!wrap || parsed.querySelector('parsererror')) return src;
+            wrap.querySelectorAll('*').forEach(el => {
+                const attrs = Array.from(el.attributes);
+                attrs.forEach(attr => {
+                    if (attr.name.indexOf('xmlns') === 0) return;
+                    if (attr.localName === 'href') {
+                        let val = attr.value;
+                        if (/^data:image\/svg\+xml/i.test(val)) val = normalizeSvgExportDataHref(val);
+                        el.removeAttribute(attr.name);
+                        el.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', val);
+                    }
+                });
+            });
+            let out = '';
+            Array.from(wrap.childNodes).forEach(node => {
+                out += new XMLSerializer().serializeToString(node);
+            });
+            return out || src;
+        } catch (err) {
+            return src;
+        }
+    }
+
+    function shapeMarkup(o, forExport) {
         const raw = o.type === 'raw';
         const isLineOrPath = o.type === 'line' || o.type === 'path';
         const fill = raw && !o.fillOverride && o.rawFill != null ? o.rawFill : (isLineOrPath ? 'none' : (o.fill || 'none'));
@@ -2877,19 +3022,37 @@
             }
         } else if (o.type === 'image') {
             const cr = cropRectOf(o);
-            if (cr.x === 0 && cr.y === 0 && cr.w === 1 && cr.h === 1) {
-                inner = '<image x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" href="' + esc(o.href || '') + '" preserveAspectRatio="xMidYMid meet"/><rect x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" fill="none" pointer-events="none"/>';
-            } else {
+            const svgHref = /^data:image\/svg\+xml/i.test(String(o.href || ''));
+            if (forExport && svgHref) {
+                const svgText = decodeSvgDataHref(o.href);
                 const fullW = o.w / cr.w;
                 const fullH = o.h / cr.h;
-                inner = '<svg x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" viewBox="0 0 ' + round(o.w) + ' ' + round(o.h) + '" preserveAspectRatio="none" overflow="hidden"><image x="' + round(-cr.x * fullW, 3) + '" y="' + round(-cr.y * fullH, 3) + '" width="' + round(fullW, 3) + '" height="' + round(fullH, 3) + '" href="' + esc(o.href || '') + '" preserveAspectRatio="xMidYMid meet"/></svg><rect x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" fill="none" pointer-events="none"/>';
+                const cropped = !(cr.x === 0 && cr.y === 0 && cr.w === 1 && cr.h === 1);
+                const inlined = svgText ? inlineSvgExportMarkup(svgText, o.id, cropped ? -cr.x * fullW : 0, cropped ? -cr.y * fullH : 0, cropped ? fullW : o.w, cropped ? fullH : o.h) : '';
+                if (inlined) {
+                    inner = cropped ? '<svg x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" viewBox="0 0 ' + round(o.w) + ' ' + round(o.h) + '" preserveAspectRatio="none" overflow="hidden">' + inlined + '</svg>' : inlined;
+                } else {
+                    const href = esc(normalizeSvgExportDataHref(o.href || ''));
+                    inner = '<image x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" xlink:href="' + href + '" preserveAspectRatio="xMidYMid meet"/>';
+                }
+            } else {
+                const href = esc(o.href || '');
+                const hrefAttrs = forExport ? ' xlink:href="' + href + '"' : ' href="' + href + '"';
+                if (cr.x === 0 && cr.y === 0 && cr.w === 1 && cr.h === 1) {
+                    inner = '<image x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '"' + hrefAttrs + ' preserveAspectRatio="xMidYMid meet"/><rect x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" fill="none" pointer-events="none"/>';
+                } else {
+                    const fullW = o.w / cr.w;
+                    const fullH = o.h / cr.h;
+                    inner = '<svg x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" viewBox="0 0 ' + round(o.w) + ' ' + round(o.h) + '" preserveAspectRatio="none" overflow="hidden"><image x="' + round(-cr.x * fullW, 3) + '" y="' + round(-cr.y * fullH, 3) + '" width="' + round(fullW, 3) + '" height="' + round(fullH, 3) + '"' + hrefAttrs + ' preserveAspectRatio="xMidYMid meet"/></svg><rect x="0" y="0" width="' + round(o.w) + '" height="' + round(o.h) + '" fill="none" pointer-events="none"/>';
+                }
             }
         } else if (o.type === 'raw') {
             const bw = Math.max(0.0001, Number(o.bw) || 1);
             const bh = Math.max(0.0001, Number(o.bh) || 1);
             const sx = o.w / bw;
             const sy = o.h / bh;
-            inner = '<g transform="scale(' + round(sx, 5) + ' ' + round(sy, 5) + ') translate(' + round(-(o.bx || 0), 4) + ' ' + round(-(o.by || 0), 4) + ')">' + (o.markup || '') + '</g>';
+            const rawMarkup = forExport ? normalizeRawMarkupForExport(o.markup || '', o.id) : (o.markup || '');
+            inner = '<g transform="scale(' + round(sx, 5) + ' ' + round(sy, 5) + ') translate(' + round(-(o.bx || 0), 4) + ' ' + round(-(o.by || 0), 4) + ')">' + rawMarkup + '</g>';
         }
         let cls = 'art-obj';
         if (raw && o.scope) cls += ' ' + o.scope;
@@ -3253,6 +3416,31 @@
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
     }
 
+    function artboardThumbMarkup() {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 16"/></svg>';
+    }
+
+    function polygonThumbMarkup() {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7.5 5.4-2.9 8.8H7.4L4.5 8.9z"/></svg>';
+    }
+
+    function objectSwatchColor(o) {
+        if (!o) return '#dbeafe';
+        let swatch = o.type === 'image' ? '#cfe3f7' : (o.fill && o.fill !== 'none' ? o.fill : 'transparent');
+        if (!/^#[0-9a-f]{3,8}$/i.test(swatch)) swatch = '#dbeafe';
+        return swatch;
+    }
+
+    function objectThumbIsIcon(o) {
+        return !!(o && (o.type === 'image' || isTextEditableObject(o)));
+    }
+
+    function objectThumbMarkup(o) {
+        if (o && o.type === 'image') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 17l4.5-4 3.5 3 2.5-2 5 4"/></svg>';
+        if (isTextEditableObject(o)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4.5h14V7"/><path d="M12 4.5v15"/><path d="M8.5 19.5h7"/></svg>';
+        return '<span class="layer-swatch" style="background:' + esc(objectSwatchColor(o)) + '"></span>';
+    }
+
     function subArtboardThumbMarkup() {
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke-dasharray="2.5 2"/><rect x="7.5" y="8.5" width="9" height="7" rx="1" stroke-width="1.5"/></svg>';
     }
@@ -3276,8 +3464,6 @@
         const locked = o.locked ? ' locked' : '';
         const parentLocked = parentGroup && parentGroup.locked ? ' parent-locked' : '';
         const child = parentGroup ? ' child' : '';
-        let swatch = o.type === 'image' ? '#cfe3f7' : (o.fill && o.fill !== 'none' ? o.fill : 'transparent');
-        if (!/^#[0-9a-f]{3,8}$/i.test(swatch)) swatch = '#dbeafe';
         const typeLabel = objectTypeLabel(o);
         const visTitle = o.hidden ? T.showLayer : T.hideLayer;
         const lockTitle = locked || parentLocked ? T.unlock : T.lock;
@@ -3285,7 +3471,7 @@
             '<span class="layer-drag" title="' + esc(T.dragLayer) + '" aria-label="' + esc(T.dragLayer) + '">' + gripMarkup() + '</span>' +
             '<button class="layer-vis" data-vis="' + o.id + '" title="' + esc(visTitle) + '">' + eyeMarkup(!o.hidden) + '</button>' +
             '<button class="layer-lock' + (locked || parentLocked ? ' active' : '') + '" data-lock="' + o.id + '"' + (parentLocked ? ' disabled' : '') + ' title="' + esc(lockTitle) + '">' + lockMarkup(!!(locked || parentLocked)) + '</button>' +
-            '<span class="layer-thumb"><span class="layer-swatch" style="background:' + esc(swatch) + '"></span></span>' +
+            '<span class="layer-thumb' + (objectThumbIsIcon(o) ? ' object-thumb' : '') + '">' + objectThumbMarkup(o) + '</span>' +
             '<span class="layer-info">' +
             '<span class="layer-name">' + esc(o.name || typeLabel) + '</span>' +
             '<span class="layer-sub layer-type">' + esc(typeLabel) + '</span>' +
@@ -3428,7 +3614,11 @@
             if (selectionPanel) selectionPanel.hidden = true;
             if (inspectorTitle) inspectorTitle.textContent = T.polygonPanelTitle;
             if (inspectorSub) inspectorSub.textContent = state.polygonMode === 'manual' ? T.polygonModeManual : T.polygonModeRegular;
-            if (inspectorMark) inspectorMark.style.background = '#cfe3f7';
+            if (inspectorMark) {
+                inspectorMark.classList.add('has-thumb');
+                inspectorMark.style.background = '';
+                inspectorMark.innerHTML = polygonThumbMarkup();
+            }
             if (polygonModeSel && document.activeElement !== polygonModeSel) polygonModeSel.value = state.polygonMode;
             if (polygonSidesInput && document.activeElement !== polygonSidesInput) polygonSidesInput.value = String(polygonSideCount());
             if (polygonSidesField) polygonSidesField.hidden = state.polygonMode !== 'regular';
@@ -3460,12 +3650,14 @@
                 : (artboardActive ? T.artboardSub + ' · ' + doc.width + ' × ' + doc.height : T.noSelectionSub);
         }
         if (inspectorMark) {
-            let mark = '';
-            if (single && single.type !== 'image') {
-                const hex = toHexColor(single.fill, '');
-                if (hex && hex !== 'none') mark = hex;
-            }
-            inspectorMark.style.background = mark || (showSelection ? '#cfe3f7' : '');
+            let thumbHtml = '';
+            if (activeG) thumbHtml = activeSub ? subArtboardThumbMarkup() : groupThumbMarkup();
+            else if (single) thumbHtml = objectThumbMarkup(single);
+            else if (sel.length > 1) thumbHtml = groupThumbMarkup();
+            else if (artboardActive) thumbHtml = artboardThumbMarkup();
+            inspectorMark.classList.toggle('has-thumb', !!thumbHtml);
+            inspectorMark.style.background = '';
+            inspectorMark.innerHTML = thumbHtml;
         }
         if (!showSelection) {
             if (btnGroup) btnGroup.disabled = true;
@@ -4192,7 +4384,7 @@
     function buildExportSvg() {
         const doc = state.doc;
         const size = docExportSize(doc);
-        let out = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + size.w + '" height="' + size.h + '" viewBox="0 0 ' + doc.width + ' ' + doc.height + '">';
+        let out = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="' + size.w + '" height="' + size.h + '" viewBox="0 0 ' + doc.width + ' ' + doc.height + '">';
         const defsHtml = importedDefs.innerHTML.trim();
         if (defsHtml) {
             const defsClass = importedDefs.getAttribute('class');
@@ -4205,7 +4397,7 @@
         });
         state.objects.forEach(o => {
             if (isObjectHidden(o)) return;
-            out += shapeMarkup(o);
+            out += shapeMarkup(o, true);
         });
         out += '</svg>';
         return out;
@@ -4215,48 +4407,6 @@
         const blob = new Blob([buildExportSvg()], { type: 'image/svg+xml;charset=utf-8' });
         downloadBlob(blob, T.untitled + '.svg');
         toast(T.toastSaved);
-    }
-
-    function exportPng() {
-        const svgText = buildExportSvg();
-        const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const img = new Image();
-        img.onload = () => {
-            try {
-                const maxSide = 4096;
-                const base = docExportSize(state.doc);
-                const baseW = Math.max(1, base.w);
-                const baseH = Math.max(1, base.h);
-                const scale = Math.min(4, maxSide / Math.max(baseW, baseH));
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.max(1, Math.round(baseW * scale));
-                canvas.height = Math.max(1, Math.round(baseH * scale));
-                const ctx = canvas.getContext('2d');
-                if (state.doc.background && state.doc.background !== 'none') {
-                    ctx.fillStyle = state.doc.background;
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                }
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                canvas.toBlob(pngBlob => {
-                    URL.revokeObjectURL(url);
-                    if (!pngBlob) {
-                        toast(T.toastPngFail);
-                        return;
-                    }
-                    downloadBlob(pngBlob, T.untitled + '.png');
-                    toast(T.toastPng);
-                }, 'image/png');
-            } catch (err) {
-                URL.revokeObjectURL(url);
-                toast(T.toastPngFail);
-            }
-        };
-        img.onerror = () => {
-            URL.revokeObjectURL(url);
-            toast(T.toastPngFail);
-        };
-        img.src = url;
     }
 
     function formatSvgCodeForDisplay(svg) {
@@ -4690,7 +4840,9 @@
 
         function pickSvgNodes(root) {
             const picked = [];
-            let budget = 400;
+            const topKids = graphicChildrenOf(root);
+            const topContainers = topKids.filter(k => CONTAINER_TAGS.has(svgTagOf(k))).length;
+            let budget = Math.max(400, Math.min(2400, (topContainers + 1) * 400));
             const visit = (list, ancestors, depth) => {
                 list.forEach(el => {
                     if (el.getAttribute && el.getAttribute('data-editor-bg') === '1') return;
@@ -4716,7 +4868,7 @@
                     budget -= 1;
                 });
             };
-            visit(graphicChildrenOf(root), [], 0);
+            visit(topKids, [], 0);
             return picked;
         }
 
@@ -6650,7 +6802,7 @@
         const vFactor = o.textVAlign === 'middle' ? 0.5 : (o.textVAlign === 'bottom' ? 1 : 0);
         const vOffset = ((Number(o.h) || contentH) - contentH) * vFactor;
         ta.style.paddingTop = Math.max(2, 2 + vOffset * state.zoom) + 'px';
-        ta.style.color = o.fill && o.fill !== 'none' ? o.fill : '#26384e';
+        ta.style.color = o.fill && o.fill !== 'none' ? o.fill : '#000000';
         ta.style.transform = 'rotate(' + (Number(o.rotation) || 0) + 'deg) scale(' + (o.flipX ? -1 : 1) + ',' + (o.flipY ? -1 : 1) + ')';
         ta.style.transformOrigin = '50% 50%';
     }
@@ -6676,7 +6828,7 @@
         ta.style.letterSpacing = 'normal';
         ta.style.lineHeight = '1.2';
         ta.style.textAlign = 'left';
-        ta.style.color = cs.fill && cs.fill !== 'none' && cs.fill !== 'rgba(0, 0, 0, 0)' ? cs.fill : '#26384e';
+        ta.style.color = cs.fill && cs.fill !== 'none' && cs.fill !== 'rgba(0, 0, 0, 0)' ? cs.fill : '#000000';
         ta.style.transform = 'none';
         ta.style.transformOrigin = '50% 50%';
     }
@@ -7172,7 +7324,6 @@
             return;
         }
         if (action === 'saveSvg') return saveSvg();
-        if (action === 'exportPng') return exportPng();
         if (action === 'openSvgCode') return openSvgCodeModal();
         if (action === 'addSubArtboard') return addSubArtboard();
         if (action === 'openHelp') return openHelpModal();
@@ -9138,6 +9289,18 @@
             });
         }
 
+        const moreFormatsLink = $('linkMoreFormats');
+        if (moreFormatsLink) {
+            moreFormatsLink.addEventListener('click', () => {
+                try {
+                    window.localStorage.setItem('bioartSvgTransfer', JSON.stringify({
+                        svg: buildExportSvg(),
+                        ts: Date.now()
+                    }));
+                } catch (err) {
+                }
+            });
+        }
         document.addEventListener('click', e => {
             const actionEl = e.target.closest ? e.target.closest('[data-action]') : null;
             if (actionEl && !actionEl.disabled) {

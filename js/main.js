@@ -17,7 +17,7 @@ function renderSideNav() {
     navList.appendChild(plotItem);
 
     const artItem = document.createElement('li');
-    const artIcon = '<svg viewBox="3 3 18 18" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 2-.8 2-1.8 0-.6-.3-1-.3-1.6 0-.8.6-1.3 1.4-1.3H17a3.5 3.5 0 0 0 3.5-3.5C20.5 7.6 16.8 4 12 4z" fill="#eaf6ef" stroke="#8dc3a4" stroke-width="1"/><circle cx="8.5" cy="10" r="1.1" fill="#72bce8"/><circle cx="12" cy="8" r="1.1" fill="#eeb45f"/><circle cx="15.2" cy="10.2" r="1.1" fill="#f2a0ad"/></svg>';
+    const artIcon = '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2C7.2 3.2 3.4 6.8 3.4 11.4c0 4.5 3.4 8 7.9 8 1.4 0 2.3-.8 2.3-1.8 0-.7-.3-1.2-.3-1.8 0-.9.7-1.5 1.7-1.5h2.2c2.2 0 3.8-1.6 3.8-3.7 0-4-4.1-7.4-9-7.4z" fill="#f0f8f2" stroke="#75b68c" stroke-width="1.45"/><path d="M8.1 12.5c.8-2.8 3.1-4.2 6.3-4.2-.6 3.1-2.9 5-6.3 4.2z" fill="#7dcb9e" stroke="#4f9f71" stroke-width="1.05"/><path d="M8.4 12.2c1.5-.9 3.1-2 4.7-3.3" stroke="#4f9f71" stroke-width="1"/><circle cx="7.4" cy="8.8" r="1.15" fill="#72bce8"/><circle cx="12" cy="6.1" r="1.15" fill="#eeb45f"/><circle cx="16.1" cy="8.6" r="1.15" fill="#f2a0ad"/></svg>';
     artItem.innerHTML = `<a href="${artHome}" target="_blank" class="parent-item blog-home-item">${artIcon}<span>BioArt</span></a>`;
     navList.appendChild(artItem);
 

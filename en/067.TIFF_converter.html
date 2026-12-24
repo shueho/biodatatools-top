@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Format Converter - BioDataTools</title>
+    <meta name="description" content="Batch convert between TIFF, PNG, JPG and WEBP. Supports SVG and PDF input, TIFF compression options, DPI settings and multi-page TIFF output. Free online tool, all processing runs locally in your browser.">
+    <link rel="canonical" href="https://www.biodatatools.top/en/067.TIFF_converter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/067.TIFF_converter.html">
+    <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/067.TIFF_converter.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.biodatatools.top/en/067.TIFF_converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BioDataTools">
+    <meta property="og:title" content="Image Format Converter - BioDataTools">
+    <meta property="og:description" content="Batch convert between TIFF, PNG, JPG and WEBP. Supports SVG and PDF input, TIFF compression options, DPI settings and multi-page TIFF output.">
+    <meta property="og:url" content="https://www.biodatatools.top/en/067.TIFF_converter.html">
+    <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../COMMON/global.css">
+    <link rel="stylesheet" href="../COMMON/components.css">
+    <style>
+        .res-card-list { max-height: none; overflow: visible; }
+        .batch-scroll { max-height: 420px; overflow-y: auto; }
+        .batch-thumb { width: 54px; height: 54px; object-fit: contain; border: 1px solid #eef2f6; background: #fff; border-radius: 6px; flex: 0 0 auto; }
+        .batch-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; margin: 0; font-weight: 400; }
+        .batch-label span { word-break: break-all; }
+        .page-thumb-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .page-thumb-strip .batch-thumb { width: 88px; height: 88px; }
+        .file-list {
+            max-height: 440px;
+            overflow: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .file-list .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .file-list .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-list .file-item .index {
+            color: #6c757d;
+            font-size: 0.85rem;
+            min-width: 22px;
+        }
+        .file-thumb {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            flex: 0 0 auto;
+        }
+        .file-meta {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .file-name {
+            font-size: 0.92rem;
+            color: #1f4068;
+            word-break: break-all;
+        }
+        .file-info {
+            margin-top: 2px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        .file-page-select select {
+            min-width: 92px;
+            height: 30px;
+            font-size: 0.82rem;
+        }
+        .file-list .file-item .controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+        @media (max-width: 720px) {
+            .file-list .file-item {
+                flex-wrap: wrap;
+            }
+            .file-meta {
+                min-width: 140px;
+            }
+            .file-list .file-item .controls {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+    <script src="../COMMON/seo.js"></script>
+</head>
+<body>
+
+    <div id="common-header"></div>
+
+    <div class="main" id="app">
+        <div class="page-intro">
+            <h2>Image Format Converter</h2>
+            <p>Batch convert between TIFF, PNG, JPG and WEBP. Supports SVG and PDF input, TIFF compression options, DPI settings and multi-page TIFF output.</p>
+        </div>
+
+        <div class="step-card import-box">
+            <div class="step-title">Step 1: Import Files</div>
+            <div class="mode-tabs">
+                <label><input type="radio" name="inputMode" value="folder" checked onchange="switchInputMode()"> Select folder</label>
+                <label><input type="radio" name="inputMode" value="files" onchange="switchInputMode()"> Select files (multiple)</label>
+            </div>
+            <div class="info-box">
+                <strong>Note:</strong> Supports importing TIF, TIFF, PNG, JPG, WEBP, SVG and PDF, and exporting TIFF, PNG, JPG and WEBP.
+            </div>
+            <div class="file-input" id="fileInputWrap" style="display:none;">
+                <input type="file" id="fileInput" multiple accept=".tif,.tiff,.png,.jpg,.jpeg,.webp,.svg,.pdf" disabled>
+            </div>
+            <div class="file-input" id="folderInputWrap">
+                <input type="file" id="folderInput" webkitdirectory multiple accept=".tif,.tiff,.png,.jpg,.jpeg,.webp,.svg,.pdf">
+            </div>
+            <div id="msgTip" class="tip-text"></div>
+            <div id="fileListWrap" class="result-item" style="margin-top:12px;">
+                <div class="file-list" id="fileList"></div>
+                <div style="margin-top:8px;" id="clearWrap">
+                    <button class="btn btn-sm btn-del" id="clearFilesBtn">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-title">Step 2: Parameters</div>
+            <div class="param-panel">
+                <div class="param-grid cols-3">
+                    <div class="param-item">
+                        <label for="formatSelect">Output format</label>
+                        <select id="formatSelect">
+                            <option value="tiff" selected>TIFF</option>
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                            <option value="webp">WEBP</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label for="dpiInput">DPI</label>
+                        <input type="number" id="dpiInput" value="300" min="36" max="1200">
+                    </div>
+                    <div class="param-item" id="tiffCompressionLabel">
+                        <label for="tiffCompression">TIFF compression</label>
+                        <select id="tiffCompression">
+                            <option value="lzw" selected>LZW (lossless)</option>
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+                    <div class="param-item" id="mergeMultipageLabel">
+                        <label><input type="checkbox" id="mergeMultipage"> Merge multiple images into one multi-page TIFF</label>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Note:</strong><br>
+                Output formats are TIFF, PNG, JPG and WEBP. SVG and PDF inputs are rasterized before output (PDF and SVGs with physical units use the current DPI).<br>
+                For TIFF output you can choose LZW lossless compression or no compression; DPI metadata is written to TIFF, PNG and JPG files. When “Merge multiple images into one multi-page TIFF” is checked, all input files and selected pages are combined in list order into one multi-page TIFF.<br>
+                Without merging, each file or selected page is exported separately. Multi-page TIFF files are split by page into separate files in the selected format (for example, name_p1.png, name_p2.png), or you can select a single page in the file list to export. A single result is shown with a download button; multiple results are packaged into a ZIP archive for download.
+            </div>
+            <div class="result-toolbar" style="justify-content:flex-start; margin-top:14px;">
+                <button class="btn" id="exportBtn" disabled>Start Conversion</button>
+                <span id="resultMsg" class="tip-text" style="margin:0;"></span>
+            </div>
+        </div>
+
+        <div class="step-card result-block result-items">
+            <div class="step-title">Step 3: Results</div>
+            <div id="resTip" class="tip-text"></div>
+            <div id="resultContainer" class="res-card-list" style="display:none;"></div>
+            <div id="emptyResult" class="empty-tip">Results will appear here after conversion</div>
+        </div>
+    </div>
+
+    <div id="common-footer"></div>
+
+    <script>
+        window.headerConfig = {};
+    </script>
+    <script src="../COMMON/utils.js"></script>
+    <script src="../COMMON/ui-feedback.js"></script>
+    <script src="../COMMON/header.js"></script>
+    <script src="../COMMON/footer-en.js"></script>
+    <script src="../COMMON/donate-widget.js"></script>
+    <script src="../COMMON/script/i18n.js"></script>
+    <script src="../COMMON/script/tiff-decode.js"></script>
+    <script src="../COMMON/script/tiff-encode.js"></script>
+    <script src="../COMMON/script/067.js"></script>
+</body>
+</html>

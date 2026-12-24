@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="BioArt Figure Composer - build multi-panel publication figures with journal presets, adjustable grid cells, cell merging, panel labels, image fitting and cropping.">
+    <meta name="description" content="BioArt Figure Composer - build multi-panel publication figures with journal presets, adjustable grid cells, cell merging, panel numbers, panel labels, image fitting and cropping.">
     <title>Figure Composer - BioDataTools</title>
     <link rel="shortcut icon" href="../../images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../COMMON/svg-editor/editor.css">
@@ -33,7 +33,27 @@
         <div class="editor-topbar fc-topbar">
             <div class="tb-group">
                 <button class="tb-btn primary" data-action="importImage" title="Import PNG, JPG, WebP, GIF, BMP, SVG, PDF and more">Import Image</button>
-                <button class="tb-btn" id="btnCrop" data-action="toggleCrop" title="Turn on crop, select an image and drag the frame; turn off to show the cropped area only">Crop</button>
+                <button class="tb-btn" data-action="openSvgCode" title="View and copy the SVG code exported from the current artboard">SVG Code</button>
+                <button class="tb-btn" data-action="saveSvg" title="Export SVG without grid lines">Export SVG</button>
+                <a class="tb-btn" id="linkMoreFormats" href="../../en/046.SVG_converter.html?from=bioart" target="_blank" rel="noopener" title="Open the main-site SVG converter to export PNG, JPG, WEBP, TIFF and PDF">More Formats</a>
+            </div>
+            <div class="tb-group tb-tools fc-tools" id="toolPalette" role="toolbar" aria-label="Editing tools">
+                <button class="tool-btn active" id="btnSelectTool" data-action="selectTool" aria-pressed="true" title="Select">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l13 8-5.5 1.6L10 18z"/><path d="M12.5 12.6L17 19"/></svg>
+                    <span>Select</span>
+                </button>
+                <button class="tool-btn" id="btnPan" data-action="togglePan" aria-pressed="false" title="Pan the canvas; you can also hold Space or the middle mouse button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10V4.5a1.5 1.5 0 013 0V11"/><path d="M14 10V6a1.5 1.5 0 013 0v6"/><path d="M17 9.5a1.5 1.5 0 013 0V14c0 4-2.7 7-7 7h-1.2c-2.4 0-4.2-1.1-5.5-3.2L4.5 14a1.5 1.5 0 012.4-1.8L8 13.5"/></svg>
+                    <span>Pan</span>
+                </button>
+                <button class="tool-btn" id="btnCrop" data-action="toggleCrop" aria-pressed="false" title="Crop image: turn on, select an image and drag the crop frame; turn off to show the cropped area only">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>
+                    <span>Crop</span>
+                </button>
+                <button class="tool-btn" id="btnText" data-action="toggleText" aria-pressed="false" title="Add text: click the artboard to place text; double-click text to edit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4.5h14V7"/><path d="M12 4.5v15"/><path d="M8.5 19.5h7"/></svg>
+                    <span>Text</span>
+                </button>
             </div>
             <div class="tb-group">
                 <button class="tb-btn icon-only" id="btnUndo" data-action="undo" title="Undo (Ctrl+Z)">↶</button>
@@ -44,15 +64,14 @@
                     <button class="tb-btn icon-only" data-action="zoomOut" title="Zoom out">−</button>
                     <span class="tb-zoom-label" id="zoomLabel">100%</span>
                     <button class="tb-btn icon-only" data-action="zoomIn" title="Zoom in">＋</button>
-                    <button class="tb-btn" data-action="fit" title="Fit to screen">Fit</button>
-                    <button class="tb-btn" data-action="zoom100" title="Actual size">1:1</button>
+                    <button class="tb-btn" data-action="fit" title="Fit to screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3"/><path d="M16 3h3a2 2 0 012 2v3"/><path d="M8 21H5a2 2 0 01-2-2v-3"/><path d="M16 21h3a2 2 0 002-2v-3"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg><span>Fit</span></button>
+                    <button class="tb-btn" data-action="zoom100" title="Actual size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8 9.5v5M16 9.5v5M12 10.2h.01M12 13.8h.01"/></svg><span>1:1</span></button>
                 </div>
             </div>
             <div class="tb-group tb-content-group">
-                <button class="tb-btn active" id="btnQuickAlign" data-action="toggleQuickAlign" aria-pressed="true" title="When on, all cells keep shared edges and dragging a shared edge moves both sides together; turn it off to adjust gaps">Adjacent Edge Align</button>
+                <button class="tb-btn active" id="btnQuickAlign" data-action="toggleQuickAlign" aria-pressed="true" title="When on, dragging a shared edge moves both sides together; row and column gaps can be adjusted in Grid settings">Adjacent Edge Align</button>
+                <button class="tb-btn" id="btnCollinearLink" data-action="toggleCollinearLink" aria-pressed="false" title="Dragging an edge also moves same-side edges on the same row or column; with Adjacent Edge Align off, shared edges move separately; off by default">Same-line Align</button>
                 <button class="tb-btn active" id="btnGrid" data-action="toggleGrid" title="Show or hide grid lines (not exported)">Show Grid</button>
-                <button class="tb-btn" data-action="saveSvg" title="Export SVG without grid lines">Save SVG</button>
-                <button class="tb-btn" data-action="exportPng" title="Export 300 DPI PNG without grid lines">Export PNG</button>
             </div>
             <div class="tb-group tb-action-group">
                 <button class="tb-btn tb-help" id="btnHelp" data-action="openHelp" title="View quick help">Get Help</button>
@@ -100,12 +119,15 @@
                     <g id="viewport">
                         <rect id="paperRect" x="0" y="0" width="180" height="120" fill="#ffffff" data-hit="artboard"/>
                         <g id="imageLayer"></g>
-                        <g id="labelLayer"></g>
                         <g id="gridLayer"></g>
+                        <g id="labelLayer"></g>
+                        <g id="subLabelLayer"></g>
+                        <g id="textLayer"></g>
                         <g id="selectionLayer"></g>
                     </g>
                 </svg>
                 <div class="stage-drop">Release to import images</div>
+                <textarea class="fc-inline-text" id="inlineTextEditor" spellcheck="false" wrap="off" aria-label="Edit text" hidden></textarea>
             </main>
 
             <aside class="inspector" id="inspector">
@@ -130,7 +152,8 @@
                         <div class="insp-grid">
                             <div class="insp-field full">
                                 <label for="journalPreset">Journal width preset</label>
-                                <select id="journalPreset">
+                                <div class="journal-preset-row">
+                                    <select id="journalPreset">
                                     <option value="custom">Custom</option>
                                     <optgroup label="Nature">
                                         <option value="nature-89" data-width="89">Nature single column (89 mm)</option>
@@ -139,14 +162,14 @@
                                         <option value="nature-183" data-width="183">Nature double column (183 mm)</option>
                                     </optgroup>
                                     <optgroup label="Science">
-                                        <option value="science-57" data-width="57">Science 1 column (57 mm)</option>
-                                        <option value="science-121" data-width="121">Science 2 columns (121 mm)</option>
-                                        <option value="science-184" data-width="184">Science 3 columns (184 mm)</option>
+                                        <option value="science-57" data-width="57">Science single column (57 mm)</option>
+                                        <option value="science-121" data-width="121">Science double column (121 mm)</option>
+                                        <option value="science-184" data-width="184">Science full page (184 mm)</option>
                                     </optgroup>
                                     <optgroup label="Cell">
                                         <option value="cell-85" data-width="85">Cell single column (85 mm)</option>
                                         <option value="cell-114" data-width="114">Cell 1.5 columns (114 mm)</option>
-                                        <option value="cell-174" data-width="174">Cell full width (174 mm)</option>
+                                        <option value="cell-174" data-width="174">Cell double column (174 mm)</option>
                                     </optgroup>
                                     <optgroup label="PNAS">
                                         <option value="pnas-87" data-width="87">PNAS single column (87 mm)</option>
@@ -158,36 +181,42 @@
                                         <option value="elsevier-140" data-width="140">Elsevier 1.5 columns (140 mm)</option>
                                         <option value="elsevier-190" data-width="190">Elsevier double column (190 mm)</option>
                                     </optgroup>
+                                    <optgroup label="Wiley">
+                                        <option value="wiley-85" data-width="85">Advanced Materials single column (85 mm)</option>
+                                        <option value="wiley-178" data-width="178">Advanced Materials double column (178 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="ACS">
+                                        <option value="acs-83" data-width="83">ACS single column (83 mm)</option>
+                                        <option value="acs-178" data-width="178">ACS double column (178 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="IEEE">
+                                        <option value="ieee-89" data-width="89">IEEE Transactions single column (89 mm)</option>
+                                        <option value="ieee-182" data-width="182">IEEE Transactions double column (182 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="PLOS">
+                                        <option value="plos-66.8" data-width="66.8">PLOS ONE minimum width (66.8 mm)</option>
+                                        <option value="plos-190.5" data-width="190.5">PLOS ONE maximum width (190.5 mm)</option>
+                                    </optgroup>
+                                    <optgroup label="Bioinformatics (OUP)">
+                                        <option value="bioinformatics-86" data-width="86">Bioinformatics single column (86 mm)</option>
+                                        <option value="bioinformatics-178" data-width="178">Bioinformatics double column (178 mm)</option>
+                                    </optgroup>
                                     <optgroup label="Springer">
                                         <option value="springer-84" data-width="84">Springer single column (84 mm)</option>
                                         <option value="springer-119" data-width="119">Springer small format (119 mm)</option>
                                         <option value="springer-174" data-width="174">Springer full width (174 mm)</option>
                                     </optgroup>
-                                    <optgroup label="Wiley">
-                                        <option value="wiley-80" data-width="80">Wiley small figure (80 mm)</option>
-                                        <option value="wiley-180" data-width="180">Wiley large figure (180 mm)</option>
-                                    </optgroup>
-                                    <optgroup label="ACS">
-                                        <option value="acs-85" data-width="85">ACS single column (85 mm)</option>
-                                        <option value="acs-178" data-width="178">ACS double column (178 mm)</option>
-                                    </optgroup>
-                                    <optgroup label="IEEE">
-                                        <option value="ieee-89" data-width="89">IEEE single column (89 mm)</option>
-                                        <option value="ieee-182" data-width="182">IEEE double column (182 mm)</option>
-                                    </optgroup>
                                     <optgroup label="RSC">
                                         <option value="rsc-83" data-width="83">RSC single column (83 mm)</option>
                                         <option value="rsc-171" data-width="171">RSC double column (171 mm)</option>
-                                    </optgroup>
-                                    <optgroup label="PLOS">
-                                        <option value="plos-66.8" data-width="66.8">PLOS minimum width (66.8 mm)</option>
-                                        <option value="plos-190.5" data-width="190.5">PLOS maximum width (190.5 mm)</option>
                                     </optgroup>
                                     <optgroup label="Frontiers">
                                         <option value="frontiers-85" data-width="85">Frontiers single column (85 mm)</option>
                                         <option value="frontiers-180" data-width="180">Frontiers double column (180 mm)</option>
                                     </optgroup>
                                 </select>
+                                    <button class="journal-guide-btn" id="journalGuideBtn" type="button" disabled title="Select a journal preset first">Official guide</button>
+                                </div>
                             </div>
                             <div class="insp-field">
                                 <label for="docWidth">Width (mm)</label>
@@ -248,28 +277,38 @@
                                 <label for="gridGapCol">Column gap (mm)</label>
                                 <input type="number" id="gridGapCol" min="0" step="0.5">
                             </div>
+                            <div class="insp-field">
+                                <label for="gridAutoWidth">Width threshold (×)</label>
+                                <input type="number" id="gridAutoWidth" min="1.1" max="6" step="0.1" value="1.8">
+                            </div>
+                            <div class="insp-field">
+                                <label for="gridAutoHeight">Height threshold (×)</label>
+                                <input type="number" id="gridAutoHeight" min="1.1" max="6" step="0.1" value="1.8">
+                            </div>
                         </div>
                         <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnSmartMerge">Smart Merge Cells</button>
+                            <button class="mini-btn" type="button" id="btnAutoGrid">Smart Adjust by Image Ratio</button>
                             <button class="mini-btn" type="button" id="btnEvenGrid">Reset Grid</button>
                         </div>
-                    </div>
+                                            </div>
                     <div class="insp-section">
                         <div class="insp-title">Tips</div>
-                        <div class="insp-note">Drag a cell edge to resize it; it snaps to edges in the same row or column and shows a red dashed guide. With Adjacent Edge Align on, dragging a shared edge moves both sides together; turn it off to set gaps. Click a shared edge to merge cells. Grid lines are not exported.</div>
+                        <div class="insp-note">Click “Smart Merge Cells” to merge by relative width and height while keeping the current rows and columns. Click “Smart Adjust by Image Ratio” to recalculate rows, columns and spans from the relative width and height, scale and cropped visible size of all images: reaching the width or height threshold spans 2 columns or 2 rows, and each additional ×1 adds one more column or row (normalized to equal area). Images needing 3+ columns or 3+ rows are placed first and claim their full area; empty areas do not create unnumbered placeholders. Drag cell edges to resize; aligned edges snap and show a red dashed guide. Turn on Adjacent Edge Align to move shared edges together, then Same-line Align to also move other edges in the same row or column; row/column gaps are adjustable, clicking a shared edge merges cells, clicking an edge of a merged cell opens options to split it, clicking an image opens actions to move freely, convert PDFs or delete it, and grid lines are not exported.</div>
                     </div>
                 </div>
 
                 <div id="labelsPanel" hidden>
                     <div class="insp-section">
-                        <div class="insp-title">Panel Labels</div>
+                        <div class="insp-title">Panel Numbers</div>
                         <div class="insp-grid">
                             <div class="insp-field full">
-                                <label for="labelStyle">Label style</label>
+                                <label for="labelStyle">Number style</label>
                                 <select id="labelStyle">
-                                    <option value="bracketUpper">Bracketed uppercase (A)</option>
-                                    <option value="bracketLower">Bracketed lowercase (a)</option>
-                                    <option value="upper">Plain uppercase A</option>
-                                    <option value="lower">Plain lowercase a</option>
+                                    <option value="bracketUpper">(A), (B), ...</option>
+                                    <option value="bracketLower">(a), (b), ...</option>
+                                    <option value="upper">A, B, ...</option>
+                                    <option value="lower">a, b, ...</option>
                                     <option value="none">Hidden</option>
                                 </select>
                             </div>
@@ -278,6 +317,20 @@
                                 <select id="labelDirection">
                                     <option value="row">Row by row (left to right, top to bottom)</option>
                                     <option value="col">Column by column (top to bottom, left to right)</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="labelPosition">Initial position</label>
+                                <select id="labelPosition">
+                                    <option value="topLeft">Top left</option>
+                                    <option value="topRight">Top right</option>
+                                    <option value="bottomLeft">Bottom left</option>
+                                    <option value="bottomRight">Bottom right</option>
+                                    <option value="topCenter">Top center</option>
+                                    <option value="bottomCenter">Bottom center</option>
+                                    <option value="leftCenter">Left center</option>
+                                    <option value="rightCenter">Right center</option>
+                                    <option value="relative">Relative position</option>
                                 </select>
                             </div>
                             <div class="insp-field full">
@@ -306,11 +359,11 @@
                                 </div>
                             </div>
                             <div class="insp-field">
-                                <label for="labelOffsetX">Horizontal offset (mm)</label>
+                                <label for="labelOffsetX" id="labelOffsetXLabel">Horizontal offset (mm)</label>
                                 <input type="number" id="labelOffsetX" step="0.1">
                             </div>
                             <div class="insp-field">
-                                <label for="labelOffsetY">Vertical offset (mm)</label>
+                                <label for="labelOffsetY" id="labelOffsetYLabel">Vertical offset (mm)</label>
                                 <input type="number" id="labelOffsetY" step="0.1">
                             </div>
                         </div>
@@ -320,7 +373,78 @@
                     </div>
                     <div class="insp-section">
                         <div class="insp-title">Tips</div>
-                        <div class="insp-note">Labels start at A and continue with AA, AB after Z. Dragging a label moves all labels together; double-click one to drag it separately, after which dragging still moves the whole group.</div>
+                        <div class="insp-note">Numbers start at A and continue with AA, AB after Z. Dragging a number moves all numbers together; double-click one to drag it separately, after which dragging still moves the whole group. With Relative position, dragging moves numbers proportionally to each cell's width and height; centered and relative positions lock the two offset parameters so they do not update while dragging.</div>
+                    </div>
+                </div>
+
+                <div id="subLabelsPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Panel Label Settings</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="subLabelPosition">Initial position</label>
+                                <select id="subLabelPosition">
+                                    <option value="topCenter">Top center</option>
+                                    <option value="topLeft">Top left</option>
+                                    <option value="topRight">Top right</option>
+                                    <option value="bottomLeft">Bottom left</option>
+                                    <option value="bottomRight">Bottom right</option>
+                                    <option value="bottomCenter">Bottom center</option>
+                                    <option value="leftCenter">Left center</option>
+                                    <option value="rightCenter">Right center</option>
+                                    <option value="relative">Relative position</option>
+                                </select>
+                            </div>
+                            <div class="insp-field full">
+                                <div class="field-label-row">
+                                    <label for="subLabelFont">Font</label>
+                                    <button class="link-btn" type="button" id="btnLoadLocalFontsSubLabel">Load local fonts</button>
+                                </div>
+                                <select id="subLabelFont"></select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="subLabelFontSize">Font size (pt)</label>
+                                <input type="number" id="subLabelFontSize" min="1" max="72" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label>Style</label>
+                                <div class="font-style-row">
+                                    <button class="mini-btn font-toggle" type="button" id="btnSubLabelBold" aria-pressed="false"><b>B</b>Bold</button>
+                                    <button class="mini-btn font-toggle" type="button" id="btnSubLabelItalic" aria-pressed="false"><i>I</i>Italic</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label>Alignment</label>
+                                <div class="fc-seg" id="subLabelAlign">
+                                    <button type="button" data-sublabel-align="left">Left</button>
+                                    <button type="button" data-sublabel-align="center">Center</button>
+                                    <button type="button" data-sublabel-align="right">Right</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="subLabelColor">Color</label>
+                                <div class="color-row">
+                                    <input type="color" id="subLabelColor" value="#000000">
+                                    <span class="color-hex" id="subLabelColorHex">#000000</span>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="subLabelOffsetX">Horizontal offset (mm)</label>
+                                <input type="number" id="subLabelOffsetX" step="0.1">
+                            </div>
+                            <div class="insp-field">
+                                <label for="subLabelOffsetY">Vertical offset (mm)</label>
+                                <input type="number" id="subLabelOffsetY" step="0.1">
+                            </div>
+                        </div>
+                        <div class="fc-mini-actions">
+                            <button class="mini-btn" type="button" id="btnResetSubLabelOffset">Reset Offset</button>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">Panel Label Content</div>
+                        <div id="subLabelEntries" class="fc-sublabel-entries"></div>
+                        <div class="insp-note">Fill in the label content for each panel by number; line breaks are supported. Dragging moves all labels together; with Relative position, dragging moves labels proportionally to each cell's width and height.</div>
                     </div>
                 </div>
 
@@ -392,6 +516,33 @@
                         <div class="insp-note">With crop on, drag the frame to adjust; gray areas are cropped out. Turn crop off to show only the kept area.</div>
                     </div>
 
+                    <div class="insp-section">
+                        <div class="insp-title">Image Border</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="imgBorderColor">Border color</label>
+                                <div class="color-row">
+                                    <input type="color" id="imgBorderColor" value="#4d86c6">
+                                    <span class="color-hex" id="imgBorderColorHex">#4d86c6</span>
+                                    <button class="mini-btn fc-border-none" type="button" id="btnImgBorderNone" title="No border">None</button>
+                                </div>
+                            </div>
+                            <div class="insp-field">
+                                <label for="imgBorderWidth">Border width (mm)</label>
+                                <input type="number" id="imgBorderWidth" min="0" max="20" step="0.1" value="0">
+                            </div>
+                            <div class="insp-field">
+                                <label for="imgBorderDash">Line style</label>
+                                <select id="imgBorderDash">
+                                    <option value="solid">Solid</option>
+                                    <option value="dashed">Dashed</option>
+                                    <option value="dotted">Dotted</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="insp-note">The border surrounds the visible image area, updates with cropping, scaling and moving, and is included in exported files.</div>
+                    </div>
+
                     <div class="insp-section" id="pdfSection" hidden>
                         <div class="insp-title">PDF Format</div>
                         <div class="pdf-format-row">
@@ -411,9 +562,61 @@
                     </div>
                 </div>
 
+                <div id="textPanel" hidden>
+                    <div class="insp-section">
+                        <div class="insp-title">Text Settings</div>
+                        <div class="insp-grid">
+                            <div class="insp-field full">
+                                <label for="textContent">Content</label>
+                                <textarea class="fc-text-content" id="textContent" rows="3" maxlength="2000" spellcheck="false"></textarea>
+                            </div>
+                            <div class="insp-field full">
+                                <div class="field-label-row">
+                                    <label for="textFontFamily">Font</label>
+                                    <button class="link-btn" type="button" id="btnLoadLocalFontsText">Load local fonts</button>
+                                </div>
+                                <select id="textFontFamily"></select>
+                            </div>
+                            <div class="insp-field">
+                                <label for="textFontSize">Font size (pt)</label>
+                                <input type="number" id="textFontSize" min="1" max="300" step="0.5">
+                            </div>
+                            <div class="insp-field">
+                                <label>Style</label>
+                                <div class="font-style-row">
+                                    <button class="mini-btn font-toggle" type="button" id="btnTextBold" aria-pressed="false"><b>B</b>Bold</button>
+                                    <button class="mini-btn font-toggle" type="button" id="btnTextItalic" aria-pressed="false"><i>I</i>Italic</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label>Horizontal alignment</label>
+                                <div class="fc-seg" id="textAlign">
+                                    <button type="button" data-text-align="left">Left</button>
+                                    <button type="button" data-text-align="center">Center</button>
+                                    <button type="button" data-text-align="right">Right</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
+                                <label for="textColor">Color</label>
+                                <div class="color-row">
+                                    <input type="color" id="textColor" value="#000000">
+                                    <span class="color-hex" id="textColorHex">#000000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insp-section">
+                        <div class="insp-title">Text Actions</div>
+                        <div class="action-grid" style="grid-template-columns:1fr">
+                            <button class="action-btn danger" type="button" id="btnDeleteText">Delete Text</button>
+                        </div>
+                        <div class="insp-note" style="margin-top:10px">Turn on the “Text” tool in the toolbar and click the artboard to add text. Drag text to move it, or double-click text to edit it directly on the artboard.</div>
+                    </div>
+                </div>
+
                 <div id="emptyPanel" hidden>
                     <div class="fc-empty-panel">
-                        <div class="insp-note">No object selected. Click the artboard, grid, panel labels, or an image in the left panel to edit it.</div>
+                        <div class="insp-note">No object selected. Click the artboard, grid, panel numbers, panel labels, text, or an image in the left panel to edit it.</div>
                     </div>
                 </div>
             </aside>
@@ -421,6 +624,24 @@
     </div>
 
     <div class="fc-merge-menu fc-image-popover" id="imagePopover" hidden></div>
+    <div class="code-modal" id="svgCodeModal" hidden role="dialog" aria-modal="true" aria-labelledby="svgCodeTitle">
+        <div class="code-modal-backdrop" data-code-close="1"></div>
+        <div class="code-modal-dialog">
+            <div class="code-modal-head">
+                <div class="code-modal-title" id="svgCodeTitle">SVG Code</div>
+                <button class="code-modal-close" type="button" data-code-close="1" aria-label="Close">×</button>
+            </div>
+            <div class="code-modal-note">SVG code exported from the current artboard. Copy it to use in other tools.</div>
+            <textarea class="code-modal-textarea" id="svgCodeText" spellcheck="false" aria-label="SVG code" readonly></textarea>
+            <div class="code-modal-foot">
+                <span class="code-modal-status" id="svgCodeStatus"></span>
+                <div class="code-modal-actions">
+                    <button class="tb-btn" type="button" id="btnCopySvgCode">Copy Code</button>
+                    <button class="tb-btn primary" type="button" data-code-close="1">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="code-modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
         <div class="code-modal-backdrop" data-help-close="1"></div>
         <div class="code-modal-dialog">
@@ -434,22 +655,30 @@ Choose a journal width preset on the right, or enter a custom width and height; 
 
 【2. Set up the grid and cells】
 Set the number of rows and columns and the four outer margins. Grid lines are layout guides only and are not exported.
+After importing images, use “Smart Merge Cells” to merge cells by image ratio while keeping the current rows and columns; or set the width and height thresholds and use “Smart Adjust by Image Ratio” to recalculate rows, columns and spanned regions from the relative width and height of all imported images. Both automatic calculations use each image's current scale and its visible width, height and aspect ratio after cropping; after adjusting one image's scale or crop, click again to recalculate its spans with the new visible size. If an image exceeds both the width and height thresholds, images spanning 3 or more columns or 3 or more rows are placed first, and multi-row, multi-column images claim their full area first. Empty areas without images do not create unnumbered placeholder cells.
 Drag any cell edge to resize it; edges snap to others in the same row or column and show a red dashed guide.
-With “Adjacent Edge Align” on, both sides of a shared edge move together; turn it off to set row and column gaps.
-Click a shared edge to merge cells into a multi-row or multi-column region.
+With “Adjacent Edge Align” on, dragging a shared edge moves both sides together; with “Same-line Align” on, same-side edges on the same row or column also move. When Adjacent Edge Align is off, shared edges move separately: only the dragged side and same-line, same-side edges move. Same-line Align is off by default, row and column gaps can be adjusted in Grid settings, and the link buttons will not turn off automatically.
+Click a shared edge to merge cells into a multi-row or multi-column region. Click any edge of a merged cell to open options for splitting it by columns or rows.
+Use the mouse wheel to zoom the artboard; turn on “Pan” and drag to move the artboard, or hold Space / the middle mouse button while dragging.
 
 【3. Import and adjust images】
-Click “Import Image” or drop files here; supports PNG, JPG, WebP, GIF, BMP, SVG and PDF. Images fit their cell automatically, and images beyond the number of cells are not imported.
-Drag an image to another cell to swap positions. On the right, you can change its cell, scale (80% by default), horizontal and vertical alignment, and crop.
-Click an image to open Image Actions, choose “Free Move” to drag it anywhere on the artboard, then choose “Return to Cell” to place it back.
-PDF files can be converted to editable SVG on the right.
+Click “Import Image” or drop files here; supports PNG, JPG, WebP, GIF, BMP, SVG and PDF. Images fit their cell automatically. You can select more images than the grid holds; the current grid shows the first few, and the rest are kept and shown as “Not placed” in the left object panel; all of them participate in the layout when you click “Smart Merge Cells” or “Smart Adjust by Image Ratio”.
+Drag an image to another cell to swap positions; after dragging, the order in the left object panel updates to match the layout. On the right, you can change its cell, scale (80% by default), horizontal and vertical alignment, and crop.
+In “Image Border” on the right, set the border color, width and solid, dashed or dotted style, or click “None” to remove the border.
+Click an image to open Image Actions, choose “Free Move” to drag it anywhere on the artboard; near grid lines or artboard edges it snaps and shows red dashed guides, and the left object panel order updates after release. Then choose “Return to Cell” to place it back. For PDF images, choose “Convert to SVG” directly in Image Actions or in “PDF Format” on the right; you can also delete the image directly from Image Actions.
 
-【4. Set panel labels】
-Choose bracketed or plain uppercase/lowercase, or hide labels; supports row or column numbering, font, size, color, bold, italic and offset.
-Dragging moves all labels together; double-click one label to drag it separately, then you can still move all labels together.
+【4. Set panel numbers】
+Choose (A), (B), ... or (a), (b), ... or A, B, ... or a, b, ... or Hidden; supports row or column numbering, an initial position (corner, edge center or relative position), font, size, color, bold, italic and offset.
+Dragging moves all numbers together; double-click one number to drag it separately, then you can still move all numbers together. In Relative position, dragging moves numbers proportionally to each cell's width and height; in centered and relative positions the two offset parameters are locked and do not update while dragging.
 
-【5. Export】
-Click “Save SVG” to export a vector file, or “Export PNG” to export a 300 DPI image. Grid lines are not exported.</pre>
+【5. Set panel labels】
+Click “Panel Labels” on the left and fill in the description for each panel on the right; line breaks are supported. Labels are top center by default; you can set position, left, center or right alignment, font, size, bold, italic, color and offset. Dragging moves all labels together.
+
+【6. Add text】
+Turn on the “Text” tool in the toolbar and click the artboard to place text, then type directly. Drag text to reposition it or double-click to edit again. On the right, set content, font, size, bold, italic, alignment and color.
+
+【7. Export】
+Click “SVG Code” to view and copy the exported SVG code, “Export SVG” to download a vector file, or “More Formats” to open the main-site SVG converter for PNG and other formats. Grid lines are not exported.</pre>
             <div class="code-modal-foot">
                 <span class="code-modal-status">Press Esc or click × at the top right to close</span>
                 <div class="code-modal-actions">

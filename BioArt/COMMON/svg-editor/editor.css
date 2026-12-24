@@ -113,6 +113,7 @@ body.editor-page .pd-header {
     font-family: inherit;
     font-size: .78rem;
     line-height: 1;
+    text-decoration: none;
     cursor: pointer;
     transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
 }
@@ -191,6 +192,13 @@ body.editor-page .pd-header {
     width: 30px;
     padding: 0;
     font-size: 1rem;
+}
+
+.tb-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex-shrink: 0;
 }
 
 .tool-btn {
@@ -513,6 +521,16 @@ body.editor-page .pd-header {
     height: 16px;
 }
 
+.layer-thumb.object-thumb {
+    color: #3a6ea5;
+}
+
+.layer-thumb.object-thumb svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
 .layer-swatch {
     width: 14px;
     height: 14px;
@@ -823,6 +841,26 @@ body.editor-page .pd-header {
     border: 1px solid #cfe0f0;
     border-radius: 6px;
     background: linear-gradient(135deg, #7db8e8, #8fd0aa);
+}
+
+.insp-head-mark.has-thumb {
+    display: grid;
+    place-items: center;
+    border-color: #dbe5f0;
+    background: #ffffff;
+    color: #3a6ea5;
+    overflow: hidden;
+}
+
+.insp-head-mark.has-thumb svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.insp-head-mark.has-thumb .layer-swatch {
+    width: 14px;
+    height: 14px;
 }
 
 .insp-head-copy {
@@ -1474,6 +1512,9 @@ body.editor-page .pd-header {
 }
 
 @media (max-width: 1300px) {
+    .tb-group {
+        gap: 0;
+    }
     .tb-btn,
     .tool-btn {
         padding: 0 1px;

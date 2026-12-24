@@ -6,17 +6,42 @@
     const BASE_SCALE = 96 / 25.4;
     const DEFAULT_IMAGE_ZOOM = 0.8;
     const LANG = window.COMPOSER_LANG || (document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    const DEFAULT_TEXT_FONT = LANG === 'zh' ? 'Microsoft YaHei' : 'Arial';
 
     const TEXTS = {
         zh: {
             artboard: '画板',
             artboardSub: '主画板',
             grid: '网格线',
-            labels: '子图标签',
+            labels: '子图序号',
+            subLabels: '子图标签',
+            posTopLeft: '左上',
+            posTopRight: '右上',
+            posBottomLeft: '左下',
+            posBottomRight: '右下',
+            posTopCenter: '正上居中',
+            posBottomCenter: '正下居中',
+            posLeftCenter: '正左居中',
+            posRightCenter: '正右居中',
+            posRelative: '相对位置',
+            alignLeft: '左对齐',
+            alignCenter: '居中',
+            alignRight: '右对齐',
+            subLabelEntriesTitle: '各子图标签内容',
+            subLabelEntriesNote: '按子图序号逐项填写标签内容；支持换行。拖动标签会整体移动；相对位置下拖动会按各单元格宽高比例同步移动。',
+            subLabelPlaceholder: '输入标签内容',
+            subLabelFilled: '{a}/{b}',
+            toastSubLabelOffsetReset: '已重置标签偏移',
             image: '图片',
+            text: '文本',
+            textDefault: '滚滚长江东逝水(≖‿≖)',
+            textEmpty: '空文本',
+            toastTextOn: '文本工具已开启，点击画板添加文本',
+            toastTextOff: '文本工具已关闭',
+            toastTextDeleted: '已删除文本',
             noSelection: '未选择对象',
             noSelectionSub: '点击左侧对象或画板进行编辑',
-            emptyLayers: '还没有图片，点击上方“导入图片”或拖入文件。',
+            emptyLayers: '还没有图片或文本，点击上方“导入图片”、拖入文件或使用“文本”工具。',
             showLayer: '显示',
             hideLayer: '隐藏',
             fixed: '固定',
@@ -50,8 +75,9 @@
             toastImportFail: '无法读取该图片文件',
             toastImportNone: '没有可导入的图片文件',
             toastNoFreeCell: '所有单元格已占用，新图片未导入',
-            toastImportOverflow: '单元格已满，多余的{m}张图片未导入',
-            toastImportedSkip: '已导入{n}张图片，单元格已满，{m}张图片未导入',
+            toastImportOverflow: '网格数量已达上限，本次未使用{m}张图片',
+            toastImportedPending: '已导入{n}张图片，当前网格显示前{p}张，其余{q}张将在自动生成网格时使用',
+            toastImportedPendingAll: '已导入{n}张图片，当前网格已满，将在自动生成网格时使用',
             toastPdfImporting: '正在读取PDF…',
             toastPdfImportFail: '无法读取该PDF文件',
             toastPdfSourceMissing: '找不到对应PDF源文件',
@@ -65,6 +91,7 @@
             pdfFormatSvgBitmap: 'SVG（位图回退）',
             pdfConverting: '转换中…',
             btnPdfToSvg: '转换为SVG',
+            pdfConvertHint: '将当前PDF位图转换为可编辑SVG',
             toastCropOn: '裁剪模式已开启，选择图片后拖动边框进行裁剪',
             toastCropOff: '已退出裁剪模式',
             toastCropNeedImage: '请先选择一张图片',
@@ -77,8 +104,12 @@
             freeMoveHint: '点击后可在画板上随意拖动',
             freeRestoreButton: '恢复单元格位置',
             freeRestoreHint: '点击后回到所在单元格',
+            deleteImageButton: '删除图片',
+            deleteImageHint: '从画板中移除当前图片',
             freeBadge: '自由移动',
-            toastLabelOffsetReset: '已重置标签偏移',
+            toastLabelOffsetReset: '已重置序号偏移',
+            labelOffsetX: '水平偏移（mm）',
+            labelOffsetY: '垂直偏移（mm）',
             toastGridEven: '已均分网格',
             toastGridReset: '已重置网格',
             toastMerged: '已合并单元格',
@@ -87,14 +118,41 @@
             toastNoSharedEdge: '这条边没有相邻的公共边',
             mergeMenuTitle: '公共边操作',
             mergeCellButton: '合并单元格',
+            cellMenuTitle: '单元格操作',
+            splitAllButton: '拆分为独立单元格',
+            splitAllHint: '恢复为{r}×{c}个独立单元格',
+            splitRowsButton: '按行拆分',
+            splitRowsHint: '每行保留为一个合并块（{n}块）',
+            splitColsButton: '按列拆分',
+            splitColsHint: '每列保留为一个合并块（{n}块）',
+            splitIntoRowsButton: '拆分为{n}行',
+            splitIntoRowsHint: '每行恢复为一个独立单元格',
+            splitIntoColsButton: '拆分为{n}列',
+            splitIntoColsHint: '每列恢复为一个独立单元格',
+            splitTargetLabel: '拆分 {x}',
+            toastSplit: '已拆分单元格',
             quickAlign: '相邻边联动对齐',
-            quickAlignTitle: '开启后所有单元格自动保持公共边，拖动公共边会同时移动两侧；关闭后可调整间隙',
+            quickAlignTitle: '开启后拖动公共边会同时移动两侧；行间距和列间距可在网格参数中调整',
             toastQuickAlignOn: '相邻边联动对齐已开启，所有单元格保持公共边',
             toastQuickAlignOff: '相邻边联动对齐已关闭，可以调整间隙',
+            toastCollinearLinkOn: '同线联动对齐已开启，拖动边会同时移动同一行或同一列的同向边；关闭相邻边联动时可分开公共边',
+            toastCollinearLinkOff: '同线联动对齐已关闭，仅移动当前边',
+            toastCollinearLinkHint: '同一行或同一列还有其他公共边，勾选顶部“同线联动对齐”可一起移动',
+            toastPanOn: '平移工具已开启，按住画布拖动可移动画板',
+            toastPanOff: '平移工具已关闭',
             toastQuickAlignAutoOff: '已设置间隙，相邻边联动对齐自动关闭',
-            toastSaved: 'SVG文件已保存',
-            toastPng: 'PNG图片已导出',
-            toastPngFail: 'PNG导出失败，请检查图片数据',
+            toastSaved: 'SVG文件已导出',
+            toastAutoGridNeedImages: '请先导入图片',
+            toastAutoGridDone: '已按图片比例生成网格：{c}列 × {r}行',
+            toastSmartMergeNoSpace: '当前网格最多支持144个单元格，无法容纳{n}张图片',
+            toastSmartMergeAdapted: '已根据{n}张图片调整为{r}行 × {c}列，并智能合并单元格',
+            toastSmartMergeDone: '已按图片比例合并单元格：{r}行 × {c}列，共{n}张图片',
+            pendingBadge: '未上板',
+            toastPendingHint: '该图片暂未放入画板，可使用“智能合并单元格”或“按图片比例智能调整”排入画板',
+            codeLine: '行',
+            codeLines: '行',
+            toastCodeCopied: 'SVG代码已复制',
+            toastCodeCopyFail: '复制失败，请手动选择代码复制',
             toastUndo: '已撤销',
             toastRedo: '已重做',
             toastDeleted: '已删除图片',
@@ -108,11 +166,35 @@
             artboard: 'Artboard',
             artboardSub: 'Main artboard',
             grid: 'Grid',
-            labels: 'Panel Labels',
+            labels: 'Panel Numbers',
+            subLabels: 'Panel Labels',
+            posTopLeft: 'Top left',
+            posTopRight: 'Top right',
+            posBottomLeft: 'Bottom left',
+            posBottomRight: 'Bottom right',
+            posTopCenter: 'Top center',
+            posBottomCenter: 'Bottom center',
+            posLeftCenter: 'Left center',
+            posRightCenter: 'Right center',
+            posRelative: 'Relative',
+            alignLeft: 'Left',
+            alignCenter: 'Center',
+            alignRight: 'Right',
+            subLabelEntriesTitle: 'Panel Label Content',
+            subLabelEntriesNote: 'Fill in the label content for each panel by number; line breaks are supported. Dragging moves all labels together; with Relative position, dragging moves labels proportionally to each cell\'s width and height.',
+            subLabelPlaceholder: 'Enter label text',
+            subLabelFilled: '{a}/{b}',
+            toastSubLabelOffsetReset: 'Label offset reset',
             image: 'Image',
+            text: 'Text',
+            textDefault: 'Text',
+            textEmpty: 'Empty text',
+            toastTextOn: 'Text tool on: click the artboard to add text',
+            toastTextOff: 'Text tool off',
+            toastTextDeleted: 'Text deleted',
             noSelection: 'No selection',
             noSelectionSub: 'Click an object or the artboard to edit',
-            emptyLayers: 'No images yet. Click “Import Image” or drop files here.',
+            emptyLayers: 'No images or text yet. Click “Import Image”, drop files here, or use the “Text” tool.',
             showLayer: 'Show',
             hideLayer: 'Hide',
             fixed: 'Fixed',
@@ -146,8 +228,9 @@
             toastImportFail: 'Could not read this image file',
             toastImportNone: 'No importable image files found',
             toastNoFreeCell: 'All cells are occupied; the new image was not imported',
-            toastImportOverflow: 'All cells are occupied; {m} extra image(s) were not imported',
-            toastImportedSkip: 'Imported {n} image(s); all cells are occupied, {m} extra image(s) were not imported',
+            toastImportOverflow: 'The grid is full; {m} image(s) were not used',
+            toastImportedPending: 'Imported {n} image(s); the current grid shows the first {p}, and {q} more will be used by Auto Grid',
+            toastImportedPendingAll: 'Imported {n} image(s); the current grid is full, and they will be used by Auto Grid',
             toastPdfImporting: 'Reading PDF…',
             toastPdfImportFail: 'Could not read this PDF file',
             toastPdfSourceMissing: 'PDF source not available',
@@ -161,6 +244,7 @@
             pdfFormatSvgBitmap: 'SVG (bitmap fallback)',
             pdfConverting: 'Converting…',
             btnPdfToSvg: 'Convert to SVG',
+            pdfConvertHint: 'Convert this PDF bitmap to editable SVG',
             toastCropOn: 'Crop mode on. Select an image and drag the crop frame.',
             toastCropOff: 'Crop mode off',
             toastCropNeedImage: 'Select an image first',
@@ -173,8 +257,12 @@
             freeMoveHint: 'Click, then drag the image anywhere on the artboard',
             freeRestoreButton: 'Return to Cell',
             freeRestoreHint: 'Click to place the image back in its cell',
+            deleteImageButton: 'Delete Image',
+            deleteImageHint: 'Remove this image from the artboard',
             freeBadge: 'Free',
-            toastLabelOffsetReset: 'Label offset reset',
+            toastLabelOffsetReset: 'Number offset reset',
+            labelOffsetX: 'Horizontal offset (mm)',
+            labelOffsetY: 'Vertical offset (mm)',
             toastGridEven: 'Grid tracks evened',
             toastGridReset: 'Grid reset',
             toastMerged: 'Cells merged',
@@ -183,14 +271,41 @@
             toastNoSharedEdge: 'No adjacent shared edge here',
             mergeMenuTitle: 'Shared Edge',
             mergeCellButton: 'Merge with this cell',
+            cellMenuTitle: 'Cell Actions',
+            splitAllButton: 'Split into separate cells',
+            splitAllHint: 'Restore {r}×{c} separate cells',
+            splitRowsButton: 'Split by rows',
+            splitRowsHint: 'Keep one merged block per row ({n} blocks)',
+            splitColsButton: 'Split by columns',
+            splitColsHint: 'Keep one merged block per column ({n} blocks)',
+            splitIntoRowsButton: 'Split into {n} rows',
+            splitIntoRowsHint: 'Restore one separate cell per row',
+            splitIntoColsButton: 'Split into {n} columns',
+            splitIntoColsHint: 'Restore one separate cell per column',
+            splitTargetLabel: 'Split {x}',
+            toastSplit: 'Cells split',
             quickAlign: 'Adjacent Edge Align',
-            quickAlignTitle: 'When on, all cells keep shared edges and dragging a shared edge moves both sides together; turn it off to adjust gaps',
+            quickAlignTitle: 'When on, dragging a shared edge moves both sides together; row and column gaps can be adjusted in Grid settings',
             toastQuickAlignOn: 'Adjacent edge align on: all cells keep shared edges',
             toastQuickAlignOff: 'Adjacent edge align off: gaps can now be adjusted',
+            toastCollinearLinkOn: 'Same-line align on: dragging an edge also moves same-side edges on the same row or column; turn off Adjacent Edge Align to split shared edges',
+            toastCollinearLinkOff: 'Same-line align off: only the selected edge moves',
+            toastCollinearLinkHint: 'Other shared edges lie on the same line; turn on “Same-line Align” in the toolbar to move them together',
+            toastPanOn: 'Pan tool on: drag the canvas to move the artboard',
+            toastPanOff: 'Pan tool off',
             toastQuickAlignAutoOff: 'Gap set; adjacent edge align turned off automatically',
-            toastSaved: 'SVG file saved',
-            toastPng: 'PNG image exported',
-            toastPngFail: 'PNG export failed. Check the image data.',
+            toastSaved: 'SVG file exported',
+            toastAutoGridNeedImages: 'Import images first',
+            toastAutoGridDone: 'Auto grid created: {c} columns × {r} rows',
+            toastSmartMergeNoSpace: 'The grid supports up to 144 cells and cannot place {n} images',
+            toastSmartMergeAdapted: 'Adjusted to {r} rows × {c} columns for {n} images and smart merged cells',
+            toastSmartMergeDone: 'Smart merged cells by image ratio: {r} rows × {c} columns for {n} images',
+            pendingBadge: 'Not placed',
+            toastPendingHint: 'This image is not on the artboard yet; use “Smart Merge Cells” or “Smart Adjust by Image Ratio” to place it',
+            codeLine: 'line',
+            codeLines: 'lines',
+            toastCodeCopied: 'SVG code copied',
+            toastCodeCopyFail: 'Copy failed. Select the code and copy it manually.',
             toastUndo: 'Undone',
             toastRedo: 'Redone',
             toastDeleted: 'Image deleted',
@@ -210,12 +325,15 @@
     const stageDefs = $('stageDefs');
     const paperRect = $('paperRect');
     const imageLayer = $('imageLayer');
+    const textLayer = $('textLayer');
     const labelLayer = $('labelLayer');
+    const subLabelLayer = $('subLabelLayer');
     const gridLayer = $('gridLayer');
     const selectionLayer = $('selectionLayer');
     const layerList = $('layerList');
     const fileInput = $('fileImage');
     const editorToast = $('editorToast');
+    const inlineTextEditor = $('inlineTextEditor');
 
     function defaultState() {
         return {
@@ -226,6 +344,7 @@
                 cols: 2,
                 blocks: [],
                 quickAlign: true,
+                collinearLink: false,
                 margins: { top: 10, right: 10, bottom: 10, left: 10 },
                 gaps: { row: 0, col: 0 }
             },
@@ -233,6 +352,7 @@
                 visible: true,
                 style: 'bracketUpper',
                 direction: 'row',
+                position: 'topLeft',
                 fontFamily: 'Times New Roman',
                 fontSize: 10,
                 bold: false,
@@ -240,9 +360,28 @@
                 color: '#000000',
                 offsetX: 0,
                 offsetY: 0,
+                relativeX: 0,
+                relativeY: 0,
                 itemOffsets: {}
             },
-            images: []
+            subLabels: {
+                visible: true,
+                position: 'topCenter',
+                align: 'center',
+                fontFamily: 'Times New Roman',
+                fontSize: 10,
+                bold: false,
+                italic: false,
+                color: '#000000',
+                offsetX: 0,
+                offsetY: 0,
+                relativeX: 50,
+                relativeY: 0,
+                texts: []
+            },
+            images: [],
+            pendingImages: [],
+            texts: []
         };
     }
 
@@ -255,8 +394,14 @@
     let lastEdgeContact = null;
     let individualLabelId = null;
     let lastLabelClick = null;
+    let lastTextClick = null;
     let spaceDown = false;
+    let panTool = false;
+    let textTool = false;
+    let inlineTextId = null;
+    let inlineTextOriginal = '';
     let imageSeq = 0;
+    let textSeq = 0;
     let currentLayout = null;
     const history = [];
     let historyIndex = -1;
@@ -340,6 +485,12 @@
         if (typeof selection !== 'string' || selection.indexOf('image:') !== 0) return null;
         const id = selection.slice(6);
         return state.images.find(o => o.id === id) || null;
+    }
+
+    function selectedText() {
+        if (typeof selection !== 'string' || selection.indexOf('text:') !== 0) return null;
+        const id = selection.slice(5);
+        return (state.texts || []).find(o => o.id === id) || null;
     }
 
     function sumArray(arr) {
@@ -431,22 +582,61 @@
         return blocks;
     }
 
+    function isLabelPosition(pos) {
+        return pos === 'topLeft' || pos === 'topRight' || pos === 'bottomLeft' || pos === 'bottomRight' ||
+            pos === 'topCenter' || pos === 'bottomCenter' || pos === 'leftCenter' || pos === 'rightCenter' ||
+            pos === 'relative';
+    }
+
+    function isCenteredLabelPosition(pos) {
+        return pos === 'topCenter' || pos === 'bottomCenter' || pos === 'leftCenter' || pos === 'rightCenter' || pos === 'relative';
+    }
+
     function ensureGrid() {
         const g = state.grid;
+        if (!state.labels) state.labels = defaultState().labels;
+        if (state.labels.style !== 'bracketUpper' && state.labels.style !== 'bracketLower' && state.labels.style !== 'upper' && state.labels.style !== 'lower' && state.labels.style !== 'none') {
+            state.labels.style = 'bracketUpper';
+        }
+        if (!isLabelPosition(state.labels.position)) {
+            state.labels.position = 'topLeft';
+        }
+        if (!isFinite(Number(state.labels.relativeX))) state.labels.relativeX = 0;
+        if (!isFinite(Number(state.labels.relativeY))) state.labels.relativeY = 0;
+        state.labels.relativeX = clamp(num(state.labels.relativeX, 0), 0, 100);
+        state.labels.relativeY = clamp(num(state.labels.relativeY, 0), 0, 100);
+        if (!state.subLabels || typeof state.subLabels !== 'object') state.subLabels = defaultState().subLabels;
+        const subDefaults = defaultState().subLabels;
+        Object.keys(subDefaults).forEach(key => {
+            if (state.subLabels[key] === undefined) state.subLabels[key] = subDefaults[key];
+        });
+        if (!isLabelPosition(state.subLabels.position)) state.subLabels.position = 'topCenter';
+        if (state.subLabels.align !== 'left' && state.subLabels.align !== 'right') state.subLabels.align = 'center';
+        if (!Array.isArray(state.subLabels.texts)) state.subLabels.texts = [];
+        if (!isFinite(Number(state.subLabels.relativeX))) state.subLabels.relativeX = 50;
+        if (!isFinite(Number(state.subLabels.relativeY))) state.subLabels.relativeY = 0;
+        state.subLabels.relativeX = clamp(num(state.subLabels.relativeX, 50), 0, 100);
+        state.subLabels.relativeY = clamp(num(state.subLabels.relativeY, 0), 0, 100);
+        state.subLabels.fontSize = clamp(num(state.subLabels.fontSize, 10), 4, 72);
+        state.subLabels.fontFamily = String(state.subLabels.fontFamily || 'Times New Roman');
+        if (!/^#[0-9a-f]{6}$/i.test(state.subLabels.color || '')) state.subLabels.color = '#000000';
+        state.subLabels.offsetX = num(state.subLabels.offsetX, 0);
+        state.subLabels.offsetY = num(state.subLabels.offsetY, 0);
+        state.subLabels.bold = !!state.subLabels.bold;
+        state.subLabels.italic = !!state.subLabels.italic;
+        state.subLabels.visible = state.subLabels.visible !== false;
         g.rows = clamp(Math.round(num(g.rows, 2)), 1, 12);
         g.cols = clamp(Math.round(num(g.cols, 2)), 1, 12);
         if (!g.margins) g.margins = { top: 10, right: 10, bottom: 10, left: 10 };
         if (!g.gaps) g.gaps = { row: 0, col: 0 };
         if (typeof g.quickAlign !== 'boolean') g.quickAlign = true;
-        if (g.quickAlign) {
-            g.gaps.row = 0;
-            g.gaps.col = 0;
-        }
+        if (typeof g.collinearLink !== 'boolean') g.collinearLink = false;
         if (!Array.isArray(g.blocks) || !g.blocks.length) {
             g.blocks = createInitialBlocks(g.rows, g.cols);
         }
         g.blocks.forEach(decorateBlock);
         sortBlocks();
+        if (!Array.isArray(state.texts)) state.texts = [];
     }
 
     function computeLayout() {
@@ -503,6 +693,10 @@
                     offsets[key] = { x: round(num(item.x, 0) * sx, 2), y: round(num(item.y, 0) * sy, 2) };
                 });
             }
+        }
+        if (state.subLabels) {
+            state.subLabels.offsetX = round(num(state.subLabels.offsetX, 0) * sx, 2);
+            state.subLabels.offsetY = round(num(state.subLabels.offsetY, 0) * sy, 2);
         }
     }
 
@@ -605,6 +799,382 @@
         normalizeImagePlacements();
     }
 
+    function autoSpanFromRatio(ratio, threshold) {
+        if (!(ratio >= threshold)) return 1;
+        return clamp(Math.floor(ratio - threshold) + 2, 1, 12);
+    }
+
+    function imageAutoMetrics(o) {
+        const nw = Math.max(1, num(o.nw, 300));
+        const nh = Math.max(1, num(o.nh, 200));
+        const crop = normalizeCrop(o.crop);
+        const zoom = clamp(num(o.zoom, DEFAULT_IMAGE_ZOOM), 0.1, 5);
+        const root = Math.sqrt(nw / nh);
+        const ar = clamp((nw * crop.w) / Math.max(0.001, nh * crop.h), 0.02, 50);
+        return {
+            ar: ar,
+            relW: root * zoom * crop.w,
+            relH: (1 / root) * zoom * crop.h
+        };
+    }
+
+    function autoSpanPriority(it) {
+        const cw = Math.min(12, Math.max(1, Math.round(num(it.cw, 1))));
+        const rh = Math.min(12, Math.max(1, Math.round(num(it.rh, 1))));
+        const overH = Math.max(0, rh - 2);
+        const overW = Math.max(0, cw - 2);
+        const multiH = rh > 1 ? rh : 0;
+        const multiW = cw > 1 ? cw : 0;
+        return (overH + overW) * 1000 + (multiH + multiW) * 10 + cw * rh * 0.01;
+    }
+
+    function autoSpanCapLoss(baseItems, capW, capH) {
+        let loss = 0;
+        baseItems.forEach(it => {
+            const cw = Math.min(12, Math.max(1, Math.round(num(it.cw, 1))));
+            const rh = Math.min(12, Math.max(1, Math.round(num(it.rh, 1))));
+            const lostW = Math.max(0, cw - capW);
+            const lostH = Math.max(0, rh - capH);
+            if (lostW > 0) loss += lostW * (cw > 2 && capW < 3 ? 20 : (cw > 1 && capW < 2 ? 4 : 1));
+            if (lostH > 0) loss += lostH * (rh > 2 && capH < 3 ? 20 : (rh > 1 && capH < 2 ? 4 : 1));
+        });
+        return loss;
+    }
+
+    function evaluateAutoGridLayout(items, cols) {
+        const g = state.grid;
+        const usableW = Math.max(1, num(state.doc.width, 180) - num(g.margins.left, 0) - num(g.margins.right, 0));
+        const usableH = Math.max(1, num(state.doc.height, 120) - num(g.margins.top, 0) - num(g.margins.bottom, 0));
+        const gapX = Math.max(0, num(g.gaps.col, 0));
+        const gapY = Math.max(0, num(g.gaps.row, 0));
+        let maxCw = 0;
+        items.forEach(it => { maxCw = Math.max(maxCw, Math.min(12, Math.max(1, Math.round(num(it.cw, 1))))); });
+        if (cols < maxCw) return null;
+        const ordered = items.map((it, idx) => ({ it: it, idx: idx })).sort((a, b) => {
+            const pa = autoSpanPriority(a.it);
+            const pb = autoSpanPriority(b.it);
+            return pb - pa || a.idx - b.idx;
+        }).map(x => x.it);
+        const occupied = new Set();
+        const placements = [];
+        let maxRow = 0;
+        for (let i = 0; i < ordered.length; i += 1) {
+            const it = ordered[i];
+            const cw = Math.min(12, Math.max(1, Math.round(num(it.cw, 1))));
+            const rh = Math.min(12, Math.max(1, Math.round(num(it.rh, 1))));
+            let spot = null;
+            for (let r = 0; r + rh <= 12 && !spot; r += 1) {
+                for (let c = 0; c + cw <= cols; c += 1) {
+                    let free = true;
+                    for (let rr = r; rr < r + rh && free; rr += 1) {
+                        for (let cc = c; cc < c + cw; cc += 1) {
+                            if (occupied.has(rr + ',' + cc)) {
+                                free = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (free) {
+                        spot = { r: r, c: c };
+                        break;
+                    }
+                }
+            }
+            if (!spot) return null;
+            for (let rr = spot.r; rr < spot.r + rh; rr += 1) {
+                for (let cc = spot.c; cc < spot.c + cw; cc += 1) occupied.add(rr + ',' + cc);
+            }
+            maxRow = Math.max(maxRow, spot.r + rh);
+            placements.push({ img: it.img, ar: it.ar, cw: cw, rh: rh, row: spot.r, col: spot.c });
+        }
+        const totalRows = maxRow;
+        if (totalRows < 1 || totalRows > 12) return null;
+        const colW = (usableW - gapX * Math.max(0, cols - 1)) / cols;
+        const rowH = (usableH - gapY * Math.max(0, totalRows - 1)) / totalRows;
+        let usedCells = 0;
+        let score = 0;
+        placements.forEach(it => {
+            usedCells += it.cw * it.rh;
+            const bw = it.cw * colW + (it.cw - 1) * gapX;
+            const bh = it.rh * rowH + (it.rh - 1) * gapY;
+            const blockAr = Math.max(0.01, bw / Math.max(0.001, bh));
+            const ratio = clamp(blockAr / Math.max(0.01, it.ar), 0.02, 50);
+            const d = Math.log(ratio);
+            score += d * d;
+        });
+        const holes = cols * totalRows - usedCells;
+        return { rows: totalRows, cols: cols, placements: placements, score: score + holes * 1.5 + (totalRows + cols) * 0.0005 };
+    }
+
+    function computeAutoGridLayout(images, widthThreshold, heightThreshold) {
+        const metrics = images.map(imageAutoMetrics);
+        const aspects = metrics.map(m => m.ar);
+        const relW = metrics.map(m => m.relW);
+        const relH = metrics.map(m => m.relH);
+        const minW = Math.min.apply(null, relW);
+        const minH = Math.min.apply(null, relH);
+        const baseItems = images.map((img, i) => ({
+            img: img,
+            ar: aspects[i],
+            cw: autoSpanFromRatio(relW[i] / minW, widthThreshold),
+            rh: autoSpanFromRatio(relH[i] / minH, heightThreshold)
+        }));
+        const caps = [12, 6, 4, 3, 2, 1];
+        const capPairs = [];
+        for (let ci = 0; ci < caps.length; ci += 1) {
+            for (let cj = 0; cj < caps.length; cj += 1) {
+                capPairs.push({
+                    capW: caps[ci],
+                    capH: caps[cj],
+                    loss: autoSpanCapLoss(baseItems, caps[ci], caps[cj]),
+                    order: ci * caps.length + cj
+                });
+            }
+        }
+        capPairs.sort((a, b) => a.loss - b.loss || a.order - b.order);
+        for (let pi = 0; pi < capPairs.length; pi += 1) {
+            const pair = capPairs[pi];
+            const items = baseItems.map(it => ({
+                img: it.img,
+                ar: it.ar,
+                cw: Math.min(it.cw, pair.capW),
+                rh: Math.min(it.rh, pair.capH)
+            }));
+            let best = null;
+            for (let cols = 1; cols <= 12; cols += 1) {
+                const candidate = evaluateAutoGridLayout(items, cols);
+                if (!candidate) continue;
+                if (!best || candidate.score < best.score) best = candidate;
+            }
+            if (best) return best;
+        }
+        return null;
+    }
+
+    function autoGridFromImages() {
+        if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+        const allImages = state.images.concat(state.pendingImages);
+        if (!allImages.length) {
+            toast(T.toastAutoGridNeedImages);
+            return;
+        }
+        const widthThreshold = clamp(num($('gridAutoWidth').value, 1.8), 1.1, 6);
+        const heightThreshold = clamp(num($('gridAutoHeight').value, 1.8), 1.1, 6);
+        $('gridAutoWidth').value = String(round(widthThreshold, 2));
+        $('gridAutoHeight').value = String(round(heightThreshold, 2));
+        const layout = computeAutoGridLayout(allImages, widthThreshold, heightThreshold);
+        if (!layout) {
+            toast(T.toastAutoGridNeedImages);
+            return;
+        }
+        const g = state.grid;
+        g.rows = layout.rows;
+        g.cols = layout.cols;
+        const blocks = [];
+        layout.placements.forEach(it => {
+            const cells = [];
+            let x0 = Infinity;
+            let y0 = Infinity;
+            let x1 = -Infinity;
+            let y1 = -Infinity;
+            for (let r = it.row; r < it.row + it.rh; r += 1) {
+                for (let c = it.col; c < it.col + it.cw; c += 1) {
+                    cells.push([r, c]);
+                    const cr = initialCellRect(r, c, g.rows, g.cols, g.margins, g.gaps, state.doc);
+                    x0 = Math.min(x0, cr.x0);
+                    y0 = Math.min(y0, cr.y0);
+                    x1 = Math.max(x1, cr.x1);
+                    y1 = Math.max(y1, cr.y1);
+                }
+            }
+            const id = nextBlockId();
+            blocks.push(decorateBlock({ id: id, cells: cells, rect: { x0: x0, y0: y0, x1: x1, y1: y1 } }));
+            it.img.blockId = id;
+        });
+        g.blocks = blocks;
+        state.images = allImages;
+        state.pendingImages = [];
+        if (state.labels) state.labels.itemOffsets = {};
+        individualLabelId = null;
+        allImages.forEach(o => {
+            o.free = false;
+            o.freeDx = 0;
+            o.freeDy = 0;
+        });
+        sortBlocks();
+        normalizeImagePlacements();
+        selection = 'grid';
+        commit();
+        renderAll();
+        toast(T.toastAutoGridDone.replace('{c}', String(g.cols)).replace('{r}', String(g.rows)));
+    }
+
+    function allocateGridSpans(weights, total) {
+        const n = weights.length;
+        if (!n || total < n) return null;
+        const sumW = weights.reduce((sum, w) => sum + Math.max(0.0001, num(w, 1)), 0);
+        const raw = weights.map(w => Math.max(0.0001, num(w, 1)) / sumW * total);
+        const alloc = weights.map(() => 1);
+        let used = n;
+        while (used < total) {
+            let idx = 0;
+            let best = -Infinity;
+            for (let i = 0; i < n; i += 1) {
+                const gap = raw[i] - alloc[i];
+                if (gap > best) {
+                    best = gap;
+                    idx = i;
+                }
+            }
+            alloc[idx] += 1;
+            used += 1;
+        }
+        return alloc;
+    }
+
+    function evaluateSmartMergeLayout(items, rows, cols, usableW, usableH, gapX, gapY) {
+        const cellW = (usableW - gapX * Math.max(0, cols - 1)) / cols;
+        const cellH = (usableH - gapY * Math.max(0, rows - 1)) / rows;
+        const maxBands = Math.min(items.length, rows);
+        let best = null;
+        for (let bandsCount = 1; bandsCount <= maxBands; bandsCount += 1) {
+            const base = Math.floor(items.length / bandsCount);
+            const extra = items.length % bandsCount;
+            const bands = [];
+            let cursor = 0;
+            let valid = true;
+            for (let b = 0; b < bandsCount; b += 1) {
+                const size = base + (b < extra ? 1 : 0);
+                if (size > cols) {
+                    valid = false;
+                    break;
+                }
+                bands.push(items.slice(cursor, cursor + size));
+                cursor += size;
+            }
+            if (!valid) continue;
+            const rowWeights = bands.map(band => Math.max.apply(null, band.map(it => it.relH)));
+            const rowSpans = allocateGridSpans(rowWeights, rows);
+            if (!rowSpans) continue;
+            let rowStart = 0;
+            let score = 0;
+            const placements = [];
+            bands.forEach((band, bi) => {
+                const colSpans = allocateGridSpans(band.map(it => it.relW), cols);
+                if (!colSpans) {
+                    valid = false;
+                    return;
+                }
+                const rh = rowSpans[bi];
+                let colStart = 0;
+                band.forEach((it, ii) => {
+                    const cw = colSpans[ii];
+                    const bw = cw * cellW + Math.max(0, cw - 1) * gapX;
+                    const bh = rh * cellH + Math.max(0, rh - 1) * gapY;
+                    const ratio = clamp(Math.max(0.01, bw / Math.max(0.001, bh)) / Math.max(0.01, it.ar), 0.02, 50);
+                    const d = Math.log(ratio);
+                    score += d * d;
+                    placements.push({ img: it.img, cw: cw, rh: rh, row: rowStart, col: colStart });
+                    colStart += cw;
+                });
+                rowStart += rh;
+            });
+            if (!valid) continue;
+            score += (bandsCount + cols) * 0.0005;
+            if (!best || score < best.score) best = { score: score, placements: placements };
+        }
+        return best;
+    }
+
+    function smartMergeCellsFromImages() {
+        if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+        const allImages = state.images.concat(state.pendingImages);
+        if (!allImages.length) {
+            toast(T.toastAutoGridNeedImages);
+            return;
+        }
+        const g = state.grid;
+        const usableW = Math.max(1, num(state.doc.width, 180) - num(g.margins.left, 0) - num(g.margins.right, 0));
+        const usableH = Math.max(1, num(state.doc.height, 120) - num(g.margins.top, 0) - num(g.margins.bottom, 0));
+        const gapX = Math.max(0, num(g.gaps.col, 0));
+        const gapY = Math.max(0, num(g.gaps.row, 0));
+        const items = allImages.map(o => {
+            const metrics = imageAutoMetrics(o);
+            return { img: o, ar: metrics.ar, relW: metrics.relW, relH: metrics.relH };
+        });
+        let rows = g.rows;
+        let cols = g.cols;
+        let best = null;
+        let adapted = false;
+        if (allImages.length > rows * cols) {
+            let bestGrid = null;
+            for (let r = 1; r <= 12; r += 1) {
+                for (let c = 1; c <= 12; c += 1) {
+                    const cells = r * c;
+                    if (cells < allImages.length) continue;
+                    const candidate = evaluateSmartMergeLayout(items, r, c, usableW, usableH, gapX, gapY);
+                    if (!candidate) continue;
+                    const total = candidate.score + (cells - allImages.length) * 0.012 + (r + c) * 0.0002;
+                    if (!bestGrid || total < bestGrid.total) bestGrid = { rows: r, cols: c, layout: candidate, total: total };
+                }
+            }
+            if (!bestGrid) {
+                toast(T.toastSmartMergeNoSpace.replace('{cell}', String(rows * cols)).replace('{n}', String(allImages.length)));
+                return;
+            }
+            rows = bestGrid.rows;
+            cols = bestGrid.cols;
+            best = bestGrid.layout;
+            adapted = true;
+        } else {
+            best = evaluateSmartMergeLayout(items, rows, cols, usableW, usableH, gapX, gapY);
+        }
+        if (!best) {
+            toast(T.toastSmartMergeNoSpace.replace('{cell}', String(rows * cols)).replace('{n}', String(allImages.length)));
+            return;
+        }
+        g.rows = rows;
+        g.cols = cols;
+        const blocks = [];
+        best.placements.forEach(it => {
+            const cells = [];
+            let x0 = Infinity;
+            let y0 = Infinity;
+            let x1 = -Infinity;
+            let y1 = -Infinity;
+            for (let r = it.row; r < it.row + it.rh; r += 1) {
+                for (let c = it.col; c < it.col + it.cw; c += 1) {
+                    cells.push([r, c]);
+                    const cr = initialCellRect(r, c, g.rows, g.cols, g.margins, g.gaps, state.doc);
+                    x0 = Math.min(x0, cr.x0);
+                    y0 = Math.min(y0, cr.y0);
+                    x1 = Math.max(x1, cr.x1);
+                    y1 = Math.max(y1, cr.y1);
+                }
+            }
+            const id = nextBlockId();
+            blocks.push(decorateBlock({ id: id, cells: cells, rect: { x0: x0, y0: y0, x1: x1, y1: y1 } }));
+            it.img.blockId = id;
+        });
+        g.blocks = blocks;
+        state.images = allImages;
+        state.pendingImages = [];
+        if (state.labels) state.labels.itemOffsets = {};
+        individualLabelId = null;
+        allImages.forEach(o => {
+            o.free = false;
+            o.freeDx = 0;
+            o.freeDy = 0;
+        });
+        sortBlocks();
+        normalizeImagePlacements();
+        selection = 'grid';
+        commit();
+        renderAll();
+        if (adapted) toast(T.toastSmartMergeAdapted.replace('{n}', String(allImages.length)).replace('{r}', String(g.rows)).replace('{c}', String(g.cols)));
+        else toast(T.toastSmartMergeDone.replace('{r}', String(g.rows)).replace('{c}', String(g.cols)).replace('{n}', String(allImages.length)));
+    }
+
     function relayoutBlocksKeepingMerges() {
         const g = state.grid;
         ensureGrid();
@@ -647,6 +1217,57 @@
                 if (Math.abs(o.x0 - r.x1) <= eps) overlap = Math.min(o.y1, r.y1) - Math.max(o.y0, r.y0);
             }
             if (overlap > 0.8) result.push({ block: other, overlap: overlap });
+        });
+        return result;
+    }
+
+    function findSameSideLineEdges(block, side, layout) {
+        const eps = 0.3;
+        const vertical = side === 'left' || side === 'right';
+        const lineCoord = vertical
+            ? (side === 'right' ? block.rect.x1 : block.rect.x0)
+            : (side === 'bottom' ? block.rect.y1 : block.rect.y0);
+        const result = [];
+        layout.blocks.forEach(b => {
+            const r = b.rect;
+            const coord = vertical
+                ? (side === 'right' ? r.x1 : r.x0)
+                : (side === 'bottom' ? r.y1 : r.y0);
+            if (Math.abs(coord - lineCoord) > eps) return;
+            result.push({
+                id: b.id,
+                side: side,
+                rect: { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }
+            });
+        });
+        return result;
+    }
+
+    function findLinkedEdgeParticipants(block, side, layout) {
+        const eps = 0.3;
+        const vertical = side === 'left' || side === 'right';
+        const lineCoord = vertical
+            ? (side === 'right' ? block.rect.x1 : block.rect.x0)
+            : (side === 'bottom' ? block.rect.y1 : block.rect.y0);
+        const result = [];
+        layout.blocks.forEach(b => {
+            const r = b.rect;
+            let matched = null;
+            if (vertical) {
+                if (Math.abs(r.x1 - lineCoord) <= eps) matched = 'right';
+                else if (Math.abs(r.x0 - lineCoord) <= eps) matched = 'left';
+            } else {
+                if (Math.abs(r.y1 - lineCoord) <= eps) matched = 'bottom';
+                else if (Math.abs(r.y0 - lineCoord) <= eps) matched = 'top';
+            }
+            if (!matched) return;
+            const hasOpposite = layout.blocks.some(other => other.id !== b.id && edgeHasContact(b, matched, other, eps));
+            if (!hasOpposite) return;
+            result.push({
+                id: b.id,
+                side: matched,
+                rect: { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }
+            });
         });
         return result;
     }
@@ -764,8 +1385,86 @@
         toast(T.toastMerged);
     }
 
+    function splitBlock(blockId, mode) {
+        const layout = computeLayout();
+        const block = layout.blocks.find(b => b.id === blockId);
+        if (!block || block.cells.length <= 1) return;
+        const g = state.grid;
+        const oldId = block.id;
+        const oldRect = { x0: block.rect.x0, y0: block.rect.y0, x1: block.rect.x1, y1: block.rect.y1 };
+        const baseRects = new Map();
+        let baseX0 = Infinity;
+        let baseY0 = Infinity;
+        let baseX1 = -Infinity;
+        let baseY1 = -Infinity;
+        block.cells.forEach(cell => {
+            const cr = initialCellRect(cell[0], cell[1], g.rows, g.cols, g.margins, g.gaps, state.doc);
+            baseRects.set(cell[0] + ':' + cell[1], cr);
+            baseX0 = Math.min(baseX0, cr.x0);
+            baseY0 = Math.min(baseY0, cr.y0);
+            baseX1 = Math.max(baseX1, cr.x1);
+            baseY1 = Math.max(baseY1, cr.y1);
+        });
+        const sx = (oldRect.x1 - oldRect.x0) / Math.max(0.0001, baseX1 - baseX0);
+        const sy = (oldRect.y1 - oldRect.y0) / Math.max(0.0001, baseY1 - baseY0);
+        const mapRect = r => ({
+            x0: oldRect.x0 + (r.x0 - baseX0) * sx,
+            y0: oldRect.y0 + (r.y0 - baseY0) * sy,
+            x1: oldRect.x0 + (r.x1 - baseX0) * sx,
+            y1: oldRect.y0 + (r.y1 - baseY0) * sy
+        });
+        const groups = new Map();
+        block.cells.forEach(cell => {
+            let key;
+            if (mode === 'rows') key = 'r' + cell[0];
+            else if (mode === 'cols') key = 'c' + cell[1];
+            else key = cell[0] + ':' + cell[1];
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(cell);
+        });
+        if (groups.size <= 1) return;
+        const parts = [];
+        groups.forEach(cells => {
+            const br = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+            cells.forEach(cell => {
+                const cr = baseRects.get(cell[0] + ':' + cell[1]);
+                br.x0 = Math.min(br.x0, cr.x0);
+                br.y0 = Math.min(br.y0, cr.y0);
+                br.x1 = Math.max(br.x1, cr.x1);
+                br.y1 = Math.max(br.y1, cr.y1);
+            });
+            parts.push(decorateBlock({ id: nextBlockId(), cells: cells, rect: mapRect(br) }));
+        });
+        parts.sort((a, b) => a.rowStart - b.rowStart || a.colStart - b.colStart || a.id.localeCompare(b.id));
+        const affected = state.images.filter(o => {
+            const b = getImageBlock(o, layout);
+            return b && b.id === oldId;
+        });
+        state.grid.blocks = state.grid.blocks.filter(b => b.id !== oldId).concat(parts);
+        const firstId = parts[0].id;
+        if (state.labels) {
+            const offsets = state.labels.itemOffsets || {};
+            const keep = offsets[oldId];
+            delete offsets[oldId];
+            if (keep) offsets[firstId] = keep;
+            state.labels.itemOffsets = offsets;
+        }
+        if (individualLabelId === oldId) individualLabelId = firstId;
+        affected.forEach((o, i) => {
+            o.blockId = (parts[i] || parts[0]).id;
+        });
+        lastEdgeContact = null;
+        sortBlocks();
+        normalizeImagePlacements();
+        selection = 'grid';
+        closeMergeMenu();
+        commit();
+        renderAll();
+        toast(T.toastSplit);
+    }
+
     function computeLabelAssignments(layout) {
-        let active = layout.blocks.slice();
+        let active = layout.blocks.filter(block => !block.filler);
         if (state.labels.direction === 'col') {
             active.sort((a, b) => a.colStart - b.colStart || a.rowStart - b.rowStart || a.id.localeCompare(b.id));
         } else {
@@ -808,22 +1507,57 @@
         state.labels.itemOffsets[blockId] = { x: round(x, 2), y: round(y, 2) };
     }
 
+    let labelMeasureCtx = null;
+
+    function measureLabelTextWidth(text, fontFamily, fontMm, bold, italic) {
+        if (!labelMeasureCtx) labelMeasureCtx = document.createElement('canvas').getContext('2d');
+        const family = String(fontFamily || 'Times New Roman').replace(/"/g, '\\"');
+        labelMeasureCtx.font = (italic ? 'italic ' : '') + (bold ? '700 ' : '400 ') + '100px "' + family + '"';
+        return labelMeasureCtx.measureText(String(text == null ? '' : text)).width * fontMm / 100;
+    }
+
     function computeLabelItems(layout) {
         if (!state.labels.visible || state.labels.style === 'none') return [];
         const assign = computeLabelAssignments(layout);
         const fontMm = clamp(num(state.labels.fontSize, 10), 4, 72) * MM_PER_PT;
         const ox = num(state.labels.offsetX, 0);
         const oy = num(state.labels.offsetY, 0);
+        const relX = clamp(num(state.labels.relativeX, 0), 0, 100) / 100;
+        const relY = clamp(num(state.labels.relativeY, 0), 0, 100) / 100;
         return assign.active.map(block => {
             const info = assign.map.get(block.id);
             const text = labelTextForIndex(info.letter);
             const itemOffset = labelItemOffset(block.id);
-            const x = block.rect.x0 + ox + itemOffset.x;
-            const yTop = block.rect.y0 + oy + itemOffset.y;
+            const textW = Math.max(fontMm * 0.8, measureLabelTextWidth(text, state.labels.fontFamily, fontMm, state.labels.bold, state.labels.italic));
+            const pos = state.labels.position || 'topLeft';
+            const isRight = pos === 'topRight' || pos === 'bottomRight';
+            const isBottom = pos === 'bottomLeft' || pos === 'bottomRight' || pos === 'bottomCenter';
+            const centerX = (block.rect.x0 + block.rect.x1) / 2;
+            const centerY = (block.rect.y0 + block.rect.y1) / 2;
+            let x;
+            let yTop;
+            if (pos === 'relative') {
+                x = block.rect.x0 + (block.rect.x1 - block.rect.x0) * relX;
+                yTop = block.rect.y0 + (block.rect.y1 - block.rect.y0) * relY;
+            } else if (pos === 'topCenter' || pos === 'bottomCenter') {
+                x = centerX + ox - textW / 2;
+                yTop = isBottom ? block.rect.y1 - oy - fontMm * 1.02 : block.rect.y0 + oy;
+            } else if (pos === 'leftCenter') {
+                x = block.rect.x0 + ox;
+                yTop = centerY + oy - fontMm * 0.51;
+            } else if (pos === 'rightCenter') {
+                x = block.rect.x1 - ox - textW;
+                yTop = centerY + oy - fontMm * 0.51;
+            } else {
+                x = isRight ? block.rect.x1 - ox - textW : block.rect.x0 + ox;
+                yTop = isBottom ? block.rect.y1 - oy - fontMm * 1.02 : block.rect.y0 + oy;
+            }
+            x += itemOffset.x;
+            yTop += itemOffset.y;
             const bounds = {
                 x: x - fontMm * 0.14,
                 y: yTop - fontMm * 0.1,
-                w: Math.max(fontMm * 0.8, text.length * fontMm * 0.62 + fontMm * 0.28),
+                w: Math.max(fontMm * 0.8, textW + fontMm * 0.28),
                 h: fontMm * 1.22
             };
             return {
@@ -837,6 +1571,92 @@
                 bounds: bounds
             };
         });
+    }
+
+    function computeSubLabelItems(layout) {
+        const sl = state.subLabels;
+        if (!sl || !sl.visible) return [];
+        const assign = computeLabelAssignments(layout);
+        const fontMm = clamp(num(sl.fontSize, 10), 4, 72) * MM_PER_PT;
+        const ox = num(sl.offsetX, 0);
+        const oy = num(sl.offsetY, 0);
+        const relX = clamp(num(sl.relativeX, 50), 0, 100) / 100;
+        const relY = clamp(num(sl.relativeY, 0), 0, 100) / 100;
+        const lineH = fontMm * 1.22;
+        const align = sl.align === 'left' ? 'left' : (sl.align === 'right' ? 'right' : 'center');
+        const items = [];
+        assign.active.forEach((block, i) => {
+            const raw = String((sl.texts && sl.texts[i]) || '');
+            if (!raw.trim()) return;
+            const info = assign.map.get(block.id);
+            const fullText = raw;
+            const lines = fullText.split(/\r?\n/);
+            let maxW = fontMm * 0.8;
+            lines.forEach(line => {
+                maxW = Math.max(maxW, measureLabelTextWidth(line, sl.fontFamily, fontMm, sl.bold, sl.italic));
+            });
+            const totalH = lines.length * lineH;
+            const r = block.rect;
+            const centerX = (r.x0 + r.x1) / 2;
+            const centerY = (r.y0 + r.y1) / 2;
+            const pos = sl.position || 'topCenter';
+            let boxX;
+            let boxY;
+            if (pos === 'relative') {
+                const anchorX = r.x0 + (r.x1 - r.x0) * relX + ox;
+                const anchorY = r.y0 + (r.y1 - r.y0) * relY + oy;
+                boxX = align === 'left' ? anchorX : (align === 'right' ? anchorX - maxW : anchorX - maxW / 2);
+                boxY = anchorY;
+            } else if (pos === 'topCenter') {
+                boxX = centerX + ox - maxW / 2;
+                boxY = r.y0 + oy;
+            } else if (pos === 'bottomCenter') {
+                boxX = centerX + ox - maxW / 2;
+                boxY = r.y1 - oy - totalH;
+            } else if (pos === 'leftCenter') {
+                boxX = r.x0 + ox;
+                boxY = centerY + oy - totalH / 2;
+            } else if (pos === 'rightCenter') {
+                boxX = r.x1 - ox - maxW;
+                boxY = centerY + oy - totalH / 2;
+            } else if (pos === 'topRight') {
+                boxX = r.x1 - ox - maxW;
+                boxY = r.y0 + oy;
+            } else if (pos === 'bottomLeft') {
+                boxX = r.x0 + ox;
+                boxY = r.y1 - oy - totalH;
+            } else if (pos === 'bottomRight') {
+                boxX = r.x1 - ox - maxW;
+                boxY = r.y1 - oy - totalH;
+            } else {
+                boxX = r.x0 + ox;
+                boxY = r.y0 + oy;
+            }
+            const anchorX = align === 'left' ? boxX : (align === 'right' ? boxX + maxW : boxX + maxW / 2);
+            const textAnchor = align === 'left' ? 'start' : (align === 'right' ? 'end' : 'middle');
+            const bounds = {
+                x: boxX - fontMm * 0.14,
+                y: boxY - fontMm * 0.1,
+                w: maxW + fontMm * 0.28,
+                h: totalH + fontMm * 0.16
+            };
+            items.push({
+                blockId: block.id,
+                letter: info.letter,
+                text: fullText,
+                lines: lines,
+                anchorX: anchorX,
+                boxX: boxX,
+                boxY: boxY,
+                maxW: maxW,
+                totalH: totalH,
+                textAnchor: textAnchor,
+                fontMm: fontMm,
+                lineHeight: lineH,
+                bounds: bounds
+            });
+        });
+        return items;
     }
 
     function normalizeCrop(crop) {
@@ -909,14 +1729,294 @@
         };
     }
 
+    function sortImagesByLayoutOrder() {
+        const layout = currentLayout || computeLayout();
+        state.images.sort((a, b) => {
+            const ra = computeImageRegion(a, layout);
+            const rb = computeImageRegion(b, layout);
+            const ay = Math.round((ra.y + (a.free ? num(a.freeDy, 0) : 0)) * 10) / 10;
+            const by = Math.round((rb.y + (b.free ? num(b.freeDy, 0) : 0)) * 10) / 10;
+            const ax = Math.round((ra.x + (a.free ? num(a.freeDx, 0) : 0)) * 10) / 10;
+            const bx = Math.round((rb.x + (b.free ? num(b.freeDx, 0) : 0)) * 10) / 10;
+            return ay - by || ax - bx || a.id.localeCompare(b.id);
+        });
+    }
+
+    function snapFreeImagePosition(o, layout, freeDx, freeDy) {
+        const savedDx = num(o.freeDx, 0);
+        const savedDy = num(o.freeDy, 0);
+        o.freeDx = 0;
+        o.freeDy = 0;
+        const geo = computeImageGeometry(o, layout, false);
+        o.freeDx = savedDx;
+        o.freeDy = savedDy;
+        const x = geo.cropX + freeDx;
+        const y = geo.cropY + freeDy;
+        const w = geo.cropW;
+        const h = geo.cropH;
+        const xTargets = [0, num(state.doc.width, 180) / 2, num(state.doc.width, 180)];
+        const yTargets = [0, num(state.doc.height, 120) / 2, num(state.doc.height, 120)];
+        layout.blocks.forEach(block => {
+            const r = block.rect;
+            xTargets.push(r.x0, r.x1, (r.x0 + r.x1) / 2);
+            yTargets.push(r.y0, r.y1, (r.y0 + r.y1) / 2);
+        });
+        const threshold = 6 / Math.max(0.1, view.scale);
+        let xDiff = null;
+        let xGuide = null;
+        let xBest = threshold + 0.001;
+        [x, x + w / 2, x + w].forEach(edge => {
+            xTargets.forEach(target => {
+                const diff = target - edge;
+                if (Math.abs(diff) < xBest) {
+                    xBest = Math.abs(diff);
+                    xDiff = diff;
+                    xGuide = target;
+                }
+            });
+        });
+        let yDiff = null;
+        let yGuide = null;
+        let yBest = threshold + 0.001;
+        [y, y + h / 2, y + h].forEach(edge => {
+            yTargets.forEach(target => {
+                const diff = target - edge;
+                if (Math.abs(diff) < yBest) {
+                    yBest = Math.abs(diff);
+                    yDiff = diff;
+                    yGuide = target;
+                }
+            });
+        });
+        return {
+            dx: freeDx + (xDiff === null ? 0 : xDiff),
+            dy: freeDy + (yDiff === null ? 0 : yDiff),
+            guides: { x: xGuide, y: yGuide }
+        };
+    }
+
+    function exportImageHref(href) {
+        const s = String(href || '');
+        const comma = s.indexOf(',');
+        if (comma < 0) return s;
+        const prefix = s.slice(0, comma);
+        if (!/^data:image\/svg\+xml/i.test(prefix) || /;base64/i.test(prefix)) return s;
+        try {
+            const text = decodeURIComponent(s.slice(comma + 1));
+            const bytes = new TextEncoder().encode(text);
+            let bin = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return 'data:image/svg+xml;base64,' + btoa(bin);
+        } catch (err) {
+            return s;
+        }
+    }
+
+    function decodeSvgDataHref(href) {
+        const s = String(href || '');
+        const comma = s.indexOf(',');
+        if (comma < 0) return '';
+        const prefix = s.slice(0, comma);
+        if (!/^data:image\/svg\+xml/i.test(prefix)) return '';
+        const payload = s.slice(comma + 1);
+        if (/;base64/i.test(prefix)) {
+            try {
+                const bin = atob(payload);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+                return new TextDecoder().decode(bytes);
+            } catch (err) {
+                return '';
+            }
+        }
+        try {
+            return decodeURIComponent(payload);
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function inlineSvgMarkupFromText(svgText, o, x, y, w, h) {
+        try {
+            const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+            const root = doc.documentElement;
+            if (!root || doc.querySelector('parsererror') || root.localName !== 'svg') return '';
+            const clone = root.cloneNode(true);
+            clone.removeAttribute('id');
+            const rawStyle = clone.getAttribute('style') || '';
+            const cleanedStyle = rawStyle.replace(/(^|;)\s*(width|height)\s*:[^;]*/gi, '').replace(/^;+|;+$/g, '').trim();
+            if (cleanedStyle) clone.setAttribute('style', cleanedStyle);
+            else clone.removeAttribute('style');
+            let vb = clone.getAttribute('viewBox');
+            if (!vb) {
+                const sw = parseFloat(clone.getAttribute('width')) || Math.max(1, num(o.nw, 300));
+                const sh = parseFloat(clone.getAttribute('height')) || Math.max(1, num(o.nh, 200));
+                vb = '0 0 ' + fmt(sw, 4) + ' ' + fmt(sh, 4);
+            }
+            const safeId = String(o.id || 'img').replace(/[^a-zA-Z0-9_-]/g, '');
+            const prefix = 'fc-svg-' + safeId + '-';
+            const all = [clone].concat(Array.from(clone.querySelectorAll('*')));
+            const idMap = new Map();
+            const seenIds = new Set();
+            all.forEach(el => {
+                const id = el.getAttribute('id');
+                if (!id) return;
+                if (!idMap.has(id)) idMap.set(id, prefix + id);
+                if (seenIds.has(id)) {
+                    el.removeAttribute('id');
+                    return;
+                }
+                seenIds.add(id);
+                el.setAttribute('id', idMap.get(id));
+            });
+            const rewriteUrl = val => {
+                if (!idMap.size) return val;
+                return val.replace(/url\(\s*(['"]?)#([^)'"]+)\1\s*\)/g, (m, q, id) => idMap.has(id) ? 'url(#' + idMap.get(id) + ')' : m);
+            };
+            all.forEach(el => {
+                const attrs = Array.from(el.attributes);
+                attrs.forEach(attr => {
+                    const name = attr.name;
+                    const local = attr.localName;
+                    if (name.indexOf('xmlns') === 0 || local === 'id') return;
+                    let val = attr.value;
+                    if (local === 'href') {
+                        if (val.charAt(0) === '#') {
+                            const id = val.slice(1);
+                            val = '#' + (idMap.get(id) || id);
+                        } else if (/^data:image\/svg\+xml/i.test(val)) {
+                            val = exportImageHref(val);
+                        }
+                        el.removeAttribute(attr.name);
+                        el.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', val);
+                        return;
+                    }
+                    const next = rewriteUrl(val);
+                    if (next !== val) el.setAttribute(name, next);
+                });
+                if (el.localName === 'style' && el.textContent && idMap.size) {
+                    let css = el.textContent;
+                    css = css.replace(/url\(\s*(['"]?)#([^)'"]+)\1\s*\)/g, (m, q, id) => idMap.has(id) ? 'url(#' + idMap.get(id) + ')' : m);
+                    css = css.replace(/#([A-Za-z_][\w:-]*)/g, (m, id) => idMap.has(id) ? '#' + idMap.get(id) : m);
+                    el.textContent = css;
+                }
+            });
+            clone.setAttribute('x', fmt(x));
+            clone.setAttribute('y', fmt(y));
+            clone.setAttribute('width', fmt(w));
+            clone.setAttribute('height', fmt(h));
+            clone.setAttribute('viewBox', vb);
+            clone.setAttribute('preserveAspectRatio', 'none');
+            clone.setAttribute('overflow', 'hidden');
+            return new XMLSerializer().serializeToString(clone);
+        } catch (err) {
+            return '';
+        }
+    }
+
     function imageSvgMarkup(o, x, y, w, h, forExport) {
         const nw = Math.max(1, num(o.nw, 300));
         const nh = Math.max(1, num(o.nh, 200));
-        const style = forExport ? '' : ' style="pointer-events:none"';
+        if (forExport) {
+            const isSvgHref = /^data:image\/svg\+xml/i.test(String(o.href || ''));
+            if (isSvgHref) {
+                const svgText = decodeSvgDataHref(o.href);
+                if (svgText) {
+                    const inline = inlineSvgMarkupFromText(svgText, o, x, y, w, h);
+                    if (inline) return inline;
+                }
+            }
+            const href = escAttr(exportImageHref(o.href));
+            return '<image x="' + fmt(x) + '" y="' + fmt(y) + '" width="' + fmt(w) + '" height="' + fmt(h) +
+                '" preserveAspectRatio="none" xlink:href="' + href + '"/>';
+        }
         return '<svg x="' + fmt(x) + '" y="' + fmt(y) + '" width="' + fmt(w) + '" height="' + fmt(h) +
-            '" viewBox="0 0 ' + fmt(nw) + ' ' + fmt(nh) + '" preserveAspectRatio="none"' + style + '>' +
+            '" viewBox="0 0 ' + fmt(nw) + ' ' + fmt(nh) + '" preserveAspectRatio="none" style="pointer-events:none">' +
             '<image href="' + escAttr(o.href) + '" x="0" y="0" width="' + fmt(nw) + '" height="' + fmt(nh) +
             '" preserveAspectRatio="none"/></svg>';
+    }
+
+    function imageBorderMarkup(o, geo) {
+        const sw = clamp(num(o.borderWidth, 0), 0, 20);
+        if (!(sw > 0.0001)) return '';
+        const color = /^#[0-9a-f]{6}$/i.test(o.borderColor || '') ? o.borderColor : '#4d86c6';
+        const dash = o.borderDash || 'solid';
+        let dashAttr = '';
+        let cap = '';
+        if (dash === 'dashed') dashAttr = ' stroke-dasharray="' + fmt(sw * 3, 3) + ' ' + fmt(sw * 2, 3) + '"';
+        else if (dash === 'dotted') {
+            dashAttr = ' stroke-dasharray="0.001 ' + fmt(Math.max(0.18, sw * 2.4), 3) + '"';
+            cap = ' stroke-linecap="round"';
+        }
+        return '<rect class="fc-image-border" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
+            '" width="' + fmt(Math.max(0.01, geo.cropW)) + '" height="' + fmt(Math.max(0.01, geo.cropH)) +
+            '" fill="none" stroke="' + escAttr(color) + '" stroke-width="' + fmt(sw, 3) + '"' + dashAttr + cap +
+            ' pointer-events="none"/>';
+    }
+
+    let textMeasureCtx = null;
+    function measureTextWidth(text, o) {
+        if (!textMeasureCtx) textMeasureCtx = document.createElement('canvas').getContext('2d');
+        const px = 100;
+        textMeasureCtx.font = (o.italic ? 'italic ' : '') + (o.bold ? '700 ' : '400 ') + px + 'px ' + (o.fontFamily || DEFAULT_TEXT_FONT);
+        const lines = String(text == null ? '' : text).split('\n');
+        let max = 0;
+        lines.forEach(line => {
+            max = Math.max(max, textMeasureCtx.measureText(line || ' ').width);
+        });
+        const fontMm = clamp(num(o.fontSize, 12), 1, 300) * MM_PER_PT;
+        return { w: max * fontMm / px, fontMm: fontMm, lines: Math.max(1, lines.length) };
+    }
+
+    function textBounds(o) {
+        const m = measureTextWidth(o.text, o);
+        const w = Math.max(m.w, m.fontMm * 0.35);
+        const lineH = m.fontMm * clamp(num(o.lineHeight, 1.25), 0.5, 5);
+        const h = m.fontMm * 1.07 + Math.max(0, m.lines - 1) * lineH;
+        const align = o.align === 'center' || o.align === 'right' ? o.align : 'left';
+        const left = align === 'center' ? o.x - w / 2 : (align === 'right' ? o.x - w : o.x);
+        return {
+            x: left,
+            y: o.y - m.fontMm * 0.82,
+            w: w,
+            h: Math.max(h, m.fontMm),
+            fontMm: m.fontMm,
+            lineH: lineH,
+            align: align
+        };
+    }
+
+    function textSvgMarkup(o) {
+        const content = String(o.text == null ? '' : o.text);
+        const lines = content.split('\n');
+        const b = textBounds(o);
+        const anchor = b.align === 'center' ? 'middle' : (b.align === 'right' ? 'end' : 'start');
+        const attrs = ' font-family="' + escAttr(o.fontFamily || DEFAULT_TEXT_FONT) + '" font-size="' + fmt(b.fontMm, 4) +
+            '" font-weight="' + (o.bold ? '700' : '400') + '" font-style="' + (o.italic ? 'italic' : 'normal') +
+            '" fill="' + escAttr(o.color || '#000000') + '" text-anchor="' + anchor + '"';
+        let inner;
+        if (lines.length <= 1) {
+            inner = esc(lines[0] || '');
+        } else {
+            inner = lines.map((line, i) => '<tspan x="' + fmt(o.x) + '"' + (i ? ' dy="' + fmt(b.lineH, 4) + '"' : '') +
+                '>' + esc(line || ' ') + '</tspan>').join('');
+        }
+        return '<text class="fc-text" x="' + fmt(o.x) + '" y="' + fmt(o.y) + '"' + attrs + ' xml:space="preserve">' + inner + '</text>';
+    }
+
+    function renderTexts() {
+        const parts = [];
+        (state.texts || []).forEach(o => {
+            if (!o.visible || inlineTextId === o.id) return;
+            const b = textBounds(o);
+            parts.push('<g class="fc-text-object" data-text-id="' + escAttr(o.id) + '">' + textSvgMarkup(o) +
+                '<rect class="fc-text-hit" data-text-id="' + escAttr(o.id) + '" x="' + fmt(b.x) + '" y="' + fmt(b.y) +
+                '" width="' + fmt(Math.max(0.1, b.w)) + '" height="' + fmt(Math.max(0.1, b.h)) + '"/></g>');
+        });
+        return parts.join('');
     }
 
     function eyeSvg(hidden) {
@@ -952,6 +2052,7 @@
                 if (bottomH > 0) parts.push('<rect class="fc-crop-mask" x="' + fmt(geo.fullX) + '" y="' + fmt(bottomTop) + '" width="' + fmt(geo.fullW) + '" height="' + fmt(bottomH) + '"/>');
                 if (leftW > 0) parts.push('<rect class="fc-crop-mask" x="' + fmt(geo.fullX) + '" y="' + fmt(geo.cropY) + '" width="' + fmt(leftW) + '" height="' + fmt(geo.cropH) + '"/>');
                 if (rightW > 0) parts.push('<rect class="fc-crop-mask" x="' + fmt(rightX) + '" y="' + fmt(geo.cropY) + '" width="' + fmt(rightW) + '" height="' + fmt(geo.cropH) + '"/>');
+                parts.push(imageBorderMarkup(o, geo));
                 parts.push('<rect class="fc-image-hit" data-image-id="' + escAttr(o.id) + '" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                     '" width="' + fmt(Math.max(0.1, geo.cropW)) + '" height="' + fmt(Math.max(0.1, geo.cropH)) + '" style="cursor:default"/>');
                 parts.push('</g>');
@@ -959,12 +2060,14 @@
                 parts.push('<g clip-path="url(#' + cropClipId + ')">' +
                     imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, false) +
                     '</g>');
+                parts.push(imageBorderMarkup(o, geo));
                 parts.push('<rect class="fc-image-hit" data-image-id="' + escAttr(o.id) + '" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                     '" width="' + fmt(Math.max(0.1, geo.cropW)) + '" height="' + fmt(Math.max(0.1, geo.cropH)) + '" style="cursor:move"/>');
             } else {
                 parts.push('<g clip-path="url(#' + cellClipId + ')"><g clip-path="url(#' + cropClipId + ')">' +
                     imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, false) +
                     '</g></g>');
+                parts.push(imageBorderMarkup(o, geo));
                 parts.push('<rect class="fc-image-hit" data-image-id="' + escAttr(o.id) + '" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                     '" width="' + fmt(Math.max(0.1, geo.cropW)) + '" height="' + fmt(Math.max(0.1, geo.cropH)) + '"/>');
             }
@@ -985,6 +2088,27 @@
                 '" font-size="' + fmt(item.fontMm, 4) + '" font-weight="' + weight + '" font-style="' + fontStyle +
                 '" fill="' + escAttr(fill) + '">' + esc(item.text) + '</text>');
             parts.push('<rect class="fc-label-hit" data-label-hit="1" data-label-id="' + escAttr(item.blockId) + '" x="' + fmt(item.bounds.x) + '" y="' + fmt(item.bounds.y) +
+                '" width="' + fmt(item.bounds.w) + '" height="' + fmt(item.bounds.h) + '"/>');
+        });
+        return parts.join('');
+    }
+
+    function renderSubLabels(layout) {
+        const items = computeSubLabelItems(layout);
+        const fontFamily = state.subLabels.fontFamily || 'Times New Roman';
+        const weight = state.subLabels.bold ? '700' : '400';
+        const fontStyle = state.subLabels.italic ? 'italic' : 'normal';
+        const fill = state.subLabels.color || '#000000';
+        const parts = [];
+        items.forEach(item => {
+            const spans = item.lines.map((line, i) => {
+                const baseline = item.boxY + i * item.lineHeight + item.fontMm * 0.95;
+                return '<tspan x="' + fmt(item.anchorX) + '" y="' + fmt(baseline) + '">' + esc(line || ' ') + '</tspan>';
+            }).join('');
+            parts.push('<text class="fc-label fc-sublabel" xml:space="preserve" text-anchor="' + item.textAnchor + '" font-family="' + escAttr(fontFamily) +
+                '" font-size="' + fmt(item.fontMm, 4) + '" font-weight="' + weight + '" font-style="' + fontStyle +
+                '" fill="' + escAttr(fill) + '">' + spans + '</text>');
+            parts.push('<rect class="fc-label-hit" data-sublabel-hit="1" data-sublabel-id="' + escAttr(item.blockId) + '" x="' + fmt(item.bounds.x) + '" y="' + fmt(item.bounds.y) +
                 '" width="' + fmt(item.bounds.w) + '" height="' + fmt(item.bounds.h) + '"/>');
         });
         return parts.join('');
@@ -1029,7 +2153,7 @@
         if (selection === 'artboard') {
             parts.push('<rect class="fc-artboard-outline" x="0" y="0" width="' + fmt(state.doc.width) + '" height="' + fmt(state.doc.height) + '"/>');
         }
-        if (state.grid.visible && drag && drag.type === 'edge' && drag.guides) {
+        if (state.grid.visible && drag && (drag.type === 'edge' || drag.type === 'image-free') && drag.guides) {
             if (drag.guides.x !== null && drag.guides.x !== undefined) {
                 parts.push('<line class="fc-align-guide-line" x1="' + fmt(drag.guides.x) + '" y1="0" x2="' + fmt(drag.guides.x) +
                     '" y2="' + fmt(state.doc.height) + '"/>');
@@ -1044,6 +2168,17 @@
                 const b = item.bounds;
                 parts.push('<rect class="fc-label-outline' + (individualLabelId === item.blockId ? ' fc-label-outline-individual' : '') + '" x="' + fmt(b.x) + '" y="' + fmt(b.y) + '" width="' + fmt(b.w) + '" height="' + fmt(b.h) + '"/>');
             });
+        }
+        if (selection === 'subLabels') {
+            computeSubLabelItems(layout).forEach(item => {
+                const b = item.bounds;
+                parts.push('<rect class="fc-label-outline" x="' + fmt(b.x) + '" y="' + fmt(b.y) + '" width="' + fmt(b.w) + '" height="' + fmt(b.h) + '"/>');
+            });
+        }
+        const selText = selectedText();
+        if (selText && selText.visible && inlineTextId !== selText.id) {
+            const tb = textBounds(selText);
+            parts.push('<rect class="fc-text-outline" x="' + fmt(tb.x) + '" y="' + fmt(tb.y) + '" width="' + fmt(Math.max(0.1, tb.w)) + '" height="' + fmt(Math.max(0.1, tb.h)) + '"/>');
         }
         const o = selectedImage();
         if (o && o.visible) {
@@ -1085,7 +2220,9 @@
         paperRect.setAttribute('height', fmt(state.doc.height));
         paperRect.setAttribute('fill', state.doc.bg || '#ffffff');
         renderImages(layout);
+        if (textLayer) textLayer.innerHTML = renderTexts();
         labelLayer.innerHTML = renderLabels(layout);
+        if (subLabelLayer) subLabelLayer.innerHTML = renderSubLabels(layout);
         gridLayer.innerHTML = renderGrid(layout);
         selectionLayer.innerHTML = renderSelection(layout);
     }
@@ -1120,6 +2257,36 @@
         return 'Rows ' + r1 + '-' + r2 + ', cols ' + c1 + '-' + c2;
     }
 
+    function positionShort(pos) {
+        const map = {
+            topLeft: T.posTopLeft,
+            topRight: T.posTopRight,
+            bottomLeft: T.posBottomLeft,
+            bottomRight: T.posBottomRight,
+            topCenter: T.posTopCenter,
+            bottomCenter: T.posBottomCenter,
+            leftCenter: T.posLeftCenter,
+            rightCenter: T.posRightCenter,
+            relative: T.posRelative
+        };
+        return map[pos] || T.posTopLeft;
+    }
+
+    function alignShort(align) {
+        if (align === 'left') return T.alignLeft;
+        if (align === 'right') return T.alignRight;
+        return T.alignCenter;
+    }
+
+    function subLabelFilledCount(layout) {
+        const assign = computeLabelAssignments(layout);
+        let filled = 0;
+        assign.active.forEach((block, i) => {
+            if (String((state.subLabels.texts && state.subLabels.texts[i]) || '').trim()) filled += 1;
+        });
+        return { filled: filled, total: assign.active.length };
+    }
+
     function renderLayers() {
         const layout = currentLayout || computeLayout();
         const doc = state.doc;
@@ -1146,7 +2313,18 @@
             '<button class="layer-vis" type="button" data-eye="labels" title="' + esc(state.labels.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!state.labels.visible) + '</button>' +
             '<span class="layer-tag">' + esc(labelStyleShort()) + '</span>' +
             '</div>';
-        let html = gridRow + labelsRow;
+        const subCount = subLabelFilledCount(layout);
+        const subLabelsSub = positionShort(state.subLabels.position) + (LANG === 'zh' ? '，' : ', ') + alignShort(state.subLabels.align) +
+            (LANG === 'zh' ? '，' : ', ') + T.subLabelFilled.replace('{a}', String(subCount.filled)).replace('{b}', String(subCount.total));
+        const subLabelsRow = '<div class="layer-row' + (selection === 'subLabels' ? ' active' : '') + (state.subLabels.visible ? '' : ' hidden') +
+            '" data-layer="subLabels" id="layerSubLabelsRow">' +
+            '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/></svg></span>' +
+            '<span class="layer-info"><span class="layer-name">' + esc(T.subLabels) + '</span><span class="layer-sub">' +
+            esc(subLabelsSub) + '</span></span>' +
+            '<button class="layer-vis" type="button" data-eye="subLabels" title="' + esc(state.subLabels.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!state.subLabels.visible) + '</button>' +
+            '<span class="layer-tag">' + esc(subCount.filled + '/' + subCount.total) + '</span>' +
+            '</div>';
+        let html = gridRow + labelsRow + subLabelsRow;
         state.images.forEach(o => {
             const region = computeImageRegion(o, layout);
             const tag = o.pdfSourceId ? (o.isSvg ? 'SVG' : 'PDF') : (o.isSvg ? 'SVG' : '');
@@ -1160,11 +2338,32 @@
                 (tag ? '<span class="layer-tag">' + tag + '</span>' : '') +
                 '</div>';
         });
-        if (!state.images.length) {
+        (state.pendingImages || []).forEach(o => {
+            const tag = o.pdfSourceId ? (o.isSvg ? 'SVG' : 'PDF') : (o.isSvg ? 'SVG' : '');
+            const imageSub = T.pendingBadge + (LANG === 'zh' ? '，' : ', ') + Math.round(num(o.zoom, DEFAULT_IMAGE_ZOOM) * 100) + '%';
+            html += '<div class="layer-row fc-layer-pending" data-layer="pending-image" data-id="' + escAttr(o.id) + '">' +
+                '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 17l4.5-4 3.5 3 2.5-2 5 4"/></svg></span>' +
+                '<span class="layer-info"><span class="layer-name">' + esc(o.name || T.image) + '</span><span class="layer-sub">' +
+                esc(imageSub) + '</span></span>' +
+                '<span class="layer-vis" aria-hidden="true"></span>' +
+                (tag ? '<span class="layer-tag">' + tag + '</span>' : '') +
+                '</div>';
+        });
+        (state.texts || []).forEach(o => {
+            const preview = String(o.text == null ? '' : o.text).replace(/\s+/g, ' ').trim() || T.textEmpty;
+            html += '<div class="layer-row' + (selection === 'text:' + o.id ? ' active' : '') + (o.visible ? '' : ' hidden') +
+                '" data-layer="text" data-id="' + escAttr(o.id) + '">' +
+                '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4.5h14V7"/><path d="M12 4.5v15"/><path d="M8.5 19.5h7"/></svg></span>' +
+                '<span class="layer-info"><span class="layer-name">' + esc(T.text) + '</span><span class="layer-sub">' +
+                esc(preview.slice(0, 18)) + '</span></span>' +
+                '<button class="layer-vis" type="button" data-eye="text" data-id="' + escAttr(o.id) + '" title="' + esc(o.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!o.visible) + '</button>' +
+                '</div>';
+        });
+        if (!state.images.length && !(state.pendingImages || []).length && !(state.texts || []).length) {
             html += '<div class="layer-empty">' + esc(T.emptyLayers) + '</div>';
         }
         layerList.innerHTML = html;
-        $('layerCount').textContent = String(2 + state.images.length);
+        $('layerCount').textContent = String(3 + state.images.length + (state.pendingImages || []).length + (state.texts || []).length);
         $('btnGrid').classList.toggle('active', !!state.grid.visible);
     }
 
@@ -1179,10 +2378,9 @@
         return html;
     }
 
-    function populateLabelFontSelect(current) {
-        const select = $('labelFont');
+    function populateFontSelect(select, current, fallback) {
         if (!select) return;
-        const cur = String(current || state.labels.fontFamily || 'Times New Roman').trim();
+        const cur = String(current || fallback || 'Times New Roman').trim();
         const used = new Set();
         const pushUnique = (list) => {
             const out = [];
@@ -1215,19 +2413,33 @@
         if (!select.value && select.options.length) select.selectedIndex = 0;
     }
 
+    function populateLabelFontSelect(current) {
+        populateFontSelect($('labelFont'), current, state.labels.fontFamily || 'Times New Roman');
+    }
+
+    function populateSubLabelFontSelect(current) {
+        populateFontSelect($('subLabelFont'), current, state.subLabels.fontFamily || 'Times New Roman');
+    }
+
+    function populateTextFontSelect(current) {
+        populateFontSelect($('textFontFamily'), current, DEFAULT_TEXT_FONT);
+    }
+
     function updateLocalFontsButton() {
-        const btn = $('btnLoadLocalFonts');
-        if (!btn) return;
-        if (localFontsState === 'loading') {
-            btn.disabled = true;
-            btn.textContent = T.loadFontsLoading;
-        } else if (localFontsState === 'loaded') {
-            btn.disabled = true;
-            btn.textContent = T.loadFontsDone;
-        } else {
-            btn.disabled = false;
-            btn.textContent = T.loadFonts;
-        }
+        ['btnLoadLocalFonts', 'btnLoadLocalFontsText', 'btnLoadLocalFontsSubLabel'].forEach(id => {
+            const btn = $(id);
+            if (!btn) return;
+            if (localFontsState === 'loading') {
+                btn.disabled = true;
+                btn.textContent = T.loadFontsLoading;
+            } else if (localFontsState === 'loaded') {
+                btn.disabled = true;
+                btn.textContent = T.loadFontsDone;
+            } else {
+                btn.disabled = false;
+                btn.textContent = T.loadFonts;
+            }
+        });
     }
 
     function loadLocalFonts(manual) {
@@ -1258,6 +2470,8 @@
             localFontsState = 'loaded';
             updateLocalFontsButton();
             populateLabelFontSelect(state.labels.fontFamily);
+            populateSubLabelFontSelect(state.subLabels.fontFamily);
+            populateTextFontSelect(selectedText() ? selectedText().fontFamily : DEFAULT_TEXT_FONT);
             if (manual) toast(T.fontsLoaded.replace('{n}', String(localFontFamilies.size)));
             return true;
         }).catch(() => {
@@ -1314,7 +2528,7 @@
     }
 
     function showPanel(panelId) {
-        ['artboardPanel', 'gridPanel', 'labelsPanel', 'imagePanel', 'emptyPanel'].forEach(id => {
+        ['artboardPanel', 'gridPanel', 'labelsPanel', 'subLabelsPanel', 'imagePanel', 'textPanel', 'emptyPanel'].forEach(id => {
             const el = $(id);
             if (el) el.hidden = id !== panelId;
         });
@@ -1346,6 +2560,15 @@
         $('btnToggleCrop').textContent = cropMode ? T.cropOn : T.cropOff;
         const freeBtn = $('btnToggleFree');
         if (freeBtn) freeBtn.textContent = o.free ? T.freeRestoreButton : T.freeMoveButton;
+        const borderColor = /^#[0-9a-f]{6}$/i.test(o.borderColor || '') ? o.borderColor : '#4d86c6';
+        const borderWidth = round(clamp(num(o.borderWidth, 0), 0, 20), 2);
+        $('imgBorderColor').value = borderColor;
+        $('imgBorderColorHex').textContent = borderColor;
+        $('imgBorderWidth').value = String(borderWidth);
+        $('imgBorderDash').value = o.borderDash === 'dashed' || o.borderDash === 'dotted' ? o.borderDash : 'solid';
+        $('btnImgBorderNone').classList.toggle('active', !(borderWidth > 0));
+        const borderRow = $('imgBorderColor').closest('.color-row');
+        if (borderRow) borderRow.classList.toggle('none-active', !(borderWidth > 0));
         syncCropInputs(o);
         const pdfSection = $('pdfSection');
         const isPdf = !!(o.pdfSourceId);
@@ -1360,9 +2583,86 @@
         }
     }
 
+    function syncTextPanel(o) {
+        if (!o) return;
+        const contentEl = $('textContent');
+        if (document.activeElement !== contentEl) contentEl.value = o.text == null ? '' : String(o.text);
+        populateTextFontSelect(o.fontFamily || DEFAULT_TEXT_FONT);
+        $('textFontFamily').value = o.fontFamily || DEFAULT_TEXT_FONT;
+        if (document.activeElement !== $('textFontSize')) {
+            $('textFontSize').value = String(round(clamp(num(o.fontSize, 12), 1, 300), 2));
+        }
+        const color = /^#[0-9a-f]{6}$/i.test(o.color || '') ? o.color : '#000000';
+        $('textColor').value = color;
+        $('textColorHex').textContent = color;
+        $('btnTextBold').classList.toggle('active', !!o.bold);
+        $('btnTextBold').setAttribute('aria-pressed', o.bold ? 'true' : 'false');
+        $('btnTextItalic').classList.toggle('active', !!o.italic);
+        $('btnTextItalic').setAttribute('aria-pressed', o.italic ? 'true' : 'false');
+        const align = o.align === 'center' || o.align === 'right' ? o.align : 'left';
+        document.querySelectorAll('#textAlign button').forEach(b => {
+            b.classList.toggle('active', b.dataset.textAlign === align);
+        });
+        updateLocalFontsButton();
+    }
+
+    function syncSubLabelsPanel() {
+        const sl = state.subLabels;
+        $('subLabelPosition').value = isLabelPosition(sl.position) ? sl.position : 'topCenter';
+        populateSubLabelFontSelect(sl.fontFamily);
+        $('subLabelFont').value = sl.fontFamily || 'Times New Roman';
+        if (document.activeElement !== $('subLabelFontSize')) {
+            $('subLabelFontSize').value = String(round(clamp(num(sl.fontSize, 10), 4, 72), 2));
+        }
+        const color = /^#[0-9a-f]{6}$/i.test(sl.color || '') ? sl.color : '#000000';
+        $('subLabelColor').value = color;
+        $('subLabelColorHex').textContent = color;
+        const offsetsLocked = isCenteredLabelPosition(sl.position);
+        if (document.activeElement !== $('subLabelOffsetX')) $('subLabelOffsetX').value = String(round(num(sl.offsetX, 0), 2));
+        if (document.activeElement !== $('subLabelOffsetY')) $('subLabelOffsetY').value = String(round(num(sl.offsetY, 0), 2));
+        $('subLabelOffsetX').disabled = offsetsLocked;
+        $('subLabelOffsetY').disabled = offsetsLocked;
+        $('btnSubLabelBold').classList.toggle('active', !!sl.bold);
+        $('btnSubLabelBold').setAttribute('aria-pressed', sl.bold ? 'true' : 'false');
+        $('btnSubLabelItalic').classList.toggle('active', !!sl.italic);
+        $('btnSubLabelItalic').setAttribute('aria-pressed', sl.italic ? 'true' : 'false');
+        const align = sl.align === 'left' || sl.align === 'right' ? sl.align : 'center';
+        document.querySelectorAll('#subLabelAlign button').forEach(b => {
+            b.classList.toggle('active', b.dataset.sublabelAlign === align);
+        });
+        updateLocalFontsButton();
+        renderSubLabelEntries();
+    }
+
+    function renderSubLabelEntries() {
+        const box = $('subLabelEntries');
+        if (!box) return;
+        const layout = currentLayout || computeLayout();
+        const assign = computeLabelAssignments(layout);
+        let html = '';
+        assign.active.forEach((block, i) => {
+            const info = assign.map.get(block.id);
+            const value = String((state.subLabels.texts && state.subLabels.texts[i]) || '');
+            html += '<div class="fc-sublabel-entry"><div class="fc-sublabel-letter">' + esc(info.letter) + '</div>' +
+                '<textarea rows="2" data-sublabel-index="' + i + '" placeholder="' + escAttr(T.subLabelPlaceholder) + '">' + esc(value) + '</textarea></div>';
+        });
+        box.innerHTML = html;
+    }
+
+    function fcThumbIcon(kind) {
+        if (kind === 'artboard') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 16"/></svg>';
+        if (kind === 'grid') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 12h17M12 4v16"/></svg>';
+        if (kind === 'labels') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5v9M19.5 7.5v9"/><path d="M8.2 16.2l3.8-8.4 3.8 8.4M9.6 13.2h4.8"/></svg>';
+        if (kind === 'subLabels') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/></svg>';
+        if (kind === 'text') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4.5h14V7"/><path d="M12 4.5v15"/><path d="M8.5 19.5h7"/></svg>';
+        if (kind === 'image') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 17l4.5-4 3.5 3 2.5-2 5 4"/></svg>';
+        return '';
+    }
+
     function refreshInspectorHeader() {
         const titleEl = $('inspectorTitle');
         const subEl = $('inspectorSub');
+        const markEl = $('inspectorMark');
         const doc = state.doc;
         if (selection === 'artboard') {
             titleEl.textContent = T.artboard;
@@ -1379,6 +2679,17 @@
             const dir = state.labels.direction === 'col' ? T.directionCol : T.directionRow;
             titleEl.textContent = T.labels;
             subEl.textContent = labelStyleShort() + (LANG === 'zh' ? '，' : ', ') + dir;
+        } else if (selection === 'subLabels') {
+            const layout = currentLayout || computeLayout();
+            const count = subLabelFilledCount(layout);
+            titleEl.textContent = T.subLabels;
+            subEl.textContent = positionShort(state.subLabels.position) + (LANG === 'zh' ? '，' : ', ') + alignShort(state.subLabels.align) +
+                (LANG === 'zh' ? '，' : ', ') + T.subLabelFilled.replace('{a}', String(count.filled)).replace('{b}', String(count.total));
+        } else if (selectedText()) {
+            const t = selectedText();
+            const preview = String(t.text == null ? '' : t.text).replace(/\s+/g, ' ').trim();
+            titleEl.textContent = T.text;
+            subEl.textContent = preview ? preview.slice(0, 24) : T.textEmpty;
         } else if (selectedImage()) {
             const o = selectedImage();
             const layout = currentLayout || computeLayout();
@@ -1388,6 +2699,17 @@
         } else {
             titleEl.textContent = T.noSelection;
             subEl.textContent = T.noSelectionSub;
+        }
+        if (markEl) {
+            let kind = '';
+            if (selection === 'artboard') kind = 'artboard';
+            else if (selection === 'grid') kind = 'grid';
+            else if (selection === 'labels') kind = 'labels';
+            else if (selection === 'subLabels') kind = 'subLabels';
+            else if (selectedText()) kind = 'text';
+            else if (selectedImage()) kind = 'image';
+            markEl.innerHTML = kind ? fcThumbIcon(kind) : '';
+            markEl.classList.toggle('fc-insp-mark', !!kind);
         }
     }
 
@@ -1407,6 +2729,7 @@
             preset.value = match ? match.value : 'custom';
             if (match) doc.presetValue = match.value;
             else doc.presetValue = 'custom';
+            updateJournalGuideButton();
         } else if (selection === 'grid') {
             showPanel('gridPanel');
             const g = state.grid;
@@ -1423,17 +2746,33 @@
             const l = state.labels;
             $('labelStyle').value = l.style;
             $('labelDirection').value = l.direction;
+            $('labelPosition').value = l.position || 'topLeft';
             populateLabelFontSelect(l.fontFamily);
             $('labelFontSize').value = String(l.fontSize);
             $('labelColor').value = /^#[0-9a-f]{6}$/i.test(l.color || '') ? l.color : '#000000';
             $('labelColorHex').textContent = l.color || '#000000';
+            if ($('labelOffsetXLabel')) $('labelOffsetXLabel').textContent = T.labelOffsetX;
+            if ($('labelOffsetYLabel')) $('labelOffsetYLabel').textContent = T.labelOffsetY;
             $('labelOffsetX').value = String(round(l.offsetX, 2));
             $('labelOffsetY').value = String(round(l.offsetY, 2));
+            const offsetsLocked = isCenteredLabelPosition(l.position);
+            $('labelOffsetX').disabled = offsetsLocked;
+            $('labelOffsetY').disabled = offsetsLocked;
+            $('labelOffsetX').min = '';
+            $('labelOffsetX').max = '';
+            $('labelOffsetY').min = '';
+            $('labelOffsetY').max = '';
             $('btnLabelBold').classList.toggle('active', !!l.bold);
             $('btnLabelBold').setAttribute('aria-pressed', l.bold ? 'true' : 'false');
             $('btnLabelItalic').classList.toggle('active', !!l.italic);
             $('btnLabelItalic').setAttribute('aria-pressed', l.italic ? 'true' : 'false');
             updateLocalFontsButton();
+        } else if (selection === 'subLabels') {
+            showPanel('subLabelsPanel');
+            syncSubLabelsPanel();
+        } else if (selectedText()) {
+            showPanel('textPanel');
+            syncTextPanel(selectedText());
         } else if (selectedImage()) {
             showPanel('imagePanel');
             syncImagePanel(selectedImage());
@@ -1452,12 +2791,52 @@
         updateHistoryButtons();
     }
 
+    function updateJournalGuideButton() {
+        const presetEl = $('journalPreset');
+        const guideBtn = $('journalGuideBtn');
+        if (!presetEl || !guideBtn) return;
+        const opt = presetEl.options[presetEl.selectedIndex];
+        const key = opt && opt.value !== 'custom' ? opt.value.split('-')[0] : '';
+        const guides = {
+            nature: 'https://www.nature.com/nature/for-authors/final-submission',
+            science: 'https://www.science.org/content/page/instructions-preparing-initial-manuscript',
+            cell: 'https://www.cell.com/information-for-authors/figure-guidelines',
+            pnas: 'https://www.pnas.org/pb-assets/authors/digitalart.pdf',
+            elsevier: 'https://www.elsevier.com/about/policies-and-standards/author/artwork-and-media-instructions/artwork-sizing',
+            wiley: 'https://advanced.onlinelibrary.wiley.com/hub/journal/15214095/author-guidelines?tabActivePane=DataReportingChecklists',
+            acs: 'https://pubs.acs.org/page/4Authors/submission/graphics_prep.html',
+            ieee: 'https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/resolution-and-size/',
+            plos: 'https://journals.plos.org/plosone/s/figures/',
+            bioinformatics: 'https://academic.oup.com/bioinformatics/pages/author-guidelines',
+            springer: 'https://www.springer.com/journal/10877/submission-guidelines',
+            rsc: 'https://www.rsc.org/publishing/publish-with-us/publish-a-journal-article/green-chemistry',
+            frontiers: 'https://www.frontiersin.org/guidelines/author-guidelines'
+        };
+        const url = guides[key] || '';
+        guideBtn.disabled = !url;
+        guideBtn.dataset.url = url;
+        guideBtn.title = url ? (LANG === 'zh' ? '打开所选期刊的官方指南' : 'Open the official guide for the selected journal') : (LANG === 'zh' ? '请先选择期刊预设' : 'Select a journal preset first');
+    }
+
     function syncQuickAlignButton() {
         const btn = $('btnQuickAlign');
-        if (!btn) return;
-        const on = !!state.grid.quickAlign;
-        btn.classList.toggle('active', on);
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (btn) {
+            const on = !!state.grid.quickAlign;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        const lineBtn = $('btnCollinearLink');
+        if (lineBtn) {
+            const on = !!state.grid.collinearLink;
+            lineBtn.classList.toggle('active', on);
+            lineBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+    }
+
+    function toggleCollinearLink(enabled) {
+        const on = typeof enabled === 'boolean' ? enabled : !state.grid.collinearLink;
+        state.grid.collinearLink = on;
+        syncQuickAlignButton();
     }
 
     function toggleGridQuickAlign(enabled) {
@@ -1470,9 +2849,10 @@
         lastEdgeContact = null;
         individualLabelId = null;
         if (on) {
+            const hadGaps = num(state.grid.gaps.row, 0) > 0 || num(state.grid.gaps.col, 0) > 0;
             state.grid.gaps.row = 0;
             state.grid.gaps.col = 0;
-            relayoutBlocksKeepingMerges();
+            if (hadGaps) relayoutBlocksKeepingMerges();
         }
         syncQuickAlignButton();
     }
@@ -1494,11 +2874,19 @@
         if (redoBtn) redoBtn.disabled = historyIndex >= history.length - 1;
     }
 
+    function closeInlineTextEditor() {
+        inlineTextId = null;
+        inlineTextOriginal = '';
+        if (inlineTextEditor) inlineTextEditor.hidden = true;
+    }
+
     function undo() {
         if (historyIndex <= 0) return;
         historyIndex -= 1;
         state = deepCopy(history[historyIndex]);
+        if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
         individualLabelId = null;
+        closeInlineTextEditor();
         exitCropMode();
         closeImagePopover();
         closeMergeMenu();
@@ -1507,6 +2895,7 @@
         } else if (selection && selection.indexOf('image:') === 0) {
             selection = 'grid';
         }
+        if (selection && selection.indexOf('text:') === 0 && !selectedText()) selection = 'grid';
         normalizeImagePlacements();
         renderAll();
         toast(T.toastUndo);
@@ -1516,12 +2905,15 @@
         if (historyIndex >= history.length - 1) return;
         historyIndex += 1;
         state = deepCopy(history[historyIndex]);
+        if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
         individualLabelId = null;
+        closeInlineTextEditor();
         exitCropMode();
         closeImagePopover();
         closeMergeMenu();
         ensureGrid();
         if (selection && selection.indexOf('image:') === 0 && !selectedImage()) selection = 'grid';
+        if (selection && selection.indexOf('text:') === 0 && !selectedText()) selection = 'grid';
         normalizeImagePlacements();
         renderAll();
         toast(T.toastRedo);
@@ -1756,7 +3148,11 @@
     function makeImageRecord(props) {
         const layout = computeLayout();
         const blockInfo = nextBlockForNewImage(layout);
-        if (blockInfo.noFree || !blockInfo.blockId) return null;
+        const blockId = blockInfo.noFree ? null : blockInfo.blockId;
+        if (blockId && Array.isArray(state.grid.blocks)) {
+            const targetBlock = state.grid.blocks.find(b => b.id === blockId);
+            if (targetBlock) targetBlock.filler = false;
+        }
         imageSeq += 1;
         return {
             id: 'img_' + Date.now().toString(36) + '_' + imageSeq,
@@ -1767,7 +3163,7 @@
             isSvg: !!props.isSvg,
             pdfSourceId: props.pdfSourceId || '',
             pdfRasterized: false,
-            blockId: blockInfo.blockId,
+            blockId: blockId,
             zoom: DEFAULT_IMAGE_ZOOM,
             free: false,
             freeDx: 0,
@@ -1775,8 +3171,17 @@
             alignH: 'center',
             alignV: 'middle',
             crop: { x: 0, y: 0, w: 1, h: 1 },
+            borderColor: '#4d86c6',
+            borderWidth: 0,
+            borderDash: 'solid',
             visible: true
         };
+    }
+
+    function storeImageRecord(o) {
+        if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+        if (o.blockId) state.images.push(o);
+        else state.pendingImages.push(o);
     }
 
     async function addPdfFromFile(file) {
@@ -1804,7 +3209,7 @@
                 pdfSources.delete(sid);
                 return null;
             }
-            state.images.push(o);
+            storeImageRecord(o);
             return o;
         } catch (err) {
             console.error(err);
@@ -1834,7 +3239,7 @@
                         resolve(null);
                         return;
                     }
-                    state.images.push(o);
+                    storeImageRecord(o);
                     resolve(o);
                 };
                 reader.onerror = () => {
@@ -1860,7 +3265,7 @@
                         resolve(null);
                         return;
                     }
-                    state.images.push(o);
+                    storeImageRecord(o);
                     resolve(o);
                 };
                 img.onerror = () => {
@@ -1880,27 +3285,29 @@
     async function importFiles(files) {
         const list = Array.from(files || []);
         if (!list.length) return;
-        const ok = [];
-        let overflow = 0;
+        const placed = [];
+        const pending = [];
         for (let i = 0; i < list.length; i += 1) {
-            if (!freeBlockIds(computeLayout()).length) {
-                overflow = list.length - i;
-                break;
-            }
             const made = await addImageFromFile(list[i]);
-            if (made) ok.push(made);
+            if (!made) continue;
+            if (made.blockId) placed.push(made);
+            else pending.push(made);
         }
-        if (!ok.length) {
-            if (overflow) toast(T.toastImportOverflow.replace('{m}', String(overflow)));
-            else toast(T.toastImportNone);
+        const total = placed.length + pending.length;
+        if (!total) {
+            toast(T.toastImportNone);
             return;
         }
-        normalizeImagePlacements(ok[ok.length - 1].id);
-        selection = 'image:' + ok[ok.length - 1].id;
+        if (placed.length) normalizeImagePlacements(placed[placed.length - 1].id);
+        selection = placed.length ? 'image:' + placed[placed.length - 1].id : 'grid';
         commit();
         renderAll();
-        if (overflow) toast(T.toastImportedSkip.replace('{n}', String(ok.length)).replace('{m}', String(overflow)));
-        else toast(T.toastImported.replace('{n}', String(ok.length)));
+        if (pending.length) {
+            if (placed.length) toast(T.toastImportedPending.replace('{n}', String(total)).replace('{p}', String(placed.length)).replace('{q}', String(pending.length)));
+            else toast(T.toastImportedPendingAll.replace('{n}', String(pending.length)));
+        } else {
+            toast(T.toastImported.replace('{n}', String(total)));
+        }
     }
 
     async function convertSelectedPdfToSvg() {
@@ -1916,6 +3323,7 @@
             return;
         }
         convertingPdfIds.add(o.id);
+        closeImagePopover();
         syncImagePanel(o);
         toast(T.toastPdfConverting);
         try {
@@ -1972,6 +3380,8 @@
                 imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, true) + '</g>');
             else body.push('<g clip-path="url(#' + cellClipId + ')"><g clip-path="url(#' + cropClipId + ')">' +
                 imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, true) + '</g></g>');
+            const border = imageBorderMarkup(o, geo);
+            if (border) body.push(border);
         });
         const labelItems = computeLabelItems(layout);
         const fontFamily = state.labels.fontFamily || 'Times New Roman';
@@ -1983,8 +3393,26 @@
                 '" font-size="' + fmt(item.fontMm, 4) + '" font-weight="' + weight + '" font-style="' + fontStyle +
                 '" fill="' + escAttr(fill) + '">' + esc(item.text) + '</text>');
         });
+        const subLabelItems = computeSubLabelItems(layout);
+        const subFontFamily = state.subLabels.fontFamily || 'Times New Roman';
+        const subWeight = state.subLabels.bold ? '700' : '400';
+        const subFontStyle = state.subLabels.italic ? 'italic' : 'normal';
+        const subFill = state.subLabels.color || '#000000';
+        subLabelItems.forEach(item => {
+            const spans = item.lines.map((line, i) => {
+                const baseline = item.boxY + i * item.lineHeight + item.fontMm * 0.95;
+                return '<tspan x="' + fmt(item.anchorX) + '" y="' + fmt(baseline) + '">' + esc(line || ' ') + '</tspan>';
+            }).join('');
+            body.push('<text xml:space="preserve" text-anchor="' + item.textAnchor + '" font-family="' + escAttr(subFontFamily) +
+                '" font-size="' + fmt(item.fontMm, 4) + '" font-weight="' + subWeight + '" font-style="' + subFontStyle +
+                '" fill="' + escAttr(subFill) + '">' + spans + '</text>');
+        });
+        (state.texts || []).forEach(o => {
+            if (!o.visible) return;
+            body.push(textSvgMarkup(o));
+        });
         return '<?xml version="1.0" encoding="UTF-8"?>\n' +
-            '<svg xmlns="http://www.w3.org/2000/svg" width="' + fmtMm(doc.width) + 'mm" height="' + fmtMm(doc.height) +
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="' + fmtMm(doc.width) + 'mm" height="' + fmtMm(doc.height) +
             'mm" viewBox="0 0 ' + fmt(doc.width, 4) + ' ' + fmt(doc.height, 4) + '">\n' +
             '<defs>' + defs.join('') + '</defs>\n' +
             '<rect x="0" y="0" width="' + fmt(doc.width, 4) + '" height="' + fmt(doc.height, 4) + '" fill="' + escAttr(doc.bg || '#ffffff') + '"/>\n' +
@@ -1997,35 +3425,96 @@
         toast(T.toastSaved);
     }
 
-    function exportPngFile() {
-        const svgText = buildExportSvg();
-        const img = new Image();
-        img.onload = () => {
-            const dpi = 300;
-            let width = Math.max(1, Math.round(num(state.doc.width) / 25.4 * dpi));
-            let height = Math.max(1, Math.round(num(state.doc.height) / 25.4 * dpi));
-            const maxSide = 8000;
-            const scale = Math.min(1, maxSide / Math.max(width, height));
-            width = Math.max(1, Math.round(width * scale));
-            height = Math.max(1, Math.round(height * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = state.doc.bg || '#ffffff';
-            ctx.fillRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
-            canvas.toBlob(blob => {
-                if (!blob) {
-                    toast(T.toastPngFail);
-                    return;
+    function formatSvgCodeForDisplay(svg) {
+        try {
+            const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+            if (!doc.documentElement || doc.querySelector('parsererror')) return svg;
+            const walk = (node, depth) => {
+                const pad = '  '.repeat(depth);
+                const tag = node.nodeName;
+                const attrs = Array.from(node.attributes).map(a => ' ' + a.name + '="' + escAttr(a.value) + '"').join('');
+                const children = Array.from(node.childNodes);
+                if (!children.length) return pad + '<' + tag + attrs + '/>';
+                const hasElement = children.some(c => c.nodeType === 1);
+                if (!hasElement) {
+                    const text = children.map(c => c.nodeValue || '').join('');
+                    return pad + '<' + tag + attrs + '>' + esc(text) + '</' + tag + '>';
                 }
-                downloadBlob(blob, 'figure-composer.png');
-                toast(T.toastPng);
-            }, 'image/png');
+                const lines = [pad + '<' + tag + attrs + '>'];
+                children.forEach(c => {
+                    if (c.nodeType === 1) lines.push(walk(c, depth + 1));
+                    else if (c.nodeType === 3 && c.nodeValue.trim()) lines.push('  '.repeat(depth + 1) + esc(c.nodeValue.trim()));
+                });
+                lines.push(pad + '</' + tag + '>');
+                return lines.join('\n');
+            };
+            return walk(doc.documentElement, 0);
+        } catch (err) {
+            return svg;
+        }
+    }
+
+    function updateSvgCodeStatus() {
+        const codeText = $('svgCodeText');
+        const status = $('svgCodeStatus');
+        if (!codeText || !status) return;
+        const n = codeText.value.split('\n').length;
+        status.textContent = n + ' ' + (n === 1 ? T.codeLine : T.codeLines);
+    }
+
+    function openSvgCodeModal() {
+        const modal = $('svgCodeModal');
+        const codeText = $('svgCodeText');
+        if (!modal || !codeText) return;
+        const help = $('helpModal');
+        const usage = $('usageModal');
+        const donate = $('donateModal');
+        if (help) help.hidden = true;
+        if (usage) usage.hidden = true;
+        if (donate) donate.hidden = true;
+        codeText.value = formatSvgCodeForDisplay(buildExportSvg());
+        updateSvgCodeStatus();
+        modal.hidden = false;
+        document.body.classList.add('code-modal-open');
+        setTimeout(() => {
+            try {
+                codeText.focus();
+                codeText.setSelectionRange(0, 0);
+                codeText.scrollTop = 0;
+                codeText.scrollLeft = 0;
+            } catch (err) {}
+        }, 0);
+    }
+
+    function closeSvgCodeModal() {
+        const modal = $('svgCodeModal');
+        if (!modal) return;
+        modal.hidden = true;
+        const help = $('helpModal');
+        const usage = $('usageModal');
+        const donate = $('donateModal');
+        if ((!help || help.hidden) && (!usage || usage.hidden) && (!donate || donate.hidden)) document.body.classList.remove('code-modal-open');
+    }
+
+    function copySvgCodeText() {
+        const codeText = $('svgCodeText');
+        if (!codeText) return;
+        const text = codeText.value;
+        const fallback = () => {
+            try {
+                codeText.focus();
+                codeText.select();
+                const ok = document.execCommand('copy');
+                toast(ok ? T.toastCodeCopied : T.toastCodeCopyFail);
+            } catch (err) {
+                toast(T.toastCodeCopyFail);
+            }
         };
-        img.onerror = () => toast(T.toastPngFail);
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => toast(T.toastCodeCopied)).catch(fallback);
+        } else {
+            fallback();
+        }
     }
 
     function refreshCropAnchorForSelected() {
@@ -2042,16 +3531,48 @@
         cropEditAnchor = { id: o.id, fullX: geo.fullX, fullY: geo.fullY };
     }
 
+    function syncToolPalette() {
+        const selectBtn = $('btnSelectTool');
+        if (!selectBtn) return;
+        const on = !cropMode && !panTool && !textTool;
+        selectBtn.classList.toggle('active', on);
+        selectBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const textBtn = $('btnText');
+        if (textBtn) {
+            textBtn.classList.toggle('active', textTool);
+            textBtn.setAttribute('aria-pressed', textTool ? 'true' : 'false');
+        }
+        svg.classList.toggle('tool-text', textTool);
+    }
+
+    function setTextTool(on) {
+        const next = !!on;
+        if (next && panTool) setPanTool(false);
+        if (next && cropMode) toggleCropMode(false);
+        textTool = next;
+        syncToolPalette();
+    }
+
+    function setCropButtonState() {
+        const btn = $('btnCrop');
+        if (!btn) return;
+        btn.classList.toggle('active', cropMode);
+        btn.setAttribute('aria-pressed', cropMode ? 'true' : 'false');
+    }
+
     function exitCropMode() {
         cropMode = false;
         cropEditAnchor = null;
-        const btn = $('btnCrop');
-        if (btn) btn.classList.remove('fc-crop-on');
+        setCropButtonState();
+        syncToolPalette();
     }
 
     function toggleCropMode(force) {
         const prevMode = cropMode;
-        cropMode = typeof force === 'boolean' ? force : !cropMode;
+        const nextMode = typeof force === 'boolean' ? force : !cropMode;
+        if (nextMode && panTool) setPanTool(false);
+        if (nextMode && textTool) textTool = false;
+        cropMode = nextMode;
         if (cropMode) {
             const o = selectedImage();
             if (o && (!prevMode || !cropEditAnchor || cropEditAnchor.id !== o.id)) {
@@ -2061,7 +3582,8 @@
         } else {
             cropEditAnchor = null;
         }
-        $('btnCrop').classList.toggle('fc-crop-on', cropMode);
+        setCropButtonState();
+        syncToolPalette();
         if (cropMode && !selectedImage()) {
             toast(T.toastCropNeedImage);
         } else if (cropMode) {
@@ -2109,15 +3631,137 @@
         svg.classList.add('dragging');
     }
 
+    function setPanTool(on) {
+        const next = !!on;
+        if (next && cropMode) {
+            cropMode = false;
+            cropEditAnchor = null;
+            setCropButtonState();
+        }
+        if (next && textTool) textTool = false;
+        panTool = next;
+        const btn = $('btnPan');
+        if (btn) {
+            btn.classList.toggle('active', panTool);
+            btn.setAttribute('aria-pressed', panTool ? 'true' : 'false');
+        }
+        svg.classList.toggle('tool-pan', panTool);
+        syncToolPalette();
+    }
+
+    function activateSelectTool() {
+        if (panTool) setPanTool(false);
+        if (cropMode) toggleCropMode(false);
+        if (textTool) textTool = false;
+        syncToolPalette();
+    }
+
+    function addTextAt(x, y) {
+        if (inlineTextId) finishInlineTextEdit(true);
+        textSeq += 1;
+        const o = {
+            id: 'text_' + Date.now().toString(36) + '_' + textSeq,
+            text: T.textDefault,
+            x: round(clamp(x, 0, state.doc.width), 2),
+            y: round(clamp(y, 0, state.doc.height), 2),
+            fontFamily: DEFAULT_TEXT_FONT,
+            fontSize: 12,
+            bold: false,
+            italic: false,
+            color: '#000000',
+            align: 'left',
+            lineHeight: 1.25,
+            visible: true
+        };
+        state.texts.push(o);
+        textTool = false;
+        syncToolPalette();
+        selection = 'text:' + o.id;
+        commit();
+        renderAll();
+        beginInlineTextEdit(o);
+    }
+
+    function positionInlineTextEditor(o) {
+        if (!inlineTextEditor || !o) return;
+        const sr = svg.getBoundingClientRect();
+        const wr = stageWrap.getBoundingClientRect();
+        const b = textBounds(o);
+        const fontPx = Math.max(6, b.fontMm * view.scale);
+        const w = Math.max(150, b.w * view.scale + 42);
+        inlineTextEditor.style.left = (sr.left - wr.left + view.tx + b.x * view.scale - 5) + 'px';
+        inlineTextEditor.style.top = (sr.top - wr.top + view.ty + b.y * view.scale - 4) + 'px';
+        inlineTextEditor.style.width = w + 'px';
+        inlineTextEditor.style.fontFamily = o.fontFamily || DEFAULT_TEXT_FONT;
+        inlineTextEditor.style.fontSize = fontPx + 'px';
+        inlineTextEditor.style.fontWeight = o.bold ? '700' : '400';
+        inlineTextEditor.style.fontStyle = o.italic ? 'italic' : 'normal';
+        inlineTextEditor.style.lineHeight = String(clamp(num(o.lineHeight, 1.25), 0.5, 5));
+        inlineTextEditor.style.color = o.color || '#000000';
+        inlineTextEditor.style.textAlign = b.align;
+        inlineTextEditor.style.height = '48px';
+        inlineTextEditor.style.height = Math.max(48, inlineTextEditor.scrollHeight + 6) + 'px';
+    }
+
+    function beginInlineTextEdit(o) {
+        if (!o || !inlineTextEditor) return;
+        inlineTextId = o.id;
+        inlineTextOriginal = String(o.text == null ? '' : o.text);
+        selection = 'text:' + o.id;
+        inlineTextEditor.value = inlineTextOriginal;
+        inlineTextEditor.hidden = false;
+        renderLayers();
+        renderCanvas();
+        syncInspector();
+        refreshInspectorHeader();
+        positionInlineTextEditor(o);
+        requestAnimationFrame(() => {
+            if (inlineTextId !== o.id) return;
+            inlineTextEditor.focus();
+            inlineTextEditor.select();
+        });
+    }
+
+    function finishInlineTextEdit(shouldCommit) {
+        if (!inlineTextId) return;
+        const id = inlineTextId;
+        const original = inlineTextOriginal;
+        inlineTextId = null;
+        inlineTextOriginal = '';
+        if (inlineTextEditor) inlineTextEditor.hidden = true;
+        const o = (state.texts || []).find(x => x.id === id);
+        const changed = !!(shouldCommit && o && String(o.text == null ? '' : o.text) !== original);
+        if (changed) commit();
+        renderLayers();
+        renderCanvas();
+        syncInspector();
+        refreshInspectorHeader();
+    }
+
     function onPointerDown(e) {
         if (e.button === 2) return;
-        if (e.button === 1 || spaceDown) {
+        if (e.button === 1 || spaceDown || panTool) {
             beginPointerPan(e);
             e.preventDefault();
             return;
         }
         const pt = clientToDoc(e.clientX, e.clientY);
         const target = e.target;
+        if (!(target.closest && target.closest('[data-text-id]'))) lastTextClick = null;
+        if (inlineTextId) {
+            finishInlineTextEdit(true);
+            e.preventDefault();
+            return;
+        }
+        if (textTool) {
+            if (pt.x >= 0 && pt.y >= 0 && pt.x <= state.doc.width && pt.y <= state.doc.height) addTextAt(pt.x, pt.y);
+            else {
+                setTextTool(false);
+                toast(T.toastTextOff);
+            }
+            e.preventDefault();
+            return;
+        }
         if (individualLabelId) {
             const activeHit = target.closest && target.closest('[data-label-hit]');
             if (!activeHit || activeHit.dataset.labelId !== individualLabelId) {
@@ -2153,22 +3797,58 @@
                     const layout = computeLayout();
                     const neighbors = findSharedNeighbors(block, side, layout);
                     if (neighbors.length) {
-                        const participants = [{
-                            id: block.id,
-                            side: side,
-                            rect: { x0: block.rect.x0, y0: block.rect.y0, x1: block.rect.x1, y1: block.rect.y1 }
-                        }];
-                        neighbors.forEach(n => {
-                            participants.push({
+                        const linkedParticipants = findLinkedEdgeParticipants(block, side, layout);
+                        const useCollinear = !!state.grid.collinearLink;
+                        const participants = useCollinear
+                            ? linkedParticipants
+                            : [{
+                                id: block.id,
+                                side: side,
+                                rect: { x0: block.rect.x0, y0: block.rect.y0, x1: block.rect.x1, y1: block.rect.y1 }
+                            }].concat(neighbors.map(n => ({
                                 id: n.block.id,
                                 side: OPPOSITE_SIDES[side],
                                 rect: { x0: n.block.rect.x0, y0: n.block.rect.y0, x1: n.block.rect.x1, y1: n.block.rect.y1 }
-                            });
-                        });
+                            })));
                         drag = {
                             type: 'edge',
                             shared: true,
                             participants: participants,
+                            collinearHint: !useCollinear && linkedParticipants.length > participants.length,
+                            collinearHintShown: false,
+                            blockId: block.id,
+                            side: side,
+                            startClientX: e.clientX,
+                            startClientY: e.clientY,
+                            clientX: e.clientX,
+                            clientY: e.clientY,
+                            startX: pt.x,
+                            startY: pt.y,
+                            lastPt: pt,
+                            rect: { x0: block.rect.x0, y0: block.rect.y0, x1: block.rect.x1, y1: block.rect.y1 },
+                            moved: false,
+                            clamped: false
+                        };
+                        closeMergeMenu();
+                        selection = 'grid';
+                        renderLayers();
+                        syncInspector();
+                        renderCanvas();
+                        e.preventDefault();
+                        return;
+                    }
+                }
+                if (!state.grid.quickAlign && state.grid.collinearLink) {
+                    const layout = computeLayout();
+                    const sameSide = findSameSideLineEdges(block, side, layout);
+                    if (sameSide.length > 1) {
+                        lastEdgeContact = null;
+                        drag = {
+                            type: 'edge',
+                            shared: true,
+                            participants: sameSide,
+                            collinearHint: false,
+                            collinearHintShown: false,
                             blockId: block.id,
                             side: side,
                             startClientX: e.clientX,
@@ -2231,6 +3911,35 @@
                 return;
             }
         }
+        const textHit = target.closest && target.closest('[data-text-id]');
+        if (textHit) {
+            const tid = textHit.dataset.textId;
+            const t = (state.texts || []).find(x => x.id === tid);
+            if (!t) return;
+            const now = Date.now();
+            const isDouble = !!(lastTextClick && lastTextClick.id === tid && now - lastTextClick.time <= 420);
+            lastTextClick = isDouble ? null : { id: tid, time: now };
+            if (isDouble) {
+                e.preventDefault();
+                beginInlineTextEdit(t);
+                return;
+            }
+            selection = 'text:' + tid;
+            syncInspector();
+            renderLayers();
+            renderCanvas();
+            drag = {
+                type: 'text',
+                id: tid,
+                startX: pt.x,
+                startY: pt.y,
+                startObjX: num(t.x, 0),
+                startObjY: num(t.y, 0),
+                moved: false
+            };
+            e.preventDefault();
+            return;
+        }
         const imgHit = target.closest && target.closest('[data-image-id]');
         if (imgHit) {
             const id = imgHit.dataset.imageId;
@@ -2254,6 +3963,7 @@
                         startY: pt.y,
                         startFreeDx: num(o.freeDx, 0),
                         startFreeDy: num(o.freeDy, 0),
+                        guides: null,
                         moved: false
                     };
                 } else {
@@ -2294,14 +4004,46 @@
                     moved: false
                 };
             } else {
+                const dragBlock = state.grid.blocks.find(b => b.id === labelId);
+                const refRect = dragBlock ? blockRect(dragBlock) : { w: num(state.doc.width, 1), h: num(state.doc.height, 1) };
                 drag = {
                     type: 'label',
+                    labelId: labelId,
+                    refW: Math.max(1, num(refRect.w, 1)),
+                    refH: Math.max(1, num(refRect.h, 1)),
                     startX: pt.x,
                     startY: pt.y,
                     startOffsetX: state.labels.offsetX,
-                    startOffsetY: state.labels.offsetY
+                    startOffsetY: state.labels.offsetY,
+                    startRelX: num(state.labels.relativeX, 0),
+                    startRelY: num(state.labels.relativeY, 0)
                 };
             }
+            renderCanvas();
+            e.preventDefault();
+            return;
+        }
+        const subLabelHit = target.closest && target.closest('[data-sublabel-hit]');
+        if (subLabelHit) {
+            const subId = subLabelHit.dataset.sublabelId || '';
+            const dragBlock = state.grid.blocks.find(b => b.id === subId);
+            const refRect = dragBlock ? blockRect(dragBlock) : { w: num(state.doc.width, 1), h: num(state.doc.height, 1) };
+            selection = 'subLabels';
+            syncInspector();
+            renderLayers();
+            drag = {
+                type: 'subLabel',
+                labelId: subId,
+                refW: Math.max(1, num(refRect.w, 1)),
+                refH: Math.max(1, num(refRect.h, 1)),
+                startX: pt.x,
+                startY: pt.y,
+                startOffsetX: num(state.subLabels.offsetX, 0),
+                startOffsetY: num(state.subLabels.offsetY, 0),
+                startRelX: num(state.subLabels.relativeX, 50),
+                startRelY: num(state.subLabels.relativeY, 0),
+                moved: false
+            };
             renderCanvas();
             e.preventDefault();
             return;
@@ -2350,14 +4092,31 @@
             return;
         }
         const pt = clientToDoc(e.clientX, e.clientY);
+        if (drag.type === 'text') {
+            const dx = pt.x - drag.startX;
+            const dy = pt.y - drag.startY;
+            if (!drag.moved && Math.hypot(dx, dy) < 0.1) return;
+            drag.moved = true;
+            const t = (state.texts || []).find(x => x.id === drag.id);
+            if (!t) return;
+            t.x = round(clamp(drag.startObjX + dx, 0, state.doc.width), 2);
+            t.y = round(clamp(drag.startObjY + dy, 0, state.doc.height), 2);
+            renderCanvas();
+            refreshInspectorHeader();
+            return;
+        }
         if (drag.type === 'image-free') {
             const d = Math.abs(pt.x - drag.startX) + Math.abs(pt.y - drag.startY);
             if (d > 0.15) drag.moved = true;
             if (!drag.moved) return;
             const o = state.images.find(x => x.id === drag.id);
             if (!o) return;
-            o.freeDx = round(drag.startFreeDx + pt.x - drag.startX, 2);
-            o.freeDy = round(drag.startFreeDy + pt.y - drag.startY, 2);
+            const rawDx = drag.startFreeDx + pt.x - drag.startX;
+            const rawDy = drag.startFreeDy + pt.y - drag.startY;
+            const snapped = snapFreeImagePosition(o, currentLayout || computeLayout(), rawDx, rawDy);
+            o.freeDx = round(snapped.dx, 2);
+            o.freeDy = round(snapped.dy, 2);
+            drag.guides = snapped.guides;
             renderCanvas();
             refreshInspectorHeader();
             return;
@@ -2375,10 +4134,17 @@
             return;
         }
         if (drag.type === 'label') {
-            state.labels.offsetX = round(drag.startOffsetX + (pt.x - drag.startX), 2);
-            state.labels.offsetY = round(drag.startOffsetY + (pt.y - drag.startY), 2);
-            $('labelOffsetX').value = String(state.labels.offsetX);
-            $('labelOffsetY').value = String(state.labels.offsetY);
+            if (state.labels.position === 'relative') {
+                state.labels.relativeX = round(clamp(drag.startRelX + ((pt.x - drag.startX) / Math.max(1, drag.refW)) * 100, 0, 100), 2);
+                state.labels.relativeY = round(clamp(drag.startRelY + ((pt.y - drag.startY) / Math.max(1, drag.refH)) * 100, 0, 100), 2);
+            } else {
+                state.labels.offsetX = round(drag.startOffsetX + (pt.x - drag.startX), 2);
+                state.labels.offsetY = round(drag.startOffsetY + (pt.y - drag.startY), 2);
+                if (!isCenteredLabelPosition(state.labels.position)) {
+                    $('labelOffsetX').value = String(state.labels.offsetX);
+                    $('labelOffsetY').value = String(state.labels.offsetY);
+                }
+            }
             renderCanvas();
             return;
         }
@@ -2388,6 +4154,25 @@
             if (!drag.moved && Math.hypot(dx, dy) < 0.1) return;
             drag.moved = true;
             setLabelItemOffset(drag.labelId, drag.startOffsetX + dx, drag.startOffsetY + dy);
+            renderCanvas();
+            return;
+        }
+        if (drag.type === 'subLabel') {
+            const dx = pt.x - drag.startX;
+            const dy = pt.y - drag.startY;
+            if (!drag.moved && Math.hypot(dx, dy) < 0.1) return;
+            drag.moved = true;
+            if (state.subLabels.position === 'relative') {
+                state.subLabels.relativeX = round(clamp(drag.startRelX + (dx / Math.max(1, drag.refW)) * 100, 0, 100), 2);
+                state.subLabels.relativeY = round(clamp(drag.startRelY + (dy / Math.max(1, drag.refH)) * 100, 0, 100), 2);
+            } else {
+                state.subLabels.offsetX = round(drag.startOffsetX + dx, 2);
+                state.subLabels.offsetY = round(drag.startOffsetY + dy, 2);
+                if (!isCenteredLabelPosition(state.subLabels.position)) {
+                    $('subLabelOffsetX').value = String(state.subLabels.offsetX);
+                    $('subLabelOffsetY').value = String(state.subLabels.offsetY);
+                }
+            }
             renderCanvas();
             return;
         }
@@ -2406,6 +4191,10 @@
             const doc = state.doc;
             const minSize = Math.min(4, Math.max(0.5, Math.min(num(doc.width, 10), num(doc.height, 10)) * 0.05));
             if (drag.shared) {
+                if (drag.collinearHint && !drag.collinearHintShown) {
+                    drag.collinearHintShown = true;
+                    toast(T.toastCollinearLinkHint);
+                }
                 const blocks = state.grid.blocks;
                 const vertical = drag.side === 'left' || drag.side === 'right';
                 const movingIds = drag.participants.map(p => p.id);
@@ -2569,6 +4358,14 @@
         mergeMenuEl.hidden = true;
         document.body.appendChild(mergeMenuEl);
         mergeMenuEl.addEventListener('click', e => {
+            const splitBtn = e.target.closest && e.target.closest('[data-split-mode]');
+            if (splitBtn) {
+                const targetId = splitBtn.dataset.splitBlockId;
+                const mode = splitBtn.dataset.splitMode;
+                closeMergeMenu();
+                splitBlock(targetId, mode);
+                return;
+            }
             const btn = e.target.closest && e.target.closest('[data-merge-target]');
             if (!btn) return;
             const sourceId = mergeMenuEl.dataset.sourceId;
@@ -2587,17 +4384,44 @@
         const block = layout.blocks.find(b => b.id === blockId);
         if (!block) return;
         const neighbors = findSharedNeighbors(block, side, layout);
-        if (!neighbors.length) {
+        const splitTargets = [];
+        if (block.cells.length > 1) splitTargets.push(block);
+        neighbors.forEach(n => {
+            if (n.block.cells.length > 1 && !splitTargets.some(x => x.id === n.block.id)) splitTargets.push(n.block);
+        });
+        if (!neighbors.length && !splitTargets.length) {
             toast(T.toastNoSharedEdge);
             return;
         }
         const el = ensureMergeMenu();
-        let html = '<div class="fc-merge-menu-title">' + esc(T.mergeMenuTitle) + '</div>';
-        neighbors.forEach(n => {
-            const pair = esc(blockCellText(block) + ' + ' + blockCellText(n.block));
-            html += '<button type="button" class="fc-merge-menu-btn" data-merge-target="' + escAttr(n.block.id) + '">' +
-                esc(T.mergeCellButton) + '<span>' + pair + '</span></button>';
+        const splitButton = (target, mode, label, hint) =>
+            '<button type="button" class="fc-merge-menu-btn" data-split-block-id="' + escAttr(target.id) + '" data-split-mode="' + mode + '">' +
+            esc(label) + '<span>' + esc(hint) + '</span></button>';
+        let html = '<div class="fc-merge-menu-title">' + esc(splitTargets.length ? T.cellMenuTitle : T.mergeMenuTitle) + '</div>';
+        splitTargets.forEach(target => {
+            if (splitTargets.length > 1 || target.id !== block.id) {
+                html += '<div class="fc-merge-menu-subtitle">' + esc(T.splitTargetLabel.replace('{x}', blockCellText(target))) + '</div>';
+            }
+            const rs = target.rowSpan;
+            const cs = target.colSpan;
+            if (rs > 1 && cs > 1) {
+                html += splitButton(target, 'all', T.splitAllButton, T.splitAllHint.replace('{r}', String(rs)).replace('{c}', String(cs)));
+                html += splitButton(target, 'rows', T.splitRowsButton, T.splitRowsHint.replace('{n}', String(rs)));
+                html += splitButton(target, 'cols', T.splitColsButton, T.splitColsHint.replace('{n}', String(cs)));
+            } else if (cs > 1) {
+                html += splitButton(target, 'cols', T.splitIntoColsButton.replace('{n}', String(cs)), T.splitIntoColsHint.replace('{n}', String(cs)));
+            } else if (rs > 1) {
+                html += splitButton(target, 'rows', T.splitIntoRowsButton.replace('{n}', String(rs)), T.splitIntoRowsHint.replace('{n}', String(rs)));
+            }
         });
+        if (neighbors.length) {
+            if (splitTargets.length) html += '<div class="fc-merge-menu-subtitle">' + esc(T.mergeMenuTitle) + '</div>';
+            neighbors.forEach(n => {
+                const pair = esc(blockCellText(block) + ' + ' + blockCellText(n.block));
+                html += '<button type="button" class="fc-merge-menu-btn" data-merge-target="' + escAttr(n.block.id) + '">' +
+                    esc(T.mergeCellButton) + '<span>' + pair + '</span></button>';
+            });
+        }
         el.dataset.sourceId = blockId;
         el.innerHTML = html;
         el.style.left = '0px';
@@ -2628,6 +4452,13 @@
             html += '<button type="button" class="fc-merge-menu-btn" data-action="toggleFreeImage">' +
                 esc(T.freeMoveButton) + '<span>' + esc(T.freeMoveHint) + '</span></button>';
         }
+        if (o.pdfSourceId && !o.isSvg) {
+            const converting = convertingPdfIds.has(o.id);
+            html += '<button type="button" class="fc-merge-menu-btn" data-action="convertPdfToSvg"' + (converting ? ' disabled' : '') + '>' +
+                esc(converting ? T.pdfConverting : T.btnPdfToSvg) + '<span>' + esc(T.pdfConvertHint) + '</span></button>';
+        }
+        html += '<button type="button" class="fc-merge-menu-btn fc-merge-menu-danger" data-action="deleteImage">' +
+            esc(T.deleteImageButton) + '<span>' + esc(T.deleteImageHint) + '</span></button>';
         el.innerHTML = html;
         el.style.left = '0px';
         el.style.top = '0px';
@@ -2655,6 +4486,19 @@
         refreshInspectorHeader();
         commit();
         toast(next ? T.toastFreeOn : T.toastFreeOff);
+    }
+
+    function deleteSelectedImage() {
+        const o = selectedImage();
+        if (!o) return;
+        state.images = state.images.filter(x => x.id !== o.id);
+        normalizeImagePlacements();
+        selection = 'grid';
+        exitCropMode();
+        closeImagePopover();
+        commit();
+        renderAll();
+        toast(T.toastDeleted);
     }
 
     function onPointerUp(e) {
@@ -2688,6 +4532,17 @@
             renderAll();
             return;
         }
+        if (d.type === 'text') {
+            if (d.moved) {
+                lastTextClick = null;
+                commit();
+                selection = 'text:' + d.id;
+                renderAll();
+            } else {
+                renderCanvas();
+            }
+            return;
+        }
         if (d.type === 'image-free') {
             const o = state.images.find(x => x.id === d.id);
             if (!o) {
@@ -2695,6 +4550,7 @@
                 return;
             }
             if (d.moved) {
+                sortImagesByLayoutOrder();
                 commit();
                 selection = 'image:' + o.id;
                 renderAll();
@@ -2720,6 +4576,7 @@
                     o.blockId = d.target.id;
                     normalizeImagePlacements(o.id);
                 }
+                sortImagesByLayoutOrder();
                 commit();
                 selection = 'image:' + o.id;
                 renderAll();
@@ -2740,7 +4597,7 @@
             refreshInspectorHeader();
             return;
         }
-        if (d.type === 'label' || d.type === 'crop') {
+        if (d.type === 'label' || d.type === 'crop' || d.type === 'subLabel') {
             if (d.type === 'crop') syncCropInputs(selectedImage());
             commit();
             renderCanvas();
@@ -2751,9 +4608,14 @@
     }
 
     function onWheel(e) {
+        if (inlineTextId && e.target === inlineTextEditor) return;
         e.preventDefault();
         const factor = Math.exp(-e.deltaY * 0.0014);
         zoomAt(e.clientX, e.clientY, factor);
+        if (inlineTextId) {
+            const t = selectedText();
+            if (t) positionInlineTextEditor(t);
+        }
     }
 
     function openHelpModal() {
@@ -2763,6 +4625,8 @@
         if (usage) usage.hidden = true;
         const donate = $('donateModal');
         if (donate) donate.hidden = true;
+        const code = $('svgCodeModal');
+        if (code) code.hidden = true;
         modal.hidden = false;
         document.body.classList.add('code-modal-open');
     }
@@ -2773,7 +4637,8 @@
         modal.hidden = true;
         const usage = $('usageModal');
         const donate = $('donateModal');
-        if ((!usage || usage.hidden) && (!donate || donate.hidden)) document.body.classList.remove('code-modal-open');
+        const code = $('svgCodeModal');
+        if ((!usage || usage.hidden) && (!donate || donate.hidden) && (!code || code.hidden)) document.body.classList.remove('code-modal-open');
     }
 
     function openUsageModal() {
@@ -2783,6 +4648,8 @@
         if (help) help.hidden = true;
         const donate = $('donateModal');
         if (donate) donate.hidden = true;
+        const code = $('svgCodeModal');
+        if (code) code.hidden = true;
         modal.hidden = false;
         document.body.classList.add('code-modal-open');
     }
@@ -2793,7 +4660,8 @@
         modal.hidden = true;
         const help = $('helpModal');
         const donate = $('donateModal');
-        if ((!help || help.hidden) && (!donate || donate.hidden)) document.body.classList.remove('code-modal-open');
+        const code = $('svgCodeModal');
+        if ((!help || help.hidden) && (!donate || donate.hidden) && (!code || code.hidden)) document.body.classList.remove('code-modal-open');
     }
 
     function openDonateModal() {
@@ -2801,8 +4669,10 @@
         if (!modal) return;
         const help = $('helpModal');
         const usage = $('usageModal');
+        const code = $('svgCodeModal');
         if (help) help.hidden = true;
         if (usage) usage.hidden = true;
+        if (code) code.hidden = true;
         modal.hidden = false;
         document.body.classList.add('code-modal-open');
     }
@@ -2813,7 +4683,8 @@
         modal.hidden = true;
         const help = $('helpModal');
         const usage = $('usageModal');
-        if ((!help || help.hidden) && (!usage || usage.hidden)) document.body.classList.remove('code-modal-open');
+        const code = $('svgCodeModal');
+        if ((!help || help.hidden) && (!usage || usage.hidden) && (!code || code.hidden)) document.body.classList.remove('code-modal-open');
     }
 
     function handleAction(action) {
@@ -2844,10 +4715,24 @@
             commit();
             renderAll();
             toast(on ? T.toastQuickAlignOn : T.toastQuickAlignOff);
+        } else if (action === 'toggleCollinearLink') {
+            toggleCollinearLink();
+            commit();
+            renderAll();
+            toast(state.grid.collinearLink ? T.toastCollinearLinkOn : T.toastCollinearLinkOff);
+        } else if (action === 'togglePan') {
+            setPanTool(!panTool);
+            toast(panTool ? T.toastPanOn : T.toastPanOff);
+        } else if (action === 'selectTool') {
+            activateSelectTool();
+        } else if (action === 'toggleText') {
+            const on = !textTool;
+            setTextTool(on);
+            toast(on ? T.toastTextOn : T.toastTextOff);
+        } else if (action === 'openSvgCode') {
+            openSvgCodeModal();
         } else if (action === 'saveSvg') {
             saveSvgFile();
-        } else if (action === 'exportPng') {
-            exportPngFile();
         } else if (action === 'openHelp') {
             openHelpModal();
         } else if (action === 'openUsage') {
@@ -2856,6 +4741,11 @@
             openDonateModal();
         } else if (action === 'toggleFreeImage') {
             toggleFreeMoveForSelected();
+        } else if (action === 'convertPdfToSvg') {
+            closeImagePopover();
+            convertSelectedPdfToSvg();
+        } else if (action === 'deleteImage') {
+            deleteSelectedImage();
         }
     }
 
@@ -2868,6 +4758,11 @@
             const helpClose = e.target.closest && e.target.closest('[data-help-close]');
             if (helpClose) {
                 closeHelpModal();
+                return;
+            }
+            const codeClose = e.target.closest && e.target.closest('[data-code-close]');
+            if (codeClose) {
+                closeSvgCodeModal();
                 return;
             }
             const usageClose = e.target.closest && e.target.closest('[data-usage-close]');
@@ -2902,6 +4797,15 @@
             }
         });
 
+        const moreFormatsLink = $('linkMoreFormats');
+        if (moreFormatsLink) moreFormatsLink.addEventListener('click', () => {
+            try {
+                localStorage.setItem('bioartSvgTransfer', JSON.stringify({ svg: buildExportSvg(), ts: Date.now() }));
+            } catch (err) {}
+        });
+        const copySvgCodeBtn = $('btnCopySvgCode');
+        if (copySvgCodeBtn) copySvgCodeBtn.addEventListener('click', copySvgCodeText);
+
         $('artboardRow').addEventListener('click', () => {
             selection = 'artboard';
             renderLayers();
@@ -2918,9 +4822,14 @@
                     state.grid.visible = !state.grid.visible;
                 } else if (kind === 'labels') {
                     state.labels.visible = !state.labels.visible;
+                } else if (kind === 'subLabels') {
+                    state.subLabels.visible = !state.subLabels.visible;
                 } else if (kind === 'image') {
                     const o = state.images.find(x => x.id === eyeBtn.dataset.id);
                     if (o) o.visible = !o.visible;
+                } else if (kind === 'text') {
+                    const t = (state.texts || []).find(x => x.id === eyeBtn.dataset.id);
+                    if (t) t.visible = !t.visible;
                 }
                 commit();
                 renderAll();
@@ -2931,11 +4840,17 @@
             const kind = row.dataset.layer;
             if (kind === 'grid') selection = 'grid';
             else if (kind === 'labels') selection = 'labels';
+            else if (kind === 'subLabels') selection = 'subLabels';
             else if (kind === 'image') {
                 const nextSel = 'image:' + row.dataset.id;
                 const changed = selection !== nextSel;
                 selection = nextSel;
                 if (cropMode && (changed || !cropEditAnchor || cropEditAnchor.id !== row.dataset.id)) refreshCropAnchorForSelected();
+            } else if (kind === 'pending-image') {
+                toast(T.toastPendingHint);
+                return;
+            } else if (kind === 'text') {
+                selection = 'text:' + row.dataset.id;
             }
             renderLayers();
             renderCanvas();
@@ -2968,6 +4883,45 @@
         });
 
         svg.addEventListener('pointerdown', onPointerDown);
+        svg.addEventListener('dblclick', e => {
+            if (textTool || inlineTextId) return;
+            const hit = e.target.closest && e.target.closest('[data-text-id]');
+            if (!hit) return;
+            const t = (state.texts || []).find(x => x.id === hit.dataset.textId);
+            if (!t) return;
+            e.preventDefault();
+            beginInlineTextEdit(t);
+        });
+        if (inlineTextEditor) {
+            inlineTextEditor.addEventListener('input', () => {
+                if (!inlineTextId) return;
+                const t = (state.texts || []).find(x => x.id === inlineTextId);
+                if (!t) return;
+                t.text = inlineTextEditor.value;
+                positionInlineTextEditor(t);
+                renderLayers();
+                renderCanvas();
+                refreshInspectorHeader();
+                if ($('textContent')) $('textContent').value = t.text;
+            });
+            inlineTextEditor.addEventListener('blur', () => {
+                if (inlineTextId) finishInlineTextEdit(true);
+            });
+            inlineTextEditor.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    finishInlineTextEdit(true);
+                } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    finishInlineTextEdit(true);
+                }
+            });
+        }
+        window.addEventListener('resize', () => {
+            const t = selectedText();
+            if (inlineTextId && t) positionInlineTextEditor(t);
+        });
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
         stageWrap.addEventListener('wheel', onWheel, { passive: false });
@@ -2978,14 +4932,28 @@
                 e.preventDefault();
             }
             const mod = e.ctrlKey || e.metaKey;
-            if (mod && e.key.toLowerCase() === 'z') {
+            const ae = document.activeElement;
+            const typing = !!(ae && (/INPUT|TEXTAREA|SELECT/.test(ae.tagName) || ae.isContentEditable));
+            if (mod && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
+                if (typing) return;
                 e.preventDefault();
-                if (e.shiftKey) redo();
+                if (e.key.toLowerCase() === 'y' || e.shiftKey) redo();
                 else undo();
-            } else if (mod && e.key.toLowerCase() === 'y') {
-                e.preventDefault();
-                redo();
             } else if (e.key === 'Escape') {
+                if (inlineTextId) {
+                    finishInlineTextEdit(true);
+                    return;
+                }
+                if (textTool) {
+                    setTextTool(false);
+                    toast(T.toastTextOff);
+                    return;
+                }
+                const code = $('svgCodeModal');
+                if (code && !code.hidden) {
+                    closeSvgCodeModal();
+                    return;
+                }
                 const donate = $('donateModal');
                 if (donate && !donate.hidden) {
                     closeDonateModal();
@@ -3012,9 +4980,15 @@
             if (e.code === 'Space') spaceDown = false;
         });
 
+        $('journalGuideBtn').addEventListener('click', () => {
+            const url = $('journalGuideBtn').dataset.url;
+            if (url) window.open(url, '_blank', 'noopener');
+        });
+
         $('journalPreset').addEventListener('change', () => {
             const presetEl = $('journalPreset');
             const opt = presetEl.options[presetEl.selectedIndex];
+            updateJournalGuideButton();
             if (!opt || opt.value === 'custom') return;
             const val = Number(opt.dataset.width);
             if (!isFinite(val)) return;
@@ -3042,6 +5016,7 @@
             scaleGridWithDoc(oldW, oldH, state.doc.width, state.doc.height);
             refreshCropAnchorForSelected();
             $('journalPreset').value = 'custom';
+            updateJournalGuideButton();
             renderCanvas();
             renderLayers();
             refreshInspectorHeader();
@@ -3136,10 +5111,6 @@
             });
         };
         const gridGapSetter = (key) => (v) => {
-            if (v > 0 && state.grid.quickAlign) {
-                toggleGridQuickAlign(false);
-                toast(T.toastQuickAlignAutoOff);
-            }
             state.grid.gaps[key] = v;
         };
         bindGridNumber('gridMarginTop', v => { state.grid.margins.top = v; });
@@ -3148,6 +5119,16 @@
         bindGridNumber('gridMarginLeft', v => { state.grid.margins.left = v; });
         bindGridNumber('gridGapRow', gridGapSetter('row'));
         bindGridNumber('gridGapCol', gridGapSetter('col'));
+
+        $('btnAutoGrid').addEventListener('click', autoGridFromImages);
+        if ($('btnSmartMerge')) $('btnSmartMerge').addEventListener('click', smartMergeCellsFromImages);
+        ['gridAutoWidth', 'gridAutoHeight'].forEach(id => {
+            const el = $(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                el.value = String(round(clamp(num(el.value, 1.8), 1.1, 6), 2));
+            });
+        });
 
         $('btnEvenGrid').addEventListener('click', () => {
             const anchors = captureAnchors();
@@ -3169,6 +5150,13 @@
             renderCanvas();
             renderLayers();
             refreshInspectorHeader();
+            commit();
+        });
+        $('labelPosition').addEventListener('change', () => {
+            const v = $('labelPosition').value;
+            state.labels.position = isLabelPosition(v) ? v : 'topLeft';
+            syncInspector();
+            renderCanvas();
             commit();
         });
         $('labelFont').addEventListener('change', () => {
@@ -3213,12 +5201,14 @@
         const bindLabelOffset = (id, key) => {
             const el = $(id);
             el.addEventListener('input', () => {
+                if (isCenteredLabelPosition(state.labels.position)) return;
                 const v = Number(el.value);
                 if (!isFinite(v)) return;
                 state.labels[key] = v;
                 renderCanvas();
             });
             el.addEventListener('change', () => {
+                if (isCenteredLabelPosition(state.labels.position)) return;
                 const v = num(el.value, 0);
                 el.value = String(round(v, 2));
                 state.labels[key] = round(v, 2);
@@ -3231,16 +5221,290 @@
         $('btnResetLabelOffset').addEventListener('click', () => {
             state.labels.offsetX = 0;
             state.labels.offsetY = 0;
+            state.labels.relativeX = 0;
+            state.labels.relativeY = 0;
             state.labels.itemOffsets = {};
             individualLabelId = null;
-            $('labelOffsetX').value = '0';
-            $('labelOffsetY').value = '0';
+            syncInspector();
             renderCanvas();
             renderLayers();
             commit();
             toast(T.toastLabelOffsetReset);
         });
         $('btnLoadLocalFonts').addEventListener('click', () => loadLocalFonts(true));
+        const textFontsBtn = $('btnLoadLocalFontsText');
+        if (textFontsBtn) textFontsBtn.addEventListener('click', () => loadLocalFonts(true));
+        const subLabelFontsBtn = $('btnLoadLocalFontsSubLabel');
+        if (subLabelFontsBtn) subLabelFontsBtn.addEventListener('click', () => loadLocalFonts(true));
+
+        if ($('subLabelPosition')) {
+            $('subLabelPosition').addEventListener('change', () => {
+                const v = $('subLabelPosition').value;
+                state.subLabels.position = isLabelPosition(v) ? v : 'topCenter';
+                syncInspector();
+                renderCanvas();
+                commit();
+            });
+            $('subLabelFont').addEventListener('change', () => {
+                state.subLabels.fontFamily = $('subLabelFont').value;
+                renderCanvas();
+                refreshInspectorHeader();
+                commit();
+            });
+            $('subLabelFontSize').addEventListener('input', () => {
+                if ($('subLabelFontSize').value.trim() === '') return;
+                const v = Number($('subLabelFontSize').value);
+                if (!isFinite(v)) return;
+                state.subLabels.fontSize = clamp(v, 4, 72);
+                renderCanvas();
+            });
+            $('subLabelFontSize').addEventListener('change', () => {
+                state.subLabels.fontSize = clamp(num($('subLabelFontSize').value, 10), 4, 72);
+                $('subLabelFontSize').value = String(state.subLabels.fontSize);
+                renderCanvas();
+                commit();
+            });
+            $('subLabelColor').addEventListener('input', () => {
+                state.subLabels.color = $('subLabelColor').value;
+                $('subLabelColorHex').textContent = state.subLabels.color;
+                renderCanvas();
+            });
+            $('subLabelColor').addEventListener('change', () => commit());
+            $('btnSubLabelBold').addEventListener('click', () => {
+                state.subLabels.bold = !state.subLabels.bold;
+                $('btnSubLabelBold').classList.toggle('active', state.subLabels.bold);
+                $('btnSubLabelBold').setAttribute('aria-pressed', state.subLabels.bold ? 'true' : 'false');
+                renderCanvas();
+                commit();
+            });
+            $('btnSubLabelItalic').addEventListener('click', () => {
+                state.subLabels.italic = !state.subLabels.italic;
+                $('btnSubLabelItalic').classList.toggle('active', state.subLabels.italic);
+                $('btnSubLabelItalic').setAttribute('aria-pressed', state.subLabels.italic ? 'true' : 'false');
+                renderCanvas();
+                commit();
+            });
+            $('subLabelAlign').addEventListener('click', e => {
+                const btn = e.target.closest && e.target.closest('[data-sublabel-align]');
+                if (!btn) return;
+                const v = btn.dataset.sublabelAlign;
+                state.subLabels.align = v === 'left' || v === 'right' ? v : 'center';
+                syncSubLabelsPanel();
+                renderCanvas();
+                renderLayers();
+                refreshInspectorHeader();
+                commit();
+            });
+            const bindSubLabelOffset = (id, key) => {
+                const el = $(id);
+                if (!el) return;
+                el.addEventListener('input', () => {
+                    if (isCenteredLabelPosition(state.subLabels.position)) return;
+                    const v = Number(el.value);
+                    if (!isFinite(v)) return;
+                    state.subLabels[key] = v;
+                    renderCanvas();
+                });
+                el.addEventListener('change', () => {
+                    if (isCenteredLabelPosition(state.subLabels.position)) return;
+                    const v = num(el.value, 0);
+                    el.value = String(round(v, 2));
+                    state.subLabels[key] = round(v, 2);
+                    renderCanvas();
+                    commit();
+                });
+            };
+            bindSubLabelOffset('subLabelOffsetX', 'offsetX');
+            bindSubLabelOffset('subLabelOffsetY', 'offsetY');
+            $('btnResetSubLabelOffset').addEventListener('click', () => {
+                state.subLabels.offsetX = 0;
+                state.subLabels.offsetY = 0;
+                state.subLabels.relativeX = 50;
+                state.subLabels.relativeY = 0;
+                syncInspector();
+                renderCanvas();
+                renderLayers();
+                commit();
+                toast(T.toastSubLabelOffsetReset);
+            });
+            const entriesBox = $('subLabelEntries');
+            if (entriesBox) {
+                const updateSubLabelEntry = (e, shouldCommit) => {
+                    const ta = e.target.closest && e.target.closest('textarea[data-sublabel-index]');
+                    if (!ta) return;
+                    const index = Number(ta.dataset.sublabelIndex);
+                    if (!isFinite(index) || index < 0) return;
+                    if (!Array.isArray(state.subLabels.texts)) state.subLabels.texts = [];
+                    state.subLabels.texts[index] = ta.value;
+                    if (shouldCommit) {
+                        commit();
+                        renderCanvas();
+                        renderLayers();
+                        refreshInspectorHeader();
+                    } else {
+                        renderCanvas();
+                        renderLayers();
+                        refreshInspectorHeader();
+                    }
+                };
+                entriesBox.addEventListener('input', e => updateSubLabelEntry(e, false));
+                entriesBox.addEventListener('change', e => updateSubLabelEntry(e, true));
+            }
+        }
+
+        if ($('textContent')) {
+            $('textContent').addEventListener('input', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.text = $('textContent').value;
+                renderCanvas();
+                refreshInspectorHeader();
+            });
+            $('textContent').addEventListener('change', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.text = $('textContent').value;
+                commit();
+                renderLayers();
+                renderCanvas();
+                refreshInspectorHeader();
+            });
+            $('textFontFamily').addEventListener('change', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.fontFamily = $('textFontFamily').value || DEFAULT_TEXT_FONT;
+                renderCanvas();
+                refreshInspectorHeader();
+                commit();
+            });
+            $('textFontSize').addEventListener('input', () => {
+                if ($('textFontSize').value.trim() === '') return;
+                const t = selectedText();
+                if (!t) return;
+                const v = Number($('textFontSize').value);
+                if (!isFinite(v)) return;
+                t.fontSize = clamp(v, 1, 300);
+                renderCanvas();
+                refreshInspectorHeader();
+            });
+            $('textFontSize').addEventListener('change', () => {
+                const t = selectedText();
+                if (!t) return;
+                const v = clamp(num($('textFontSize').value, 12), 1, 300);
+                t.fontSize = round(v, 2);
+                $('textFontSize').value = String(t.fontSize);
+                renderCanvas();
+                refreshInspectorHeader();
+                commit();
+            });
+            $('btnTextBold').addEventListener('click', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.bold = !t.bold;
+                syncTextPanel(t);
+                renderCanvas();
+                refreshInspectorHeader();
+                commit();
+            });
+            $('btnTextItalic').addEventListener('click', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.italic = !t.italic;
+                syncTextPanel(t);
+                renderCanvas();
+                refreshInspectorHeader();
+                commit();
+            });
+            $('textAlign').addEventListener('click', e => {
+                const btn = e.target.closest && e.target.closest('[data-text-align]');
+                const t = selectedText();
+                if (!btn || !t) return;
+                t.align = btn.dataset.textAlign === 'center' || btn.dataset.textAlign === 'right' ? btn.dataset.textAlign : 'left';
+                syncTextPanel(t);
+                renderCanvas();
+                refreshInspectorHeader();
+                commit();
+            });
+            $('textColor').addEventListener('input', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.color = $('textColor').value;
+                $('textColorHex').textContent = t.color;
+                renderCanvas();
+            });
+            $('textColor').addEventListener('change', () => {
+                const t = selectedText();
+                if (!t) return;
+                t.color = $('textColor').value;
+                commit();
+            });
+            $('btnDeleteText').addEventListener('click', () => {
+                const t = selectedText();
+                if (!t) return;
+                closeInlineTextEditor();
+                state.texts = (state.texts || []).filter(x => x.id !== t.id);
+                selection = 'grid';
+                commit();
+                renderAll();
+                toast(T.toastTextDeleted);
+            });
+        }
+
+        $('imgBorderColor').addEventListener('input', () => {
+            const o = selectedImage();
+            if (!o) return;
+            const color = $('imgBorderColor').value;
+            o.borderColor = color;
+            $('imgBorderColorHex').textContent = color;
+            if (!(num(o.borderWidth, 0) > 0)) {
+                o.borderWidth = 0.3;
+                $('imgBorderWidth').value = '0.3';
+            }
+            $('btnImgBorderNone').classList.remove('active');
+            const row = $('imgBorderColor').closest('.color-row');
+            if (row) row.classList.remove('none-active');
+            renderCanvas();
+        });
+        $('imgBorderColor').addEventListener('change', () => commit());
+        $('imgBorderWidth').addEventListener('input', () => {
+            if ($('imgBorderWidth').value.trim() === '') return;
+            const o = selectedImage();
+            if (!o) return;
+            const v = Number($('imgBorderWidth').value);
+            if (!isFinite(v) || v < 0) return;
+            o.borderWidth = clamp(v, 0, 20);
+            const hasBorder = o.borderWidth > 0;
+            $('btnImgBorderNone').classList.toggle('active', !hasBorder);
+            const row = $('imgBorderColor').closest('.color-row');
+            if (row) row.classList.toggle('none-active', !hasBorder);
+            renderCanvas();
+        });
+        $('imgBorderWidth').addEventListener('change', () => {
+            const o = selectedImage();
+            if (!o) return;
+            o.borderWidth = round(clamp(num($('imgBorderWidth').value, 0), 0, 20), 2);
+            syncImagePanel(o);
+            renderCanvas();
+            commit();
+        });
+        $('imgBorderDash').addEventListener('change', () => {
+            const o = selectedImage();
+            if (!o) return;
+            const v = $('imgBorderDash').value;
+            o.borderDash = v === 'dashed' || v === 'dotted' ? v : 'solid';
+            if (!(num(o.borderWidth, 0) > 0)) o.borderWidth = 0.3;
+            syncImagePanel(o);
+            renderCanvas();
+            commit();
+        });
+        $('btnImgBorderNone').addEventListener('click', () => {
+            const o = selectedImage();
+            if (!o) return;
+            o.borderWidth = 0;
+            syncImagePanel(o);
+            renderCanvas();
+            commit();
+        });
 
         $('imgName').addEventListener('input', () => {
             const o = selectedImage();
@@ -3344,18 +5608,7 @@
             });
         });
         $('btnPdfToSvg').addEventListener('click', convertSelectedPdfToSvg);
-        $('btnDeleteImage').addEventListener('click', () => {
-            const o = selectedImage();
-            if (!o) return;
-            state.images = state.images.filter(x => x.id !== o.id);
-            normalizeImagePlacements();
-            selection = 'grid';
-            exitCropMode();
-            closeImagePopover();
-            commit();
-            renderAll();
-            toast(T.toastDeleted);
-        });
+        $('btnDeleteImage').addEventListener('click', deleteSelectedImage);
     }
 
     function init() {

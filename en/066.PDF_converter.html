@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PDF Format Converter - BioDataTools</title>
-    <meta name="description" content="Convert PDF pages to PNG, JPG or SVG with custom resolution, size and background; SVG supports built-in bitmap and vector script modes. Free online BioDataTools utility, no installation required.">
+    <meta name="description" content="Convert PDF pages to PNG, JPG, TIFF or SVG with custom resolution, size and background; SVG supports built-in bitmap and vector script modes. Free online BioDataTools utility, no installation required.">
     <link rel="canonical" href="https://www.biodatatools.top/en/066.PDF_converter.html">
     <link rel="alternate" hreflang="zh-CN" href="https://www.biodatatools.cn/ch/066.PDF_converter.html">
     <link rel="alternate" hreflang="en" href="https://www.biodatatools.top/en/066.PDF_converter.html">
@@ -12,7 +12,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="BioDataTools">
     <meta property="og:title" content="PDF Format Converter - BioDataTools">
-    <meta property="og:description" content="Convert PDF pages to PNG, JPG or SVG with custom resolution, size and background; SVG supports built-in bitmap and vector script modes. Free online BioDataTools utility, no installation required.">
+    <meta property="og:description" content="Convert PDF pages to PNG, JPG, TIFF or SVG with custom resolution, size and background; SVG supports built-in bitmap and vector script modes. Free online BioDataTools utility, no installation required.">
     <meta property="og:url" content="https://www.biodatatools.top/en/066.PDF_converter.html">
     <meta property="og:image" content="https://www.biodatatools.top/images/logo.png">
     <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon" />
@@ -27,7 +27,7 @@
     <div class="main" id="app">
         <div class="page-intro">
             <h2>PDF Format Converter</h2>
-            <p>Convert PDF pages to PNG, JPG or SVG with custom resolution, size and background.</p>
+            <p>Convert PDF pages to PNG, JPG, TIFF or SVG with custom resolution, size and background.</p>
         </div>
 
         <div class="step-card import-box">
@@ -36,7 +36,7 @@
                 <input type="file" id="pdfFile" accept=".pdf,application/pdf">
             </div>
             <div class="info-box">
-                <strong>Note:</strong> All processing is local; files are not uploaded. Multi-page PDFs are supported; switch pages in the Step 3 preview.
+                <strong>Note:</strong> All processing is local; files are not uploaded. Multi-page PDFs are supported; switch pages in the Step 2 preview area.
             </div>
             <div class="btn-row">
                 <button class="btn" id="loadBtn">Import &amp; Parse</button>
@@ -47,6 +47,25 @@
         <div class="step-card result-block result-items">
             <div class="step-title">Step 2: Export Settings</div>
 
+            <div id="previewArea" style="display:none;">
+                <div class="result-toolbar" style="flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px;">
+                    <button class="btn btn-sm" id="firstPageBtn" disabled>First</button>
+                    <button class="btn btn-sm" id="prevPageBtn" disabled>Prev</button>
+                    <span style="padding:0 6px; white-space:nowrap;">
+                        Page <strong id="pageNow">1</strong> / <span id="pageTotal">1</span>
+                    </span>
+                    <button class="btn btn-sm" id="nextPageBtn" disabled>Next</button>
+                    <button class="btn btn-sm" id="lastPageBtn" disabled>Last</button>
+                    <label style="margin-left:8px; white-space:nowrap;">Go to <input type="number" id="jumpInput" min="1" value="1" style="width:80px;">
+                        <button class="btn btn-sm" id="jumpBtn">Go</button>
+                    </label>
+                </div>
+                <div class="result-item" id="previewBox"
+                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
+                </div>
+            </div>
+            <div id="emptyPreview" class="empty-tip">Preview of the selected page will appear here after importing a PDF</div>
+
             <div class="param-panel">
                 <div class="param-grid cols-3">
                     <div class="param-item">
@@ -54,6 +73,7 @@
                         <select id="formatSelect">
                             <option value="png" selected>PNG</option>
                             <option value="jpg">JPG</option>
+                            <option value="tiff">TIFF</option>
                             <option value="svg">SVG (built-in)</option>
                             <option value="svgjs">SVG (script)</option>
                         </select>
@@ -87,42 +107,21 @@
                 <strong>Note:</strong><br>
                 <strong>PNG:</strong> Transparent backgrounds supported; writes DPI metadata.<br>
                 <strong>JPG:</strong> No transparency; transparent areas use the background color.<br>
+                <strong>TIFF:</strong> Lossless RGB image with LZW compression and the current DPI written to metadata.<br>
                 <strong>SVG (built-in):</strong> Renders the page as an embedded bitmap; no large engine.<br>
                 <strong>SVG (script):</strong> Loads the PDFium vector engine from mirrors on first export; falls back to built-in SVG on failure; complex pages are output as bitmaps.<br>
                 <strong>Size:</strong> Pixels are calculated from DPI or target width; height follows the aspect ratio.<br>
                 <strong>Multi-page export:</strong> Enter pages or ranges to export as one ZIP archive, e.g. 1-3 5-6 8.
             </div>
 
-            <div id="sizePreview" class="tip-text" style="margin-top:8px; font-weight:500;"></div>
-        </div>
-
-        <div class="step-card result-block result-items">
-            <div class="step-title">Step 3: Preview and Export</div>
-            <div class="result-toolbar" style="flex-wrap:wrap;">
+            
+            <div class="result-toolbar" style="flex-wrap:wrap; justify-content:flex-start; margin-top:14px;">
                 <button class="btn" id="exportBtn" disabled>Export current page</button>
                 <label style="display:flex; align-items:center; gap:6px; white-space:nowrap;">Pages <input type="text" id="pageRangeInput" placeholder="e.g. 1-3 5-6 8" style="width:200px;" disabled>
                 </label>
                 <button class="btn" id="multiExportBtn" disabled>Export multiple pages</button>
                 <span id="resultMsg" class="tip-text" style="margin:0;"></span>
             </div>
-            <div id="previewArea" style="display:none;">
-                <div class="result-toolbar" style="flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px;">
-                    <button class="btn btn-sm" id="firstPageBtn" disabled>First</button>
-                    <button class="btn btn-sm" id="prevPageBtn" disabled>Prev</button>
-                    <span style="padding:0 6px; white-space:nowrap;">
-                        Page <strong id="pageNow">1</strong> / <span id="pageTotal">1</span>
-                    </span>
-                    <button class="btn btn-sm" id="nextPageBtn" disabled>Next</button>
-                    <button class="btn btn-sm" id="lastPageBtn" disabled>Last</button>
-                    <label style="margin-left:8px; white-space:nowrap;">Go to <input type="number" id="jumpInput" min="1" value="1" style="width:80px;">
-                        <button class="btn btn-sm" id="jumpBtn">Go</button>
-                    </label>
-                </div>
-                <div class="result-item" id="previewBox"
-                     style="display:flex; justify-content:center; align-items:center; overflow:auto; max-height:520px; padding:16px; background:#f8fafc;">
-                </div>
-            </div>
-            <div id="emptyPreview" class="empty-tip">Preview of the selected page will appear here after importing a PDF</div>
         </div>
     </div>
 
@@ -137,6 +136,7 @@
     <script src="../COMMON/footer-en.js"></script>
     <script src="../COMMON/donate-widget.js"></script>
     <script src="../COMMON/script/i18n.js"></script>
-    <script src="../COMMON/script/066.js"></script>
+    <script src="../COMMON/script/tiff-encode.js"></script>
+<script src="../COMMON/script/066.js"></script>
 </body>
 </html>

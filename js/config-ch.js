@@ -419,6 +419,12 @@ const toolConfig = [
 },
 
 {
+    toolName: "图片格式转换工具",
+    toolDesc: "在TIFF、PNG、JPG、WEBP之间批量转换，支持导入SVG和PDF，可设置TIFF压缩方式、DPI以及合并为多页TIFF。",
+    link: "ch/067.TIFF_converter.html"
+},
+
+{
     toolName: "SVG批量改色工具",
     toolDesc: "提取SVG中的所有颜色，批量替换并实时预览。",
     link: "ch/047.SVG_recolor.html"

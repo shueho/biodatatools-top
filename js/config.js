@@ -416,6 +416,12 @@ const toolConfig = [
 },
 
 {
+    toolName: "Image Format Converter",
+    toolDesc: "Batch convert between TIFF, PNG, JPG and WEBP. Supports SVG and PDF input, TIFF compression options, DPI settings and multi-page TIFF output.",
+    link: "en/067.TIFF_converter.html"
+},
+
+{
     toolName: "SVG Batch Recolor Tool",
     toolDesc: "Extract all colors from an SVG, batch replace them, and preview changes in real time.",
     link: "en/047.SVG_recolor.html"
