@@ -107,7 +107,6 @@
                             <span class="layer-name">Artboard</span>
                             <span class="layer-sub" id="artboardMeta">180 × 120 mm</span>
                         </span>
-                        <span class="layer-tag">Fixed</span>
                     </div>
                     <div class="layer-list" id="layerList"></div>
                 </div>
@@ -288,13 +287,13 @@
                         </div>
                         <div class="fc-mini-actions">
                             <button class="mini-btn" type="button" id="btnSmartMerge">Smart Merge Cells</button>
-                            <button class="mini-btn" type="button" id="btnAutoGrid">Smart Adjust by Image Ratio</button>
+                            <button class="mini-btn" type="button" id="btnAutoGrid">Smart Resize</button>
                             <button class="mini-btn" type="button" id="btnEvenGrid">Reset Grid</button>
                         </div>
                                             </div>
                     <div class="insp-section">
                         <div class="insp-title">Tips</div>
-                        <div class="insp-note">Click “Smart Merge Cells” to merge by relative width and height while keeping the current rows and columns. Click “Smart Adjust by Image Ratio” to recalculate rows, columns and spans from the relative width and height, scale and cropped visible size of all images: reaching the width or height threshold spans 2 columns or 2 rows, and each additional ×1 adds one more column or row (normalized to equal area). Images needing 3+ columns or 3+ rows are placed first and claim their full area; empty areas do not create unnumbered placeholders. Drag cell edges to resize; aligned edges snap and show a red dashed guide. Turn on Adjacent Edge Align to move shared edges together, then Same-line Align to also move other edges in the same row or column; row/column gaps are adjustable, clicking a shared edge merges cells, clicking an edge of a merged cell opens options to split it, clicking an image opens actions to move freely, convert PDFs or delete it, and grid lines are not exported.</div>
+                        <div class="insp-note">Click “Smart Merge Cells” to merge by relative width and height while keeping the current rows and columns. Click “Smart Resize” to recalculate rows, columns and spans from the relative width and height, scale and cropped visible size of all images: reaching the width or height threshold spans 2 columns or 2 rows, and each additional ×1 adds one more column or row (normalized to equal area). Images needing 3+ columns or 3+ rows are placed first and claim their full area; empty areas do not create unnumbered placeholders. Drag cell edges to resize; aligned edges snap and show a red dashed guide. Turn on Adjacent Edge Align to move shared edges together, then Same-line Align to also move other edges in the same row or column; row/column gaps are adjustable, clicking a shared edge merges cells, clicking an edge of a merged cell opens options to split it, clicking an image opens actions to move freely, convert PDFs or delete it, and grid lines are not exported.</div>
                     </div>
                 </div>
 
@@ -382,16 +381,23 @@
                         <div class="insp-title">Panel Label Settings</div>
                         <div class="insp-grid">
                             <div class="insp-field full">
+                                <label>Visibility</label>
+                                <div class="fc-seg" id="subLabelVisible">
+                                    <button type="button" data-sublabel-visible="show">Show</button>
+                                    <button type="button" data-sublabel-visible="hide">Hide</button>
+                                </div>
+                            </div>
+                            <div class="insp-field full">
                                 <label for="subLabelPosition">Initial position</label>
                                 <select id="subLabelPosition">
                                     <option value="topCenter">Top center</option>
+                                    <option value="bottomCenter">Bottom center</option>
+                                    <option value="leftCenter">Left center</option>
+                                    <option value="rightCenter">Right center</option>
                                     <option value="topLeft">Top left</option>
                                     <option value="topRight">Top right</option>
                                     <option value="bottomLeft">Bottom left</option>
                                     <option value="bottomRight">Bottom right</option>
-                                    <option value="bottomCenter">Bottom center</option>
-                                    <option value="leftCenter">Left center</option>
-                                    <option value="rightCenter">Right center</option>
                                     <option value="relative">Relative position</option>
                                 </select>
                             </div>
@@ -444,7 +450,7 @@
                     <div class="insp-section">
                         <div class="insp-title">Panel Label Content</div>
                         <div id="subLabelEntries" class="fc-sublabel-entries"></div>
-                        <div class="insp-note">Fill in the label content for each panel by number; line breaks are supported. Dragging moves all labels together; with Relative position, dragging moves labels proportionally to each cell's width and height.</div>
+                        <div class="insp-note">Each panel label defaults to its image file name without extension and keeps your edits; line breaks are supported. Dragging moves all labels together; with Relative position, dragging moves labels proportionally to each cell's width and height.</div>
                     </div>
                 </div>
 
@@ -556,9 +562,9 @@
                         <div class="insp-title">Image Actions</div>
                         <div class="action-grid">
                             <button class="action-btn" type="button" id="btnToggleFree" data-action="toggleFreeImage">Free Move</button>
-                            <button class="action-btn danger" type="button" id="btnDeleteImage">Delete Image</button>
+                            <button class="action-btn danger" type="button" id="btnDeleteImage">Remove from Artboard</button>
                         </div>
-                        <div class="insp-note" style="margin-top:10px">Drop or import images and PDFs; drag an image on the artboard to move it to another cell, or onto an occupied cell to swap them. To span rows or columns, merge grid cells first.</div>
+                        <div class="insp-note" style="margin-top:10px">Drop or import images and PDFs; drag an image on the artboard to move it to another cell, or onto an occupied cell to swap them. Click an image to open Image Actions; choose “Adjust Size Freely” to drag its four corners to scale proportionally. Use Image Actions or “Remove from Artboard” on the right to move an image to “Moved Out Images” on the left. The left image list has three groups: On Artboard, Not on Artboard, and Moved Out Images. Images on the artboard can be duplicated; images in Not on Artboard and Moved Out Images can be dragged into an artboard cell, and only Moved Out Images can be deleted permanently. To span rows or columns, merge grid cells first.</div>
                     </div>
                 </div>
 
@@ -655,24 +661,24 @@ Choose a journal width preset on the right, or enter a custom width and height; 
 
 【2. Set up the grid and cells】
 Set the number of rows and columns and the four outer margins. Grid lines are layout guides only and are not exported.
-After importing images, use “Smart Merge Cells” to merge cells by image ratio while keeping the current rows and columns; or set the width and height thresholds and use “Smart Adjust by Image Ratio” to recalculate rows, columns and spanned regions from the relative width and height of all imported images. Both automatic calculations use each image's current scale and its visible width, height and aspect ratio after cropping; after adjusting one image's scale or crop, click again to recalculate its spans with the new visible size. If an image exceeds both the width and height thresholds, images spanning 3 or more columns or 3 or more rows are placed first, and multi-row, multi-column images claim their full area first. Empty areas without images do not create unnumbered placeholder cells.
+After importing images, use “Smart Merge Cells” to merge cells by image ratio while keeping the current rows and columns; or set the width and height thresholds and use “Smart Resize” to recalculate rows, columns and spanned regions from the relative width and height of all imported images. Both automatic calculations use each image's current scale and its visible width, height and aspect ratio after cropping; after adjusting one image's scale or crop, click again to recalculate its spans with the new visible size. If an image exceeds both the width and height thresholds, images spanning 3 or more columns or 3 or more rows are placed first, and multi-row, multi-column images claim their full area first. Empty areas without images do not create unnumbered placeholder cells.
 Drag any cell edge to resize it; edges snap to others in the same row or column and show a red dashed guide.
 With “Adjacent Edge Align” on, dragging a shared edge moves both sides together; with “Same-line Align” on, same-side edges on the same row or column also move. When Adjacent Edge Align is off, shared edges move separately: only the dragged side and same-line, same-side edges move. Same-line Align is off by default, row and column gaps can be adjusted in Grid settings, and the link buttons will not turn off automatically.
 Click a shared edge to merge cells into a multi-row or multi-column region. Click any edge of a merged cell to open options for splitting it by columns or rows.
 Use the mouse wheel to zoom the artboard; turn on “Pan” and drag to move the artboard, or hold Space / the middle mouse button while dragging.
 
 【3. Import and adjust images】
-Click “Import Image” or drop files here; supports PNG, JPG, WebP, GIF, BMP, SVG and PDF. Images fit their cell automatically. You can select more images than the grid holds; the current grid shows the first few, and the rest are kept and shown as “Not placed” in the left object panel; all of them participate in the layout when you click “Smart Merge Cells” or “Smart Adjust by Image Ratio”.
+Click “Import Image” or drop files here; supports PNG, JPG, WebP, GIF, BMP, SVG and PDF. Images fit their cell automatically. You can select more images than the grid holds; the current grid shows the first few, and the rest are kept in the “Not on Artboard” group on the left. They participate in layout when you click “Smart Merge Cells” or “Smart Resize”, while Moved Out Images do not participate automatically.
 Drag an image to another cell to swap positions; after dragging, the order in the left object panel updates to match the layout. On the right, you can change its cell, scale (80% by default), horizontal and vertical alignment, and crop.
 In “Image Border” on the right, set the border color, width and solid, dashed or dotted style, or click “None” to remove the border.
-Click an image to open Image Actions, choose “Free Move” to drag it anywhere on the artboard; near grid lines or artboard edges it snaps and shows red dashed guides, and the left object panel order updates after release. Then choose “Return to Cell” to place it back. For PDF images, choose “Convert to SVG” directly in Image Actions or in “PDF Format” on the right; you can also delete the image directly from Image Actions.
+Click an image to open Image Actions; choose “Adjust Size Freely” to drag its four corners to scale proportionally; clicking another object repositions the image according to the alignment settings, and the Scale field scales the image uniformly on top of that. Choose “Free Move” to drag it anywhere on the artboard; near grid lines or artboard edges it snaps and shows red dashed guides, and the left object panel order updates after release. Then choose “Return to Cell” to place it back. The left image list has three groups: On Artboard, Not on Artboard, and Moved Out Images. On-artboard images can be duplicated, and removing one from the artboard moves it to Moved Out Images. Images in Not on Artboard and Moved Out Images can be dragged into an artboard cell; a Not on Artboard image can also be placed into the first free cell with the “Place on Artboard” button on the right. dropping one onto an occupied cell replaces the original and moves it back to Not on Artboard. Only Moved Out Images can be deleted permanently. For PDF images, choose “Convert to SVG” directly in Image Actions or in “PDF Format” on the right.
 
 【4. Set panel numbers】
 Choose (A), (B), ... or (a), (b), ... or A, B, ... or a, b, ... or Hidden; supports row or column numbering, an initial position (corner, edge center or relative position), font, size, color, bold, italic and offset.
 Dragging moves all numbers together; double-click one number to drag it separately, then you can still move all numbers together. In Relative position, dragging moves numbers proportionally to each cell's width and height; in centered and relative positions the two offset parameters are locked and do not update while dragging.
 
 【5. Set panel labels】
-Click “Panel Labels” on the left and fill in the description for each panel on the right; line breaks are supported. Labels are top center by default; you can set position, left, center or right alignment, font, size, bold, italic, color and offset. Dragging moves all labels together.
+Click “Panel Labels” on the left and edit the description for each panel on the right; each label defaults to its image file name without extension, and line breaks are supported. Labels are top center by default; you can set visibility, position, left, center or right alignment, font, size, bold, italic, color and offset. Dragging moves all labels together.
 
 【6. Add text】
 Turn on the “Text” tool in the toolbar and click the artboard to place text, then type directly. Drag text to reposition it or double-click to edit again. On the right, set content, font, size, bold, italic, alignment and color.

@@ -100,13 +100,32 @@
             toastFreeOn: '已开启自由移动，可直接拖动图片',
             toastFreeOff: '图片已恢复到所在单元格',
             freeMoveTitle: '图片操作',
+            resizeImageButton: '自由调整尺寸',
+            resizeImageHint: '点击后显示四角手柄，可等比调整尺寸',
+            resizeDoneButton: '完成尺寸调整',
+            resizeDoneHint: '隐藏缩放手柄并结束调整',
+            toastResizeOn: '尺寸调整已开启，拖动四角手柄等比调整图片大小',
+            toastResizeOff: '尺寸调整已结束',
             freeMoveButton: '自由移动图片',
             freeMoveHint: '点击后可在画板上随意拖动',
             freeRestoreButton: '恢复单元格位置',
             freeRestoreHint: '点击后回到所在单元格',
-            deleteImageButton: '删除图片',
-            deleteImageHint: '从画板中移除当前图片',
+            deleteImageButton: '移出画板',
+            deleteImageHint: '从单元格移出并放入未在画板列表',
             freeBadge: '自由移动',
+            onBoardImages: '在画板',
+            pendingImages: '未上画板',
+            removedImages: '移出的图片',
+            duplicateImageButton: '创建副本',
+            placeOnBoardButton: '上画板',
+            deletePendingButton: '彻底删除',
+            pendingToggleTitle: '展开或折叠图片分组',
+            toastMovedPending: '图片已移出画板，放入移出的图片列表',
+            toastPendingDeleted: '图片已彻底删除',
+            toastDuplicated: '已创建图片副本',
+            toastDuplicatedPending: '当前没有空闲单元格，副本已放入未上画板列表',
+            toastPlaced: '图片已放入单元格',
+            toastNoFreeCell: '当前没有空闲单元格，请先整理网格或移出图片',
             toastLabelOffsetReset: '已重置序号偏移',
             labelOffsetX: '水平偏移（mm）',
             labelOffsetY: '垂直偏移（mm）',
@@ -148,7 +167,7 @@
             toastSmartMergeAdapted: '已根据{n}张图片调整为{r}行 × {c}列，并智能合并单元格',
             toastSmartMergeDone: '已按图片比例合并单元格：{r}行 × {c}列，共{n}张图片',
             pendingBadge: '未上板',
-            toastPendingHint: '该图片暂未放入画板，可使用“智能合并单元格”或“按图片比例智能调整”排入画板',
+            toastPendingHint: '未上画板的图片可拖入画板单元格，或使用智能合并单元格、智能调整尺寸参与排版；移出的图片可拖入画板，或点击右侧按钮彻底删除',
             codeLine: '行',
             codeLines: '行',
             toastCodeCopied: 'SVG代码已复制',
@@ -253,13 +272,32 @@
             toastFreeOn: 'Free move on: drag the image anywhere',
             toastFreeOff: 'Image returned to its cell',
             freeMoveTitle: 'Image Actions',
+            resizeImageButton: 'Adjust Size Freely',
+            resizeImageHint: 'Show corner handles to scale the image proportionally',
+            resizeDoneButton: 'Finish Resizing',
+            resizeDoneHint: 'Hide the resize handles and finish adjusting',
+            toastResizeOn: 'Resize mode on: drag a corner handle to scale the image proportionally',
+            toastResizeOff: 'Resize mode off',
             freeMoveButton: 'Free Move',
             freeMoveHint: 'Click, then drag the image anywhere on the artboard',
             freeRestoreButton: 'Return to Cell',
             freeRestoreHint: 'Click to place the image back in its cell',
-            deleteImageButton: 'Delete Image',
-            deleteImageHint: 'Remove this image from the artboard',
+            deleteImageButton: 'Remove from Artboard',
+            deleteImageHint: 'Remove from the cell and move to Not on Artboard',
             freeBadge: 'Free',
+            onBoardImages: 'On Artboard',
+            pendingImages: 'Not on Artboard',
+            removedImages: 'Moved Out Images',
+            duplicateImageButton: 'Duplicate',
+            placeOnBoardButton: 'Place on Artboard',
+            deletePendingButton: 'Delete Permanently',
+            pendingToggleTitle: 'Expand or collapse image groups',
+            toastMovedPending: 'Moved out of the artboard to Moved Out Images',
+            toastPendingDeleted: 'Image permanently deleted',
+            toastDuplicated: 'Image duplicated',
+            toastDuplicatedPending: 'No free cell available; the copy was moved to Not on Artboard',
+            toastPlaced: 'Image placed in the cell',
+            toastNoFreeCell: 'No free cell is available; rearrange the grid or move an image out first',
             toastLabelOffsetReset: 'Number offset reset',
             labelOffsetX: 'Horizontal offset (mm)',
             labelOffsetY: 'Vertical offset (mm)',
@@ -301,7 +339,7 @@
             toastSmartMergeAdapted: 'Adjusted to {r} rows × {c} columns for {n} images and smart merged cells',
             toastSmartMergeDone: 'Smart merged cells by image ratio: {r} rows × {c} columns for {n} images',
             pendingBadge: 'Not placed',
-            toastPendingHint: 'This image is not on the artboard yet; use “Smart Merge Cells” or “Smart Adjust by Image Ratio” to place it',
+            toastPendingHint: 'Not on Artboard images can be dragged into an artboard cell, or included through Smart Merge Cells or Smart Resize; Moved Out Images can be dragged into an artboard cell or deleted permanently with the button on the right',
             codeLine: 'line',
             codeLines: 'lines',
             toastCodeCopied: 'SVG code copied',
@@ -365,7 +403,7 @@
                 itemOffsets: {}
             },
             subLabels: {
-                visible: true,
+                visible: false,
                 position: 'topCenter',
                 align: 'center',
                 fontFamily: 'Times New Roman',
@@ -377,10 +415,14 @@
                 offsetY: 0,
                 relativeX: 50,
                 relativeY: 0,
-                texts: []
+                texts: [],
+                customTexts: [],
+                autoTexts: [],
+                autoImageIds: []
             },
             images: [],
             pendingImages: [],
+            removedImages: [],
             texts: []
         };
     }
@@ -390,6 +432,13 @@
     let selection = 'artboard';
     let cropMode = false;
     let cropEditAnchor = null;
+    let resizeEditId = null;
+    let resizeOffsetId = null;
+    let onboardCollapsed = false;
+    let pendingCollapsed = false;
+    let removedCollapsed = false;
+    let listDrag = null;
+    let dropHoverBlockId = null;
     let drag = null;
     let lastEdgeContact = null;
     let individualLabelId = null;
@@ -613,6 +662,9 @@
         if (!isLabelPosition(state.subLabels.position)) state.subLabels.position = 'topCenter';
         if (state.subLabels.align !== 'left' && state.subLabels.align !== 'right') state.subLabels.align = 'center';
         if (!Array.isArray(state.subLabels.texts)) state.subLabels.texts = [];
+        if (!Array.isArray(state.subLabels.customTexts)) state.subLabels.customTexts = [];
+        if (!Array.isArray(state.subLabels.autoTexts)) state.subLabels.autoTexts = [];
+        if (!Array.isArray(state.subLabels.autoImageIds)) state.subLabels.autoImageIds = [];
         if (!isFinite(Number(state.subLabels.relativeX))) state.subLabels.relativeX = 50;
         if (!isFinite(Number(state.subLabels.relativeY))) state.subLabels.relativeY = 0;
         state.subLabels.relativeX = clamp(num(state.subLabels.relativeX, 50), 0, 100);
@@ -809,8 +861,10 @@
         const nh = Math.max(1, num(o.nh, 200));
         const crop = normalizeCrop(o.crop);
         const zoom = clamp(num(o.zoom, DEFAULT_IMAGE_ZOOM), 0.1, 5);
-        const root = Math.sqrt(nw / nh);
-        const ar = clamp((nw * crop.w) / Math.max(0.001, nh * crop.h), 0.02, 50);
+        const stretchX = clamp(num(o.stretchX, 1), 0.05, 20);
+        const stretchY = clamp(num(o.stretchY, 1), 0.05, 20);
+        const root = Math.sqrt((nw * stretchX) / Math.max(0.001, nh * stretchY));
+        const ar = clamp((nw * crop.w * stretchX) / Math.max(0.001, nh * crop.h * stretchY), 0.02, 50);
         return {
             ar: ar,
             relW: root * zoom * crop.w,
@@ -1000,6 +1054,8 @@
             o.free = false;
             o.freeDx = 0;
             o.freeDy = 0;
+            o.boxFx = 0;
+            o.boxFy = 0;
         });
         sortBlocks();
         normalizeImagePlacements();
@@ -1165,6 +1221,8 @@
             o.free = false;
             o.freeDx = 0;
             o.freeDy = 0;
+            o.boxFx = 0;
+            o.boxFy = 0;
         });
         sortBlocks();
         normalizeImagePlacements();
@@ -1573,6 +1631,31 @@
         });
     }
 
+    function displayFileName(name) {
+        const base = String(name || '').split(/[\\/]/).pop() || '';
+        return baseName(base);
+    }
+
+    function syncSubLabelDefaults(layout) {
+        const sl = state.subLabels;
+        if (!Array.isArray(sl.texts)) sl.texts = [];
+        if (!Array.isArray(sl.customTexts)) sl.customTexts = [];
+        if (!Array.isArray(sl.autoTexts)) sl.autoTexts = [];
+        if (!Array.isArray(sl.autoImageIds)) sl.autoImageIds = [];
+        const assign = computeLabelAssignments(layout);
+        assign.active.forEach((block, i) => {
+            if (sl.customTexts[i]) return;
+            const img = (state.images || []).find(o => o.blockId === block.id);
+            const imgId = img ? img.id : '';
+            const nextText = img ? displayFileName(img.name) : '';
+            const tracked = i < sl.autoImageIds.length;
+            if (tracked && sl.autoImageIds[i] === imgId) return;
+            sl.texts[i] = nextText;
+            sl.autoTexts[i] = nextText;
+            sl.autoImageIds[i] = imgId;
+        });
+    }
+
     function computeSubLabelItems(layout) {
         const sl = state.subLabels;
         if (!sl || !sl.visible) return [];
@@ -1685,10 +1768,14 @@
         const nh = Math.max(1, num(o.nh, 200));
         const fit = Math.min(region.w / nw, region.h / nh);
         const zoom = clamp(num(o.zoom, DEFAULT_IMAGE_ZOOM), 0.1, 5);
-        const fullW = nw * fit * zoom;
-        const fullH = nh * fit * zoom;
+        const stretchX = clamp(num(o.stretchX, 1), 0.05, 20);
+        const stretchY = clamp(num(o.stretchY, 1), 0.05, 20);
+        const fullW = nw * fit * zoom * stretchX;
+        const fullH = nh * fit * zoom * stretchY;
         const ax = o.alignH === 'left' ? 0 : (o.alignH === 'right' ? 1 : 0.5);
         const ay = o.alignV === 'top' ? 0 : (o.alignV === 'bottom' ? 1 : 0.5);
+        const offX = num(o.boxFx, 0) * region.w;
+        const offY = num(o.boxFy, 0) * region.h;
         const crop = normalizeCrop(o.crop);
         let fullX;
         let fullY;
@@ -1702,13 +1789,13 @@
             cropX = fullX + crop.x * fullW;
             cropY = fullY + crop.y * fullH;
         } else if (preserveFullAnchor) {
-            fullX = region.x + (region.w - fullW) * ax;
-            fullY = region.y + (region.h - fullH) * ay;
+            fullX = region.x + (region.w - fullW) * ax + offX;
+            fullY = region.y + (region.h - fullH) * ay + offY;
             cropX = fullX + crop.x * fullW;
             cropY = fullY + crop.y * fullH;
         } else {
-            cropX = region.x + (region.w - cropW) * ax;
-            cropY = region.y + (region.h - cropH) * ay;
+            cropX = region.x + (region.w - cropW) * ax + offX;
+            cropY = region.y + (region.h - cropH) * ay + offY;
             fullX = cropX - crop.x * fullW;
             fullY = cropY - crop.y * fullH;
         }
@@ -1717,6 +1804,8 @@
             nw: nw,
             nh: nh,
             zoom: zoom,
+            stretchX: stretchX,
+            stretchY: stretchY,
             fullX: fullX,
             fullY: fullY,
             fullW: fullW,
@@ -1727,6 +1816,85 @@
             cropW: cropW,
             cropH: cropH
         };
+    }
+
+    function applyImageResize(o, d, pt) {
+        const layout = currentLayout || computeLayout();
+        const start = d.startBox;
+        const hnd = d.handle;
+        const dx = pt.x - d.startX;
+        const dy = pt.y - d.startY;
+        let l = start.x;
+        let t = start.y;
+        let r = start.x + start.w;
+        let b = start.y + start.h;
+        if (hnd.indexOf('w') !== -1) l += dx;
+        if (hnd.indexOf('e') !== -1) r += dx;
+        if (hnd.indexOf('n') !== -1) t += dy;
+        if (hnd.indexOf('s') !== -1) b += dy;
+        const minSize = Math.max(0.5, Math.min(3, Math.min(start.w, start.h) * 0.12));
+        if (r - l < minSize) {
+            if (hnd.indexOf('w') !== -1) l = r - minSize;
+            else r = l + minSize;
+        }
+        if (b - t < minSize) {
+            if (hnd.indexOf('n') !== -1) t = b - minSize;
+            else b = t + minSize;
+        }
+        if (hnd.length === 2) {
+            const ratio = start.w / Math.max(0.001, start.h);
+            let nw = r - l;
+            let nh = b - t;
+            if (nw / Math.max(0.001, nh) > ratio) nh = nw / ratio;
+            else nw = nh * ratio;
+            if (hnd.indexOf('w') !== -1) l = r - nw;
+            else r = l + nw;
+            if (hnd.indexOf('n') !== -1) t = b - nh;
+            else b = t + nh;
+        }
+        const targetW = Math.max(0.1, r - l);
+        const targetH = Math.max(0.1, b - t);
+        const sx = clamp(num(d.startStretchX, 1), 0.05, 20);
+        const sy = clamp(num(d.startStretchY, 1), 0.05, 20);
+        if (hnd.length === 2) {
+            o.zoom = clamp(d.startZoom * (targetW / Math.max(0.001, start.w)), 0.1, 5);
+            o.stretchX = sx;
+            o.stretchY = sy;
+        } else if (hnd === 'e' || hnd === 'w') {
+            o.zoom = d.startZoom;
+            o.stretchX = clamp(sx * (targetW / Math.max(0.001, start.w)), 0.05, 20);
+            o.stretchY = sy;
+        } else {
+            o.zoom = d.startZoom;
+            o.stretchX = sx;
+            o.stretchY = clamp(sy * (targetH / Math.max(0.001, start.h)), 0.05, 20);
+        }
+        const anchorX = hnd.indexOf('w') !== -1 ? start.x + start.w : start.x;
+        const anchorY = hnd.indexOf('n') !== -1 ? start.y + start.h : start.y;
+        const fracX = hnd.indexOf('w') !== -1 ? 1 : 0;
+        const fracY = hnd.indexOf('n') !== -1 ? 1 : 0;
+        o.boxFx = 0;
+        o.boxFy = 0;
+        const geo = computeImageGeometry(o, layout, false);
+        const wantLeft = anchorX - fracX * geo.cropW;
+        const wantTop = anchorY - fracY * geo.cropH;
+        o.boxFx = round((wantLeft - geo.cropX) / Math.max(0.001, geo.region.w), 4);
+        o.boxFy = round((wantTop - geo.cropY) / Math.max(0.001, geo.region.h), 4);
+        resizeOffsetId = o.id;
+    }
+
+    function settleResizeOffset(save) {
+        if (!resizeOffsetId) return false;
+        const o = state.images.find(x => x.id === resizeOffsetId);
+        resizeOffsetId = null;
+        let changed = false;
+        if (o && (Math.abs(num(o.boxFx, 0)) > 0.0001 || Math.abs(num(o.boxFy, 0)) > 0.0001)) {
+            o.boxFx = 0;
+            o.boxFy = 0;
+            changed = true;
+        }
+        if (changed && save) commit();
+        return changed;
     }
 
     function sortImagesByLayoutOrder() {
@@ -1933,10 +2101,8 @@
             return '<image x="' + fmt(x) + '" y="' + fmt(y) + '" width="' + fmt(w) + '" height="' + fmt(h) +
                 '" preserveAspectRatio="none" xlink:href="' + href + '"/>';
         }
-        return '<svg x="' + fmt(x) + '" y="' + fmt(y) + '" width="' + fmt(w) + '" height="' + fmt(h) +
-            '" viewBox="0 0 ' + fmt(nw) + ' ' + fmt(nh) + '" preserveAspectRatio="none" style="pointer-events:none">' +
-            '<image href="' + escAttr(o.href) + '" x="0" y="0" width="' + fmt(nw) + '" height="' + fmt(nh) +
-            '" preserveAspectRatio="none"/></svg>';
+        return '<image href="' + escAttr(o.href) + '" x="' + fmt(x) + '" y="' + fmt(y) + '" width="' + fmt(w) + '" height="' + fmt(h) +
+            '" preserveAspectRatio="none" style="pointer-events:none"/>';
     }
 
     function imageBorderMarkup(o, geo) {
@@ -2035,9 +2201,7 @@
             const isSelected = selection === 'image:' + o.id;
             const cropOn = cropMode && isSelected;
             const geo = computeImageGeometry(o, layout, cropOn);
-            const cellClipId = 'fc_clip_cell_' + idx;
             const cropClipId = 'fc_clip_crop_' + idx;
-            if (!o.free) defs.push('<clipPath id="' + cellClipId + '"><rect x="' + fmt(geo.region.x) + '" y="' + fmt(geo.region.y) + '" width="' + fmt(geo.region.w) + '" height="' + fmt(geo.region.h) + '"/></clipPath>');
             defs.push('<clipPath id="' + cropClipId + '"><rect x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) + '" width="' + fmt(geo.cropW) + '" height="' + fmt(geo.cropH) + '"/></clipPath>');
             if (cropOn) {
                 parts.push('<g clip-path="url(#fc_artboard_clip)">');
@@ -2064,9 +2228,9 @@
                 parts.push('<rect class="fc-image-hit" data-image-id="' + escAttr(o.id) + '" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                     '" width="' + fmt(Math.max(0.1, geo.cropW)) + '" height="' + fmt(Math.max(0.1, geo.cropH)) + '" style="cursor:move"/>');
             } else {
-                parts.push('<g clip-path="url(#' + cellClipId + ')"><g clip-path="url(#' + cropClipId + ')">' +
+                parts.push('<g clip-path="url(#' + cropClipId + ')">' +
                     imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, false) +
-                    '</g></g>');
+                    '</g>');
                 parts.push(imageBorderMarkup(o, geo));
                 parts.push('<rect class="fc-image-hit" data-image-id="' + escAttr(o.id) + '" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                     '" width="' + fmt(Math.max(0.1, geo.cropW)) + '" height="' + fmt(Math.max(0.1, geo.cropH)) + '"/>');
@@ -2115,7 +2279,12 @@
     }
 
     function renderGrid(layout) {
-        if (!state.grid.visible) return '';
+        const hoverBlock = dropHoverBlockId ? layout.blocks.find(b => b.id === dropHoverBlockId) : null;
+        const hoverRect = hoverBlock
+            ? '<rect class="fc-cell-highlight" x="' + fmt(hoverBlock.rect.x0) + '" y="' + fmt(hoverBlock.rect.y0) +
+                '" width="' + fmt(Math.max(0.001, hoverBlock.rect.x1 - hoverBlock.rect.x0)) + '" height="' + fmt(Math.max(0.001, hoverBlock.rect.y1 - hoverBlock.rect.y0)) + '"/>'
+            : '';
+        if (!state.grid.visible) return hoverRect;
         const u = 1 / view.scale;
         const parts = [];
         const selected = selection === 'grid';
@@ -2143,6 +2312,8 @@
         if (drag && drag.type === 'image' && drag.targetRect) {
             parts.push('<rect class="fc-cell-highlight" x="' + fmt(drag.targetRect.x) + '" y="' + fmt(drag.targetRect.y) +
                 '" width="' + fmt(drag.targetRect.w) + '" height="' + fmt(drag.targetRect.h) + '"/>');
+        } else if (hoverRect) {
+            parts.push(hoverRect);
         }
         return parts.join('');
     }
@@ -2207,6 +2378,22 @@
             } else {
                 parts.push('<rect class="fc-image-outline" x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                     '" width="' + fmt(geo.cropW) + '" height="' + fmt(geo.cropH) + '"/>');
+                if (resizeEditId === o.id) {
+                    const hs = Math.max(8 * u, 1.2);
+                    const cx = geo.cropX + geo.cropW / 2;
+                    const cy = geo.cropY + geo.cropH / 2;
+                    const handles = [
+                        ['nw', geo.cropX, geo.cropY, 'nwse-resize'],
+                        ['ne', geo.cropX + geo.cropW, geo.cropY, 'nesw-resize'],
+                        ['se', geo.cropX + geo.cropW, geo.cropY + geo.cropH, 'nwse-resize'],
+                        ['sw', geo.cropX, geo.cropY + geo.cropH, 'nesw-resize']
+                    ];
+                    handles.forEach(h => {
+                        parts.push('<rect class="fc-resize-handle" data-image-resize="' + h[0] + '" x="' + fmt(h[1] - hs / 2) +
+                            '" y="' + fmt(h[2] - hs / 2) + '" width="' + fmt(hs) + '" height="' + fmt(hs) +
+                            '" style="cursor:' + h[3] + '"/>');
+                    });
+                }
             }
         }
         return parts.join('');
@@ -2278,15 +2465,7 @@
         return T.alignCenter;
     }
 
-    function subLabelFilledCount(layout) {
-        const assign = computeLabelAssignments(layout);
-        let filled = 0;
-        assign.active.forEach((block, i) => {
-            if (String((state.subLabels.texts && state.subLabels.texts[i]) || '').trim()) filled += 1;
-        });
-        return { filled: filled, total: assign.active.length };
-    }
-
+    
     function renderLayers() {
         const layout = currentLayout || computeLayout();
         const doc = state.doc;
@@ -2313,42 +2492,85 @@
             '<button class="layer-vis" type="button" data-eye="labels" title="' + esc(state.labels.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!state.labels.visible) + '</button>' +
             '<span class="layer-tag">' + esc(labelStyleShort()) + '</span>' +
             '</div>';
-        const subCount = subLabelFilledCount(layout);
-        const subLabelsSub = positionShort(state.subLabels.position) + (LANG === 'zh' ? '，' : ', ') + alignShort(state.subLabels.align) +
-            (LANG === 'zh' ? '，' : ', ') + T.subLabelFilled.replace('{a}', String(subCount.filled)).replace('{b}', String(subCount.total));
+        const subLabelsSub = positionShort(state.subLabels.position) + (LANG === 'zh' ? '，' : ', ') + alignShort(state.subLabels.align);
+        const subLabelTag = state.subLabels.visible ? T.showLayer : T.hideLayer;
         const subLabelsRow = '<div class="layer-row' + (selection === 'subLabels' ? ' active' : '') + (state.subLabels.visible ? '' : ' hidden') +
             '" data-layer="subLabels" id="layerSubLabelsRow">' +
             '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/></svg></span>' +
             '<span class="layer-info"><span class="layer-name">' + esc(T.subLabels) + '</span><span class="layer-sub">' +
             esc(subLabelsSub) + '</span></span>' +
             '<button class="layer-vis" type="button" data-eye="subLabels" title="' + esc(state.subLabels.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!state.subLabels.visible) + '</button>' +
-            '<span class="layer-tag">' + esc(subCount.filled + '/' + subCount.total) + '</span>' +
+            '<span class="layer-tag">' + esc(subLabelTag) + '</span>' +
             '</div>';
         let html = gridRow + labelsRow + subLabelsRow;
-        state.images.forEach(o => {
-            const region = computeImageRegion(o, layout);
-            const tag = o.pdfSourceId ? (o.isSvg ? 'SVG' : 'PDF') : (o.isSvg ? 'SVG' : '');
-            const imageSub = (o.free ? T.freeBadge : blockCellText(region.block)) + (LANG === 'zh' ? '，' : ', ') + Math.round(num(o.zoom, DEFAULT_IMAGE_ZOOM) * 100) + '%';
-            html += '<div class="layer-row' + (selection === 'image:' + o.id ? ' active' : '') + (o.visible ? '' : ' hidden') +
-                '" data-layer="image" data-id="' + escAttr(o.id) + '">' +
-                '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 17l4.5-4 3.5 3 2.5-2 5 4"/></svg></span>' +
+        const copySvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+        const placeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5"/></svg>';
+        const trashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>';
+        const imageFormatLabel = o => {
+            if (o.pdfSourceId) return o.isSvg ? 'SVG' : 'PDF';
+            if (o.isSvg) return 'SVG';
+            const match = String(o.href || '').match(/^data:image\/([a-z0-9+.-]+)/i);
+            if (!match) return '';
+            const fmt = match[1].toUpperCase();
+            return fmt === 'JPEG' ? 'JPG' : fmt;
+        };
+        const imgThumb = '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 17l4.5-4 3.5 3 2.5-2 5 4"/></svg></span>';
+        const pendingList = state.pendingImages || [];
+        const removedList = state.removedImages || [];
+        const countText = n => LANG === 'zh' ? '（' + n + '）' : ' (' + n + ')';
+        const groupHeader = (key, label, collapsed, count, toggle) => {
+            const svgCaret = '<span class="fc-layer-caret"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5l3 3 3-3"/></svg></span>';
+            return '<div class="fc-layer-group' + (toggle ? ' fc-layer-toggle' : '') + (collapsed ? ' collapsed' : '') + '"' +
+                (toggle ? ' data-toggle-group="' + key + '" title="' + escAttr(T.pendingToggleTitle) + '"' : '') + '>' +
+                (toggle ? svgCaret : '') +
+                '<span class="fc-layer-group-name">' + esc(label) + esc(countText(count)) + '</span></div>';
+        };
+        const offBoardRow = (o, layer, group) => {
+            const fmt = imageFormatLabel(o);
+            const imageSub = T.pendingBadge + (LANG === 'zh' ? '，' : ', ') + Math.round(num(o.zoom, DEFAULT_IMAGE_ZOOM) * 100) + '%' + (fmt ? (LANG === 'zh' ? '，' : ', ') + fmt : '');
+            const del = group === 'pending'
+                ? '<button class="layer-vis" type="button" data-layer-action="place-pending" data-id="' + escAttr(o.id) + '" title="' + esc(T.placeOnBoardButton) + '">' + placeSvg + '</button>'
+                : (group === 'removed'
+                    ? '<button class="layer-vis fc-layer-vis-danger" type="button" data-layer-action="delete-removed" data-id="' + escAttr(o.id) + '" title="' + esc(T.deletePendingButton) + '">' + trashSvg + '</button>'
+                    : '');
+            return '<div class="layer-row fc-layer-pending fc-layer-draggable" draggable="true" data-layer="' + layer + '" data-group="' + group + '" data-id="' + escAttr(o.id) + '">' +
+                '<span class="fc-list-grip"><svg viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7.5" cy="3" r="1.15"/><circle cx="2.5" cy="8" r="1.15"/><circle cx="7.5" cy="8" r="1.15"/><circle cx="2.5" cy="13" r="1.15"/><circle cx="7.5" cy="13" r="1.15"/></svg></span>' +
+                imgThumb +
                 '<span class="layer-info"><span class="layer-name">' + esc(o.name || T.image) + '</span><span class="layer-sub">' +
                 esc(imageSub) + '</span></span>' +
-                '<button class="layer-vis" type="button" data-eye="image" data-id="' + escAttr(o.id) + '" title="' + esc(o.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!o.visible) + '</button>' +
-                (tag ? '<span class="layer-tag">' + tag + '</span>' : '') +
+                del +
                 '</div>';
-        });
-        (state.pendingImages || []).forEach(o => {
-            const tag = o.pdfSourceId ? (o.isSvg ? 'SVG' : 'PDF') : (o.isSvg ? 'SVG' : '');
-            const imageSub = T.pendingBadge + (LANG === 'zh' ? '，' : ', ') + Math.round(num(o.zoom, DEFAULT_IMAGE_ZOOM) * 100) + '%';
-            html += '<div class="layer-row fc-layer-pending" data-layer="pending-image" data-id="' + escAttr(o.id) + '">' +
-                '<span class="layer-thumb fc-layer-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 17l4.5-4 3.5 3 2.5-2 5 4"/></svg></span>' +
-                '<span class="layer-info"><span class="layer-name">' + esc(o.name || T.image) + '</span><span class="layer-sub">' +
-                esc(imageSub) + '</span></span>' +
-                '<span class="layer-vis" aria-hidden="true"></span>' +
-                (tag ? '<span class="layer-tag">' + tag + '</span>' : '') +
-                '</div>';
-        });
+        };
+        html += groupHeader('onboard', T.onBoardImages, onboardCollapsed, state.images.length, true);
+        if (!onboardCollapsed) {
+            html += '<div class="fc-layer-pending-body">';
+            state.images.forEach(o => {
+                const region = computeImageRegion(o, layout);
+                const fmt = imageFormatLabel(o);
+                const imageSub = (o.free ? T.freeBadge : blockCellText(region.block)) + (LANG === 'zh' ? '，' : ', ') + Math.round(num(o.zoom, DEFAULT_IMAGE_ZOOM) * 100) + '%' + (fmt ? (LANG === 'zh' ? '，' : ', ') + fmt : '');
+                html += '<div class="layer-row' + (selection === 'image:' + o.id ? ' active' : '') + (o.visible ? '' : ' hidden') +
+                    '" data-layer="image" data-id="' + escAttr(o.id) + '">' +
+                    imgThumb +
+                    '<span class="layer-info"><span class="layer-name">' + esc(o.name || T.image) + '</span><span class="layer-sub">' +
+                    esc(imageSub) + '</span></span>' +
+                    '<button class="layer-vis" type="button" data-eye="image" data-id="' + escAttr(o.id) + '" title="' + esc(o.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!o.visible) + '</button>' +
+                    '<button class="layer-vis" type="button" data-layer-action="duplicate" data-id="' + escAttr(o.id) + '" title="' + esc(T.duplicateImageButton) + '">' + copySvg + '</button>' +
+                    '</div>';
+            });
+            html += '</div>';
+        }
+        html += groupHeader('pending', T.pendingImages, pendingCollapsed, pendingList.length, true);
+        if (!pendingCollapsed) {
+            html += '<div class="fc-layer-pending-body">';
+            pendingList.forEach(o => { html += offBoardRow(o, 'pending-image', 'pending'); });
+            html += '</div>';
+        }
+        html += groupHeader('removed', T.removedImages, removedCollapsed, removedList.length, true);
+        if (!removedCollapsed) {
+            html += '<div class="fc-layer-pending-body">';
+            removedList.forEach(o => { html += offBoardRow(o, 'removed-image', 'removed'); });
+            html += '</div>';
+        }
         (state.texts || []).forEach(o => {
             const preview = String(o.text == null ? '' : o.text).replace(/\s+/g, ' ').trim() || T.textEmpty;
             html += '<div class="layer-row' + (selection === 'text:' + o.id ? ' active' : '') + (o.visible ? '' : ' hidden') +
@@ -2359,11 +2581,11 @@
                 '<button class="layer-vis" type="button" data-eye="text" data-id="' + escAttr(o.id) + '" title="' + esc(o.visible ? T.hideLayer : T.showLayer) + '">' + eyeSvg(!o.visible) + '</button>' +
                 '</div>';
         });
-        if (!state.images.length && !(state.pendingImages || []).length && !(state.texts || []).length) {
+        if (!state.images.length && !(state.pendingImages || []).length && !(state.removedImages || []).length && !(state.texts || []).length) {
             html += '<div class="layer-empty">' + esc(T.emptyLayers) + '</div>';
         }
         layerList.innerHTML = html;
-        $('layerCount').textContent = String(3 + state.images.length + (state.pendingImages || []).length + (state.texts || []).length);
+        $('layerCount').textContent = String(3 + state.images.length + (state.pendingImages || []).length + (state.removedImages || []).length + (state.texts || []).length);
         $('btnGrid').classList.toggle('active', !!state.grid.visible);
     }
 
@@ -2560,6 +2782,8 @@
         $('btnToggleCrop').textContent = cropMode ? T.cropOn : T.cropOff;
         const freeBtn = $('btnToggleFree');
         if (freeBtn) freeBtn.textContent = o.free ? T.freeRestoreButton : T.freeMoveButton;
+        const deleteBtn = $('btnDeleteImage');
+        if (deleteBtn) deleteBtn.textContent = T.deleteImageButton;
         const borderColor = /^#[0-9a-f]{6}$/i.test(o.borderColor || '') ? o.borderColor : '#4d86c6';
         const borderWidth = round(clamp(num(o.borderWidth, 0), 0, 20), 2);
         $('imgBorderColor').value = borderColor;
@@ -2608,6 +2832,9 @@
 
     function syncSubLabelsPanel() {
         const sl = state.subLabels;
+        document.querySelectorAll('#subLabelVisible button').forEach(b => {
+            b.classList.toggle('active', (b.dataset.sublabelVisible === 'show') === !!sl.visible);
+        });
         $('subLabelPosition').value = isLabelPosition(sl.position) ? sl.position : 'topCenter';
         populateSubLabelFontSelect(sl.fontFamily);
         $('subLabelFont').value = sl.fontFamily || 'Times New Roman';
@@ -2680,11 +2907,9 @@
             titleEl.textContent = T.labels;
             subEl.textContent = labelStyleShort() + (LANG === 'zh' ? '，' : ', ') + dir;
         } else if (selection === 'subLabels') {
-            const layout = currentLayout || computeLayout();
-            const count = subLabelFilledCount(layout);
             titleEl.textContent = T.subLabels;
             subEl.textContent = positionShort(state.subLabels.position) + (LANG === 'zh' ? '，' : ', ') + alignShort(state.subLabels.align) +
-                (LANG === 'zh' ? '，' : ', ') + T.subLabelFilled.replace('{a}', String(count.filled)).replace('{b}', String(count.total));
+                (LANG === 'zh' ? '，' : ', ') + (state.subLabels.visible ? T.showLayer : T.hideLayer);
         } else if (selectedText()) {
             const t = selectedText();
             const preview = String(t.text == null ? '' : t.text).replace(/\s+/g, ' ').trim();
@@ -2784,6 +3009,7 @@
 
     function renderAll() {
         currentLayout = computeLayout();
+        syncSubLabelDefaults(currentLayout);
         renderCanvas();
         renderLayers();
         syncInspector();
@@ -2885,6 +3111,7 @@
         historyIndex -= 1;
         state = deepCopy(history[historyIndex]);
         if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+        if (!Array.isArray(state.removedImages)) state.removedImages = [];
         individualLabelId = null;
         closeInlineTextEditor();
         exitCropMode();
@@ -2906,6 +3133,7 @@
         historyIndex += 1;
         state = deepCopy(history[historyIndex]);
         if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+        if (!Array.isArray(state.removedImages)) state.removedImages = [];
         individualLabelId = null;
         closeInlineTextEditor();
         exitCropMode();
@@ -3165,6 +3393,10 @@
             pdfRasterized: false,
             blockId: blockId,
             zoom: DEFAULT_IMAGE_ZOOM,
+            stretchX: 1,
+            stretchY: 1,
+            boxFx: 0,
+            boxFy: 0,
             free: false,
             freeDx: 0,
             freeDy: 0,
@@ -3370,16 +3602,11 @@
         state.images.forEach((o, idx) => {
             if (!o.visible) return;
             const geo = computeImageGeometry(o, layout);
-            const cellClipId = 'exp_clip_cell_' + idx;
             const cropClipId = 'exp_clip_crop_' + idx;
-            if (!o.free) defs.push('<clipPath id="' + cellClipId + '"><rect x="' + fmt(geo.region.x) + '" y="' + fmt(geo.region.y) +
-                '" width="' + fmt(geo.region.w) + '" height="' + fmt(geo.region.h) + '"/></clipPath>');
             defs.push('<clipPath id="' + cropClipId + '"><rect x="' + fmt(geo.cropX) + '" y="' + fmt(geo.cropY) +
                 '" width="' + fmt(geo.cropW) + '" height="' + fmt(geo.cropH) + '"/></clipPath>');
-            if (o.free) body.push('<g clip-path="url(#' + cropClipId + ')">' +
+            body.push('<g clip-path="url(#' + cropClipId + ')">' +
                 imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, true) + '</g>');
-            else body.push('<g clip-path="url(#' + cellClipId + ')"><g clip-path="url(#' + cropClipId + ')">' +
-                imageSvgMarkup(o, geo.fullX, geo.fullY, geo.fullW, geo.fullH, true) + '</g></g>');
             const border = imageBorderMarkup(o, geo);
             if (border) body.push(border);
         });
@@ -3574,6 +3801,8 @@
         if (nextMode && textTool) textTool = false;
         cropMode = nextMode;
         if (cropMode) {
+            resizeEditId = null;
+            settleResizeOffset(true);
             const o = selectedImage();
             if (o && (!prevMode || !cropEditAnchor || cropEditAnchor.id !== o.id)) {
                 const geo = computeImageGeometry(o, computeLayout(), false);
@@ -3771,7 +4000,28 @@
         }
         if (!(target.closest && target.closest('[data-label-hit]'))) lastLabelClick = null;
         const cropHandle = target.closest && target.closest('[data-crop-handle]');
+        const resizeHandle = target.closest && target.closest('[data-image-resize]');
         const oSel = selectedImage();
+        if (resizeHandle && oSel && !cropMode && resizeEditId === oSel.id) {
+            const layout = currentLayout || computeLayout();
+            const geo = computeImageGeometry(oSel, layout, false);
+            selection = 'image:' + oSel.id;
+            drag = {
+                type: 'image-resize',
+                id: oSel.id,
+                handle: resizeHandle.dataset.imageResize,
+                startX: pt.x,
+                startY: pt.y,
+                startBox: { x: geo.cropX, y: geo.cropY, w: geo.cropW, h: geo.cropH },
+                startZoom: geo.zoom,
+                startStretchX: geo.stretchX,
+                startStretchY: geo.stretchY,
+                moved: false
+            };
+            closeImagePopover();
+            e.preventDefault();
+            return;
+        }
         if (cropHandle && cropMode && oSel) {
             const geo = computeImageGeometry(oSel, currentLayout || computeLayout(), true);
             drag = {
@@ -3786,6 +4036,13 @@
             };
             e.preventDefault();
             return;
+        }
+        if (resizeEditId) {
+            const sameImage = target.closest && target.closest('[data-image-id]');
+            if (!sameImage || sameImage.dataset.imageId !== resizeEditId) {
+                settleResizeOffset(true);
+                resizeEditId = null;
+            }
         }
         const edgeEl = target.closest && target.closest('[data-block-edge]');
         if (edgeEl && state.grid.visible) {
@@ -3946,6 +4203,7 @@
             const o = state.images.find(x => x.id === id);
             if (!o) return;
             const wasSelected = selection === 'image:' + id;
+            if (!wasSelected && resizeEditId && resizeEditId !== id) resizeEditId = null;
             selection = 'image:' + id;
             if (cropMode && (!wasSelected || !cropEditAnchor || cropEditAnchor.id !== id)) {
                 const geo = computeImageGeometry(o, computeLayout(), false);
@@ -4049,7 +4307,10 @@
             return;
         }
         if (target.closest && target.closest('[data-hit="artboard"]')) {
-            selection = 'artboard';
+            const layout = currentLayout || computeLayout();
+            const block = blockAtPoint(pt, layout);
+            selection = block ? 'grid' : 'artboard';
+            resizeEditId = null;
             renderLayers();
             renderCanvas();
             syncInspector();
@@ -4057,6 +4318,7 @@
         }
         if (pt.x < 0 || pt.y < 0 || pt.x > state.doc.width || pt.y > state.doc.height) {
             selection = null;
+            resizeEditId = null;
             renderLayers();
             renderCanvas();
             syncInspector();
@@ -4306,6 +4568,19 @@
             refreshInspectorHeader();
             return;
         }
+        if (drag.type === 'image-resize') {
+            const o = state.images.find(x => x.id === drag.id);
+            if (!o) return;
+            if (!drag.moved && Math.hypot(pt.x - drag.startX, pt.y - drag.startY) > 0.05) drag.moved = true;
+            if (!drag.moved) return;
+            applyImageResize(o, drag, pt);
+            const zoomInput = $('imgZoom');
+            if (zoomInput && document.activeElement !== zoomInput) zoomInput.value = String(Math.round(num(o.zoom, DEFAULT_IMAGE_ZOOM) * 100));
+            renderCanvas();
+            renderLayers();
+            refreshInspectorHeader();
+            return;
+        }
         if (drag.type === 'crop') {
             const o = selectedImage();
             if (!o) return;
@@ -4444,7 +4719,10 @@
         if (!o) return;
         const el = $('imagePopover');
         if (!el) return;
+        const resizing = resizeEditId === o.id;
         let html = '<div class="fc-merge-menu-title">' + esc(T.freeMoveTitle) + '</div>';
+        html += '<button type="button" class="fc-merge-menu-btn' + (resizing ? ' active' : '') + '" data-action="toggleResizeImage">' +
+            esc(resizing ? T.resizeDoneButton : T.resizeImageButton) + '<span>' + esc(resizing ? T.resizeDoneHint : T.resizeImageHint) + '</span></button>';
         if (o.free) {
             html += '<button type="button" class="fc-merge-menu-btn" data-action="toggleFreeImage">' +
                 esc(T.freeRestoreButton) + '<span>' + esc(T.freeRestoreHint) + '</span></button>';
@@ -4492,13 +4770,113 @@
         const o = selectedImage();
         if (!o) return;
         state.images = state.images.filter(x => x.id !== o.id);
+        o.blockId = null;
+        o.free = false;
+        o.freeDx = 0;
+        o.freeDy = 0;
+        o.boxFx = 0;
+        o.boxFy = 0;
+        if (!Array.isArray(state.removedImages)) state.removedImages = [];
+        state.removedImages.push(o);
         normalizeImagePlacements();
         selection = 'grid';
+        resizeEditId = null;
         exitCropMode();
         closeImagePopover();
         commit();
         renderAll();
-        toast(T.toastDeleted);
+        toast(T.toastMovedPending);
+    }
+
+    function duplicateImage(id) {
+        const src = state.images.find(o => o.id === id);
+        if (!src) return;
+        const copy = deepCopy(src);
+        imageSeq += 1;
+        copy.id = 'img_' + Date.now().toString(36) + '_' + imageSeq;
+        copy.name = (src.name || T.image) + (LANG === 'zh' ? ' 副本' : ' Copy');
+        copy.free = false;
+        copy.freeDx = 0;
+        copy.freeDy = 0;
+        copy.boxFx = 0;
+        copy.boxFy = 0;
+        const layout = currentLayout || computeLayout();
+        const free = freeBlockIds(layout);
+        if (free.length) {
+            copy.blockId = free[0];
+            const block = layout.blocks.find(b => b.id === free[0]);
+            if (block) block.filler = false;
+            state.images.push(copy);
+            selection = 'image:' + copy.id;
+            toast(T.toastDuplicated);
+        } else {
+            copy.blockId = null;
+            if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+            state.pendingImages.push(copy);
+            pendingCollapsed = false;
+            toast(T.toastDuplicatedPending);
+        }
+        commit();
+        renderAll();
+    }
+
+    function deleteRemovedImage(id) {
+        if (!Array.isArray(state.removedImages)) return;
+        const idx = state.removedImages.findIndex(o => o.id === id);
+        if (idx < 0) return;
+        state.removedImages.splice(idx, 1);
+        if (resizeEditId === id) resizeEditId = null;
+        commit();
+        renderAll();
+        toast(T.toastPendingDeleted);
+    }
+
+    function placePendingImage(id, blockId) {
+        const layout = currentLayout || computeLayout();
+        const block = layout.blocks.find(b => b.id === blockId);
+        if (!block) return false;
+        let source = null;
+        let idx = -1;
+        if (Array.isArray(state.pendingImages)) {
+            idx = state.pendingImages.findIndex(o => o.id === id);
+            if (idx >= 0) source = state.pendingImages;
+        }
+        if (!source && Array.isArray(state.removedImages)) {
+            idx = state.removedImages.findIndex(o => o.id === id);
+            if (idx >= 0) source = state.removedImages;
+        }
+        if (!source || idx < 0) return false;
+        const o = source.splice(idx, 1)[0];
+        if (!Array.isArray(state.pendingImages)) state.pendingImages = [];
+        const occupied = state.images.filter(x => {
+            const b = getImageBlock(x, layout);
+            return b && b.id === blockId;
+        });
+        occupied.forEach(x => {
+            state.images = state.images.filter(y => y !== x);
+            x.blockId = null;
+            x.free = false;
+            x.freeDx = 0;
+            x.freeDy = 0;
+            x.boxFx = 0;
+            x.boxFy = 0;
+            state.pendingImages.push(x);
+        });
+        block.filler = false;
+        o.blockId = blockId;
+        o.free = false;
+        o.freeDx = 0;
+        o.freeDy = 0;
+        o.boxFx = 0;
+        o.boxFy = 0;
+        state.images.push(o);
+        selection = 'image:' + o.id;
+        resizeEditId = null;
+        closeImagePopover();
+        commit();
+        renderAll();
+        toast(T.toastPlaced);
+        return true;
     }
 
     function onPointerUp(e) {
@@ -4570,10 +4948,16 @@
                         const tmp = o.blockId;
                         o.blockId = other.blockId;
                         other.blockId = tmp;
+                        o.boxFx = 0;
+                        o.boxFy = 0;
+                        other.boxFx = 0;
+                        other.boxFy = 0;
                         normalizeImagePlacements(o.id);
                     }
-                } else if (d.target.type === 'block') {
+                } else if (d.target.type === 'block' && o.blockId !== d.target.id) {
                     o.blockId = d.target.id;
+                    o.boxFx = 0;
+                    o.boxFy = 0;
                     normalizeImagePlacements(o.id);
                 }
                 sortImagesByLayoutOrder();
@@ -4583,6 +4967,16 @@
             } else {
                 renderCanvas();
                 if (o && !d.moved) openImagePopover(o, (e && e.clientX) || 0, (e && e.clientY) || 0);
+            }
+            return;
+        }
+        if (d.type === 'image-resize') {
+            if (d.moved) {
+                selection = 'image:' + d.id;
+                commit();
+                renderAll();
+            } else {
+                renderCanvas();
             }
             return;
         }
@@ -4739,6 +5133,18 @@
             openUsageModal();
         } else if (action === 'openDonate') {
             openDonateModal();
+        } else if (action === 'toggleResizeImage') {
+            const o = selectedImage();
+            if (!o) return;
+            closeImagePopover();
+            if (cropMode) exitCropMode();
+            const on = resizeEditId !== o.id;
+            resizeEditId = on ? o.id : null;
+            if (!on) settleResizeOffset(true);
+            renderCanvas();
+            renderLayers();
+            refreshInspectorHeader();
+            toast(on ? T.toastResizeOn : T.toastResizeOff);
         } else if (action === 'toggleFreeImage') {
             toggleFreeMoveForSelected();
         } else if (action === 'convertPdfToSvg') {
@@ -4814,6 +5220,30 @@
         });
 
         layerList.addEventListener('click', e => {
+            const groupToggle = e.target.closest && e.target.closest('[data-toggle-group]');
+            if (groupToggle) {
+                const key = groupToggle.dataset.toggleGroup;
+                if (key === 'onboard') onboardCollapsed = !onboardCollapsed;
+                else if (key === 'pending') pendingCollapsed = !pendingCollapsed;
+                else if (key === 'removed') removedCollapsed = !removedCollapsed;
+                renderLayers();
+                return;
+            }
+            const actBtn = e.target.closest && e.target.closest('[data-layer-action]');
+            if (actBtn) {
+                e.stopPropagation();
+                const id = actBtn.dataset.id;
+                const act = actBtn.dataset.layerAction;
+                if (act === 'duplicate') duplicateImage(id);
+                else if (act === 'place-pending') {
+                    const layout = currentLayout || computeLayout();
+                    const free = freeBlockIds(layout);
+                    if (free.length) placePendingImage(id, free[0]);
+                    else toast(T.toastNoFreeCell);
+                }
+                else if (act === 'delete-removed') deleteRemovedImage(id);
+                return;
+            }
             const eyeBtn = e.target.closest && e.target.closest('[data-eye]');
             if (eyeBtn) {
                 e.stopPropagation();
@@ -4838,23 +5268,64 @@
             const row = e.target.closest && e.target.closest('.layer-row[data-layer]');
             if (!row) return;
             const kind = row.dataset.layer;
-            if (kind === 'grid') selection = 'grid';
-            else if (kind === 'labels') selection = 'labels';
-            else if (kind === 'subLabels') selection = 'subLabels';
-            else if (kind === 'image') {
+            if (resizeEditId && !(kind === 'image' && row.dataset.id === resizeEditId)) {
+                settleResizeOffset(true);
+                resizeEditId = null;
+            }
+            if (kind === 'grid') {
+                selection = 'grid';
+                resizeEditId = null;
+            } else if (kind === 'labels') {
+                selection = 'labels';
+                resizeEditId = null;
+            } else if (kind === 'subLabels') {
+                selection = 'subLabels';
+                resizeEditId = null;
+            } else if (kind === 'image') {
                 const nextSel = 'image:' + row.dataset.id;
                 const changed = selection !== nextSel;
+                if (changed) resizeEditId = null;
                 selection = nextSel;
                 if (cropMode && (changed || !cropEditAnchor || cropEditAnchor.id !== row.dataset.id)) refreshCropAnchorForSelected();
-            } else if (kind === 'pending-image') {
+            } else if (kind === 'pending-image' || kind === 'removed-image') {
                 toast(T.toastPendingHint);
                 return;
             } else if (kind === 'text') {
                 selection = 'text:' + row.dataset.id;
+                resizeEditId = null;
             }
             renderLayers();
             renderCanvas();
             syncInspector();
+        });
+
+        const clearLayerDropMarks = () => {
+            if (!layerList) return;
+            layerList.querySelectorAll('.fc-layer-dragging').forEach(el => el.classList.remove('fc-layer-dragging'));
+        };
+        layerList.addEventListener('dragstart', e => {
+            if (e.target.closest && e.target.closest('button')) {
+                e.preventDefault();
+                return;
+            }
+            const row = e.target.closest && e.target.closest('.layer-row[data-layer]');
+            if (!row) return;
+            if (row.dataset.layer === 'pending-image' || row.dataset.layer === 'removed-image') {
+                listDrag = { type: 'offboard', id: row.dataset.id, group: row.dataset.group || '' };
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'copyMove';
+                    e.dataTransfer.setData('text/plain', 'offboard:' + row.dataset.id);
+                }
+                row.classList.add('fc-layer-dragging');
+            }
+        });
+        layerList.addEventListener('dragend', () => {
+            clearLayerDropMarks();
+            listDrag = null;
+            if (dropHoverBlockId) {
+                dropHoverBlockId = null;
+                renderCanvas();
+            }
         });
 
         fileInput.addEventListener('change', () => {
@@ -4863,20 +5334,39 @@
             importFiles(files);
         });
 
+        const setDropHover = blockId => {
+            const next = blockId || null;
+            if (dropHoverBlockId === next) return;
+            dropHoverBlockId = next;
+            renderCanvas();
+        };
         ['dragenter', 'dragover'].forEach(evt => {
             stageWrap.addEventListener(evt, e => {
                 e.preventDefault();
-                if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-                stageWrap.classList.add('drag-over');
+                if (e.dataTransfer) e.dataTransfer.dropEffect = listDrag && listDrag.type === 'offboard' ? 'move' : 'copy';
+                const layout = currentLayout || computeLayout();
+                const pt = clientToDoc(e.clientX, e.clientY);
+                const block = blockAtPoint(pt, layout);
+                setDropHover(block ? block.id : null);
             });
         });
         stageWrap.addEventListener('dragleave', e => {
             if (e.relatedTarget && stageWrap.contains(e.relatedTarget)) return;
-            stageWrap.classList.remove('drag-over');
+            setDropHover(null);
         });
         stageWrap.addEventListener('drop', e => {
             e.preventDefault();
-            stageWrap.classList.remove('drag-over');
+            setDropHover(null);
+            if (listDrag && listDrag.type === 'offboard') {
+                const id = listDrag.id;
+                listDrag = null;
+                clearLayerDropMarks();
+                const layout = currentLayout || computeLayout();
+                const pt = clientToDoc(e.clientX, e.clientY);
+                const block = blockAtPoint(pt, layout);
+                if (!block || !placePendingImage(id, block.id)) toast(T.toastPendingHint);
+                return;
+            }
             if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
                 importFiles(e.dataTransfer.files);
             }
@@ -5284,6 +5774,18 @@
                 renderCanvas();
                 commit();
             });
+            if ($('subLabelVisible')) {
+                $('subLabelVisible').addEventListener('click', e => {
+                    const btn = e.target.closest && e.target.closest('[data-sublabel-visible]');
+                    if (!btn) return;
+                    state.subLabels.visible = btn.dataset.sublabelVisible === 'show';
+                    syncSubLabelsPanel();
+                    renderCanvas();
+                    renderLayers();
+                    refreshInspectorHeader();
+                    commit();
+                });
+            }
             $('subLabelAlign').addEventListener('click', e => {
                 const btn = e.target.closest && e.target.closest('[data-sublabel-align]');
                 if (!btn) return;
@@ -5335,6 +5837,8 @@
                     const index = Number(ta.dataset.sublabelIndex);
                     if (!isFinite(index) || index < 0) return;
                     if (!Array.isArray(state.subLabels.texts)) state.subLabels.texts = [];
+                    if (!Array.isArray(state.subLabels.customTexts)) state.subLabels.customTexts = [];
+                    state.subLabels.customTexts[index] = true;
                     state.subLabels.texts[index] = ta.value;
                     if (shouldCommit) {
                         commit();
@@ -5525,6 +6029,8 @@
             o.free = false;
             o.freeDx = 0;
             o.freeDy = 0;
+            o.boxFx = 0;
+            o.boxFy = 0;
             normalizeImagePlacements(o.id);
             refreshCropAnchorForSelected();
             commit();
@@ -5557,6 +6063,10 @@
             const o = selectedImage();
             if (!o) return;
             o.zoom = DEFAULT_IMAGE_ZOOM;
+            o.stretchX = 1;
+            o.stretchY = 1;
+            o.boxFx = 0;
+            o.boxFy = 0;
             $('imgZoom').value = '80';
             refreshCropAnchorForSelected();
             renderCanvas();
@@ -5571,6 +6081,7 @@
             const o = selectedImage();
             if (!btn || !o) return;
             o.alignH = btn.dataset.alignH;
+            o.boxFx = 0;
             refreshCropAnchorForSelected();
             syncImagePanel(o);
             renderCanvas();
@@ -5581,6 +6092,7 @@
             const o = selectedImage();
             if (!btn || !o) return;
             o.alignV = btn.dataset.alignV;
+            o.boxFy = 0;
             refreshCropAnchorForSelected();
             syncImagePanel(o);
             renderCanvas();
